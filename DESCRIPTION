@@ -1,11 +1,23 @@
-Package: polio.immunity
-Title: What the Package Does (One Line, Title Case)
+Package: PVIEM
+Title: Make the Polio immunity estimation as easy as possible
 Version: 0.0.0.9000
 Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
+    person("Olivier M.", "Adjagba",
+      email = "olivieradjagba@sun.ac.za",
+      role = c("aut", "cre"),
+      comment = c(ORCID = "0009-0004-0861-4637"))
 Description: What the package does (one paragraph).
-License: `use_mit_license()`, `use_gpl3_license()` or friends to pick a
-    license
+License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2
+Imports: 
+    dplyr,
+    purrr,
+    spdep,
+    stringr,
+    tidyr
+Suggests: 
+    furrr
+URL: https://github.com/olivieradjagba/PVIEM
+BugReports: https://github.com/olivieradjagba/PVIEM/issues
