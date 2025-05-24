@@ -8,6 +8,14 @@
 \description{
 What the package does (one paragraph).
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://github.com/olivieradjagba/PVIEM}
+  \item Report bugs at \url{https://github.com/olivieradjagba/PVIEM/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Olivier M. Adjagba \email{olivieradjagba@sun.ac.za} (\href{https://orcid.org/0009-0004-0861-4637}{ORCID})
 

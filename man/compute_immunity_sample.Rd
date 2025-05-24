@@ -7,15 +7,16 @@
 \usage{
 compute_immunity_sample(
   known_doses,
-  boot_samples,
+  doses_ratio,
   vs_info,
   efficacy,
   neighbors,
   max_level,
   sample_pair,
-  doses_pair,
   sample_mode = "uniform",
   shift_mode = "full",
+  rd_pair_ref = "birth",
+  rd_assumption = "neighbor",
   dd_assumption = "organised",
   quiet = TRUE
 )
@@ -28,9 +29,10 @@ compute_immunity_samples(
   neighbors,
   max_level,
   sample_pair,
-  doses_pair,
   sample_mode = "uniform",
   shift_mode = "full",
+  rd_pair_ref = "birth",
+  rd_assumption = "neighbor",
   dd_assumption = "organised",
   quiet = TRUE,
   seed = 42
@@ -41,8 +43,8 @@ compute_immunity_samples(
 Doses should be in the format \verb{<vaccine><dose number>}, where \verb{<vaccine>} is either "OPV" or "IPV" and \verb{<dose number>} is an
 integer indicating the dose number.}
 
-\item{boot_samples}{A data frame containing the ratios for bootstrapping. The columns are the same as in \code{known_doses} with the addition
-of \code{live_births} column. It is typically the output of \code{\link[=compute_boot_samples]{compute_boot_samples()}}.}
+\item{doses_ratio}{A data frame containing the ratios for bootstrapping. The columns are the same as in \code{known_doses} with the addition
+of \code{live_births} column. It is typically the output of \code{\link[=compute_boot_sample]{compute_boot_sample()}}.}
 
 \item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}
 
@@ -55,10 +57,6 @@ of \code{live_births} column. It is typically the output of \code{\link[=compute
 \item{sample_pair}{A named list where each name is a dose we would like to bootstrap and the corresponding value is the dose
 we would like to use as denominator to compute the ratio used for bootstrapping. The reference dose may represent live births
 or any other dose.}
-
-\item{doses_pair}{A named list where each name is a focus dose and the corresponding value
-is the reference dose that should not be exceeded. The reference dose may represent live births
-or a prior dose.}
 
 \item{sample_mode}{A character string indicating the sampling mode. Either:
 \itemize{
@@ -79,9 +77,22 @@ moved to the previous year. So the difference with the "full" mode is that nothi
 some randomness which might have been introduced in the ratio.
 }}
 
-\item{dd_assumption}{A string indicating the method of distribution. Options are:
+\item{rd_pair_ref}{A character specifying the reference (dose and/or live births) to be used for redistribution.
+If "birth" (default), the reference is the live births for all doses. However, if "previous", the reference is the previous dose
+for each dose except for the first dose which does not have a previous dose. Its reference is the live births.}
+
+\item{rd_assumption}{A string indicating the method of redistribution. Options are:
 \itemize{
-\item "organised": (default): TO BE DETAILED
+\item "neighbor" (default): Extra doses are redistributed proportionally to neighboring districts.
+\item "discard": Extra doses are discarded if they exceed the reference dose.
+\item "scale": The number of live births is increased to match the number of available doses, assuming that the reported doses are accurate and
+live birth data may be underestimated.
+}}
+
+\item{dd_assumption}{A string indicating how to handle vaccine extra-doses based on the specification in \code{dose_pair}.
+Options are:
+\itemize{
+\item "organised" (default): TO BE DETAILED
 \item "random": TO BE DETAILED
 }}
 

@@ -60,8 +60,9 @@ shift_dose = function(doses, prop, mode = c("full", "partial", "random")) {
 #' @export
 #'
 shift_doses <- function(booted_doses, vs_info, shift_mode) {
+  vax_patt <- vs_info$vaccine |> unique() |> paste(collapse = "|")
   booted_doses %>%
-    pivot_longer(matches("OPV|IPV", perl = TRUE), names_to = "dose", values_to = "doses") %>%
+    pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
     left_join(vs_info, by = c("dose")) %>%
     group_by(dist_code, vaccine, dose) %>%
     arrange(year, .by_group = TRUE) %>%

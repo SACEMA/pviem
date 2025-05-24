@@ -17,9 +17,10 @@ received the nth dose.}
 \item{pop_size}{A numeric value representing the population size. This value is typically the live births
 (number of babies born in a given year). This is only used if \code{dd_assumption} is "random".}
 
-\item{dd_assumption}{A string indicating the method of distribution. Options are:
+\item{dd_assumption}{A string indicating how to handle vaccine extra-doses based on the specification in \code{dose_pair}.
+Options are:
 \itemize{
-\item "organised": (default): TO BE DETAILED
+\item "organised" (default): TO BE DETAILED
 \item "random": TO BE DETAILED
 }}
 }

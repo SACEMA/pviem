@@ -4,15 +4,15 @@
 \alias{boot_doses}
 \title{Bootstrap doses}
 \usage{
-boot_doses(known_doses, boot_samples, sample_pair, sample_mode = "uniform")
+boot_doses(known_doses, doses_ratio, sample_pair, sample_mode = "uniform")
 }
 \arguments{
 \item{known_doses}{A data frame containing known doses. It should contain the columns \code{dist_code}, \code{year}, and the doses.
 Doses should be in the format \verb{<vaccine><dose number>}, where \verb{<vaccine>} is either "OPV" or "IPV" and \verb{<dose number>} is an
 integer indicating the dose number.}
 
-\item{boot_samples}{A data frame containing the ratios for bootstrapping. The columns are the same as in \code{known_doses} with the addition
-of \code{live_births} column. It is typically the output of \code{\link[=compute_boot_samples]{compute_boot_samples()}}.}
+\item{doses_ratio}{A data frame containing the ratios for bootstrapping. The columns are the same as in \code{known_doses} with the addition
+of \code{live_births} column. It is typically the output of \code{\link[=compute_boot_sample]{compute_boot_sample()}}.}
 
 \item{sample_pair}{A named list where each name is a dose we would like to bootstrap and the corresponding value is the dose
 we would like to use as denominator to compute the ratio used for bootstrapping. The reference dose may represent live births
@@ -26,10 +26,10 @@ probability of being sampled.
 }}
 }
 \value{
-A data frame containing the bootstrapped doses. The columns are the same as in \code{boot_samples}.
+A data frame containing the bootstrapped doses. The columns are the same as in \code{doses_ratio}.
 }
 \description{
-Compute bootstrapped doses based on the ratios in \code{boot_samples} and the doses count in \code{known_doses} with respect to the pair of doses
+Compute bootstrapped doses based on the ratios in \code{doses_ratio} and the doses count in \code{known_doses} with respect to the pair of doses
 in \code{sample_pair}.
 }
 \note{
@@ -37,5 +37,5 @@ By dose, we mean the identifier of each given dose for each vaccine which is the
 as described in the \code{known_doses} argument.
 }
 \seealso{
-\code{\link[=compute_boot_samples]{compute_boot_samples()}}
+\code{\link[=compute_boot_sample]{compute_boot_sample()}}
 }

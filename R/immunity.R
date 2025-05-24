@@ -10,18 +10,19 @@
 #' @export
 #'
 compute_immunity <- function(redistributed_doses, efficacy, dd_assumption) {
+  vax_patt <- efficacy$vaccine |> unique() |> paste(collapse = "|")
+
   redistributed_doses %>%
-    mutate(vaccine_type = dplyr::if_else(year < 2016, "tOPV", "bOPV")) %>%
-    pivot_longer(matches("OPV|IPV", perl = TRUE), names_to = "dose", values_to = "doses") %>%
-    mutate(vaccine_type = dplyr::if_else(grepl("IPV", dose, perl = TRUE), "IPV", vaccine_type)) %>%
-    left_join(efficacy, by = c("vaccine_type", "dose")) %>%
-    group_by(dist_code, year, vaccine) %>%
+    pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
+    left_join(efficacy, by = c("dose")) %>%
+    dplyr::filter(!is.na(efficacy) & dplyr::between(year, from, to)) %>%
+    group_by(dist_code, year, serotype, vaccine) %>%
     arrange(dose, .by_group = TRUE) %>%
     group_modify(~ {
       .x %>%
         mutate(distributed_doses = distribute_doses(doses, live_births[1], dd_assumption), .after="doses")
     }) %>%
-    dplyr::summarise(immune = sum(distributed_doses * efficacy),
+    dplyr::summarise(immune = round(sum(distributed_doses * efficacy)),
                      live_births = dplyr::first(live_births),
                      # coverage = sum(distributed_doses) / live_births,
                      .groups = "keep") %>%

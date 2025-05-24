@@ -48,25 +48,33 @@ compute_ndoses_efficacy = function(efficacy, n_doses = NULL) {
 #' @export
 #'
 preprocess_efficacy <- function(efficacy, vs_info) {
+  vax_patt <- vs_info$vaccine |> unique() |> paste(collapse = "|")
   efficacy %>%
-    mutate(vaccine = stringr::str_extract(vaccine_type, "OPV|IPV")) %>%
-    arrange(dose_num) %>%
+    mutate(vaccine = stringr::str_extract(vaccine_type, vax_patt)) %>%
     left_join(vs_info %>%
                 group_by(vaccine) %>%
                 dplyr::tally(name = "n_doses"),
               by = "vaccine") %>%
     group_by(vaccine_type) %>%
+    arrange(dose_num, .by_group = TRUE) %>%
     mutate(n_doses = ifelse(dplyr::n() == 1, n_doses, 1)) %>%
     tidyr::uncount(n_doses) %>%
     group_modify(~ {
-      if (grepl("per[\\s\\W_]*dose", .x$type[1], perl = TRUE))
-        .x %>% arrange(dose_num) %>%
-        mutate(efficacy = compute_ndoses_efficacy(efficacy),
-               dose_num = rank(efficacy) + min(dose_num) - 1)
+      if (grepl(patterns$dose_type$per_dose, .x$type[1], perl = TRUE))
+        .x %>%
+          mutate(efficacy = compute_ndoses_efficacy(efficacy),
+                 dose_num = rank(efficacy) + min(dose_num) - 1)
       else
         .x
     }) %>%
     ungroup() %>%
     tidyr::unite("dose", c("vaccine", "dose_num"), sep = "", remove = FALSE) %>%
-    select(vaccine, vaccine_type, dose, efficacy)
+    mutate(
+      prefix = stringr::str_extract(serotype, "[A-Za-z]+"),
+      digits = stringr::str_extract(serotype, "\\d+"),
+      digits = stringr::str_split(digits, "")
+    ) %>%
+    tidyr::unnest(digits) %>%
+    tidyr::unite("serotype", c("prefix", "digits"), sep = "") %>%
+    select(serotype, vaccine, vaccine_type, dose, efficacy, from, to)
 }

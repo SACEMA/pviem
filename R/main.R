@@ -16,13 +16,13 @@
 #'
 #' @export
 #'
-compute_immunity_sample <- function(known_doses, boot_samples, vs_info, efficacy, neighbors,
-                                    max_level, sample_pair, doses_pair, sample_mode = "uniform", shift_mode = "full",
-                                    dd_assumption = "organised", quiet = TRUE) {
+compute_immunity_sample <- function(known_doses, doses_ratio, vs_info, efficacy, neighbors, max_level, sample_pair,
+                                    sample_mode = "uniform", shift_mode = "full", rd_pair_ref = "birth",
+                                    rd_assumption = "neighbor", dd_assumption = "organised", quiet = TRUE) {
   known_doses %>%
-    boot_doses(boot_samples, sample_pair, sample_mode) %>%
+    boot_doses(doses_ratio, sample_pair, sample_mode) %>%
     shift_doses(vs_info, shift_mode) %>%
-    redistribute_extra_doses(doses_pair, neighbors, max_level, quiet) %>%
+    redistribute_extra_doses(neighbors, max_level, rd_pair_ref, rd_assumption, quiet) %>%
     compute_immunity(efficacy, dd_assumption)
 }
 
@@ -36,51 +36,67 @@ compute_immunity_sample <- function(known_doses, boot_samples, vs_info, efficacy
 #'
 #' @export
 #'
-compute_immunity_samples <- function(n_samples, known_doses, vs_info, efficacy, neighbors,
-                                     max_level, sample_pair, doses_pair, sample_mode = "uniform", shift_mode = "full",
-                                     dd_assumption = "organised", quiet = TRUE, seed = 42) {
+compute_immunity_samples <- function(n_samples, known_doses, vs_info, efficacy, neighbors, max_level, sample_pair,
+                                     sample_mode = "uniform", shift_mode = "full", rd_pair_ref = "birth",
+                                     rd_assumption = "neighbor", dd_assumption = "organised", quiet = TRUE, seed = 42) {
 
-  boot_samples <- compute_boot_samples(known_doses, live_births, sample_pair)
+  doses_ratio <- compute_boot_sample(known_doses, live_births, sample_pair)
 
-  if (requireNamespace("furrr", quietly = TRUE)) {
-    furrr_options <- furrr::furrr_options(
-      globals = TRUE, packages = c("dplyr", "tidyr", "stringr"), seed = seed
+  map_fun <- if (requireNamespace("furrr", quietly = TRUE)) {
+    furrr::future_map
+  } else {
+    purrr::map
+  }
+  map_options <- if (requireNamespace("furrr", quietly = TRUE)) {
+    furrr::furrr_options(
+      globals = TRUE,
+      packages = c("dplyr", "tidyr", "stringr"),
+      seed = seed
     )
+  } else {
+    NULL
+  }
+  # if (requireNamespace("furrr", quietly = TRUE)) {
+  #   map_options <- furrr::furrr_options(
+  #     globals = TRUE, packages = c("dplyr", "tidyr", "stringr"), seed = seed
+  #   )
 
     1:n_samples %>%
       furrr::future_map(\(i) compute_immunity_sample(
         known_doses = known_doses,
-        boot_samples = boot_samples,
+        doses_ratio = doses_ratio,
         vs_info = vs_info,
         efficacy = efficacy,
         neighbors = neighbors,
         max_level = max_level,
         sample_pair = sample_pair,
-        doses_pair = doses_pair,
         sample_mode = sample_mode,
         shift_mode = shift_mode,
+        rd_pair_ref = rd_pair_ref,
+        rd_assumption = rd_assumption,
         dd_assumption = dd_assumption,
         quiet = quiet) %>%
           mutate(boot = i, .before = "dist_code"),
-        .options = furrr_options) %>%
+        .options = map_options) %>%
       purrr::list_rbind()
-  } else {
-    1:n_samples %>%
-      purrr::map(\(i) compute_immunity_sample(
-        known_doses = known_doses,
-        boot_samples = boot_samples,
-        vs_info = vs_info,
-        efficacy = efficacy,
-        neighbors = neighbors,
-        max_level = max_level,
-        sample_pair = sample_pair,
-        doses_pair = doses_pair,
-        sample_mode = sample_mode,
-        shift_mode = shift_mode,
-        dd_assumption = dd_assumption,
-        quiet = quiet) %>%
-          mutate(boot = i, .before = "dist_code")
-      ) %>%
-      purrr::list_rbind()
-  }
+  # } else {
+  #   1:n_samples %>%
+  #     purrr::map(\(i) compute_immunity_sample(
+  #       known_doses = known_doses,
+  #       doses_ratio = doses_ratio,
+  #       vs_info = vs_info,
+  #       efficacy = efficacy,
+  #       neighbors = neighbors,
+  #       max_level = max_level,
+  #       sample_pair = sample_pair,
+  #       sample_mode = sample_mode,
+  #       shift_mode = shift_mode,
+  #       rd_pair_ref = rd_pair_ref,
+  #       rd_assumption = rd_assumption,
+  #       dd_assumption = dd_assumption,
+  #       quiet = quiet) %>%
+  #         mutate(boot = i, .before = "dist_code")
+  #     ) %>%
+  #     purrr::list_rbind()
+  # }
 }

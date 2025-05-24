@@ -6,9 +6,10 @@
 \usage{
 redistribute_extra_doses(
   all_doses,
-  doses_pair,
   neighbors,
   max_level,
+  rd_pair_ref = c("birth", "previous"),
+  rd_assumption = c("neighbor", "discard", "scale"),
   quiet = TRUE
 )
 }
@@ -16,13 +17,21 @@ redistribute_extra_doses(
 \item{all_doses}{A data frame containing dose information for all years and all districts as the
 return value of \code{\link[=shift_doses]{shift_doses()}}.}
 
-\item{doses_pair}{A named list where each name is a focus dose and the corresponding value
-is the reference dose that should not be exceeded. The reference dose may represent live births
-or a prior dose.}
-
 \item{neighbors}{A list specifying neighbors of each district by level as the return value of \code{\link[=get_neighbors]{get_neighbors()}}.}
 
 \item{max_level}{The maximum neighborhood level to consider when redistributing doses.}
+
+\item{rd_pair_ref}{A character specifying the reference (dose and/or live births) to be used for redistribution.
+If "birth" (default), the reference is the live births for all doses. However, if "previous", the reference is the previous dose
+for each dose except for the first dose which does not have a previous dose. Its reference is the live births.}
+
+\item{rd_assumption}{A string indicating the method of redistribution. Options are:
+\itemize{
+\item "neighbor" (default): Extra doses are redistributed proportionally to neighboring districts.
+\item "discard": Extra doses are discarded if they exceed the reference dose.
+\item "scale": The number of live births is increased to match the number of available doses, assuming that the reported doses are accurate and
+live birth data may be underestimated.
+}}
 
 \item{quiet}{Logical; if TRUE (default), suppresses warnings during the redistribution process.}
 }
@@ -33,7 +42,7 @@ A data frame with redistributed dose values. The columns are the same as in \cod
 Redistribute extra doses across all years and districts based on surplus doses.
 }
 \details{
-For each year and each specified dose, it computes the surplus as \code{extra_doses = focus_dose - reference_dose}.
+For each year and each specified dose, it computes the extra-doses as \code{extra_doses = focus_dose - reference_dose}.
 These extra doses are then distributed to neighboring districts level by level:
 \itemize{
 \item Districts with surplus doses first attempt to allocate them to their immediate (first-level) neighbors.

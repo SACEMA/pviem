@@ -65,7 +65,7 @@ redistribute_dose_year <- function(districts, focus_year, focus_dose, previous_d
 
       # Redistribute doses proportionally
       prop_receive <- extra_doses[focus_neighbors] / sum(extra_doses[focus_neighbors])
-      doses_receive <- pmin(prop_receive * doses_to_move, -extra_doses[focus_neighbors])
+      doses_receive <- pmin(prop_receive * doses_to_move, -extra_doses[focus_neighbors]) |> round()
       focus_dose[focus_neighbors] <- focus_dose[focus_neighbors] + doses_receive
       focus_dose[focus_donor] <- focus_dose[focus_donor] - sum(doses_receive)
       extra_doses <- focus_dose - previous_dose
@@ -97,7 +97,7 @@ redistribute_dose_year <- function(districts, focus_year, focus_dose, previous_d
 #' @return A data frame with redistributed dose values. The columns are the same as in `all_doses`.
 #'
 #' @details
-#' For each year and each specified dose, it computes the surplus as `extra_doses = focus_dose - reference_dose`.
+#' For each year and each specified dose, it computes the extra-doses as `extra_doses = focus_dose - reference_dose`.
 #' These extra doses are then distributed to neighboring districts level by level:
 #' - Districts with surplus doses first attempt to allocate them to their immediate (first-level) neighbors.
 #' - If a neighbor cannot receive the full allocated share (e.g., the number of babies is insufficient), the maximum
@@ -111,22 +111,56 @@ redistribute_dose_year <- function(districts, focus_year, focus_dose, previous_d
 #'
 #' @export
 #'
-redistribute_extra_doses <- function(all_doses, doses_pair, neighbors, max_level, quiet = TRUE) {
-  all_doses %>%
-    dplyr::group_by(year) %>%
-    dplyr::group_modify(~ {
-      for (dose in names(doses_pair))
-        .x[dose] <- redistribute_dose_year(
-          districts = .x$dist_code,
-          focus_year = .y,
-          focus_dose = .x[[dose]],
-          previous_dose = .x[[doses_pair[[dose]]]],
-          focus_dose_name = dose,
-          neighbors = neighbors,
-          max_level = max_level,
-          quiet = quiet
-        )
-      .x
-    }) %>%
-    dplyr::ungroup()
+redistribute_extra_doses <- function(all_doses, neighbors, max_level, rd_pair_ref = c("birth", "previous"),
+                                     rd_assumption = c("neighbor", "discard", "scale"), quiet = TRUE) {
+  dose_cols <- names(all_doses)
+  dose_cols <- dose_cols[grep(patterns$dose_id, dose_cols, perl = TRUE)]
+  doses_pair <- dose_cols |>
+    get_rd_pairs(rd_pair_ref = match.arg(rd_pair_ref)) # To be in desc order if I want to red and/or discard or not
+  rd_assumption <- match.arg(rd_assumption)
+
+  if (rd_assumption == "neighbor") {
+    all_doses %>%
+      dplyr::group_by(year) %>%
+      dplyr::group_modify(~ {
+        for (dose in names(doses_pair))
+          .x[dose] <- redistribute_dose_year(
+            districts = .x$dist_code,
+            focus_year = .y,
+            focus_dose = .x[[dose]],
+            previous_dose = .x[[doses_pair[[dose]]]],
+            focus_dose_name = dose,
+            neighbors = neighbors,
+            max_level = max_level,
+            quiet = quiet
+          )
+        .x
+      }) %>%
+      dplyr::ungroup()
+  } else if (rd_assumption == "discard") {
+    all_doses %>%
+      # tidyr::pivot_longer(tidyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
+      # dplyr::group_by(dist_code, year) %>%
+      # dplyr::mutate(doses = min(doses, live_births)) %>%
+      dplyr::group_by(dist_code, year) %>%
+      dplyr::group_modify(~ {
+        for (dose in names(doses_pair))
+          .x[dose] <- min(.x[dose], .x[[doses_pair[[dose]]]])
+        .x
+      }) %>%
+      dplyr::ungroup()
+  } else { #if (rd_assumption == "scale") {
+    all_doses %>%
+      tidyr::pivot_longer(tidyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
+      dplyr::group_by(dist_code, year) %>%
+      dplyr::mutate(live_births = max(doses, live_births)) %>%
+      tidyr::pivot_wider(names_from = dose, values_from = doses) %>%
+      # dplyr::group_by(dist_code, year) %>%
+      # dplyr::group_modify(~ {
+      #   for (dose in names(doses_pair))
+      #     .x[[doses_pair[[dose]]]] <- max(.x[dose], .x[[doses_pair[[dose]]]])
+      #   .x
+      # }) %>%
+      dplyr::ungroup()
+  }
 }

@@ -11,9 +11,10 @@ compute_immunity(redistributed_doses, efficacy, dd_assumption)
 
 \item{efficacy}{A data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
-\item{dd_assumption}{A string indicating the method of distribution. Options are:
+\item{dd_assumption}{A string indicating how to handle vaccine extra-doses based on the specification in \code{dose_pair}.
+Options are:
 \itemize{
-\item "organised": (default): TO BE DETAILED
+\item "organised" (default): TO BE DETAILED
 \item "random": TO BE DETAILED
 }}
 }

@@ -40,7 +40,7 @@ sampler <- function(r, x, den, mode = c("uniform", "normal")) {
       stop("Normal sampling not implemented yet")
     }
   }
-  x
+  x |> round()
 }
 
 
@@ -59,7 +59,7 @@ sampler <- function(r, x, den, mode = c("uniform", "normal")) {
 #'
 #' @export
 #'
-compute_boot_samples <- function(known_doses, live_births, sample_pair) {
+compute_boot_sample <- function(known_doses, live_births, sample_pair) {
   known_doses %>%
     left_join(live_births, by = c("dist_code", "year")) %>%
     group_by(dist_code) %>%
@@ -73,21 +73,21 @@ compute_boot_samples <- function(known_doses, live_births, sample_pair) {
 
 #' Bootstrap doses
 #'
-#' Compute bootstrapped doses based on the ratios in `boot_samples` and the doses count in `known_doses` with respect to the pair of doses
+#' Compute bootstrapped doses based on the ratios in `doses_ratio` and the doses count in `known_doses` with respect to the pair of doses
 #' in `sample_pair`.
 #'
 #' @inheritParams commonParams
-#' @inherit compute_boot_samples
+#' @inherit compute_boot_sample
 #'
-#' @return A data frame containing the bootstrapped doses. The columns are the same as in `boot_samples`.
+#' @return A data frame containing the bootstrapped doses. The columns are the same as in `doses_ratio`.
 #'
-#' @seealso [compute_boot_samples()]
+#' @seealso [compute_boot_sample()]
 #'
 #' @export
 #'
-boot_doses <- function(known_doses, boot_samples, sample_pair, sample_mode = "uniform") {
+boot_doses <- function(known_doses, doses_ratio, sample_pair, sample_mode = "uniform") {
   known_doses %>%
-    left_join(boot_samples, by = c("dist_code", "year"), suffix = c("", "_ratio")) %>%
+    left_join(doses_ratio, by = c("dist_code", "year"), suffix = c("", "_ratio")) %>%
     group_by(dist_code) %>%
     arrange(year, .by_group = TRUE) %>%
     group_modify(~ {
