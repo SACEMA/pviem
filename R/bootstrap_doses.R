@@ -5,7 +5,7 @@
 #' @param r A vector of ratios. It might contains `NA` as it is supposed to be computed as ` r = x / den`. However, it
 #'  should contains at least one non-null value.
 #' @param x A vector with missing values to be filled (dose count).
-#' @param den A vector of denominators such that `x = r * den`. It is supposed to be the denominator used to compute the ` r`.
+#' @param den A vector of denominators such that `x = r * den`. It is supposed to be the denominator used to compute the` r`.
 #' @param mode A character string indicating the sampling mode. Either:
 #'  * "uniform" (default): Sample uniformly from all non-null ratios for each missing value.
 #'  * "normal": Sample normally from the ratios. The closest non-null ratios to a missing value will have the highest
@@ -24,7 +24,7 @@
 #'
 #' Normal sampling is not implemented yet.
 #'
-#'@noRd
+#' @noRd
 #'
 sampler <- function(r, x, den, mode = c("uniform", "normal")) {
   mode <- match.arg(mode)

@@ -55,7 +55,10 @@ preprocess_efficacy <- function(efficacy, vs_info) {
                 group_by(vaccine) %>%
                 dplyr::tally(name = "n_doses"),
               by = "vaccine") %>%
-    group_by(vaccine_type) %>%
+    arrange(dose_num, from) %>%
+    mutate(vaccine = forcats::fct(vaccine),
+           vaccine_type = forcats::fct(vaccine_type)) %>%
+    group_by(serotype, vaccine_type) %>%
     arrange(dose_num, .by_group = TRUE) %>%
     mutate(n_doses = ifelse(dplyr::n() == 1, n_doses, 1)) %>%
     tidyr::uncount(n_doses) %>%
@@ -76,5 +79,6 @@ preprocess_efficacy <- function(efficacy, vs_info) {
     ) %>%
     tidyr::unnest(digits) %>%
     tidyr::unite("serotype", c("prefix", "digits"), sep = "") %>%
+    arrange(dose_num, vaccine_type, serotype) %>%
     select(serotype, vaccine, vaccine_type, dose, efficacy, from, to)
 }
