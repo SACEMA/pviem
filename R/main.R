@@ -31,7 +31,7 @@ compute_immunity_sample <- function(known_doses, doses_ratio, vs_info, efficacy,
 #' @param seed A seed for reproducibility.
 #'
 #' @note
-#' When `furrr` package is installed and `plan(multisession)` or friends is set, the `compute_immunity_sample` will compute
+#' When `furrr` package is installed and `plan(multisession)` or friends is set, the `compute_immunity_samples()` will compute
 #' the samples in parallel. This makes the computation faster.
 #'
 #' @export
@@ -42,24 +42,10 @@ compute_immunity_samples <- function(n_samples, known_doses, vs_info, efficacy, 
 
   doses_ratio <- compute_boot_sample(known_doses, live_births, sample_pair)
 
-  map_fun <- if (requireNamespace("furrr", quietly = TRUE)) {
-    furrr::future_map
-  } else {
-    purrr::map
-  }
-  map_options <- if (requireNamespace("furrr", quietly = TRUE)) {
-    furrr::furrr_options(
-      globals = TRUE,
-      packages = c("dplyr", "tidyr", "stringr"),
-      seed = seed
+  if (requireNamespace("furrr", quietly = TRUE)) {
+    map_options <- furrr::furrr_options(
+      globals = TRUE, packages = c("dplyr", "tidyr", "stringr"), seed = seed
     )
-  } else {
-    NULL
-  }
-  # if (requireNamespace("furrr", quietly = TRUE)) {
-  #   map_options <- furrr::furrr_options(
-  #     globals = TRUE, packages = c("dplyr", "tidyr", "stringr"), seed = seed
-  #   )
 
     1:n_samples %>%
       furrr::future_map(\(i) compute_immunity_sample(
@@ -79,24 +65,24 @@ compute_immunity_samples <- function(n_samples, known_doses, vs_info, efficacy, 
           mutate(boot = i, .before = "dist_code"),
         .options = map_options) %>%
       purrr::list_rbind()
-  # } else {
-  #   1:n_samples %>%
-  #     purrr::map(\(i) compute_immunity_sample(
-  #       known_doses = known_doses,
-  #       doses_ratio = doses_ratio,
-  #       vs_info = vs_info,
-  #       efficacy = efficacy,
-  #       neighbors = neighbors,
-  #       max_level = max_level,
-  #       sample_pair = sample_pair,
-  #       sample_mode = sample_mode,
-  #       shift_mode = shift_mode,
-  #       rd_pair_ref = rd_pair_ref,
-  #       rd_assumption = rd_assumption,
-  #       dd_assumption = dd_assumption,
-  #       quiet = quiet) %>%
-  #         mutate(boot = i, .before = "dist_code")
-  #     ) %>%
-  #     purrr::list_rbind()
-  # }
+  } else {
+    1:n_samples %>%
+      purrr::map(\(i) compute_immunity_sample(
+        known_doses = known_doses,
+        doses_ratio = doses_ratio,
+        vs_info = vs_info,
+        efficacy = efficacy,
+        neighbors = neighbors,
+        max_level = max_level,
+        sample_pair = sample_pair,
+        sample_mode = sample_mode,
+        shift_mode = shift_mode,
+        rd_pair_ref = rd_pair_ref,
+        rd_assumption = rd_assumption,
+        dd_assumption = dd_assumption,
+        quiet = quiet) %>%
+          mutate(boot = i, .before = "dist_code")
+      ) %>%
+      purrr::list_rbind()
+  }
 }

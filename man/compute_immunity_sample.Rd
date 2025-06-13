@@ -119,6 +119,6 @@ The returned data frame is the same as the one returned by\code{\link[=compute_i
 }
 }
 \note{
-When \code{furrr} package is installed and \code{plan(multisession)} or friends is set, the \code{compute_immunity_sample} will compute
+When \code{furrr} package is installed and \code{plan(multisession)} or friends is set, the \code{compute_immunity_samples()} will compute
 the samples in parallel. This makes the computation faster.
 }
