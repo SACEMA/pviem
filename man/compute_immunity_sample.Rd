@@ -8,15 +8,15 @@
 compute_immunity_sample(
   known_doses,
   doses_ratio,
-  vs_info,
+  shift_prop_df,
   efficacy,
   neighbors,
   max_level,
   sample_pair,
   sample_mode = "uniform",
   shift_mode = "full",
-  rd_pair_ref = "birth",
-  rd_assumption = "neighbor",
+  hed_pair_ref = "birth",
+  hed_assumption = "redistribute",
   dd_assumption = "organised",
   quiet = TRUE
 )
@@ -24,6 +24,8 @@ compute_immunity_sample(
 compute_immunity_samples(
   n_samples,
   known_doses,
+  live_births,
+  birth_distro = NULL,
   vs_info,
   efficacy,
   neighbors,
@@ -31,11 +33,11 @@ compute_immunity_samples(
   sample_pair,
   sample_mode = "uniform",
   shift_mode = "full",
-  rd_pair_ref = "birth",
-  rd_assumption = "neighbor",
+  hed_pair_ref = "birth",
+  hed_assumption = "redistribute",
   dd_assumption = "organised",
   quiet = TRUE,
-  seed = 42
+  seed = TRUE
 )
 }
 \arguments{
@@ -44,9 +46,10 @@ Doses should be in the format \verb{<vaccine><dose number>}, where \verb{<vaccin
 integer indicating the dose number.}
 
 \item{doses_ratio}{A data frame containing the ratios for bootstrapping. The columns are the same as in \code{known_doses} with the addition
-of \code{live_births} column. It is typically the output of \code{\link[=compute_boot_sample]{compute_boot_sample()}}.}
+of \code{live_births} column. It is typically the output of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}.}
 
-\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}
+\item{shift_prop_df}{A data frame containing the shift proportions for each vaccine and dose in each district as the return value of
+\code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
 
 \item{efficacy}{A data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
@@ -77,13 +80,13 @@ moved to the previous year. So the difference with the "full" mode is that nothi
 some randomness which might have been introduced in the ratio.
 }}
 
-\item{rd_pair_ref}{A character specifying the reference (dose and/or live births) to be used for redistribution.
+\item{hed_pair_ref}{A character specifying the reference (dose and/or live births) to be used to compute the extra doses.
 If "birth" (default), the reference is the live births for all doses. However, if "previous", the reference is the previous dose
 for each dose except for the first dose which does not have a previous dose. Its reference is the live births.}
 
-\item{rd_assumption}{A string indicating the method of redistribution. Options are:
+\item{hed_assumption}{A string indicating the assumption to use to deal with extra doses. Options are:
 \itemize{
-\item "neighbor" (default): Extra doses are redistributed proportionally to neighboring districts.
+\item "redistribute" (default): Extra doses are redistributed proportionally to neighboring districts.
 \item "discard": Extra doses are discarded if they exceed the reference dose.
 \item "scale": The number of live births is increased to match the number of available doses, assuming that the reported doses are accurate and
 live birth data may be underestimated.
@@ -100,7 +103,19 @@ Options are:
 
 \item{n_samples}{The number of samples to compute.}
 
-\item{seed}{A seed for reproducibility.}
+\item{live_births}{A data frame containing the number of babies born in a given district in a given year. It should contain the columns
+\code{dist_code}, \code{year}, and \code{live_births}.}
+
+\item{birth_distro}{A data frame containing the distribution of births across the 12 months of a year for each district.
+It should sum to 1 (or very close to it) across all the months for each district and have the columns:
+#' - \code{dist_code}: Type character representing each district unique identifier (code).
+#' - \code{month}: Type integer representing the month (1 for January, 2 for February, ..., 12 for December).
+#' - \code{birth_prop}: Type numeric representing the proportion of births in each month.
+If \code{NULL}, a uniform distribution is assumed, meaning that the live births are uniformly distributed across the 12 months.}
+
+\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}
+
+\item{seed}{A seed for reproducibility as described in \code{\link[furrr:furrr_options]{furrr::furrr_options()}}.}
 }
 \value{
 \itemize{

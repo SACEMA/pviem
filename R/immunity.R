@@ -1,7 +1,7 @@
 #' Compute immunity based on redistributed doses and vaccine efficacy.
 #'
 #' @inheritParams commonParams
-#' @param redistributed_doses A data frame containing redistributed doses as the return value of [redistribute_extra_doses()].
+#' @param redistributed_doses A data frame containing redistributed doses as the return value of [handle_extra_doses()].
 #'
 #' @return A data frame containing the computed immunity per district, year and vaccine. The columns are: `dist_code`, `year`,
 #' `vaccine`, `immune`, `live_births` and `immune_prop`. `immune` is the number of immune individuals and `immune_prop` is the

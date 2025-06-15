@@ -21,9 +21,7 @@ A data frame with preprocessed vaccination schedule. It will contain the followi
 \itemize{
 \item \code{vaccine}: As described above.
 \item \code{dose}: The concatenation of \code{vaccine} and \code{dose_num} (e.g., "OPV1", "IPV2").
-\item \code{shift_prop}: The proportion of the dose to be shifted to accommodate the birth cohort.
-This is calculated based on the age and age unit. If the age unit is "week", it is divided by 52,
-if it is "month", it is divided by 12, and if it is "year", it remains unchanged.
+\item \code{age}: The age at which the dose is given, converted to months.
 }
 }
 \description{

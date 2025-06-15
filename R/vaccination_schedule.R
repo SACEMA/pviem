@@ -12,20 +12,22 @@
 #' @return A data frame with preprocessed vaccination schedule. It will contain the following columns:
 #'  - `vaccine`: As described above.
 #'  - `dose`: The concatenation of `vaccine` and `dose_num` (e.g., "OPV1", "IPV2").
-#'  - `shift_prop`: The proportion of the dose to be shifted to accommodate the birth cohort.
-#'  This is calculated based on the age and age unit. If the age unit is "week", it is divided by 52,
-#'  if it is "month", it is divided by 12, and if it is "year", it remains unchanged.
+#'  - `age`: The age at which the dose is given, converted to months.
 #'
 #' @export
 #'
 preprocess_vs <- function(vs_info) {
   vs_info %>%
     tidyr::unite("dose", c("vaccine", "dose_num"), sep = "", remove = FALSE) %>%
-    mutate(shift_prop = dplyr::case_when(
-      age_unit == "week" ~ age / 52,
-      age_unit == "month" ~ age / 12,
-      TRUE ~ age
-    )) %>%
-    # select(all_of(vs_prep_cols))
-    select(vaccine, dose, shift_prop)
+    arrange(age) %>%
+    mutate(
+      vaccine = forcats::fct(vaccine),
+      age = dplyr::case_when(
+        age_unit == "week" ~ age / 52 * 12,
+        age_unit == "year" ~ age * 12,
+        TRUE ~ age
+      )
+    ) %>%
+    arrange(vaccine, age) %>%
+    select(vaccine, dose, age)
 }

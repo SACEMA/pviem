@@ -1,3 +1,5 @@
+#' @keywords internal
+#'
 #' Sample missing values from a ratio
 #'
 #' Fill missing values in a vector `x` based on the ratio `r` and the denominator `den`.
@@ -14,24 +16,21 @@
 #' @return A vector `x` with missing values filled.
 #'
 #' @examples
-#' x <- c(10, 12, NA, 16, NA, 20)
-#' den <- c(15, NA, 30, 32, 40)
+#' x <- c(10, 12, NA, 24, NA, 20)
+#' den <- c(15, NA, 30, 16, 40, 25)
 #' r <- x / den
-#' sample(r, x, den)
+#' sampler(r, x, den)
 #'
 #' @note
 #' `r`, `x`, and `den` should be of the same length.
 #'
 #' Normal sampling is not implemented yet.
 #'
-#' @noRd
-#'
 sampler <- function(r, x, den, mode = c("uniform", "normal")) {
   mode <- match.arg(mode)
   na_idx <- which(is.na(x))
   if (length(na_idx)) {
     notnull <- which(!is.na(r) & x != 0 & den != 0)
-    # stopifnot(length(notnull))
     if (!length(notnull)) stop("No valid ratio to sample from")
 
     if (mode == "uniform") {
@@ -59,7 +58,7 @@ sampler <- function(r, x, den, mode = c("uniform", "normal")) {
 #'
 #' @export
 #'
-compute_boot_sample <- function(known_doses, live_births, sample_pair) {
+compute_doses_ratio <- function(known_doses, live_births, sample_pair) {
   known_doses %>%
     left_join(live_births, by = c("dist_code", "year")) %>%
     group_by(dist_code) %>%
@@ -77,11 +76,11 @@ compute_boot_sample <- function(known_doses, live_births, sample_pair) {
 #' in `sample_pair`.
 #'
 #' @inheritParams commonParams
-#' @inherit compute_boot_sample
+#' @inherit compute_doses_ratio
 #'
 #' @return A data frame containing the bootstrapped doses. The columns are the same as in `doses_ratio`.
 #'
-#' @seealso [compute_boot_sample()]
+#' @seealso [compute_doses_ratio()]
 #'
 #' @export
 #'

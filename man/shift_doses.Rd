@@ -4,12 +4,13 @@
 \alias{shift_doses}
 \title{Shift doses to match birth cohort}
 \usage{
-shift_doses(booted_doses, vs_info, shift_mode)
+shift_doses(booted_doses, shift_prop_df, shift_mode)
 }
 \arguments{
 \item{booted_doses}{A data frame containing bootstrapped doses as the return value of \code{\link[=boot_doses]{boot_doses()}}.}
 
-\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}
+\item{shift_prop_df}{A data frame containing the shift proportions for each vaccine and dose in each district as the return value of
+\code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
 
 \item{shift_mode}{A character string indicating the shift mode.
 \itemize{
@@ -28,8 +29,4 @@ A data frame containing the shifted doses. The columns are the same as in \code{
 }
 \description{
 Shift doses based on the vaccination schedule to match the birth cohort.
-}
-\note{
-The proportion of doses to be shifted from a given year to a previous year is given by the vaccination schedule.
-See \code{\link[=preprocess_vs]{preprocess_vs()}} for more details.
 }

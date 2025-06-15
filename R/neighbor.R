@@ -22,8 +22,6 @@
 #' district is not included in its own list of neighbors and a neighbor does not in more than one level. For each
 #' district, the neighbors retrieving stops when there are no more neighbors to retrieve or the maximum level is reached.
 #'
-#' @noRd
-#'
 get_neighbors_per_level <- function(district, l1_neighbors, level = Inf) {
   # Get neighbors for the given district
   neighbors <- l1_neighbors[[district]]
@@ -48,11 +46,9 @@ get_neighbors_per_level <- function(district, l1_neighbors, level = Inf) {
 #'
 #' Retrieve the neighbors for each district in a shapefile up to a specified level.
 #'
+#' @inherit get_neighbors_per_level
 #' @param shapefile A shapefile object containing district geometries as a `sf` object.
 #' @param dcolname A character string representing the column name for districts code in the shapefile.
-#' @param level An integer representing the level to which to retrieve neighbors. Default is `Inf`
-#'  meaning to the maximum level. We have the same behavior as `Inf` when the specified level cannot be reached for
-#'  the given district.
 #'
 #' @return A list named by the district codes where the corresponding value is a list of vectors of district codes
 #' representing the neighbors for the district up to the specified/maximum level.
@@ -60,12 +56,6 @@ get_neighbors_per_level <- function(district, l1_neighbors, level = Inf) {
 #' @details
 #' The function retrieves the direct neighbors for each district in the `shapefile` object and then recursively retrieves
 #' the subsequent level neighbors recursively up to the specified/maximum level.
-#'
-#' @note
-#' A district A is considered a level 1 neighbor of district B if they share a border. For level 2 or higher,
-#' the function recursively retrieves neighbors of the previous level neighbors. This is done such that a given
-#' district is not included in its own list of neighbors and a neighbor does not in more than one level. For each
-#' district, the neighbors retrieving stops when there are no more neighbors to retrieve or the maximum level is reached.
 #'
 #' @export
 #'

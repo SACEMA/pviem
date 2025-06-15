@@ -1,8 +1,9 @@
+# $$ndoses\_efficacy_k = 1 - \prod_{i=1}^{k} (1 - perdose\_efficacy_i)$$
+# where $k \in {0,1,\dots, n}$ with $n$ being the number of doses.
+
 #' Convert per-dose efficacy to n-doses efficacy
 #'
-#' Calculates the n-doses efficacy from per-dose efficacy values as follows:
-#' $$ndoses\_efficacy_k = 1 - \prod_{i=1}^{k} (1 - perdose\_efficacy_i)$$
-#' where $k \in {0,1,\dots, n}$ with $n$ being the number of doses.
+#' Calculates the n-doses efficacy from per-dose efficacy values
 #'
 #' @param efficacy A vector of per-dose efficacy values for a given vaccine. is expected to be either either a single value
 #' or a vector of length equal to `n_doses`. A single value assumes that the same efficacy applies to all doses. In this case,
@@ -12,10 +13,11 @@
 #' @return A vector of n-doses efficacy values.
 #'
 #' @examples
-#' compute_ndoses_efficacy(c(0.4, 0.5)) # `r compute_ndoses_efficacy(c(0.4, 0.5))`
-#' compute_ndoses_efficacy(0.5, n_doses = 3) # `r compute_ndoses_efficacy(0.5, n_doses = 3)`
+#' compute_ndoses_efficacy(c(0.4, 0.5)) #> [1] 0.4 0.7
+#' compute_ndoses_efficacy(0.5, n_doses = 3) #> [1] 0.5 0.75 0.875
 #'
-#'@noRd
+#' @keyword internal
+#' @noRd
 #'
 compute_ndoses_efficacy = function(efficacy, n_doses = NULL) {
   n_eff <- length(efficacy)

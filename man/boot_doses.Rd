@@ -12,7 +12,7 @@ Doses should be in the format \verb{<vaccine><dose number>}, where \verb{<vaccin
 integer indicating the dose number.}
 
 \item{doses_ratio}{A data frame containing the ratios for bootstrapping. The columns are the same as in \code{known_doses} with the addition
-of \code{live_births} column. It is typically the output of \code{\link[=compute_boot_sample]{compute_boot_sample()}}.}
+of \code{live_births} column. It is typically the output of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}.}
 
 \item{sample_pair}{A named list where each name is a dose we would like to bootstrap and the corresponding value is the dose
 we would like to use as denominator to compute the ratio used for bootstrapping. The reference dose may represent live births
@@ -37,5 +37,5 @@ By dose, we mean the identifier of each given dose for each vaccine which is the
 as described in the \code{known_doses} argument.
 }
 \seealso{
-\code{\link[=compute_boot_sample]{compute_boot_sample()}}
+\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}
 }

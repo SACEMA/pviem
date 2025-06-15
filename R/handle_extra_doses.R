@@ -1,14 +1,12 @@
 #' Redistribute extra doses to neighboring districts for a given year.
 #'
+#' @inheritParams commonParams
 #' @param districts A vector of district codes.
 #' @param focus_year The year of interest.
 #' @param focus_dose A numeric vector representing the number of babies who received the focus dose in each district.
 #' @param previous_dose A numeric vector representing the number of babies who received the dose prior to the focus
 #' dose in each district.
 #' @param focus_dose_name The name of the focus dose (used for reference and messaging).
-#' @param neighbors A list of neighbor lists per level for each district.
-#' @param max_level The maximum neighbor level to consider during redistribution.
-#' @param quiet Logical; if TRUE, suppresses warnings during redistribution.
 #'
 #' @return A numeric vector of redistributed dose values for the focus year across all districts.
 #'
@@ -26,10 +24,8 @@
 #' 3. No eligible recipient districts remain.
 #' 4. The maximum neighbor level has been reached.
 #'
-#' @noRd
-#'
-redistribute_dose_year <- function(districts, focus_year, focus_dose, previous_dose, focus_dose_name,
-                                   neighbors, max_level, quiet = TRUE) {
+redistribute_extra_doses_year <- function(districts, focus_year, focus_dose, previous_dose, focus_dose_name,
+                                          neighbors, max_level, quiet = TRUE) {
   # initial_dose <- focus_dose
   extra_doses <- focus_dose - previous_dose
   donors <- which(extra_doses > 0)
@@ -86,45 +82,60 @@ redistribute_dose_year <- function(districts, focus_year, focus_dose, previous_d
   focus_dose
 }
 
-#' Redistribute extra doses
+#' Handle extra doses
 #'
-#' Redistribute extra doses across all years and districts based on surplus doses.
+#' Manage extra doses across all years and districts based on surplus doses.
 #'
 #' @inheritParams commonParams
 #' @param all_doses A data frame containing dose information for all years and all districts as the
 #' return value of [shift_doses()].
 #'
-#' @return A data frame with redistributed dose values. The columns are the same as in `all_doses`.
+#' @return A data frame with extra doses handled. The columns are the same as in `all_doses`.
 #'
 #' @details
-#' For each year and each specified dose, it computes the extra-doses as `extra_doses = focus_dose - reference_dose`.
-#' These extra doses are then distributed to neighboring districts level by level:
-#' - Districts with surplus doses first attempt to allocate them to their immediate (first-level) neighbors.
-#' - If a neighbor cannot receive the full allocated share (e.g., the number of babies is insufficient), the maximum
-#'   feasible number of doses is assigned, and the remaining surplus is carried forward to the next neighbor level.
+#' For each year and each specified dose, it computes the extra-doses as `extra_doses = focus_dose - previous_dose`.
+#' `previous_dose` is either the live births or the previous dose depending on the `hed_pair_ref` argument.
+#' #' The function handles extra doses based on the specified `hed_assumption`:
+#' * For `hed_assumption = "neighbor"`, this function redistributes extra doses based to neighboring districts. To do that,
+#'  These extra doses are then distributed to neighboring districts level by level:
+#'  - Districts with surplus doses first attempt to allocate them to their immediate (first-level) neighbors.
+#'  - If a neighbor cannot receive the full allocated share (e.g., the number of babies is insufficient), the maximum
+#'    feasible number of doses is assigned, and the remaining surplus is carried forward to the next neighbor level.
 #'
-#' For each year and each vaccine dose, the redistribution process continues until one of the following conditions is met:
-#'   1. All extra doses have been redistributed.
-#'   2. No districts have remaining extra doses.
-#'   3. No eligible recipient districts are available.
-#'   4. The maximum neighbor level has been reached.
+#'  For each year and each vaccine dose, the redistribution process continues until one of the following conditions is met:
+#'    1. All extra doses have been redistributed.
+#'    2. No districts have remaining extra doses.
+#'    3. No eligible recipient districts are available.
+#'    4. The maximum neighbor level has been reached.
+#'
+#'  #' This approach assumes the extra doses are due to migration of babies from neighboring districts.
+#'
+#' * For `hed_assumption = "discard"`, this function discards extra doses that exceed for each district and year. This
+#' assumes that the reported doses are accurate and live birth data may be overestimated.
+#'
+#' * For `hed_assumption = "scale"`, this function scales the number of live births to match the maximum number of doses
+#' across all vaccine doses for each district and year. This assumes that the reported doses are accurate and live birth
+#' data may be underestimated.
 #'
 #' @export
 #'
-redistribute_extra_doses <- function(all_doses, neighbors, max_level, rd_pair_ref = c("birth", "previous"),
-                                     rd_assumption = c("neighbor", "discard", "scale"), quiet = TRUE) {
+handle_extra_doses <- function(all_doses, neighbors, max_level, hed_pair_ref = c("birth", "previous"),
+                               hed_assumption = c("redistribute", "discard", "scale"), quiet = TRUE) {
+  hed_pair_ref <- match.arg(hed_pair_ref)
+  hed_assumption <- match.arg(hed_assumption)
+
   dose_cols <- names(all_doses)
   dose_cols <- dose_cols[grep(patterns$dose_id, dose_cols, perl = TRUE)]
   doses_pair <- dose_cols |>
-    get_rd_pairs(rd_pair_ref = match.arg(rd_pair_ref)) # To be in desc order if I want to red and/or discard or not
-  rd_assumption <- match.arg(rd_assumption)
+    get_hed_pairs(hed_pair_ref = match.arg(hed_pair_ref)) # To be in desc order if I want to redist and/or discard or not
+  hed_assumption <- match.arg(hed_assumption)
 
-  if (rd_assumption == "neighbor") {
+  if (hed_assumption == "neighbor") {
     all_doses %>%
       dplyr::group_by(year) %>%
       dplyr::group_modify(~ {
         for (dose in names(doses_pair))
-          .x[dose] <- redistribute_dose_year(
+          .x[dose] <- redistribute_extra_doses_year(
             districts = .x$dist_code,
             focus_year = .y,
             focus_dose = .x[[dose]],
@@ -137,7 +148,7 @@ redistribute_extra_doses <- function(all_doses, neighbors, max_level, rd_pair_re
         .x
       }) %>%
       dplyr::ungroup()
-  } else if (rd_assumption == "discard") {
+  } else if (hed_assumption == "discard") {
     all_doses %>%
       # tidyr::pivot_longer(tidyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
       # dplyr::group_by(dist_code, year) %>%
@@ -149,7 +160,7 @@ redistribute_extra_doses <- function(all_doses, neighbors, max_level, rd_pair_re
         .x
       }) %>%
       dplyr::ungroup()
-  } else { #if (rd_assumption == "scale") {
+  } else {
     all_doses %>%
       tidyr::pivot_longer(tidyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
       dplyr::group_by(dist_code, year) %>%

@@ -1,32 +1,90 @@
+#' Calculate shift proportions
+#'
+#' Compute the proportions of doses to be shifted based on the vaccination schedule and the birth distribution
+#' to accommodate the birth cohort.
+#'
+#' @inheritParams commonParams
+#'
+#' @return A data frame containing the shift proportions for each vaccine and dose in each district. The columns are:
+#' #' - `dist_codes`: Type character representing each district unique identifier (code).
+#' #' - `vaccine`: Type character representing the vaccine name.
+#' #' - `dose`: Type character representing for each vaccine, the dose identifier (e.g., "OPV1", "IPV2").
+#' #' - `shift_prop`: Type numeric representing the proportion of the dose to be shifted to accommodate the birth cohort.
+#' #' The shift proportion is calculated based on the age and the birth distribution. When the birth is uniformly
+#' distributed across the 12 months of a year, `shift_prop` is the proportion of that age in a year. For instance,
+#' if a dose is given at 6 months of age, the shift proportion will be 0.5 (6 months / 12 months) and then half of the
+#' babies who has received that dose are more likely to be born in the second half of the previous year. Tha's why this
+#' half of the doses is shifted to the previous year.
+#'
+#' @note
+#' The districts unique identifier (`dist_codes`) is required when `birth_distro` is not provided in order to compute
+#' the uniform birth distribution across the 12 months of a year for each district.
+#'
+#' @export
+#'
+compute_shift_prop <- function(vs_info, dist_codes = NULL, birth_distro = NULL) {
+  if (is.null(dist_codes) & is.null(birth_distro))
+    stop("Either dist_codes or birth_distro must be provided.")
+  if (is.null(birth_distro)) {
+    birth_distro <- dist_codes %>%
+      purrr::map(\(dist_code) {
+        dplyr::tibble(dist_code = dist_code, month = 1:12, birth_prop = rep(1, 12) / 12)
+      }) %>%
+      purrr::list_rbind()
+  } else {
+    birth_distro <- birth_distro %>%
+      group_by(dist_code) %>%
+      arrange(month, .by_group = TRUE)
+  }
+
+  birth_distro %>%
+    group_by(dist_code) %>%
+    group_modify(~ {
+      bd <- .x
+      vs_info %>%
+        mutate(
+          year_portion = age %% 12,
+          n_months = floor(year_portion),
+          remainder = year_portion - n_months
+        ) %>%
+        group_by(vaccine, dose) %>%
+        group_modify(~ {
+          .x %>%
+            mutate(
+              shift_prop = age - year_portion + sum(c(
+                utils::tail(bd$birth_prop, n_months),
+                bd$birth_prop[12-n_months] * remainder
+              ))
+            )
+        }) %>%
+        ungroup() %>%
+        arrange(vaccine, age) %>%
+        select(vaccine, dose, shift_prop)
+    }) %>%
+    ungroup() %>%
+    select(dist_code, vaccine, dose, shift_prop)
+}
+
 #' Shift doses to match birth cohort
 #'
 #' Shift doses to match birth cohort based on the vaccination schedule
 #'
-#' @param doses A vector of doses. Each element represents the number of doses given to children in a given year.
-#'  The values should be in the ascending order of the year.
-#' @param prop A vector of dose proportions to shift as described in the `shift_prop` column of [preprocess_vs()]
-#' return value.
-#' @param mode A character string indicating the shift mode. Either "full", "partial" or "random".
+#'@inheritParams commonParams
+#' @param doses A vector of doses of a specific vaccine given to babies in a given district. Each element
+#' corresponds to a specific year. The values are assumed to be in the ascending order of the year.
+#' @param prop A vector of dose proportions to shift as described in the `shift_prop` column of [compute_shift_prop()]
+#' returned value.
 #'
 #' @return A vector of shifted doses.
 #'
-#' @details
-#' The function shifts the doses to match the birth cohort based on the vaccination schedule.
-#' The `doses` values is assumed to be for a single year (single birth cohort).
-#' The `mode` argument determines whether to shift using the full proportion ("full") or the
-#' integer part of the proportion ("partial"). The "random" mode is used when the proportion
-#' is not the same for all doses mainly because some randomeness is introduced in the ratio.
-#'
-#' @noRd
-#'
-shift_dose = function(doses, prop, mode = c("full", "partial", "random")) {
-  mode <- match.arg(mode)
+shift_dose = function(doses, prop, shift_mode = c("full", "partial", "random")) {
+  shift_mode <- match.arg(shift_mode)
   n <- length(doses)
-  if (mode %in% c("full", "partial")) {
+  if (shift_mode %in% c("full", "partial")) {
     m <- floor(prop[1])
     prop <- prop[1] - m
     doses <- c(utils::tail(doses, n - m), rep(0, m))
-    if (mode == "full")
+    if (shift_mode == "full")
       doses <- (1 - prop) * doses + prop * c(utils::tail(doses, -1), 0)
   } else {
     m <- floor(max(prop))
@@ -53,22 +111,20 @@ shift_dose = function(doses, prop, mode = c("full", "partial", "random")) {
 #'
 #' @return A data frame containing the shifted doses. The columns are the same as in `booted_doses`.
 #'
-#' @note
-#' The proportion of doses to be shifted from a given year to a previous year is given by the vaccination schedule.
-#' See [preprocess_vs()] for more details.
-#'
 #' @export
 #'
-shift_doses <- function(booted_doses, vs_info, shift_mode) {
-  vax_patt <- vs_info$vaccine |> unique() |> paste(collapse = "|")
+shift_doses <- function(booted_doses, shift_prop_df, shift_mode) {
+  # vax_patt <- shift_prop_df$vaccine |> unique() |> paste(collapse = "|")
+  dose_ids <- shift_prop_df$dose |> unique()
   booted_doses %>%
-    pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
-    left_join(vs_info, by = c("dose")) %>%
+    # pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
+    pivot_longer(tidyr::all_of(dose_ids), names_to = "dose", values_to = "doses") %>%
+    left_join(shift_prop_df, by = c("dist_code", "dose")) %>%
     group_by(dist_code, vaccine, dose) %>%
     arrange(year, .by_group = TRUE) %>%
     group_modify(~ {
       .x %>%
-        mutate(doses = round(shift_dose(doses, shift_prop, mode = shift_mode)))
+        mutate(doses = round(shift_dose(doses, shift_prop, shift_mode = shift_mode)))
     }) %>%
     ungroup() %>%
     select(dist_code, year, dose, doses, live_births) %>%

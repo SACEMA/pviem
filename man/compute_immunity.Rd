@@ -7,7 +7,7 @@
 compute_immunity(redistributed_doses, efficacy, dd_assumption)
 }
 \arguments{
-\item{redistributed_doses}{A data frame containing redistributed doses as the return value of \code{\link[=redistribute_extra_doses]{redistribute_extra_doses()}}.}
+\item{redistributed_doses}{A data frame containing redistributed doses as the return value of \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
 
 \item{efficacy}{A data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
