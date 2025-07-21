@@ -30,7 +30,7 @@ compute_immunity_samples(
   efficacy,
   neighbors,
   max_level,
-  sample_pair,
+  sample_pair = NULL,
   sample_mode = "uniform",
   shift_mode = "full",
   hed_pair_ref = "birth",

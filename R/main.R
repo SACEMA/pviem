@@ -37,13 +37,15 @@ compute_immunity_sample <- function(known_doses, doses_ratio, shift_prop_df, eff
 #' @export
 #'
 compute_immunity_samples <- function(n_samples, known_doses, live_births, birth_distro = NULL, vs_info, efficacy,
-                                     neighbors, max_level, sample_pair, sample_mode = "uniform", shift_mode = "full",
+                                     neighbors, max_level, sample_pair = NULL, sample_mode = "uniform", shift_mode = "full",
                                      hed_pair_ref = "birth", hed_assumption = "redistribute", dd_assumption = "organised",
                                      quiet = TRUE, seed = TRUE) {
 
   doses_ratio <- compute_doses_ratio(known_doses, live_births, sample_pair)
   dist_codes <- if (is.null(birth_distro)) known_doses$dist_code |> unique()
   shift_prop_df <- compute_shift_prop(vs_info, dist_codes = dist_codes, birth_distro = birth_distro)
+  dose_ids <- names(known_doses) |> stringr::str_subset(patterns$dose_id)
+  sample_pair <- sample_pair %||% get_default_sample_pair(dose_ids)
 
   if (requireNamespace("furrr", quietly = TRUE)) {
     map_options <- furrr::furrr_options(

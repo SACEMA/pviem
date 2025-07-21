@@ -66,13 +66,13 @@ patterns <- list(
 #'
 #' Validate dose id
 #'
-#' @param doses_id A vector of dose ids.
+#' @param dose_ids A vector of dose ids.
 #' @param stopif_invalid Logical; if TRUE (default), stops execution with an error if any dose id is invalid.
 #'
 #' @return Logical; TRUE if all dose ids are valid, FALSE otherwise.
 #'
-validate_doses <- function(doses_id, stopif_invalid = TRUE) {
-  is_valid <- grepl(patterns$dose_id, doses_id) |> all()
+validate_doses <- function(dose_ids, stopif_invalid = TRUE) {
+  is_valid <- grepl(patterns$dose_id, dose_ids) |> all()
   if (!is_valid & stopif_invalid) stop("Invalid dose id. Dose id should be in the format <vaccine><dose number>.")
   is_valid
 }
@@ -87,10 +87,10 @@ validate_doses <- function(doses_id, stopif_invalid = TRUE) {
 #'
 #' @return A vector of unique vaccine names or a named list of dose ids for each vaccine.
 #'
-get_vaccines <- function(doses_id, with_doses = FALSE) {
-  validate_doses(doses_id)
-  vaccines <- sub(paste0("(.*)", patterns$dose_num, "$"), "\\1", doses_id, perl = TRUE) |> unique()
-  if (with_doses) sapply(vaccines, \(v) doses_id[grep(v, doses_id)], simplify = FALSE)
+get_vaccines <- function(dose_ids, with_doses = FALSE) {
+  validate_doses(dose_ids)
+  vaccines <- sub(paste0("(.*)", patterns$dose_num, "$"), "\\1", dose_ids, perl = TRUE) |> unique()
+  if (with_doses) sapply(vaccines, \(v) dose_ids[grep(v, dose_ids)], simplify = FALSE)
   else vaccines
 }
 
@@ -104,19 +104,33 @@ get_vaccines <- function(doses_id, with_doses = FALSE) {
 #' @return A named list where each name is a focus dose and the corresponding value is the reference dose that
 #' should not be exceeded when dealing with extra doses. The reference dose may represent live births or a prior dose.
 #'
-get_hed_pairs <- function(doses_id, hed_pair_ref = c("birth", "previous")) {
+get_hed_pairs <- function(dose_ids, hed_pair_ref = c("birth", "previous")) {
   hed_pair_ref <- match.arg(hed_pair_ref)
   if (hed_pair_ref == "birth") {
-    validate_doses(doses_id)
-    rd_pair <- rep("live_births", length(doses_id)) |> as.list() |> stats::setNames(doses_id)
+    validate_doses(dose_ids)
+    rd_pair <- rep("live_births", length(dose_ids)) |> as.list() |> stats::setNames(dose_ids)
   } else {
-    vaccines <- get_vaccines(doses_id, with_doses = TRUE)
+    vaccines <- get_vaccines(dose_ids, with_doses = TRUE)
     rd_pair <- vaccines |> unname() |> lapply(\(vax) {
       tmp <- vax[order(vax, decreasing = TRUE)]
       c(utils::tail(tmp, -1), "live_births") |> as.list() |> stats::setNames(tmp)
     }) %>%
       unlist(recursive = FALSE)
   }
+}
+
+#' Get the default sample pair for bootstrapping
+#'
+#' Get the default sample pair for bootstrapping doses.
+#'
+#' @inheritParams validate_doses
+#'
+#' @return A named list where each name is a dose id and the corresponding value is "live_births".
+#'
+#' @export
+#'
+get_default_sample_pair <- function(dose_ids) {
+  rep("live_births", length(dose_ids)) |> as.list() |> stats::setNames(dose_ids)
 }
 
 #' Save data to .rds or .rda files
