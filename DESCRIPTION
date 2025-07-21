@@ -1,4 +1,4 @@
-Package: PVIEM
+Package: pviem
 Title: Make the Polio immunity estimation as easy as possible
 Version: 0.0.0.9000
 Authors@R: 
@@ -20,5 +20,5 @@ Imports:
     tidyr
 Suggests: 
     furrr
-URL: https://github.com/olivieradjagba/PVIEM
-BugReports: https://github.com/olivieradjagba/PVIEM/issues
+URL: https://github.com/SACEMA/pviem
+BugReports: https://github.com/SACEMA/pviem/issues
