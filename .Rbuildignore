@@ -1,3 +1,5 @@
 ^pviem\.Rproj$
 ^\.Rproj\.user$
 ^LICENSE\.md$
+^vignettes/articles$
+^data-raw$

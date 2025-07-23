@@ -13,12 +13,23 @@ Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2
 Imports: 
     dplyr,
-    forcats,
-    purrr,
-    spdep,
     stringr,
-    tidyr
+    tidyr,
+    purrr,
+    forcats,
+    spdep
 Suggests: 
-    furrr
+    furrr,
+    knitr,
+    bookdown,
+    ggplot2,
+    data.table,
+    sf,
+    patchwork
 URL: https://github.com/SACEMA/pviem
 BugReports: https://github.com/SACEMA/pviem/issues
+Config/Needs/website: rmarkdown
+Depends: 
+    R (>= 4.1.0)
+LazyData: true
+VignetteBuilder: knitr

@@ -1,0 +1,7 @@
+source('data-raw/fakeland.R')
+source('data-raw/dummy_births.R')
+source('data-raw/dummy_ri.R')
+source('data-raw/dummy_vs.R')
+source('data-raw/dummy_efficacy.R')
+source('data-raw/efficacy_default.R')
+source('data-raw/dummy_birth_distro.R')

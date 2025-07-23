@@ -28,7 +28,7 @@ compute_shift_prop <- function(vs_info, dist_codes = NULL, birth_distro = NULL) 
   if (is.null(birth_distro)) {
     birth_distro <- dist_codes %>%
       purrr::map(\(dist_code) {
-        dplyr::tibble(dist_code = dist_code, month = 1:12, birth_prop = rep(1, 12) / 12)
+        dplyr::tibble(dist_code = dist_code, month = 1:12, birth_prop = 1 / 12)
       }) %>%
       purrr::list_rbind()
   } else {
@@ -50,7 +50,7 @@ compute_shift_prop <- function(vs_info, dist_codes = NULL, birth_distro = NULL) 
         group_by(vaccine, dose) %>%
         group_modify(~ {
           .x %>%
-            mutate(
+            mutate( # Number of complete years + prop to shift for the incomplete
               shift_prop = age - year_portion + sum(c(
                 utils::tail(bd$birth_prop, n_months),
                 bd$birth_prop[12-n_months] * remainder

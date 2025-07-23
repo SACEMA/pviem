@@ -1,0 +1,17 @@
+body {
+  font-size: 16px;
+  color: #333;
+  line-height: 1.6;
+  padding-bottom: 60px;
+  text-align: justify;
+  text-justify: inter-word;
+}
+
+
+pre, code {
+  background-color: #f6f8fa;
+  padding: 0.5em;
+  border-radius: 5px;
+  tab-size: 2;
+  -moz-tab-size: 2;
+}ß

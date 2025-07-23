@@ -1,0 +1,9 @@
+"type","serotype","vaccine_type","dose_num","efficacy","from","to"
+"per-dose","PV13","tOPV",0,0.55,2010,2016
+"n doses","PV2","tOPV",0,0.5,2010,2016
+"n_doses","PV2","tOPV",1,0.7,2010,2016
+"per dose","PV1","bOPV",0,0.6,2017,2024
+"per-dose","PV1","bOPV",1,0.5,2017,2024
+"perdose","PV3","bOPV",0,0.5,2017,2024
+"n-doses","PV123","IPV",1,0.75,2010,2024
+"n-doses","PV123","IPV",2,0.9,2010,2024
