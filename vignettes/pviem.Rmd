@@ -130,13 +130,13 @@ vs_info_ex <- dummy_vs
 vs_info_ex
 ```
 
-The vaccination schedule preprocessing is performed using the function `preprocess_vs()`. The function `preprocess_vs()` ensures that the data is in the correct format and will also handle any necessary conversions for age units to make them all in month unit. The output will be a data frame with the columns:
+The vaccination schedule preprocessing is performed using the function `preprocess_vs()`. The function `preprocess_vs()` ensures that the data is in the correct format and will also handle any necessary conversions for age units to make them all in year unit. The output will be a data frame with the columns:
 
 - `vaccine`: As defined in the input.
 - `dose`: The dose identifier for each vaccine which is a combination of the vaccine and dose number (e.g., OPV0, IPV1).
-- `age`: The age at which the vaccine is administered, converted to months.
+- `age`: The age at which the vaccine is administered, converted to years.
 
-The code snippet below shows how to use the `preprocess_vs()` function to preprocess the vaccination schedule data:
+The code snippet below shows how to use the `preprocess_vs()` function to preprocess the vaccination schedule data. the output is the same as the data `preprocessed_dummy_vs` or `pviem::preprocessed_dummy_vs` which is available in the package to show the expected format of the vaccination schedule data. You can get the documentation about it by running `?preprocessed_dummy_vs` or `help(preprocessed_dummy_vs)`.
 
 ```{r}
 vs_info <- preprocess_vs(vs_info_ex)
@@ -152,21 +152,22 @@ The efficacy gives the probability of a vaccine to protect against the disease. 
 - `vaccine_type`: The type of vaccine. Note that the type of vaccine is not the same as the vaccine name. The types of vaccines are the different variant of the vaccine used in the vaccination schedule. For example, "tOPV" and "bOPV" are two types of OPV vaccines.
 - `dose_num`: The ordinal number of each vaccine dose (e.g., 1, 2, 3).
 - `efficacy`: The efficacy of each vaccine dose. This is a numeric value between 0 and 1, representing the probability of the vaccine to protect against poliovirus infection.
-- `from`: The starting year of the vaccine type usage.
-- `to`: The ending year of the vaccine type usage.
+- `from`: The starting year of the vaccine type usage. May be `NA` assuming 'from the beginning of the study'.
+- `to`: The ending year of the vaccine type usage. May be `NA` assuming 'until the end of the study'.
 
 **NOTE**: The efficacy estimates should be provided for each vaccine type dose. However, in the case the *per-dose* efficacy is the same for all doses for a given vaccine type, the user can provide a single value with the dose number (`dose_num`) set to the first dose index.
 
-The preparation of the efficacy estimates is handled by the function `preprocess_efficacy()`. This function will convert all the per-dose efficacies to n-doses efficacies, and make sure that the data is in the correct format. The output will be a data frame with the same columns as the input, but with `type` column removed `dose_num` column replaced by `dose` column, which is a combination of the vaccine and dose number (e.g., OPV1, IPV2) representing the dose identifier for each vaccine.
+The preparation of the efficacy estimates is handled by the function `preprocess_efficacy()`. This function will convert all the per-dose to n-doses efficacy, and make sure that the data is in the correct format. The output will be a data frame with the same columns as the input, but with `type` column removed `dose_num` column replaced by `dose` column, which is a combination of the vaccine and dose number (e.g., OPV1, IPV2) representing the dose identifier for each vaccine.
 
-For our *Fakeland* example, we generate a dummy efficacy estimates data available as `dummy_efficacy` or `pviem::dummy_efficacy`. The details provided here can be found in the package documentation by running `?dummy_efficacy` or `help(dummy_efficacy)` in R.
+<!-- For our *Fakeland* example, we generate a dummy efficacy estimates data available as `dummy_efficacy` or `pviem::dummy_efficacy`. The details provided here can be found in the package documentation by running `?dummy_efficacy` or `help(dummy_efficacy)` in R. -->
+The package provide a default efficacy estimates data available as `efficacy_default` or `pviem::efficacy_default`. This data is used in the examples below. The details provided here can be found in the package documentation by running `?efficacy_default` or `help(efficacy_default)`.
 
 ```{r message=FALSE}
-efficacy_ex <- dummy_efficacy
+efficacy_ex <- efficacy_default
 efficacy_ex
 ```
 
-The code snippet below shows how to use the `preprocess_efficacy()` function to preprocess the efficacy estimates data:
+The code snippet below shows how to use the `preprocess_efficacy()` function and preprocessed vaccination schedule data to preprocess the efficacy estimates data. The output is the same as the data `preprocessed_efficacy_default` or `pviem::preprocessed_efficacy_default` which is available in the package to show the expected format of the efficacy estimates data. You can get the documentation about it by running `?preprocessed_efficacy_default` or `help(preprocessed_efficacy_default)`.
 
 ```{r}
 efficacy <- preprocess_efficacy(efficacy_ex, vs_info)
@@ -198,10 +199,10 @@ shapefile %>%
 ```{r}
 ## Retrieve districts specific neighbors from the shapefile
 dcolname <- "admin2_code" # TODO: Change this to the name of the column containing
-#                                 district codes in your shapefile
+#                                 of the admin level of interest in your shapefile
 neighbors <- get_neighbors(shapefile, dcolname)
 
-dist <- "A09" # To show the neighbors of that district per level
+dist <- "C06" # To show the neighbors of that district per level
 							# TODO: Change this to the district code you want to visualize
 ```
 
@@ -923,6 +924,7 @@ The visualization of the results is an important step in the analysis, as it all
 The current implementation of the **`pviem`** package provides a solid foundation for estimating polio immunity levels. However, there are several potential improvements that could enhance the functionality and usability of the package:
 
 -   **Normal sampling**: As stated [here](#sssec:boot), the "normal" sampling mode is not yet implemented in the package. This mode would allow users to sample doses ratios based on a normal distribution, where the closer a ratio's year is to the target missing value's year, the higher the probability of sampling that ratio. Implementing this mode would provide users with more flexibility in their analysis.
+- **Add SIAs data**: The current implementation does not account for supplementary immunization activities (SIAs) that may occur in a given year. SIAs are important for polio eradication efforts, and their inclusion in the analysis could provide a more accurate picture of immunity levels. The package could be extended to allow users to specify SIA data and incorporate it into the analysis.
 -   **Overlapped vaccination years**: The current implementation assumes that the vaccination years do not overlap for multiple types of the same vaccine. In other words, as *tOPV* and *bOPV* are two types of OPV vaccines, the current implementation assumes that the vaccination years for *tOPV* and *bOPV* do not overlap. This is not always the case, as some countries may use both types of OPV vaccines in the same year especially during the transition period from *tOPV* to *bOPV*. To address this, the package could be extended to handle overlapping vaccination years by allowing users to specify the years for each vaccine type and adjusting the calculations accordingly.
 -   **Track doses movement during redistribution**: The current implementation of the redistribution process does not track the movement of doses between districts. This could be improved by adding a feature that tracks the movement of doses during the redistribution process, allowing users to see how doses are redistributed across districts and years.
-- **Add SIAs data**: The current implementation does not account for supplementary immunization activities (SIAs) that may occur in a given year. SIAs are important for polio eradication efforts, and their inclusion in the analysis could provide a more accurate picture of immunity levels. The package could be extended to allow users to specify SIA data and incorporate it into the analysis.
+

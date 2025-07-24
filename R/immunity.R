@@ -12,10 +12,19 @@
 compute_immunity <- function(redistributed_doses, efficacy, dd_assumption) {
   vax_patt <- efficacy$vaccine |> unique() |> paste(collapse = "|")
 
+  is_between <- function(x, from, to) {
+    is_na_from <- is.na(from)
+    is_na_to <- is.na(to)
+    dplyr::between(x, from, to) |
+      (is_na_from & (is_na_to | x <= to)) |
+      (is_na_to & from <= x)
+  }
+
   redistributed_doses %>%
     pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
     left_join(efficacy, by = c("dose")) %>%
-    dplyr::filter(!is.na(efficacy) & dplyr::between(year, from, to)) %>%
+    # dplyr::filter(!is.na(efficacy) & dplyr::between(year, from, to)) %>%
+    dplyr::filter(!is.na(efficacy) & is_between(year, from, to)) %>%
     group_by(dist_code, year, serotype, vaccine) %>%
     arrange(dose, .by_group = TRUE) %>%
     group_modify(~ {

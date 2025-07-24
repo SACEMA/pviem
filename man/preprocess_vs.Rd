@@ -7,22 +7,10 @@
 preprocess_vs(vs_info)
 }
 \arguments{
-\item{vs_info}{A data frame containing the vaccination schedule information.
-It is expected to contain the following columns:
-\itemize{
-\item \code{vaccine}: The vaccine which should be "IPV" or "OPV".
-\item \code{dose_num}: The number of each dose of a given vaccine. Should be an integer.
-\item \code{age}: The age at which the dose number is given. Should be a numeric value.
-\item \code{age_unit}: The unit of age, either "week", "month", or "year".
-}}
+\item{vs_info}{A data frame containing the vaccination schedule information as defined in the \link{dummy_vs} data}
 }
 \value{
-A data frame with preprocessed vaccination schedule. It will contain the following columns:
-\itemize{
-\item \code{vaccine}: As described above.
-\item \code{dose}: The concatenation of \code{vaccine} and \code{dose_num} (e.g., "OPV1", "IPV2").
-\item \code{age}: The age at which the dose is given, converted to months.
-}
+A data frame with preprocessed vaccination schedule as defined in \link{preprocessed_dummy_vs} data.
 }
 \description{
 Transform the vaccination schedule data frame to a format suitable for further processing.

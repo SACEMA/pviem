@@ -55,7 +55,7 @@ make_fake_country <- function(n_admin2 = 40, n_admin1 = 6, seed = 123) {
 }
 
 #------ Generate and save fake country shapefile
-fakeland <- make_fake_country(n_admin2 = 40, n_admin1 = 6, seed = 25)
+fakeland <- make_fake_country(n_admin2 = 40, n_admin1 = 6, seed = 279) #279, 173, 41
 
 path <- "data-raw/fakeland.geojson"
 st_write(fakeland, path, delete_dsn = TRUE)

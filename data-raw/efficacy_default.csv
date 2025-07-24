@@ -1,7 +1,11 @@
 serotype,type,vaccine_type,dose_num,efficacy,from,to
-PV123,per dose,tOPV,0,0.39,2009,2015
-PV13,per dose,bOPV,0,0.63,2016,2022
-PV123,n-doses,IPV,1,0.35,2009,2022
-PV123,n-doses,IPV,2,0.6,2009,2022
-PV123,n-doses,IPV,3,0.84,2009,2022
-PV123,n-doses,IPV,4,0.94,2009,2022
+PV12,per dose,tOPV,0,0.39,,2015
+PV1,per dose,bOPV,0,0.63,2016,
+PV1,n-doses,IPV,1,0.35,,
+PV1,n-doses,IPV,2,0.6,,
+PV1,n-doses,IPV,3,0.84,,
+PV1,n-doses,IPV,4,0.94,,
+PV2,n-doses,IPV,1,0.41,,
+PV2,n-doses,IPV,2,0.8,,
+PV2,n-doses,IPV,3,0.96,,
+PV2,n-doses,IPV,4,0.99,,

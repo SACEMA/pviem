@@ -1,0 +1,15 @@
+"serotype","vaccine","vaccine_type","dose","efficacy","from","to"
+"PV1","OPV","bOPV","OPV0",0.63,2016,NA
+"PV1","OPV","tOPV","OPV0",0.39,NA,2015
+"PV2","OPV","tOPV","OPV0",0.39,NA,2015
+"PV1","OPV","bOPV","OPV1",0.8631,2016,NA
+"PV1","OPV","tOPV","OPV1",0.6279,NA,2015
+"PV2","OPV","tOPV","OPV1",0.6279,NA,2015
+"PV1","IPV","IPV","IPV1",0.35,NA,NA
+"PV2","IPV","IPV","IPV1",0.41,NA,NA
+"PV1","IPV","IPV","IPV2",0.6,NA,NA
+"PV2","IPV","IPV","IPV2",0.8,NA,NA
+"PV1","IPV","IPV","IPV3",0.84,NA,NA
+"PV2","IPV","IPV","IPV3",0.96,NA,NA
+"PV1","IPV","IPV","IPV4",0.94,NA,NA
+"PV2","IPV","IPV","IPV4",0.99,NA,NA

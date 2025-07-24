@@ -87,15 +87,15 @@ redistribute_extra_doses_year <- function(districts, focus_year, focus_dose, pre
 #' Manage extra doses across all years and districts based on surplus doses.
 #'
 #' @inheritParams commonParams
-#' @param all_doses A data frame containing dose information for all years and all districts as the
-#' return value of [shift_doses()].
+#' @param all_doses A data frame containing dose information for all years and all districts as the return value of [shift_doses()].
 #'
 #' @return A data frame with extra doses handled. The columns are the same as in `all_doses`.
 #'
 #' @details
 #' For each year and each specified dose, it computes the extra-doses as `extra_doses = focus_dose - previous_dose`.
 #' `previous_dose` is either the live births or the previous dose depending on the `hed_pair_ref` argument.
-#' #' The function handles extra doses based on the specified `hed_assumption`:
+#'
+#' The function handles extra doses based on the specified `hed_assumption`:
 #' * For `hed_assumption = "neighbor"`, this function redistributes extra doses based to neighboring districts. To do that,
 #'  These extra doses are then distributed to neighboring districts level by level:
 #'  - Districts with surplus doses first attempt to allocate them to their immediate (first-level) neighbors.
@@ -108,7 +108,7 @@ redistribute_extra_doses_year <- function(districts, focus_year, focus_dose, pre
 #'    3. No eligible recipient districts are available.
 #'    4. The maximum neighbor level has been reached.
 #'
-#'  #' This approach assumes the extra doses are due to migration of babies from neighboring districts.
+#'  This approach assumes the extra doses are due to migration of babies from neighboring districts.
 #'
 #' * For `hed_assumption = "discard"`, this function discards extra doses that exceed for each district and year. This
 #' assumes that the reported doses are accurate and live birth data may be overestimated.

@@ -11,20 +11,20 @@ compute_shift_prop(vs_info, dist_codes = NULL, birth_distro = NULL)
 
 \item{dist_codes}{A character vector of district unique identifiers (codes).}
 
-\item{birth_distro}{A data frame containing the distribution of births across the 12 months of a year for each district.
-It should sum to 1 (or very close to it) across all the months for each district and have the columns:
-#' - \code{dist_code}: Type character representing each district unique identifier (code).
-#' - \code{month}: Type integer representing the month (1 for January, 2 for February, ..., 12 for December).
-#' - \code{birth_prop}: Type numeric representing the proportion of births in each month.
+\item{birth_distro}{A data frame containing the distribution of births across the 12 months of a year for each district as defined in
+\link{dummy_birth_distro} data
 If \code{NULL}, a uniform distribution is assumed, meaning that the live births are uniformly distributed across the 12 months.}
 }
 \value{
 A data frame containing the shift proportions for each vaccine and dose in each district. The columns are:
-#' - \code{dist_codes}: Type character representing each district unique identifier (code).
-#' - \code{vaccine}: Type character representing the vaccine name.
-#' - \code{dose}: Type character representing for each vaccine, the dose identifier (e.g., "OPV1", "IPV2").
-#' - \code{shift_prop}: Type numeric representing the proportion of the dose to be shifted to accommodate the birth cohort.
-#' The shift proportion is calculated based on the age and the birth distribution. When the birth is uniformly
+\itemize{
+\item \code{dist_code}: Type character representing each district unique identifier (code).
+\item \code{vaccine}: Type character representing the vaccine name.
+\item \code{dose}: Type character representing for each vaccine, the dose identifier (e.g., "OPV1", "IPV2").
+\item \code{shift_prop}: Type numeric representing the proportion of the dose to be shifted to accommodate the birth cohort.
+}
+
+The shift proportion is calculated based on the age and the birth distribution. When the birth is uniformly
 distributed across the 12 months of a year, \code{shift_prop} is the proportion of that age in a year. For instance,
 if a dose is given at 6 months of age, the shift proportion will be 0.5 (6 months / 12 months) and then half of the
 babies who has received that dose are more likely to be born in the second half of the previous year. Tha's why this
@@ -35,6 +35,6 @@ Compute the proportions of doses to be shifted based on the vaccination schedule
 to accommodate the birth cohort.
 }
 \note{
-The districts unique identifier (\code{dist_codes}) is required when \code{birth_distro} is not provided in order to compute
+The districts unique identifier parameter (\code{dist_codes}) is required when \code{birth_distro} is not provided in order to compute
 the uniform birth distribution across the 12 months of a year for each district.
 }

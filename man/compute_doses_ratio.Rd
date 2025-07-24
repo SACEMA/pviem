@@ -7,12 +7,9 @@
 compute_doses_ratio(known_doses, live_births, sample_pair)
 }
 \arguments{
-\item{known_doses}{A data frame containing known doses. It should contain the columns \code{dist_code}, \code{year}, and the doses.
-Doses should be in the format \verb{<vaccine><dose number>}, where \verb{<vaccine>} is either "OPV" or "IPV" and \verb{<dose number>} is an
-integer indicating the dose number.}
+\item{known_doses}{A data frame containing RI known doses as defined in \link{dummy_ri} data.}
 
-\item{live_births}{A data frame containing the number of babies born in a given district in a given year. It should contain the columns
-\code{dist_code}, \code{year}, and \code{live_births}.}
+\item{live_births}{A data frame containing the number of babies born in a given district in a given year as defined in \link{dummy_births} data.}
 
 \item{sample_pair}{A named list where each name is a dose we would like to bootstrap and the corresponding value is the dose
 we would like to use as denominator to compute the ratio used for bootstrapping. The reference dose may represent live births

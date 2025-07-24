@@ -2,17 +2,9 @@
 #'
 #' Transform the vaccination schedule data frame to a format suitable for further processing.
 #'
-#' @param vs_info A data frame containing the vaccination schedule information.
-#'  It is expected to contain the following columns:
-#'  - `vaccine`: The vaccine which should be "IPV" or "OPV".
-#'  - `dose_num`: The number of each dose of a given vaccine. Should be an integer.
-#'  - `age`: The age at which the dose number is given. Should be a numeric value.
-#'  - `age_unit`: The unit of age, either "week", "month", or "year".
+#' @param vs_info A data frame containing the vaccination schedule information as defined in the [dummy_vs] data
 #'
-#' @return A data frame with preprocessed vaccination schedule. It will contain the following columns:
-#'  - `vaccine`: As described above.
-#'  - `dose`: The concatenation of `vaccine` and `dose_num` (e.g., "OPV1", "IPV2").
-#'  - `age`: The age at which the dose is given, converted to months.
+#' @return A data frame with preprocessed vaccination schedule as defined in [preprocessed_dummy_vs] data.
 #'
 #' @export
 #'
@@ -23,8 +15,8 @@ preprocess_vs <- function(vs_info) {
     mutate(
       vaccine = forcats::fct(vaccine),
       age = dplyr::case_when(
-        age_unit == "week" ~ age / 52 * 12,
-        age_unit == "year" ~ age * 12,
+        age_unit == "week" ~ age / 52,
+        age_unit == "month" ~ age / 12,
         TRUE ~ age
       )
     ) %>%

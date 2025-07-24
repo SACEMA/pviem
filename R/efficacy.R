@@ -35,17 +35,9 @@ compute_ndoses_efficacy = function(efficacy, n_doses = NULL) {
 #' Transforms the vaccine efficacy data to ensure that all vaccine efficacy values are n-doses efficacy.
 #'
 #' @inheritParams commonParams
-#' @param efficacy A data frame containing vaccine efficacy data. It should contain the columns:
-#'  - `vaccine_type`: The type of vaccine which should be "IPV" or any variant of "OPV" (e.g., "tOPV", "bOPV").
-#'  - `type`: The type of efficacy, either "per dose" or "n-doses".
-#'  - `dose_num`: The number of each dose of a given vaccine. Should be an integer.
-#'  - `efficacy`: The efficacy value for the given vaccine and dose. Should be between 0 and 1.
+#' @param efficacy A data frame containing vaccine efficacy data as defined in [efficacy_default] data frame.
 #'
-#'  It is important to note that when the `type` is "n-doses", the `efficacy` value should be given for each dose
-#'  for the corresponding vaccine. However, if the `type` is "per dose", the `efficacy` might be given for the first
-#'  dose only. That case assume that the per dose efficacy is the same for all doses.
-#'
-#' @return A data frame of n-doses efficacy data with the following columns: `vaccine`, `vaccine_type`, `dose`, and `efficacy`.
+#' @return A data frame of n-doses efficacy data as defined in [preprocessed_efficacy_default] data.
 #'
 #' @export
 #'

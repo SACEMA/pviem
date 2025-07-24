@@ -109,15 +109,16 @@ save_data <- function(data_vars, out_folder, name = NULL, ext = c(".rds", ".rda"
 
 #-------
 #' @keywords internal
-load_dummy_data <- function(name) {
-  rda_path <- file.path("data", paste0(name, ".rda"))
+load_dummy_data <- function(name, prefix = '') {
+  rda_path <- file.path("data", paste0(prefix, name, ".rda"))
   script_path <- file.path("data-raw", paste0(name, ".R"))
 
   if (!file.exists(rda_path)) {
     # message(sprintf("Generating missing data: %s", name))
     source(script_path)
-  } else {
-    load(rda_path)
   }
+  # else {
+  #   load(rda_path)
+  # }
 }
 #-------

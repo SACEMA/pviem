@@ -7,9 +7,7 @@
 boot_doses(known_doses, doses_ratio, sample_pair, sample_mode = "uniform")
 }
 \arguments{
-\item{known_doses}{A data frame containing known doses. It should contain the columns \code{dist_code}, \code{year}, and the doses.
-Doses should be in the format \verb{<vaccine><dose number>}, where \verb{<vaccine>} is either "OPV" or "IPV" and \verb{<dose number>} is an
-integer indicating the dose number.}
+\item{known_doses}{A data frame containing RI known doses as defined in \link{dummy_ri} data.}
 
 \item{doses_ratio}{A data frame containing the ratios for bootstrapping. The columns are the same as in \code{known_doses} with the addition
 of \code{live_births} column. It is typically the output of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}.}

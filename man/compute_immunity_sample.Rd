@@ -41,9 +41,7 @@ compute_immunity_samples(
 )
 }
 \arguments{
-\item{known_doses}{A data frame containing known doses. It should contain the columns \code{dist_code}, \code{year}, and the doses.
-Doses should be in the format \verb{<vaccine><dose number>}, where \verb{<vaccine>} is either "OPV" or "IPV" and \verb{<dose number>} is an
-integer indicating the dose number.}
+\item{known_doses}{A data frame containing RI known doses as defined in \link{dummy_ri} data.}
 
 \item{doses_ratio}{A data frame containing the ratios for bootstrapping. The columns are the same as in \code{known_doses} with the addition
 of \code{live_births} column. It is typically the output of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}.}
@@ -103,14 +101,10 @@ Options are:
 
 \item{n_samples}{The number of samples to compute.}
 
-\item{live_births}{A data frame containing the number of babies born in a given district in a given year. It should contain the columns
-\code{dist_code}, \code{year}, and \code{live_births}.}
+\item{live_births}{A data frame containing the number of babies born in a given district in a given year as defined in \link{dummy_births} data.}
 
-\item{birth_distro}{A data frame containing the distribution of births across the 12 months of a year for each district.
-It should sum to 1 (or very close to it) across all the months for each district and have the columns:
-#' - \code{dist_code}: Type character representing each district unique identifier (code).
-#' - \code{month}: Type integer representing the month (1 for January, 2 for February, ..., 12 for December).
-#' - \code{birth_prop}: Type numeric representing the proportion of births in each month.
+\item{birth_distro}{A data frame containing the distribution of births across the 12 months of a year for each district as defined in
+\link{dummy_birth_distro} data
 If \code{NULL}, a uniform distribution is assumed, meaning that the live births are uniformly distributed across the 12 months.}
 
 \item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}

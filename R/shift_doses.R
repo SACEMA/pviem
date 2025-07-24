@@ -6,18 +6,19 @@
 #' @inheritParams commonParams
 #'
 #' @return A data frame containing the shift proportions for each vaccine and dose in each district. The columns are:
-#' #' - `dist_codes`: Type character representing each district unique identifier (code).
-#' #' - `vaccine`: Type character representing the vaccine name.
-#' #' - `dose`: Type character representing for each vaccine, the dose identifier (e.g., "OPV1", "IPV2").
-#' #' - `shift_prop`: Type numeric representing the proportion of the dose to be shifted to accommodate the birth cohort.
-#' #' The shift proportion is calculated based on the age and the birth distribution. When the birth is uniformly
+#' - `dist_code`: Type character representing each district unique identifier (code).
+#' - `vaccine`: Type character representing the vaccine name.
+#' - `dose`: Type character representing for each vaccine, the dose identifier (e.g., "OPV1", "IPV2").
+#' - `shift_prop`: Type numeric representing the proportion of the dose to be shifted to accommodate the birth cohort.
+#'
+#' The shift proportion is calculated based on the age and the birth distribution. When the birth is uniformly
 #' distributed across the 12 months of a year, `shift_prop` is the proportion of that age in a year. For instance,
 #' if a dose is given at 6 months of age, the shift proportion will be 0.5 (6 months / 12 months) and then half of the
 #' babies who has received that dose are more likely to be born in the second half of the previous year. Tha's why this
 #' half of the doses is shifted to the previous year.
 #'
 #' @note
-#' The districts unique identifier (`dist_codes`) is required when `birth_distro` is not provided in order to compute
+#' The districts unique identifier parameter (`dist_codes`) is required when `birth_distro` is not provided in order to compute
 #' the uniform birth distribution across the 12 months of a year for each district.
 #'
 #' @export
@@ -43,15 +44,16 @@ compute_shift_prop <- function(vs_info, dist_codes = NULL, birth_distro = NULL) 
       bd <- .x
       vs_info %>%
         mutate(
-          year_portion = age %% 12,
-          n_months = floor(year_portion),
-          remainder = year_portion - n_months
+          year_portion = floor(age), # age is in year
+          month_portion = (age - year_portion) * 12,
+          n_months = floor(month_portion),
+          remainder = month_portion - n_months
         ) %>%
         group_by(vaccine, dose) %>%
         group_modify(~ {
           .x %>%
             mutate( # Number of complete years + prop to shift for the incomplete
-              shift_prop = age - year_portion + sum(c(
+              shift_prop = year_portion + sum(c(
                 utils::tail(bd$birth_prop, n_months),
                 bd$birth_prop[12-n_months] * remainder
               ))

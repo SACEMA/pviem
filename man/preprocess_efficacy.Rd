@@ -7,22 +7,12 @@
 preprocess_efficacy(efficacy, vs_info)
 }
 \arguments{
-\item{efficacy}{A data frame containing vaccine efficacy data. It should contain the columns:
-\itemize{
-\item \code{vaccine_type}: The type of vaccine which should be "IPV" or any variant of "OPV" (e.g., "tOPV", "bOPV").
-\item \code{type}: The type of efficacy, either "per dose" or "n-doses".
-\item \code{dose_num}: The number of each dose of a given vaccine. Should be an integer.
-\item \code{efficacy}: The efficacy value for the given vaccine and dose. Should be between 0 and 1.
-}
-
-It is important to note that when the \code{type} is "n-doses", the \code{efficacy} value should be given for each dose
-for the corresponding vaccine. However, if the \code{type} is "per dose", the \code{efficacy} might be given for the first
-dose only. That case assume that the per dose efficacy is the same for all doses.}
+\item{efficacy}{A data frame containing vaccine efficacy data as defined in \link{efficacy_default} data frame.}
 
 \item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}
 }
 \value{
-A data frame of n-doses efficacy data with the following columns: \code{vaccine}, \code{vaccine_type}, \code{dose}, and \code{efficacy}.
+A data frame of n-doses efficacy data as defined in \link{preprocessed_efficacy_default} data.
 }
 \description{
 Transforms the vaccine efficacy data to ensure that all vaccine efficacy values are n-doses efficacy.
