@@ -5,9 +5,12 @@
 #' @param vs_info A data frame containing the vaccination schedule information as the return value of [preprocess_vs()].
 #' @param efficacy A data frame containing vaccine efficacy as the return value of [preprocess_efficacy()].
 #' @param live_births A data frame containing the number of babies born in a given district in a given year as defined in [dummy_births] data.
-#' @param birth_distro A data frame containing the distribution of births across the 12 months of a year for each district as defined in
-#' [dummy_birth_distro] data
-#' If `NULL`, a uniform distribution is assumed, meaning that the live births are uniformly distributed across the 12 months.
+#' @param birth_distro `r lifecycle::badge("deprecated")`  A data frame containing the distribution of births across the 12 months
+#' of a year for each district as defined in [dummy_birth_distro] data. If `NULL`, a uniform distribution is assumed, meaning that
+#' the live births are uniformly distributed across the 12 months.
+#' @param monthly_births A data frame containing the distribution of births across the 12 months of a year for each district
+#' as defined in [dummy_monthly_births] data. If `NULL`, a uniform distribution is assumed, meaning that the live births are
+#' uniformly distributed across the 12 months.
 #' @param shift_prop_df A data frame containing the shift proportions for each vaccine and dose in each district as the return value of
 #' [compute_shift_prop()].
 #' @param neighbors A list specifying neighbors of each district by level as the return value of [get_neighbors()].
@@ -16,10 +19,36 @@
 #'  or any other dose.
 #' @param doses_pair A named list where each name is a focus dose and the corresponding value is the reference dose that
 #'  should not be exceeded. The reference dose may represent live births or a prior dose.
-#' @param sample_mode A character string indicating the sampling mode. Either:
-#'  * "uniform" (default): Sample uniformly from all non-null ratios for each missing value.
-#'  * "normal": Sample normally from the ratios. The closest non-null ratios to a missing value will have the highest
-#'  probability of being sampled.
+#' @param imputation_mode A character string indicating the imputation mode. Either:
+#'  * "stochastic" (default): Impute missing values using the bootstrapping approach.
+#'  * "deterministic": Impute missing values using the mean, the minimum and the maximum ratios.
+#'  * "custom": Impute missing values using a custom sampling function.
+#' @param sample_mode A character string indicating the sampling mode. The options to choose from, depend on the `imputation_mode` value.
+#' If `imputation_mode` is "stochastic", options are:
+#'  * "uniform" (default for this imputation mode): Sample uniformly from all non-null ratios for each missing value. This options
+#'  is equivalent to a simple bootstrap.
+#'  * "position": Non-null ratios are weighted based on their distance (in time) to the missing ratios. The Closer a non-null ratio is
+#'  to a missing one, the higher its wight will be and thus the higher its probability of being sampled.
+#'  * "gaussian": Similar to "position" but the weights are computed using a Gaussian function.
+#'
+#' If `imputation_mode` is "deterministic", options are:
+#'  * "mean" (default for this imputation mode): Impute missing values using the mean of all non-null ratios for each missing value.
+#'  * "min": Impute missing values using the minimum of all non-null ratios for each missing value.
+#'  * "max": Impute missing values using the maximum of all non-null ratios for each missing value.
+#'
+#' If `imputation_mode` is "custom", `sample_mode` should be a function like `fun(r, na_idx, notnull_idx, ...)` where:
+#' * `r`: is a numeric vector of ratios.
+#' * `na_idx`: is an integer vector of indices of missing values in `r`.
+#' * `notnull_idx`: is an integer vector of indices of non-missing and non-zero (if `zero.rm` is `TRUE`) values in `r`.
+#' * `...`: additional arguments passed to the function.
+#'
+#' Note that the imputation is done by district.
+#' @param bandwidth A numeric value indicating the bandwidth to use when `sample_mode` is "gaussian". The value has to be chosen carefully.
+#' * Small bandwidth (0.5-1): Very local imputation
+#' * Medium bandwidth (1-2): Balanced imputation
+#' * Large bandwidth (2+): Approaches simple bootstrap (when `sample_mode` is 'uniform')
+#' @param zero.rm Logical; if TRUE (default), zeros are removed when sampling during the imputation of missing doses.
+#' @param ... Additional arguments to the sampling function when `imputation_mode` is "custom".
 #' @param shift_mode A character string indicating the shift mode.
 #'  - "full" (default): Shift doses using the full proportion. This means that if the proportion is 0.5, half of the doses
 #'  in a given year will be shifted to the previous year. However, if the proportion is 1.25, quarter of the doses
@@ -27,8 +56,6 @@
 #'  - "partial": Shift doses using the integer part of the proportion. This means that if the proportion is 0.5,
 #'  nothing happens. In the other hand, if the proportion is 1.25, the number of doses in a given year will be
 #'  moved to the previous year. So the difference with the "full" mode is that nothing/everything is shifted.
-#'  - "random": This is used when the proportion is not the same for all years for a given dose mainly due to
-#'  some randomness which might have been introduced in the ratio.
 #' @param hed_pair_ref A character specifying the reference (dose and/or live births) to be used to compute the extra doses.
 #'  If "birth" (default), the reference is the live births for all doses. However, if "previous", the reference is the previous dose
 #'  for each dose except for the first dose which does not have a previous dose. Its reference is the live births.

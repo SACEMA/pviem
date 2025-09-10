@@ -1,7 +1,7 @@
 ---
 title: "Polio Immunity Estimation Workflow"
 author: "SACEMA"
-date: May 25, 2025
+date: September 03, 2025
 output:
   bookdown::html_document2:
     theme:
@@ -29,11 +29,13 @@ vignette: >
 knitr::opts_chunk$set(message = FALSE, warnings = FALSE)
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 options()
+
+pkgname <- "pviem"
 ```
 
 # Introduction
 
-The purpose of this document is to guide users through the basic usage of the **`pviem`** package. This package provides a set of tools for estimating polio immunity at district level using various datasets such as vaccination coverage, live births, efficacy estimates, information on the vaccination schedule, etc. The package is designed to be user-friendly and flexible, allowing users to adapt the functions to their specific needs. Different assumptions have been implemented giving users the flexibility to choose the scenario that best fits their data.
+The purpose of this document is to guide users through the basic usage of the **`r pkgname`** package. This package provides a set of tools for estimating polio immunity at district level using various datasets such as vaccination coverage, live births, efficacy estimates, information on the vaccination schedule, etc. The package is designed to be user-friendly and flexible, allowing users to adapt the functions to their specific needs. Different assumptions have been implemented giving users the flexibility to choose the scenario that best fits their data.
 
 Whether you're a new user exploring the package for the first time or an experienced user looking for a reference, this guide will walk you through key functions, expected input formats, and example workflows.
 
@@ -51,7 +53,7 @@ Before getting started, make sure the package is installed and loaded:
 library(pviem)
 ```
 
-In addition to the installed dependencies, it is recommended to install the package `furrr` for parallel processing. This package is not a required dependency of `pviem`, but it can significantly speed up the computations, especially when working with large datasets or using large numbers of bootstrap samples. Some additional packages are also required in this workflow, including as shown below:
+In addition to the installed dependencies, it is recommended to install the package `furrr` for parallel processing. This package is not a required dependency of `r pkgname`, but it can significantly speed up the computations, especially when working with large datasets or using large numbers of bootstrap samples. Some additional packages are also required in this workflow, including as shown below:
 
 ```{r message=FALSE}
 library(dplyr)
@@ -71,7 +73,6 @@ seed = 42
 set.seed(seed)
 
 # For the illustations figures
-pkgname <- "pviem" # Name of the package
 figs_dir <- 'illustrations' # Directory to save figures
 ```
 
@@ -81,7 +82,7 @@ In order to show how the package works, this document uses a fake country we cre
 
 # Data preparation
 
-Working with well-structured data is a key step when applying the functions from **`pviem`**. This section will guide you through the required data format and essential preparation steps to ensure reliable and reproducible data analysis.
+Working with well-structured data is a key step when applying the functions from **`r pkgname``**. This section will guide you through the required data format and essential preparation steps to ensure reliable and reproducible data analysis.
 
 The data used in this workflow have been generated in the package and are available in the package mostly as `dummy_*` objects. You can get the documentation about them by running `?<data>` or `help(<data>)` where `<data>` is the name of the data object you want to know more about. For example, you can run `?dummy_vs` or `help(dummy_vs)` to get the documentation about the vaccination schedule data used in this workflow. All `dummy_*` data are generated for the purpose of this workflow and are not real data. They are used to illustrate the usage of the package functions and should not be used for any real-world analysis. However, you data should follow the same structure as the `dummy_*` data to ensure that the functions work correctly. The expected format for each dataset is described in the section dedicated to that dataset.
 
@@ -112,6 +113,7 @@ tab_h <- '400px' # Height of the tables in the document
 
 dose_ex <- 'IPV2'
 year_ex <- 2010
+serotype_ex <- 'PV1'
 ```
 
 ## Vaccination schedule
@@ -425,37 +427,56 @@ More details about the ratios calculation function can be found in the package d
 
 ```{r}
 ## Compute doses ratios
-dose_ids <- names(known_doses) |> setdiff(c("dist_code", "year", "live_births"))
+dose_ids <- names(known_doses) |> setdiff(c("dist_code", "year", "live_births")) # Doses id only
 sample_pair <- get_default_sample_pair(dose_ids) # TODO: Define the sample pair for the
                            # bootstrap process as defined in the function documentation
 sample_pair
+
 doses_ratio <- compute_doses_ratio(known_doses, live_births, sample_pair)
 doses_ratio
 ```
 
 ### Bootstrapping {#sssec:boot}
 
-The bootstrapping process is a statistical method used to estimate the distribution of a statistic by resampling with replacement from the original data. Due to the fact that they might be missing data in the vaccination coverage data, the bootstrapping process is crucial to estimate those missing values; the known values remain unchanged. This process is performed using the function `boot_doses()`. In this function, the argument `sample_mode` defines the assumptions about the sampling process. The possible values are "uniform" and "normal". The "uniform" mode assumes that a given vaccine missing dose data can be sampled using a ratio of the same vaccine dose in the same district for a any year with equal probability. The "normal" mode, in contrast, assumes that the sampling process is based on a normal distribution, where the closer a ratio's year is to the target missing value's year, the higher the probability of sampling that ratio. This means that the doses are more likely to be correlated to the doses in the years around them. The choice of sampling mode can significantly impact the results of the bootstrapping process, and it is important to choose the one that best fits the data and the assumptions of the analysis. This process is illustrated in the figure below.
+The bootstrapping process is a statistical method used to estimate the distribution of a statistic by resampling with replacement from the original data. Due to the fact that they might be missing data in the vaccination coverage data, the bootstrapping process is crucial to estimate those missing values; the known values remain unchanged. This process is performed using the function `impute_missing_doses()`. In this function, the argument `sample_mode` defines the assumptions about the sampling process. The possible values are "uniform" and "normal". The "uniform" mode assumes that a given vaccine missing dose data can be sampled using a ratio of the same vaccine dose in the same district for a any year with equal probability. The "normal" mode, in contrast, assumes that the sampling process is based on a normal distribution, where the closer a ratio's year is to the target missing value's year, the higher the probability of sampling that ratio. This means that the doses are more likely to be correlated to the doses in the years around them. The choice of sampling mode can significantly impact the results of the bootstrapping process, and it is important to choose the one that best fits the data and the assumptions of the analysis. This process is illustrated in the figure below.
 
 ```{r bootstaping, echo=FALSE, fig.cap="Bootstrapping process", fig.align='center', out.width='100%'}
 knitr::include_graphics(system.file("illustrations", "bootstrapping.png", package = pkgname))
 ```
 
-At the moment of writing this document, the "normal" mode is not yet implemented in the package. The "uniform" mode is the only available option. The function `boot_doses()` will generate a new dataset with the bootstrapped doses for each district and year. The output will be a data frame with the same columns as the input vaccination coverage data, but with the bootstrapped doses replacing the original values.
+At the moment of writing this document, the "normal" mode is not yet implemented in the package. The "uniform" mode is the only available option. The function `impute_missing_doses()` will generate a new dataset with the bootstrapped doses for each district and year. The output will be a data frame with the same columns as the input vaccination coverage data, but with the bootstrapped doses replacing the original values.
 
-More details about `boot_doses()` function can be found in the function documentation or by running `?boot_doses` or `help(boot_doses)` in R. The code snippet below shows how to use this function:
+More details about `impute_missing_doses()` function can be found in the function documentation or by running `?impute_missing_doses` or `help(impute_missing_doses)` in R. The code snippet below shows how to use this function:
+
+```{r include=FALSE}
+# ## Bootstrap doses
+# sample_mode <- "uniform" # TODO: Choose the sampling mode for the bootstrap process
+# #                                as defined in the function documentation
+# booted_doses <- boot_doses(known_doses, doses_ratio, sample_pair, sample_mode)
+# booted_doses
+```
 
 ```{r}
-## Bootstrap doses
+imputation_mode <- "stochastic" # TODO: Choose the imputation mode as defined in the
+#                                function documentation.
 sample_mode <- "uniform" # TODO: Choose the sampling mode for the bootstrap process
 #                                as defined in the function documentation
-booted_doses <- boot_doses(known_doses, doses_ratio, sample_pair, sample_mode)
-booted_doses
+bandwidth <- 1.0 # TODO: Choose the bandwidth for the Gaussian sampling mode.
+imputed_doses  <- impute_missing_doses(
+  known_doses     = known_doses,
+  doses_ratio     = doses_ratio,
+  sample_pair     = sample_pair,
+  imputation_mode = imputation_mode,
+  sample_mode     = sample_mode,
+  bandwidth       = bandwidth,
+  zero.na         = TRUE
+)
+imputed_doses
 ```
 
 ```{r}
 # Visualizing bootstrapped doses
-booted_doses %>%
+imputed_doses %>%
 	mutate(source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")) %>%
 	filter(str_detect(dist_code, "01")) %>%
 	ggplot(aes(x = year, y = !!sym(dose_ex), group = dist_code, color = source)) +
@@ -477,7 +498,7 @@ booted_doses %>%
 
 ```{r}
 # Visualizing known and bootsrapped doses against live births
-booted_doses %>%
+imputed_doses %>%
 	mutate(source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")) %>%
 	filter(str_detect(dist_code, "01")) %>%
 	ggplot(aes(x = year, group = dist_code, color = source, alpha = "scale"), na.rm = TRUE) +
@@ -503,7 +524,7 @@ booted_doses %>%
 ```{r warning=FALSE, message=FALSE}
 shapefile %>%
 	left_join(
-		booted_doses %>%
+		imputed_doses %>%
 			mutate(source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")) %>%
 			filter(year == year_ex),
 		by = c("admin2_code" = "dist_code")) %>%
@@ -552,7 +573,7 @@ The shifting process is performed using the function `shift_doses()`. Two option
 ## Shift doses
 shift_mode <- "full" # TODO: Choose the shifting mode for the bootstrap process
 #                            as defined in the function documentation
-shifted_doses <- shift_doses(booted_doses, shift_prop_df, shift_mode)
+shifted_doses <- shift_doses(imputed_doses, shift_prop_df, shift_mode)
 shifted_doses
 ```
 
@@ -578,7 +599,7 @@ shifted_doses %>%
 shifted_doses %>%
 	mutate(source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")) %>%
 	filter(str_detect(dist_code, "01")) %>%
-	left_join(booted_doses, by = c("dist_code", "year"), suffix = c("", "_booted")) %>%
+	left_join(imputed_doses, by = c("dist_code", "year"), suffix = c("", "_booted")) %>%
 	ggplot(aes(x = year, group = dist_code, alpha = "scale")) +
 	geom_line(aes(y = !!sym(dose_ex), color = "shifted")) +
 	geom_point(aes(y = !!sym(dose_ex), color = "shifted")) +
@@ -651,7 +672,7 @@ The three scenarios described above are implemented in the argument `hed_assumpt
 ```{r}
 # TODO: Redistribute doses
 handled_doses <- handle_extra_doses(
-	all_doses = shifted_doses,
+	all_doses = shifted_doses, # Name changed from all_doses to shifted_doses (to be done)
 	neighbors = neighbors,
 	max_level = 4,
 	hed_pair_ref = "birth",
@@ -735,7 +756,7 @@ p1 <- shapefile %>%
 		known_doses %>% filter(year == year_ex),
 		by = c("admin2_code" = "dist_code")) %>%
 	left_join(
-		booted_doses %>% select(dist_code, year, live_births),
+		imputed_doses %>% select(dist_code, year, live_births),
 		by = c("admin2_code" = "dist_code", 'year')
 	) %>%
 	ggplot() +
@@ -743,7 +764,7 @@ p1 <- shapefile %>%
 
 p2 <- shapefile %>%
 	left_join(
-		booted_doses %>% filter(year == year_ex),
+		imputed_doses %>% filter(year == year_ex),
 		by = c("admin2_code" = "dist_code")) %>%
 	ggplot() +
 	labs(subtitle = "After bootstrapping")
@@ -802,7 +823,7 @@ immunity
 ```{r}
 ## Visualization
 immunity %>%
-	filter(str_detect(dist_code, "01") & serotype == "PV1") %>%
+	filter(str_detect(dist_code, "01") & serotype == serotype_ex) %>%
 	ggplot(aes(x = year, y = immune_prop, group = vaccine, color = vaccine)) +
 	geom_line() +
 	geom_point() +
@@ -810,7 +831,7 @@ immunity %>%
 	# scale_color_manual(values = color_scheme['known']) +
 	theme_minimal() +
 	labs(
-		title = "Immunity levels in Fakeland",
+		title = sprintf("Immunity levels in Fakeland for %s", serotype_ex),
 		subtitle = "By district and year",
 		x = "Year", y = "Immunity level"
 	)
@@ -838,7 +859,7 @@ shapefile %>%
 
 ## All in one {#sec:all-in-one}
 
-The **`pviem`** package provides two functions to perform the whole process described above in one go. The first function is `compute_immunity_sample()`, which doses all the steps for on bootstrap sample of doses. The second function is `compute_immunity_samples()` (note the *s* at the end), which does the same but for multiple bootstrap samples. `compute_immunity_sample()` requires you to provide the doses ratios as computed [here](#sssec:doses-ratio).
+The **`r pkgname`** package provides two functions to perform the whole process described above in one go. The first function is `compute_immunity_sample()`, which doses all the steps for on bootstrap sample of doses. The second function is `compute_immunity_samples()` (note the *s* at the end), which does the same but for multiple bootstrap samples. `compute_immunity_sample()` requires you to provide the doses ratios as computed [here](#sssec:doses-ratio).
 
 More details about those functions can be found in the function documentation or by running `?compute_immunity_sample` or `?compute_immunity_samples`. To allow parallel samples processing, follow the instructions in the [installation](#sec:intro) section of the introduction. The code snippets below shows how to use those functions:
 
@@ -846,19 +867,22 @@ More details about those functions can be found in the function documentation or
 # TODO: Immunity estimation for one bootstrap sample
 
 immunity_1 <- compute_immunity_sample(
-	known_doses    = known_doses,
-	doses_ratio    = doses_ratio,
-	shift_prop_df  = shift_prop_df,
-	efficacy       = efficacy,
-	neighbors      = neighbors,
-	max_level      = 4,
-	sample_pair    = sample_pair,
-	sample_mode    = "uniform",
-	shift_mode     = "full",
-	hed_pair_ref   = "birth",
-	hed_assumption = "redistribute",
-	dd_assumption  = "organised",
-	quiet          = TRUE
+	known_doses     = known_doses,
+	doses_ratio     = doses_ratio,
+	shift_prop_df   = shift_prop_df,
+	efficacy        = efficacy,
+	neighbors       = neighbors,
+	max_level       = 4,
+	sample_pair     = sample_pair,
+	imputation_mode = "stochastic", # stochastic or "deterministic"
+  sample_mode     = "uniform",
+  bandwidth       = 1.0, # Only used if sample_mode is "gaussian"
+	zero.na         = TRUE,
+	shift_mode      = "full",
+	hed_pair_ref    = "birth",
+	hed_assumption  = "redistribute",
+	dd_assumption   = "organised",
+	quiet           = TRUE
 ) ## NOTE: Change the arguments as per your needs
 immunity_1
 ```
@@ -883,28 +907,51 @@ shapefile %>%
 	)
 ```
 
+```{r warning=FALSE, message=FALSE}
+shapefile %>%
+	left_join(
+		immunity_1 %>% filter(year == 2020),
+		by = c("admin2_code" = "dist_code")) %>%
+	ggplot() +
+	geom_sf(aes(fill = immune_prop)) +
+	facet_grid(vaccine ~ serotype) +
+	scale_fill_gradient(
+		name = "Immunity",
+		low = color_scheme['low'], high = color_scheme['high']
+	) +
+	theme_minimal() +
+	theme(axis.title = element_blank(), axis.text = element_blank()) +
+	labs(
+		title = "Immunity estimates in Fakeland",
+		subtitle = sprintf("By serotype and vaccine in %d", 2020)
+	)
+```
+
 ```{r}
-# # TODO: Immunity estimation for multiple bootstrap samples
-# 
-# immunity_n <- compute_immunity_samples(
-# 	n_samples      = 100, # TODO: Change the number of samples as per your needs
-# 	known_doses    = known_doses,
-# 	live_births    = live_births,
-# 	birth_distro   = birth_distro,
-# 	vs_info        = vs_info,
-# 	efficacy       = efficacy,
-# 	neighbors      = neighbors,
-# 	max_level      = 4,
-#   sample_pair    = sample_pair,
-#   sample_mode    = "uniform",
-# 	shift_mode     = "full",
-# 	hed_pair_ref   = "birth",
-#   hed_assumption = "redistribute",
-# 	dd_assumption  = "organised",
-# 	quiet          = TRUE,
-#   seed           = seed # For reproductibility TODO: Change the seed as per your needs
-# ) ## NOTE: Change the arguments as per your needs
-# immunity_n
+# TODO: Immunity estimation for multiple bootstrap samples
+
+immunity_n <- compute_immunity_samples(
+	n_samples       = 5, # TODO: Change the number of samples as per your needs
+	known_doses     = known_doses,
+	live_births     = live_births,
+	birth_distro    = birth_distro,
+	vs_info         = vs_info,
+	efficacy        = efficacy,
+	neighbors       = neighbors,
+	max_level       = 4,
+	sample_pair     = sample_pair,
+	imputation_mode = "stochastic", # "stochastic", "deterministic" or "custom"
+  sample_mode     = "uniform",
+  bandwidth       = 1.0, # Only used if sample_mode is "gaussian"
+	zero.na         = TRUE,
+	shift_mode      = "full",
+	hed_pair_ref    = "birth",
+	hed_assumption  = "redistribute",
+	dd_assumption   = "organised",
+	quiet           = TRUE,
+  seed            = seed # For reproductibility TODO: Change the seed as per your needs
+) ## NOTE: Change the arguments as per your needs
+immunity_n
 ```
 
 ```{r}
@@ -921,7 +968,7 @@ The visualization of the results is an important step in the analysis, as it all
 
 # Future potential improvements
 
-The current implementation of the **`pviem`** package provides a solid foundation for estimating polio immunity levels. However, there are several potential improvements that could enhance the functionality and usability of the package:
+The current implementation of the **`r pkgname`** package provides a solid foundation for estimating polio immunity levels. However, there are several potential improvements that could enhance the functionality and usability of the package:
 
 -   **Normal sampling**: As stated [here](#sssec:boot), the "normal" sampling mode is not yet implemented in the package. This mode would allow users to sample doses ratios based on a normal distribution, where the closer a ratio's year is to the target missing value's year, the higher the probability of sampling that ratio. Implementing this mode would provide users with more flexibility in their analysis.
 - **Add SIAs data**: The current implementation does not account for supplementary immunization activities (SIAs) that may occur in a given year. SIAs are important for polio eradication efforts, and their inclusion in the analysis could provide a more accurate picture of immunity levels. The package could be extended to allow users to specify SIA data and incorporate it into the analysis.

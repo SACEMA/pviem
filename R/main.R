@@ -17,17 +17,18 @@
 #' @export
 #'
 compute_immunity_sample <- function(known_doses, doses_ratio, shift_prop_df, efficacy, neighbors, max_level, sample_pair,
-                                    sample_mode = "uniform", shift_mode = "full", hed_pair_ref = "birth",
-                                    hed_assumption = "redistribute", dd_assumption = "organised", quiet = TRUE) {
+                                    imputation_mode = NULL, sample_mode = NULL, bandwidth = 1.0, zero.rm = TRUE, ..., shift_mode = "full",
+                                    hed_pair_ref = "birth", hed_assumption = "redistribute", dd_assumption = "organised", quiet = TRUE) {
   known_doses %>%
-    boot_doses(doses_ratio, sample_pair, sample_mode) %>%
+    # boot_doses(doses_ratio, sample_pair, sample_mode) %>%
+    impute_missing_doses(doses_ratio, sample_pair, imputation_mode, sample_mode, bandwidth, zero.rm = TRUE, ...) %>%
     shift_doses(shift_prop_df, shift_mode) %>%
     handle_extra_doses(neighbors, max_level, hed_pair_ref, hed_assumption, quiet) %>%
     compute_immunity(efficacy, dd_assumption)
 }
 
 #' @rdname compute_immunity_sample
-#' @param n_samples The number of samples to compute.
+#' @param n_samples The number of samples to compute. The default is 1. This argument is only used in 'stochastic' imputation mode.
 #' @param seed A seed for reproducibility as described in [furrr::furrr_options()].
 #'
 #' @note
@@ -36,9 +37,9 @@ compute_immunity_sample <- function(known_doses, doses_ratio, shift_prop_df, eff
 #'
 #' @export
 #'
-compute_immunity_samples <- function(n_samples, known_doses, live_births, birth_distro = NULL, vs_info, efficacy,
-                                     neighbors, max_level, sample_pair = NULL, sample_mode = "uniform", shift_mode = "full",
-                                     hed_pair_ref = "birth", hed_assumption = "redistribute", dd_assumption = "organised",
+compute_immunity_samples <- function(n_samples = 1, known_doses, live_births, birth_distro = NULL, vs_info, efficacy, neighbors, max_level = 1,
+                                     sample_pair = NULL, imputation_mode = NULL, sample_mode = NULL, bandwidth = 1.0, zero.rm = TRUE, ...,
+                                     shift_mode = "full", hed_pair_ref = "birth", hed_assumption = "redistribute", dd_assumption = "organised",
                                      quiet = TRUE, seed = TRUE) {
 
   doses_ratio <- compute_doses_ratio(known_doses, live_births, sample_pair)
@@ -47,48 +48,76 @@ compute_immunity_samples <- function(n_samples, known_doses, live_births, birth_
   dose_ids <- names(known_doses) |> stringr::str_subset(patterns$dose_id)
   sample_pair <- sample_pair %||% get_default_sample_pair(dose_ids)
 
-  if (requireNamespace("furrr", quietly = TRUE)) {
+  imputation_mode = match.arg(imputation_mode, choices = imputation_mode_options)
+  if (n_samples > 1 & imputation_mode != 'deterministic' & requireNamespace("furrr", quietly = TRUE)) {
     map_options <- furrr::furrr_options(
       globals = TRUE, packages = c("dplyr", "tidyr", "stringr"), seed = seed
     )
-
     1:n_samples %>%
       furrr::future_map(\(i) compute_immunity_sample(
-        known_doses    = known_doses,
-        doses_ratio    = doses_ratio,
-        shift_prop_df  = shift_prop_df,
-        efficacy       = efficacy,
-        neighbors      = neighbors,
-        max_level      = max_level,
-        sample_pair    = sample_pair,
-        sample_mode    = sample_mode,
-        shift_mode     = shift_mode,
-        hed_pair_ref   = hed_pair_ref,
-        hed_assumption = hed_assumption,
-        dd_assumption  = dd_assumption,
+        known_doses     = known_doses,
+        doses_ratio     = doses_ratio,
+        shift_prop_df   = shift_prop_df,
+        efficacy        = efficacy,
+        neighbors       = neighbors,
+        max_level       = max_level,
+        sample_pair     = sample_pair,
+        imputation_mode = imputation_mode,
+        sample_mode     = sample_mode,
+        bandwidth       = bandwidth,
+        zero.rm         = zero.rm,
+        ...             = ...,
+        shift_mode      = shift_mode,
+        hed_pair_ref    = hed_pair_ref,
+        hed_assumption  = hed_assumption,
+        dd_assumption   = dd_assumption,
         quiet = quiet) %>%
           mutate(boot = i, .before = "dist_code"),
         .options = map_options) %>%
       purrr::list_rbind()
-
-    } else {
-
-      1:n_samples %>%
-        purrr::map(\(i) compute_immunity_sample(
-          known_doses    = known_doses,
-          doses_ratio    = doses_ratio,
-          shift_prop_df  = shift_prop_df,
-          efficacy       = efficacy,
-          neighbors      = neighbors,
-          max_level      = max_level,
-          sample_pair    = sample_pair,
-          sample_mode    = sample_mode,
-          shift_mode     = shift_mode,
-          hed_pair_ref   = hed_pair_ref,
-          hed_assumption = hed_assumption,
-          dd_assumption  = dd_assumption,
-          quiet = quiet) %>%
-            mutate(boot = i, .before = "dist_code")) %>%
-        purrr::list_rbind()
+  } else if (imputation_mode != 'deterministic') {
+    1:n_samples %>%
+      purrr::map(\(i) compute_immunity_sample(
+        known_doses     = known_doses,
+        doses_ratio     = doses_ratio,
+        shift_prop_df   = shift_prop_df,
+        efficacy        = efficacy,
+        neighbors       = neighbors,
+        max_level       = max_level,
+        sample_pair     = sample_pair,
+        imputation_mode = imputation_mode,
+        sample_mode     = sample_mode,
+        bandwidth       = bandwidth,
+        zero.rm         = zero.rm,
+        ...             = ...,
+        shift_mode      = shift_mode,
+        hed_pair_ref    = hed_pair_ref,
+        hed_assumption  = hed_assumption,
+        dd_assumption   = dd_assumption,
+        quiet = quiet) %>%
+          mutate(boot = i, .before = "dist_code")) %>%
+      purrr::list_rbind()
+  } else {
+    sample_mode_options[imputation_mode] %>%
+      purrr::map(\(sample_mode_det) compute_immunity_sample(
+        known_doses     = known_doses,
+        doses_ratio     = doses_ratio,
+        shift_prop_df   = shift_prop_df,
+        efficacy        = efficacy,
+        neighbors       = neighbors,
+        max_level       = max_level,
+        sample_pair     = sample_pair,
+        imputation_mode = imputation_mode,
+        sample_mode     = sample_mode_det,
+        # bandwidth       = bandwidth,
+        zero.rm         = zero.rm,
+        # ...             = ...,
+        shift_mode      = shift_mode,
+        hed_pair_ref    = hed_pair_ref,
+        hed_assumption  = hed_assumption,
+        dd_assumption   = dd_assumption,
+        quiet = quiet) %>%
+          mutate(boot = sample_mode_det, .before = "dist_code")) %>%
+      purrr::list_rbind()
   }
 }

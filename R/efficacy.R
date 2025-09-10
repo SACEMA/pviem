@@ -16,14 +16,17 @@
 #' compute_ndoses_efficacy(c(0.4, 0.5)) #> [1] 0.4 0.7
 #' compute_ndoses_efficacy(0.5, n_doses = 3) #> [1] 0.5 0.75 0.875
 #'
-#' @keyword internal
+#' @keywords internal
 #' @noRd
 #'
 compute_ndoses_efficacy = function(efficacy, n_doses = NULL) {
   n_eff <- length(efficacy)
   n_doses <- if(is.null(n_doses)) n_eff else n_doses
   if (n_eff > 1 & n_eff != n_doses) {
-    stop(sprintf("#doses=%d should be equal to #efficacy=%d when #efficacy > 1", n_doses, n_eff))
+    stop(abort_bad_arg(
+      arg  = sprintf("n_doses=%d", n_doses),
+      must = sprintf("be equal to #efficacy=%d when #efficacy > 1", n_eff)
+    ))
   }
   efficacy = if (n_eff == 1) rep(efficacy, n_doses) else efficacy
   efficacy = 1 - cumprod(1-efficacy)
@@ -49,10 +52,7 @@ preprocess_efficacy <- function(efficacy, vs_info) {
                 group_by(vaccine) %>%
                 dplyr::tally(name = "n_doses"),
               by = "vaccine") %>%
-    arrange(dose_num, from) %>%
-    mutate(vaccine = forcats::fct(vaccine),
-           vaccine_type = forcats::fct(vaccine_type)) %>%
-    group_by(serotype, vaccine_type) %>%
+    group_by(vaccine, vaccine_type, serotype) %>%
     arrange(dose_num, .by_group = TRUE) %>%
     mutate(n_doses = ifelse(dplyr::n() == 1, n_doses, 1)) %>%
     tidyr::uncount(n_doses) %>%
@@ -73,6 +73,6 @@ preprocess_efficacy <- function(efficacy, vs_info) {
     ) %>%
     tidyr::unnest(digits) %>%
     tidyr::unite("serotype", c("prefix", "digits"), sep = "") %>%
-    arrange(dose_num, vaccine_type, serotype) %>%
-    select(serotype, vaccine, vaccine_type, dose, efficacy, from, to)
+    select(vaccine, vaccine_type, serotype, dose, efficacy, from, to) %>%
+    arrange(vaccine, vaccine_type, serotype, dose)
 }

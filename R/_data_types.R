@@ -30,6 +30,26 @@
 #' \describe{
 #'   \item{dist_code}{Each district unique identifier (code). Should match the district codes in the shapefile.}
 #'   \item{month}{Month number in a year (1 to 12)}
+#'   \item{births}{Number of live births or proportion of live births in each month of a year representing the birth
+#'   seasonality.}
+#' }
+#'
+#' @source Generated data
+'dummy_monthly_births'
+
+#' Dummy data for live births distribution
+#' `r lifecycle::badge("deprecated")`
+#'
+#' @description
+#' A data frame containing dummy data for live births distribution across the 12 months of a year in [fakeland] country.
+#' It also represents the format of the live births distribution data that is expected by the package functions.
+#'
+#' This dataset is deprecated. Please use [dummy_monthly_births] instead.
+#'
+#' @format A data frame with the following columns:
+#' \describe{
+#'   \item{dist_code}{Each district unique identifier (code). Should match the district codes in the shapefile.}
+#'   \item{month}{Month number in a year (1 to 12)}
 #'   \item{birth_prop}{Proportion of live births in each month. This should be a numeric value between 0 and 1,
 #'   representing the proportion of live births in that month compared to the total number of live births in the year.
 #'   It should sum to 1 for each district across all months.}

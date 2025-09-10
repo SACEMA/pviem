@@ -96,8 +96,8 @@ redistribute_extra_doses_year <- function(districts, focus_year, focus_dose, pre
 #' `previous_dose` is either the live births or the previous dose depending on the `hed_pair_ref` argument.
 #'
 #' The function handles extra doses based on the specified `hed_assumption`:
-#' * For `hed_assumption = "neighbor"`, this function redistributes extra doses based to neighboring districts. To do that,
-#'  These extra doses are then distributed to neighboring districts level by level:
+#' * For `hed_assumption = "redistribute"`, this function redistributes extra doses based to neighboring districts. To do that,
+#'  extra doses are distributed to neighboring districts level by level:
 #'  - Districts with surplus doses first attempt to allocate them to their immediate (first-level) neighbors.
 #'  - If a neighbor cannot receive the full allocated share (e.g., the number of babies is insufficient), the maximum
 #'    feasible number of doses is assigned, and the remaining surplus is carried forward to the next neighbor level.
@@ -119,10 +119,11 @@ redistribute_extra_doses_year <- function(districts, focus_year, focus_dose, pre
 #'
 #' @export
 #'
-handle_extra_doses <- function(all_doses, neighbors, max_level, hed_pair_ref = c("birth", "previous"),
-                               hed_assumption = c("redistribute", "discard", "scale"), quiet = TRUE) {
-  hed_pair_ref <- match.arg(hed_pair_ref)
-  hed_assumption <- match.arg(hed_assumption)
+handle_extra_doses <- function(all_doses, neighbors, max_level, hed_pair_ref = "birth",
+                               hed_assumption = "redistribute", quiet = TRUE) {
+
+  hed_pair_ref <- match.arg(hed_pair_ref, choices = hed_pair_ref_options)
+  hed_assumption <- match.arg(hed_assumption, choices = hed_assumption_options)
 
   dose_cols <- names(all_doses)
   dose_cols <- dose_cols[grep(patterns$dose_id, dose_cols, perl = TRUE)]
@@ -130,7 +131,7 @@ handle_extra_doses <- function(all_doses, neighbors, max_level, hed_pair_ref = c
     get_hed_pairs(hed_pair_ref = match.arg(hed_pair_ref)) # To be in desc order if I want to redist and/or discard or not
   hed_assumption <- match.arg(hed_assumption)
 
-  if (hed_assumption == "neighbor") {
+  if (hed_assumption == "redistribute") {
     all_doses %>%
       dplyr::group_by(year) %>%
       dplyr::group_modify(~ {
@@ -160,7 +161,7 @@ handle_extra_doses <- function(all_doses, neighbors, max_level, hed_pair_ref = c
         .x
       }) %>%
       dplyr::ungroup()
-  } else {
+  } else if (hed_assumption == "scale") {
     all_doses %>%
       tidyr::pivot_longer(tidyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
       dplyr::group_by(dist_code, year) %>%
@@ -173,5 +174,7 @@ handle_extra_doses <- function(all_doses, neighbors, max_level, hed_pair_ref = c
       #   .x
       # }) %>%
       dplyr::ungroup()
+  } else {
+    stop(sprintf("Unknown handling extra dose assumption %s.", hed_assumption))
   }
 }

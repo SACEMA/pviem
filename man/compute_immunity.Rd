@@ -2,9 +2,9 @@
 % Please edit documentation in R/immunity.R
 \name{compute_immunity}
 \alias{compute_immunity}
-\title{Compute immunity based on redistributed doses and vaccine efficacy.}
+\title{Estimate immunity}
 \usage{
-compute_immunity(redistributed_doses, efficacy, dd_assumption)
+compute_immunity(redistributed_doses, efficacy, dd_assumption = "organised")
 }
 \arguments{
 \item{redistributed_doses}{A data frame containing redistributed doses as the return value of \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}

@@ -2,7 +2,7 @@
 % Please edit documentation in R/immunity.R
 \name{compute_immunity_by_age_group}
 \alias{compute_immunity_by_age_group}
-\title{Compute immunity by age group.}
+\title{Estimate immunity by age group.}
 \usage{
 compute_immunity_by_age_group(immunity, prov_pop_sizes_by_age)
 }
@@ -15,5 +15,5 @@ compute_immunity_by_age_group(immunity, prov_pop_sizes_by_age)
 A data frame containing computed immunity by district, vaccine and age group.
 }
 \description{
-Compute immunity by age group.
+Compute immunity by age group based on computed immunity and population sizes by age group.
 }

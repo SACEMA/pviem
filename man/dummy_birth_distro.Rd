@@ -3,7 +3,8 @@
 \docType{data}
 \name{dummy_birth_distro}
 \alias{dummy_birth_distro}
-\title{Dummy data for live births distribution}
+\title{Dummy data for live births distribution
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}}
 \format{
 A data frame with the following columns:
 \describe{
@@ -23,5 +24,7 @@ dummy_birth_distro
 \description{
 A data frame containing dummy data for live births distribution across the 12 months of a year in \link{fakeland} country.
 It also represents the format of the live births distribution data that is expected by the package functions.
+
+This dataset is deprecated. Please use \link{dummy_monthly_births} instead.
 }
 \keyword{datasets}
