@@ -875,8 +875,8 @@ immunity_1 <- compute_immunity_sample(
 	max_level       = 4,
 	sample_pair     = sample_pair,
 	imputation_mode = "stochastic", # stochastic or "deterministic"
-  sample_mode     = "uniform",
-  bandwidth       = 1.0, # Only used if sample_mode is "gaussian"
+	sample_mode     = "uniform",
+	bandwidth       = 1.0, # Only used if sample_mode is "gaussian"
 	zero.na         = TRUE,
 	shift_mode      = "full",
 	hed_pair_ref    = "birth",
@@ -941,15 +941,15 @@ immunity_n <- compute_immunity_samples(
 	max_level       = 4,
 	sample_pair     = sample_pair,
 	imputation_mode = "stochastic", # "stochastic", "deterministic" or "custom"
-  sample_mode     = "uniform",
-  bandwidth       = 1.0, # Only used if sample_mode is "gaussian"
+	sample_mode     = "uniform",
+	bandwidth       = 1.0, # Only used if sample_mode is "gaussian"
 	zero.na         = TRUE,
 	shift_mode      = "full",
 	hed_pair_ref    = "birth",
 	hed_assumption  = "redistribute",
 	dd_assumption   = "organised",
 	quiet           = TRUE,
-  seed            = seed # For reproductibility TODO: Change the seed as per your needs
+	seed            = seed # For reproductibility TODO: Change the seed as per your needs
 ) ## NOTE: Change the arguments as per your needs
 immunity_n
 ```
