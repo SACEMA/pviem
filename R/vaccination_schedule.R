@@ -14,11 +14,12 @@ preprocess_vs <- function(vs_info) {
     arrange(age) %>%
     mutate(
       vaccine = forcats::fct(vaccine),
+      age_unit = stringr::str_to_lower(age_unit),
       age = dplyr::case_when(
-        tolower(age_unit) == "week" ~ age / 52,
-        tolower(age_unit) == "month" ~ age / 12,
-        tolower(age_unit) == "year" ~ age
-        TRUE ~ stop("valid units for age are week, month, and year")
+        age_unit == "week"  ~ age / 52,
+        age_unit == "month" ~ age / 12,
+        age_unit == "year"  ~ age
+        TRUE ~ stop("valid units for age are 'week', 'month', and 'year'")
       )
     ) %>%
     arrange(vaccine, age) %>%
