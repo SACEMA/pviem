@@ -9,6 +9,7 @@
 #' @export
 #'
 preprocess_vs <- function(vs_info) {
+  validate_vs_info(vs_info)
   vs_info %>%
     tidyr::unite("dose", c("vaccine", "dose_num"), sep = "", remove = FALSE) %>%
     arrange(age) %>%
@@ -18,8 +19,7 @@ preprocess_vs <- function(vs_info) {
       age = dplyr::case_when(
         age_unit == "week"  ~ age / 52,
         age_unit == "month" ~ age / 12,
-        age_unit == "year"  ~ age
-        TRUE ~ stop("valid units for age are 'week', 'month', and 'year'")
+        TRUE ~ age
       )
     ) %>%
     arrange(vaccine, age) %>%
