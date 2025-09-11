@@ -32,7 +32,7 @@ abort_missing_cols <- function(df, req_cols, df_name = NULL) {
     }
     msg <- sprintf("column%s '%s%s' %s missing from the data frame '%s'", sp[1], msg, missing_cols[n], sp[2], df_name)
 
-    rlang::abort("error_missing_col",
+    rlang::abort("error_missing_cols",
                  message = msg,
                  cols = cols,
                  req_cols = req_cols,
