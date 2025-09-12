@@ -10,24 +10,27 @@
 #' @export
 #'
 preprocess_efficacy <- function(efficacy, vs_info) {
+  validate_vs_info(vs_info, preprocessed = FALSE)
+  validate_efficacy(efficacy, preprocessed = FALSE)
+
   vax_patt <- vs_info$vaccine |> unique() |> paste(collapse = "|")
+
   efficacy %>%
     mutate(vaccine = stringr::str_extract(vaccine_type, vax_patt)) %>%
     left_join(vs_info %>%
                 group_by(vaccine) %>%
-                dplyr::tally(name = "n_doses"),
+                dplyr::tally(name = "n_doses"), # get the number of doses per vaccine / act like summarise()
               by = "vaccine") %>%
     group_by(vaccine, vaccine_type, serotype) %>%
     arrange(dose_num, .by_group = TRUE) %>%
     mutate(n_doses = ifelse(dplyr::n() == 1, n_doses, 1)) %>%
     tidyr::uncount(n_doses) %>%
     group_modify(~ {
-      if (grepl(patterns$dose_type$per_dose, .x$type[1], perl = TRUE))
+      if (grepl(patterns$dose_type$per_dose, .x$type[1], perl = TRUE, ignore.case = TRUE)) {
         .x %>%
-        mutate(efficacy = compute_ndoses_efficacy(efficacy),
-               dose_num = rank(efficacy) + min(dose_num) - 1)
-      else
-        .x
+          mutate(efficacy = compute_ndoses_efficacy(efficacy),
+                 dose_num = rank(efficacy) + min(dose_num) - 1)
+      } else .x
     }) %>%
     ungroup() %>%
     tidyr::unite("dose", c("vaccine", "dose_num"), sep = "", remove = FALSE) %>%

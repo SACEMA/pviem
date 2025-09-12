@@ -76,19 +76,42 @@ abort_bad_col_type <- function(df, req_cols, df_name) {
 
 #' @keywords internal
 #' Abort with a bad set error
-abort_bad_set <- function(arg, req_set, arg_name) {
+abort_bad_set <- function(arg, req_set, arg_name, df_name = NULL) {
   arg_set <- unique(arg)
   invalid_set <- setdiff(arg_set, req_set)
   if (length(invalid_set) > 0) {
-    msg <- sprintf("'%s' has invalid value(s): %s; must be in {%s}",
+    msg <- sprintf("'%s' has invalid value(s): %s; must be in {%s} %s",
                    arg_name,
                    paste(invalid_set, collapse = ", "),
-                   paste(req_set, collapse = ", "))
+                   paste(req_set, collapse = ", "),
+                   if (!is.null(df_name)) sprintf("in '%s' data", df_name) else "")
     rlang::abort("error_bad_set",
                  message = msg,
                  req_set = req_set,
                  invalid_set = invalid_set,
                  arg_name = arg_name
+    )
+  } else {
+    invisible(TRUE)
+  }
+}
+
+#' @keywords internal
+#' Abort with a bad match
+abort_mismatch <- function(arg, patt, must, arg_name, df_name = NULL, ignore.case = FALSE) {
+  mismatch <- arg[!grepl(patt, unique(arg), perl = TRUE, ignore.case = ignore.case)]
+  if (length(mismatch) > 0) {
+    msg <- sprintf("%s'%s' has invalid value(s): %s; must %s",
+                   if (!is.null(df_name)) sprintf("'%s' data: ", df_name) else "",
+                   arg_name,
+                   paste(mismatch, collapse = ", "),
+                   must)
+    rlang::abort("error_mismatch",
+                 message = msg,
+                 pattern = patt,
+                 mismatch = mismatch,
+                 arg_name = arg_name,
+                 df_name = df_name
     )
   } else {
     invisible(TRUE)

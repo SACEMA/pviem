@@ -28,3 +28,40 @@ validate_vs_info <- function(vs_info, preprocessed = FALSE) {
   abort_duplicated_rows(vs_info, df_name = df_name)
   abort_bad_set(vs_info$age_unit |> tolower(), c("week", "month", "year"), arg_name = "age_unit")
 }
+
+#' @keywords internal
+#' Validate vaccination schedule information data frame
+validate_efficacy <- function(efficacy, preprocessed = FALSE) {
+  df_name <- "efficacy"
+  req_cols <- if (!preprocessed) {
+    list(
+      type     = c('character', 'factor'),
+      vaccine_type  = c('character', 'factor'),
+      serotype = c('character', 'factor'),
+      dose_num = 'numeric',
+      efficacy = 'numeric',
+      from     = 'numeric',
+      to       = 'numeric'
+    )
+  } else {
+    list(
+      vaccine  = c('character', 'factor'),
+      vaccine_type  = c('character', 'factor'),
+      serotype = c('character', 'factor'),
+      dose     = c('character', 'factor'),
+      efficacy = 'numeric',
+      from     = 'numeric',
+      to       = 'numeric'
+    )
+  }
+
+  validate_data(efficacy, req_cols, df_name = df_name)
+  abort_duplicated_rows(efficacy, df_name = df_name)
+  if (!preprocessed) {
+    # patt <- paste0("^", patterns$dose_type, "$", collapse = "|")
+    patt <- paste0(patterns$dose_type, collapse = "|")
+    must = paste('be either "per-dose" or "n-doses"; any non alphanumeric separator (e.g "-", "_", " ")',
+                 'between "per" and "dose" or "n" and "doses" is allowed')
+    abort_mismatch(efficacy$type, patt, must, arg_name = "type", df_name = df_name, ignore.case = TRUE)
+  }
+}
