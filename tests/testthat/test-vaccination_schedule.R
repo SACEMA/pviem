@@ -25,7 +25,5 @@ test_that("vaccination schedule preprocessing works", {
   expect_error(preprocess_vs(vs_info %>% select(-age_unit)), class = "error_missing_cols")
   expect_error(preprocess_vs(vs_info %>% mutate(age = as.character(age))), class = "error_bad_col_type")
   expect_error(preprocess_vs(vs_info %>% mutate(age_unit = c("week", "week", "months", "year"))), class = "error_bad_set")
-  expect_error(preprocess_vs(
-    vs_info %>% dplyr::add_row(vaccine = "VaxA", dose_num = 1, age = 6, age_unit = "week")),
-    class = "error_duplicated_rows")
+  expect_error(preprocess_vs(vs_info %>% dplyr::add_row(vs_info[1, ])), class = "error_duplicated_rows")
 })
