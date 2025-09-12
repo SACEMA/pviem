@@ -5,7 +5,7 @@
 \title{Redistribute extra doses to neighboring districts for a given year.}
 \usage{
 redistribute_extra_doses_year(
-  districts,
+  dist_codes,
   focus_year,
   focus_dose,
   previous_dose,
@@ -16,7 +16,7 @@ redistribute_extra_doses_year(
 )
 }
 \arguments{
-\item{districts}{A vector of district codes.}
+\item{dist_codes}{A character vector of district unique identifiers (codes).}
 
 \item{focus_year}{The year of interest.}
 

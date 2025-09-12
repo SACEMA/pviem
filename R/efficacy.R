@@ -1,38 +1,3 @@
-# $$ndoses\_efficacy_k = 1 - \prod_{i=1}^{k} (1 - perdose\_efficacy_i)$$
-# where $k \in {0,1,\dots, n}$ with $n$ being the number of doses.
-
-#' Convert per-dose efficacy to n-doses efficacy
-#'
-#' Calculates the n-doses efficacy from per-dose efficacy values
-#'
-#' @param efficacy A vector of per-dose efficacy values for a given vaccine. is expected to be either either a single value
-#' or a vector of length equal to `n_doses`. A single value assumes that the same efficacy applies to all doses. In this case,
-#' `n_doses` should be specified.
-#' @param n_doses The number of doses to consider. If NULL, it will be set to the length of efficacy.
-#'
-#' @return A vector of n-doses efficacy values.
-#'
-#' @examples
-#' compute_ndoses_efficacy(c(0.4, 0.5)) #> [1] 0.4 0.7
-#' compute_ndoses_efficacy(0.5, n_doses = 3) #> [1] 0.5 0.75 0.875
-#'
-#' @keywords internal
-#' @noRd
-#'
-compute_ndoses_efficacy = function(efficacy, n_doses = NULL) {
-  n_eff <- length(efficacy)
-  n_doses <- if(is.null(n_doses)) n_eff else n_doses
-  if (n_eff > 1 & n_eff != n_doses) {
-    stop(abort_bad_arg(
-      arg  = sprintf("n_doses=%d", n_doses),
-      must = sprintf("be equal to #efficacy=%d when #efficacy > 1", n_eff)
-    ))
-  }
-  efficacy = if (n_eff == 1) rep(efficacy, n_doses) else efficacy
-  efficacy = 1 - cumprod(1-efficacy)
-}
-
-
 #' Preprocess vaccine efficacy data
 #'
 #' Transforms the vaccine efficacy data to ensure that all vaccine efficacy values are n-doses efficacy.
@@ -59,8 +24,8 @@ preprocess_efficacy <- function(efficacy, vs_info) {
     group_modify(~ {
       if (grepl(patterns$dose_type$per_dose, .x$type[1], perl = TRUE))
         .x %>%
-          mutate(efficacy = compute_ndoses_efficacy(efficacy),
-                 dose_num = rank(efficacy) + min(dose_num) - 1)
+        mutate(efficacy = compute_ndoses_efficacy(efficacy),
+               dose_num = rank(efficacy) + min(dose_num) - 1)
       else
         .x
     }) %>%
@@ -75,4 +40,37 @@ preprocess_efficacy <- function(efficacy, vs_info) {
     tidyr::unite("serotype", c("prefix", "digits"), sep = "") %>%
     select(vaccine, vaccine_type, serotype, dose, efficacy, from, to) %>%
     arrange(vaccine, vaccine_type, serotype, dose)
+}
+
+
+# $$ndoses\_efficacy_k = 1 - \prod_{i=1}^{k} (1 - perdose\_efficacy_i)$$
+# where $k \in {0,1,\dots, n}$ with $n$ being the number of doses.
+
+#' @keywords internal
+#' Convert per-dose efficacy to n-doses efficacy
+#'
+#' Calculates the n-doses efficacy from per-dose efficacy values
+#'
+#' @param efficacy A vector of per-dose efficacy values for a given vaccine. is expected to be either either a single value
+#' or a vector of length equal to `n_doses`. A single value assumes that the same efficacy applies to all doses. In this case,
+#' `n_doses` should be specified.
+#' @param n_doses The number of doses to consider. If NULL, it will be set to the length of efficacy.
+#'
+#' @return A vector of n-doses efficacy values.
+#'
+#' @examples
+#' compute_ndoses_efficacy(c(0.4, 0.5)) #> [1] 0.4 0.7
+#' compute_ndoses_efficacy(0.5, n_doses = 3) #> [1] 0.5 0.75 0.875
+#'
+compute_ndoses_efficacy = function(efficacy, n_doses = NULL) {
+  n_eff <- length(efficacy)
+  n_doses <- if(is.null(n_doses)) n_eff else n_doses
+  if (n_eff > 1 & n_eff != n_doses) {
+    stop(abort_bad_arg(
+      arg  = sprintf("n_doses=%d", n_doses),
+      must = sprintf("be equal to #efficacy=%d when #efficacy > 1", n_eff)
+    ))
+  }
+  efficacy = if (n_eff == 1) rep(efficacy, n_doses) else efficacy
+  efficacy = 1 - cumprod(1-efficacy)
 }

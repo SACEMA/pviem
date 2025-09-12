@@ -1,57 +1,5 @@
 #' @keywords internal
 #'
-#' Sample missing values from non-null values
-#'
-#' Fill missing values in a vector `r` based on the non-null values and their positions.
-#'
-#' @inheritParams sampler
-#' @param na_idx A vector of indices of missing values in `r`.
-#' @param notnull_idx A vector of indices of non-null (exclude 0) values in `r`.
-#' @param method A character string representing the sampling method. It can be either "position" or "gaussian".
-#'
-#' @return A vector of length equal to the number of missing values in `r` with sampled values.
-#'
-positional_sampler <- function(r, na_idx, notnull_idx, bandwidth = 1.0, method = c("position", "gaussian")) {
-  # Precompute all Gaussian weights matrix
-  distances <- outer(na_idx, notnull_idx, \(i, j) abs(i - j))
-  weights = switch(
-    match.arg(method),
-    position = 1 / distances,
-    gaussian = stats::dnorm(distances, mean = 0, sd = bandwidth)
-  )
-  # Normalize rows to get probabilities
-  weights <- weights / rowSums(weights)
-
-  r[na_idx] <- 1:length(na_idx) |>
-    sapply(\(i) sample(r[notnull_idx], size = 1, prob = weights[i, ]))
-}
-
-
-#' @keywords internal
-#'
-#' @description
-#' Fill missing values in a vector `r` based on the non-null values using a custom function.
-#'
-#' @inherit positional_sampler
-#' @param fun A function that takes as first three arguments `r` (ratios vector), `na_idx` (missing values index vector),
-#' and `notnull_idx` (non null values index vector) respectively and returns a vector of only sampled values.
-#'
-custom_sampler <- function(r, na_idx, notnull_idx, fun, ...) { # Might be replaced match.fun or validate custom sampler
-  # if (!is.numeric(x)) stop("x must be numeric")
-  # if (!is.function(fun)) stop("fun must be a function")
-
-  # Apply function and return result
-  r_sampled <- fun(r, na_idx, notnull_idx, ...)
-
-  # Quick output validation
-  if (length(r_sampled) != 1 && length(r_sampled) != length(na_idx))
-    stop("sample_mode function must return single value or vector of same length as input for 'custom' imputation_mode")
-
-  r_sampled
-}
-
-#' @keywords internal
-#'
 #' Sample missing values from a ratio
 #'
 #' Fill missing values in a vector `x` based on the ratio `r` and the denominator `den`.
@@ -106,4 +54,57 @@ sampler <- function(r, x, den, imputation_mode, sample_mode, bandwidth = 1.0, ze
     x[na_idx] <- den[na_idx] * r_sampled
   }
   x |> round()
+}
+
+
+#' @keywords internal
+#'
+#' Sample missing values from non-null values
+#'
+#' Fill missing values in a vector `r` based on the non-null values and their positions.
+#'
+#' @inheritParams sampler
+#' @param na_idx A vector of indices of missing values in `r`.
+#' @param notnull_idx A vector of indices of non-null (exclude 0) values in `r`.
+#' @param method A character string representing the sampling method. It can be either "position" or "gaussian".
+#'
+#' @return A vector of length equal to the number of missing values in `r` with sampled values.
+#'
+positional_sampler <- function(r, na_idx, notnull_idx, bandwidth = 1.0, method = c("position", "gaussian")) {
+  # Precompute all Gaussian weights matrix
+  distances <- outer(na_idx, notnull_idx, \(i, j) abs(i - j))
+  weights = switch(
+    match.arg(method),
+    position = 1 / distances,
+    gaussian = stats::dnorm(distances, mean = 0, sd = bandwidth)
+  )
+  # Normalize rows to get probabilities
+  weights <- weights / rowSums(weights)
+
+  r[na_idx] <- 1:length(na_idx) |>
+    sapply(\(i) sample(r[notnull_idx], size = 1, prob = weights[i, ]))
+}
+
+
+#' @keywords internal
+#'
+#' @description
+#' Fill missing values in a vector `r` based on the non-null values using a custom function.
+#'
+#' @inherit positional_sampler
+#' @param fun A function that takes as first three arguments `r` (ratios vector), `na_idx` (missing values index vector),
+#' and `notnull_idx` (non null values index vector) respectively and returns a vector of only sampled values.
+#'
+custom_sampler <- function(r, na_idx, notnull_idx, fun, ...) { # Might be replaced match.fun or validate custom sampler
+  # if (!is.numeric(x)) stop("x must be numeric")
+  # if (!is.function(fun)) stop("fun must be a function")
+
+  # Apply function and return result
+  r_sampled <- fun(r, na_idx, notnull_idx, ...)
+
+  # Quick output validation
+  if (length(r_sampled) != 1 && length(r_sampled) != length(na_idx))
+    stop("sample_mode function must return single value or vector of same length as input for 'custom' imputation_mode")
+
+  r_sampled
 }

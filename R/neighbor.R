@@ -1,3 +1,35 @@
+
+#' Get all districts neighbors
+#'
+#' Retrieve the neighbors for each district in a shapefile up to a specified level.
+#'
+#' @inherit get_neighbors_per_level
+#' @param shapefile A shapefile object containing district geometries as a `sf` object.
+#' @param dcolname A character string representing the column name for districts code in the shapefile.
+#'
+#' @return A list named by the district codes where the corresponding value is a list of vectors of district codes
+#' representing the neighbors for the district up to the specified/maximum level.
+#'
+#' @details
+#' The function retrieves the direct neighbors for each district in the `shapefile` object and then recursively retrieves
+#' the subsequent level neighbors recursively up to the specified/maximum level.
+#'
+#' @export
+#'
+get_neighbors <- function(shapefile, dcolname, level = Inf) {
+  districts <- shapefile[[dcolname]]
+
+  neighbors <- shapefile %>%
+    spdep::poly2nb() %>%
+    lapply(\(item) districts[item])
+  names(neighbors) <- districts
+
+  neighbors_per_level <- districts %>%
+    sapply(\(district) get_neighbors_per_level(district, neighbors, level),
+           simplify = FALSE, USE.NAMES = TRUE)
+}
+
+
 #' Get a district's neighbors
 #'
 #' Compute the neighbors of a given district up to a certain level.
@@ -40,34 +72,4 @@ get_neighbors_per_level <- function(district, l1_neighbors, level = Inf) {
     exclude <- unique(c(exclude, neighbors))
   }
   level_neighbors
-}
-
-#' Get all districts neighbors
-#'
-#' Retrieve the neighbors for each district in a shapefile up to a specified level.
-#'
-#' @inherit get_neighbors_per_level
-#' @param shapefile A shapefile object containing district geometries as a `sf` object.
-#' @param dcolname A character string representing the column name for districts code in the shapefile.
-#'
-#' @return A list named by the district codes where the corresponding value is a list of vectors of district codes
-#' representing the neighbors for the district up to the specified/maximum level.
-#'
-#' @details
-#' The function retrieves the direct neighbors for each district in the `shapefile` object and then recursively retrieves
-#' the subsequent level neighbors recursively up to the specified/maximum level.
-#'
-#' @export
-#'
-get_neighbors <- function(shapefile, dcolname, level = Inf) {
-  districts <- shapefile[[dcolname]]
-
-  neighbors <- shapefile %>%
-    spdep::poly2nb() %>%
-    lapply(\(item) districts[item])
-  names(neighbors) <- districts
-
-  neighbors_per_level <- districts %>%
-    sapply(\(district) get_neighbors_per_level(district, neighbors, level),
-           simplify = FALSE, USE.NAMES = TRUE)
 }
