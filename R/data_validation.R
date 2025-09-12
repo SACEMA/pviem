@@ -26,7 +26,8 @@ validate_vs_info <- function(vs_info, preprocessed = FALSE) {
 
   validate_data(vs_info, req_cols, df_name = df_name)
   abort_duplicated_rows(vs_info, df_name = df_name)
-  abort_bad_set(vs_info$age_unit |> tolower(), c("week", "month", "year"), arg_name = "age_unit")
+  if (!preprocessed)
+    abort_bad_set(vs_info$age_unit |> tolower(), c("week", "month", "year"), arg_name = "age_unit")
 }
 
 #' @keywords internal

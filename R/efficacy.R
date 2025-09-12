@@ -10,7 +10,7 @@
 #' @export
 #'
 preprocess_efficacy <- function(efficacy, vs_info) {
-  validate_vs_info(vs_info, preprocessed = FALSE)
+  validate_vs_info(vs_info, preprocessed = TRUE)
   validate_efficacy(efficacy, preprocessed = FALSE)
 
   vax_patt <- vs_info$vaccine |> unique() |> paste(collapse = "|")
