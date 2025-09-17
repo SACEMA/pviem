@@ -293,25 +293,25 @@ shapefile %>%
 The birth distribution is used to shift the live births data to the vaccination schedule ages as shown in section \@ref(sssec:shift). This data provides the distribution of live births across the 12 months of the year for each district with the assumption that the distribution is the same for all years. The expected format for the birth distribution data requires the following columns:
 - `dist_code`: The unique identifier for each district. This should match the district codes in the shapefile.
 - `month`: The month of the year (1 to 12).
-- `birth_prop`: The proportion of live births in each month. This should be a numeric value between 0 and 1, representing the proportion of live births in that month compared to the total number of live births in the year. It should sum to 1 for each district across all months.
+- `monthly_births`: The proportion of live births in each month. This should be a numeric value between 0 and 1, representing the proportion of live births in that month compared to the total number of live births in the year. It should sum to 1 for each district across all months.
 
-For our *Fakeland* example, we generate a dummy birth distribution data available as `dummy_birth_distro` or `pviem::dummy_birth_distro`. The details provided here can be found in the package documentation by running `?dummy_birth_distro` or `help(dummy_birth_distro)` in R.
+For our *Fakeland* example, we generate a dummy birth distribution data available as `dummy_monthly_births` or `pviem::dummy_monthly_births`. The details provided here can be found in the package documentation by running `?dummy_monthly_births` or `help(dummy_monthly_births)` in R.
 
 **NOTE**: The birth distribution data is not mandatory, but it is recommended to use it to improve the accuracy of the analysis. If the birth distribution data is not provided when using the all in one function `compute_immunity_samples()` in section \@ref(sec:all_in_one), the function will use a uniform distribution across the 12 months of the year, which may not reflect the actual birth distribution in the country.
 
 ```{r}
 ## Birth distribution data
 dist_codes <- shapefile$admin2_code %>% unique()
-birth_distro <- dummy_birth_distro
+monthly_births <- dummy_monthly_births
 
-birth_distro
+monthly_births
 ```
 
 ```{r}
 ## Visualize your birth data
-birth_distro %>%
+monthly_births %>%
 	filter(str_detect(dist_code, "01")) %>%
-	ggplot(aes(x = month, y = birth_prop, group = dist_code, color = "birth")) +
+	ggplot(aes(x = month, y = births, group = dist_code, color = "birth")) +
 	geom_line() +
 	geom_point() +
 	facet_wrap(~ dist_code, scales = "free_y") +
@@ -327,11 +327,11 @@ birth_distro %>%
 ```{r warning=FALSE, message=FALSE}
 shapefile %>%
 	left_join(
-		birth_distro %>% filter(month == 1),
+		monthly_births %>% filter(month == 1),
 		by = c("admin2_code" = "dist_code")
 	) %>%
 	ggplot() +
-	geom_sf(aes(fill = birth_prop), linewidth = 0.2) +
+	geom_sf(aes(fill = births), linewidth = 0.2) +
 	geom_sf_text(aes(label = admin2_code), size = 3, color = "gray30") +
 	scale_fill_gradient(
 		name = "Proportion",
@@ -345,7 +345,7 @@ shapefile %>%
 	)
 ```
 
-## Vaccination coverage data
+## Routine immunization data
 
 This data should contain the number of doses of each vaccine administered in each district for each year. The expected format for the vaccination coverage data requires the following columns:
 
@@ -552,7 +552,7 @@ The dose shifting process is used to adjust the number of doses administered in 
 knitr::include_graphics(system.file("illustrations", "shifting.png", package = pkgname))
 ```
 
-Before shifting the doses, we need to compute the proportion of doses to shift for each district and year. This is done using the function `compute_shift_prop()`. The expected input for this function is the vaccination schedule information (`vs_info`) and the birth distribution data (`birth_distro`) or the vector of district codes (`dist_codes`) if the birth distribution data is not available. When the birth distribution data is not provided, the function will assume a uniform distribution across the 12 months of the year. The output will be a data frame with the following columns:
+Before shifting the doses, we need to compute the proportion of doses to shift for each district and year. This is done using the function `compute_shift_prop()`. The expected input for this function is the vaccination schedule information (`vs_info`) and the birth distribution data (`monthly_births`) or the vector of district codes (`dist_codes`) if the birth distribution data is not available. When the birth distribution data is not provided, the function will assume a uniform distribution across the 12 months of the year. The output will be a data frame with the following columns:
 - `dist_code`: Type character representing the unique identifier for each district. This should match the district codes in the shapefile.
 - `vaccine`: Type character representing each vaccine name.
 - `dose`: Type character representing the dose identifier for each vaccine (e.g., OPV0, IPV1).
@@ -562,7 +562,7 @@ More details about the `compute_shift_prop()` function can be found in the packa
 
 ```{r}
 ## Compute the proportion of doses to shift
-shift_prop_df <- compute_shift_prop(vs_info, birth_distro = birth_distro)
+shift_prop_df <- compute_shift_prop(vs_info, monthly_births = monthly_births)
 shift_prop_df
 ```
 
@@ -857,6 +857,58 @@ shapefile %>%
 	)
 ```
 
+```{r}
+vax_imm_type <- list(
+	OPV = c("mucosal", "humoral"),
+	IPV = "humoral"
+)
+rho = .5
+immunity_by_type <- compute_immunity_by_type(immunity, vax_imm_type, rho)
+immunity_by_type
+```
+
+```{r warning=FALSE, message=FALSE}
+shapefile %>%
+	left_join(
+		immunity_by_type %>% filter(year == 2015),
+		by = c("admin2_code" = "dist_code")) %>%
+	mutate(type = factor(type, levels = c("mucosal", "humoral"))) %>%
+	ggplot() +
+	geom_sf(aes(fill = immune_prop)) +
+	facet_grid(type ~ serotype) +
+	scale_fill_gradient(
+		name = "Immunity",
+		low = color_scheme['low'], high = color_scheme['high']
+	) +
+	theme_minimal() +
+	theme(axis.title = element_blank(), axis.text = element_blank()) +
+	labs(
+		title = "Immunity estimates in Fakeland",
+		subtitle = sprintf("By serotype and immunity type for %d birth cohort", 2015)
+	)
+```
+
+```{r warning=FALSE, message=FALSE}
+shapefile %>%
+	left_join(
+		immunity_by_type %>% filter(year == 2020),
+		by = c("admin2_code" = "dist_code")) %>%
+	mutate(type = factor(type, levels = c("mucosal", "humoral"))) %>%
+	ggplot() +
+	geom_sf(aes(fill = immune_prop)) +
+	facet_grid(type ~ serotype) +
+	scale_fill_gradient(
+		name = "Immunity",
+		low = color_scheme['low'], high = color_scheme['high']
+	) +
+	theme_minimal() +
+	theme(axis.title = element_blank(), axis.text = element_blank()) +
+	labs(
+		title = "Immunity estimates in Fakeland",
+		subtitle = sprintf("By serotype and immunity type for %d birth cohort", 2020)
+	)
+```
+
 ## All in one {#sec:all-in-one}
 
 The **`r pkgname`** package provides two functions to perform the whole process described above in one go. The first function is `compute_immunity_sample()`, which doses all the steps for on bootstrap sample of doses. The second function is `compute_immunity_samples()` (note the *s* at the end), which does the same but for multiple bootstrap samples. `compute_immunity_sample()` requires you to provide the doses ratios as computed [here](#sssec:doses-ratio).
@@ -934,7 +986,7 @@ immunity_n <- compute_immunity_samples(
 	n_samples       = 5, # TODO: Change the number of samples as per your needs
 	known_doses     = known_doses,
 	live_births     = live_births,
-	birth_distro    = birth_distro,
+	monthly_births  = monthly_births,
 	vs_info         = vs_info,
 	efficacy        = efficacy,
 	neighbors       = neighbors,

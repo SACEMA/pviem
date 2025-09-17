@@ -42,6 +42,38 @@ compute_immunity <- function(redistributed_doses, efficacy, dd_assumption = "org
 }
 
 
+#' Estimate immunity by immunity type.
+#'
+#' Compute immunity by age group based on computed immunity and population sizes by age group.
+#'
+#' @param immunity A data frame containing computed immunity by vaccine.
+#' @param vax_imm_type A list mapping vaccines to immunity types. The names of the list are the vaccine names
+#' (e.g., "OPV", "IPV") and the values are the immunity types (e.g., "mucosal", "humoral"). A vaccine can map to
+#' multiple immunity types given as a vector of strings (e.g., `list(OPV = c("mucosal", "humoral"), IPV = "humoral")`).
+#' @param rho A numeric value between 0 and 1 representing the correlation coefficient for computing multi-immunity.
+#'
+#' @return A data frame containing computed immunity by district, vaccine and immunity type.
+#'
+#' @export
+#'
+compute_immunity_by_type <- function(immunity, vax_imm_type, rho = .5) {
+  immunity %>%
+    mutate(type = vax_imm_type[vaccine]) %>%
+    tidyr::unnest(type) %>%
+    group_by(dist_code, year, serotype, type) %>%
+    arrange(vaccine, .by_group = TRUE) %>%
+    group_modify(~ {
+      if (nrow(.x) > 1) {
+          dplyr::tibble(
+            immune_prop = calculate_multi_immunity(.x$immune_prop, rho = rho),
+            live_births = dplyr::first(.x$live_births)
+          )
+      } else .x %>% select(immune_prop, live_births)
+    }) %>%
+    ungroup()
+}
+
+
 #' Estimate immunity by age group.
 #'
 #' Compute immunity by age group based on computed immunity and population sizes by age group.

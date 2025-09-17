@@ -11,7 +11,7 @@
 #'  - `compute_immunity_samples()`: A data frame containing multiple immunity coverage samples by calling `compute_immunity_sample()`
 #'    multiple times. The number of samples is determined by the `n_samples` argument.
 #'
-#'  The returned data frame is the same as the one returned by[compute_immunity()] with the addition of a `boot` column for
+#'  The returned data frame is the same as the one returned by[compute_immunity()] with the addition of a `sample` column for
 #'  `compute_immunity_samples()` which indicates the sample number.
 #'
 #' @export
@@ -37,18 +37,23 @@ compute_immunity_sample <- function(known_doses, doses_ratio, shift_prop_df, eff
 #'
 #' @export
 #'
-compute_immunity_samples <- function(n_samples = 1, known_doses, live_births, birth_distro = NULL, vs_info, efficacy, neighbors, max_level = 1,
-                                     sample_pair = NULL, imputation_mode = NULL, sample_mode = NULL, bandwidth = 1.0, zero.rm = TRUE, ...,
-                                     shift_mode = "full", hed_pair_ref = "birth", hed_assumption = "redistribute", dd_assumption = "organised",
-                                     quiet = TRUE, seed = TRUE) {
+compute_immunity_samples <- function(n_samples = 1, known_doses, live_births, birth_distro = lifecycle::deprecated(),  monthly_births = NULL,
+                                     vs_info, efficacy, neighbors, max_level = 1, sample_pair = NULL, imputation_mode = NULL, sample_mode = NULL,
+                                     bandwidth = 1.0, zero.rm = TRUE, ..., shift_mode = "full", hed_pair_ref = "birth",
+                                     hed_assumption = "redistribute", dd_assumption = "organised", quiet = TRUE, seed = TRUE) {
+  if (lifecycle::is_present(birth_distro)) {
+    lifecycle::deprecate_warn("0.0.0", "compute_shift_prop(birth_distro)", "compute_shift_prop(monthly_births)")
+    monthly_births <- birth_distro %>%
+      dplyr::rename(births = birth_prop)
+  }
+  imputation_mode = match.arg(imputation_mode, choices = imputation_mode_options)
 
-  doses_ratio <- compute_doses_ratio(known_doses, live_births, sample_pair)
-  dist_codes <- if (is.null(birth_distro)) known_doses$dist_code |> unique()
-  shift_prop_df <- compute_shift_prop(vs_info, dist_codes = dist_codes, birth_distro = birth_distro)
   dose_ids <- names(known_doses) |> stringr::str_subset(patterns$dose_id)
   sample_pair <- sample_pair %||% get_default_sample_pair(dose_ids)
+  doses_ratio <- compute_doses_ratio(known_doses, live_births, sample_pair)
+  dist_codes <- if (is.null(monthly_births)) known_doses$dist_code |> unique()
+  shift_prop_df <- compute_shift_prop(vs_info, dist_codes = dist_codes, monthly_births = monthly_births)
 
-  imputation_mode = match.arg(imputation_mode, choices = imputation_mode_options)
   if (n_samples > 1 & imputation_mode != 'deterministic' & requireNamespace("furrr", quietly = TRUE)) {
     map_options <- furrr::furrr_options(
       globals = TRUE, packages = c("dplyr", "tidyr", "stringr"), seed = seed
@@ -72,7 +77,7 @@ compute_immunity_samples <- function(n_samples = 1, known_doses, live_births, bi
         hed_assumption  = hed_assumption,
         dd_assumption   = dd_assumption,
         quiet = quiet) %>%
-          mutate(boot = i, .before = "dist_code"),
+          mutate(sample = i, .before = "dist_code"),
         .options = map_options) %>%
       purrr::list_rbind()
   } else if (imputation_mode != 'deterministic') {
@@ -95,10 +100,10 @@ compute_immunity_samples <- function(n_samples = 1, known_doses, live_births, bi
         hed_assumption  = hed_assumption,
         dd_assumption   = dd_assumption,
         quiet = quiet) %>%
-          mutate(boot = i, .before = "dist_code")) %>%
+          mutate(sample = i, .before = "dist_code")) %>%
       purrr::list_rbind()
   } else {
-    sample_mode_options[imputation_mode] %>%
+    sample_mode_options[[imputation_mode]] %>%
       purrr::map(\(sample_mode_det) compute_immunity_sample(
         known_doses     = known_doses,
         doses_ratio     = doses_ratio,
@@ -117,7 +122,7 @@ compute_immunity_samples <- function(n_samples = 1, known_doses, live_births, bi
         hed_assumption  = hed_assumption,
         dd_assumption   = dd_assumption,
         quiet = quiet) %>%
-          mutate(boot = sample_mode_det, .before = "dist_code")) %>%
+          mutate(sample = sample_mode_det, .before = "dist_code")) %>%
       purrr::list_rbind()
   }
 }

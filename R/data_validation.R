@@ -13,13 +13,13 @@ validate_vs_info <- function(vs_info, preprocessed = FALSE) {
     list(
       vaccine  = c('character', 'factor'),
       dose     = c('character', 'factor'),
-      age      = 'numeric'
+      age      = c('numeric', 'integer')
     )
   } else {
     list(
       vaccine  = c('character', 'factor'),
-      dose_num = 'numeric',
-      age      = 'numeric',
+      dose_num = c('numeric', 'integer'),
+      age      = c('numeric', 'integer'),
       age_unit = c('character', 'factor')
     )
   }
@@ -39,10 +39,10 @@ validate_efficacy <- function(efficacy, preprocessed = FALSE) {
       type     = c('character', 'factor'),
       vaccine_type  = c('character', 'factor'),
       serotype = c('character', 'factor'),
-      dose_num = 'numeric',
-      efficacy = 'numeric',
-      from     = 'numeric',
-      to       = 'numeric'
+      dose_num = c('numeric', 'integer'),
+      efficacy = c('numeric', 'integer'),
+      from     = c('numeric', 'integer'),
+      to       = c('numeric', 'integer')
     )
   } else {
     list(
@@ -50,9 +50,9 @@ validate_efficacy <- function(efficacy, preprocessed = FALSE) {
       vaccine_type  = c('character', 'factor'),
       serotype = c('character', 'factor'),
       dose     = c('character', 'factor'),
-      efficacy = 'numeric',
-      from     = 'numeric',
-      to       = 'numeric'
+      efficacy = c('numeric', 'integer'),
+      from     = c('numeric', 'integer'),
+      to       = c('numeric', 'integer')
     )
   }
 

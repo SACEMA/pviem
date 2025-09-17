@@ -29,7 +29,8 @@ compute_immunity_samples(
   n_samples = 1,
   known_doses,
   live_births,
-  birth_distro = NULL,
+  birth_distro = lifecycle::deprecated(),
+  monthly_births = NULL,
   vs_info,
   efficacy,
   neighbors,
@@ -151,6 +152,10 @@ Options are:
 of a year for each district as defined in \link{dummy_birth_distro} data. If \code{NULL}, a uniform distribution is assumed, meaning that
 the live births are uniformly distributed across the 12 months.}
 
+\item{monthly_births}{A data frame containing the distribution of births across the 12 months of a year for each district
+as defined in \link{dummy_monthly_births} data. If \code{NULL}, a uniform distribution is assumed, meaning that the live births are
+uniformly distributed across the 12 months.}
+
 \item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}
 
 \item{seed}{A seed for reproducibility as described in \code{\link[furrr:furrr_options]{furrr::furrr_options()}}.}
@@ -162,7 +167,7 @@ the live births are uniformly distributed across the 12 months.}
 multiple times. The number of samples is determined by the \code{n_samples} argument.
 }
 
-The returned data frame is the same as the one returned by\code{\link[=compute_immunity]{compute_immunity()}} with the addition of a \code{boot} column for
+The returned data frame is the same as the one returned by\code{\link[=compute_immunity]{compute_immunity()}} with the addition of a \code{sample} column for
 \code{compute_immunity_samples()} which indicates the sample number.
 }
 \description{
