@@ -11,20 +11,24 @@
 #'  - `compute_immunity_samples()`: A data frame containing multiple immunity coverage samples by calling `compute_immunity_sample()`
 #'    multiple times. The number of samples is determined by the `n_samples` argument.
 #'
-#'  The returned data frame is the same as the one returned by[compute_immunity()] with the addition of a `sample` column for
+#'  The returned data frame is the same as the one returned by [compute_immunity_by_type()] with the addition of a `sample` column for
 #'  `compute_immunity_samples()` which indicates the sample number.
 #'
 #' @export
 #'
 compute_immunity_sample <- function(known_doses, doses_ratio, shift_prop_df, efficacy, neighbors, max_level, sample_pair,
                                     imputation_mode = NULL, sample_mode = NULL, bandwidth = 1.0, zero.rm = TRUE, ..., shift_mode = "full",
-                                    hed_pair_ref = "birth", hed_assumption = "redistribute", dd_assumption = "organised", quiet = TRUE) {
-  known_doses %>%
+                                    hed_pair_ref = "birth", hed_assumption = "redistribute", dd_assumption = "organised",
+                                    vax_imm_type = NULL, rho = .5, per_imm_type = FALSE, quiet = TRUE) {
+  immunity_sample <- known_doses %>%
     # boot_doses(doses_ratio, sample_pair, sample_mode) %>%
-    impute_missing_doses(doses_ratio, sample_pair, imputation_mode, sample_mode, bandwidth, zero.rm = TRUE, ...) %>%
+    impute_missing_doses(doses_ratio, sample_pair, imputation_mode, sample_mode, bandwidth, zero.rm, ...) %>%
     shift_doses(shift_prop_df, shift_mode) %>%
     handle_extra_doses(neighbors, max_level, hed_pair_ref, hed_assumption, quiet) %>%
     compute_immunity(efficacy, dd_assumption)
+
+    if (per_imm_type) immunity_sample %>% compute_immunity_by_type(vax_imm_type, rho)
+    else immunity_sample
 }
 
 #' @rdname compute_immunity_sample
@@ -39,8 +43,8 @@ compute_immunity_sample <- function(known_doses, doses_ratio, shift_prop_df, eff
 #'
 compute_immunity_samples <- function(n_samples = 1, known_doses, live_births, birth_distro = lifecycle::deprecated(),  monthly_births = NULL,
                                      vs_info, efficacy, neighbors, max_level = 1, sample_pair = NULL, imputation_mode = NULL, sample_mode = NULL,
-                                     bandwidth = 1.0, zero.rm = TRUE, ..., shift_mode = "full", hed_pair_ref = "birth",
-                                     hed_assumption = "redistribute", dd_assumption = "organised", quiet = TRUE, seed = TRUE) {
+                                     bandwidth = 1.0, zero.rm = TRUE, ..., shift_mode = "full", hed_pair_ref = "birth", hed_assumption = "redistribute",
+                                     dd_assumption = "organised", vax_imm_type = NULL, rho = .5, per_imm_type = FALSE, quiet = TRUE, seed = TRUE) {
   if (lifecycle::is_present(birth_distro)) {
     lifecycle::deprecate_warn("0.0.0", "compute_shift_prop(birth_distro)", "compute_shift_prop(monthly_births)")
     monthly_births <- birth_distro %>%
@@ -76,6 +80,9 @@ compute_immunity_samples <- function(n_samples = 1, known_doses, live_births, bi
         hed_pair_ref    = hed_pair_ref,
         hed_assumption  = hed_assumption,
         dd_assumption   = dd_assumption,
+        vax_imm_type    = vax_imm_type,
+        rho             = rho,
+        per_imm_type    = per_imm_type,
         quiet = quiet) %>%
           mutate(sample = i, .before = "dist_code"),
         .options = map_options) %>%
@@ -99,6 +106,9 @@ compute_immunity_samples <- function(n_samples = 1, known_doses, live_births, bi
         hed_pair_ref    = hed_pair_ref,
         hed_assumption  = hed_assumption,
         dd_assumption   = dd_assumption,
+        vax_imm_type    = vax_imm_type,
+        rho             = rho,
+        per_imm_type    = per_imm_type,
         quiet = quiet) %>%
           mutate(sample = i, .before = "dist_code")) %>%
       purrr::list_rbind()
@@ -121,8 +131,42 @@ compute_immunity_samples <- function(n_samples = 1, known_doses, live_births, bi
         hed_pair_ref    = hed_pair_ref,
         hed_assumption  = hed_assumption,
         dd_assumption   = dd_assumption,
+        vax_imm_type    = vax_imm_type,
+        rho             = rho,
+        per_imm_type    = per_imm_type,
         quiet = quiet) %>%
           mutate(sample = sample_mode_det, .before = "dist_code")) %>%
       purrr::list_rbind()
   }
+}
+
+
+#' Summarize immunity samples
+#'
+#' Compute summary statistics for immunity samples.
+#'
+#' @param immunity_samples A data frame containing immunity estimates samples as the return value of [compute_immunity_samples()].
+#'
+#' @return A data frame containing summary statistics (eg. mean, sd, median, 95% CI) of immunity estimates
+#' by district, year, serotype and immunity type.
+#'
+#' @export
+#'
+summarize_immunity_samples <- function(immunity_samples) {
+  immunity_samples %>%
+    group_by(dist_code, year, serotype, type) %>%
+    dplyr::summarise(
+      .mean  = mean(immunity_level),
+      .sd    = stats::sd(immunity_level),
+      .median = stats::median(immunity_level),
+      lower  = stats::quantile(immunity_level, 0.025),
+      upper  = stats::quantile(immunity_level, 0.975),
+      n      = n(),
+      .se    = .sd / sqrt(n),
+      .ci95l = .mean - stats::qt(0.975, df = n - 1) * .se,
+      .ci95u = .mean + stats::qt(0.975, df = n - 1) * .se,
+      live_births = dplyr::first(live_births)
+    ) %>%
+    ungroup() %>%
+    select(-c(n, .se))
 }

@@ -19,9 +19,10 @@ Options are:
 }}
 }
 \value{
-A data frame containing the computed immunity per district, year and vaccine. The columns are: \code{dist_code}, \code{year},
-\code{vaccine}, \code{immune}, \code{live_births} and \code{immune_prop}. \code{immune} is the number of immune individuals and \code{immune_prop} is the
-proportion of immune individuals in the number of babies born in a given district in a given year (\code{live_births}).
+A data frame containing computed immunity estimates by district, year, serotype and vaccine.
+The columns are: \code{dist_code}, \code{year}, \code{serotype}, \code{vaccine}, \code{immunity_level}, \code{zero_dose} and \code{live_births}.
+\code{immunity_level} is the proportion of individuals who get immunity from a given vaccine while \code{zero_dose} is the
+proportion of individuals who did not receive any dose of a given  vaccine in a birth cohort.
 }
 \description{
 Compute immunity based on redistributed doses and vaccine efficacy.

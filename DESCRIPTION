@@ -1,7 +1,7 @@
 Package: pviem
 Title: Make the Polio immunity estimation as easy as possible
 Version: 0.0.0.9000
-Authors@R: 
+Authors@R:
     person("Olivier M.", "Adjagba",
       email = "olivieradjagba@sun.ac.za",
       role = c("aut", "cre"),
@@ -11,7 +11,7 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
-Imports: 
+Imports:
     dplyr,
     stringr,
     tidyr,
@@ -19,7 +19,7 @@ Imports:
     spdep,
     lifecycle,
     rlang
-Suggests: 
+Suggests:
     furrr,
     knitr,
     bookdown,
@@ -29,12 +29,14 @@ Suggests:
     patchwork,
     testthat (>= 3.0.0),
     waldo,
-    withr
+    withr,
+    quarto,
+    rmarkdown
 URL: https://github.com/SACEMA/pviem
 BugReports: https://github.com/SACEMA/pviem/issues
-Config/Needs/website: rmarkdown
-Depends: 
+Config/Needs/website: rmarkdown, quarto
+Config/testthat/edition: 3
+Depends:
     R (>= 4.1.0)
 LazyData: true
-VignetteBuilder: knitr
-Config/testthat/edition: 3
+VignetteBuilder: knitr, quarto

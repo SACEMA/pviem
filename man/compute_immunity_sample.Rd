@@ -22,6 +22,9 @@ compute_immunity_sample(
   hed_pair_ref = "birth",
   hed_assumption = "redistribute",
   dd_assumption = "organised",
+  vax_imm_type = NULL,
+  rho = 0.5,
+  per_imm_type = FALSE,
   quiet = TRUE
 )
 
@@ -45,6 +48,9 @@ compute_immunity_samples(
   hed_pair_ref = "birth",
   hed_assumption = "redistribute",
   dd_assumption = "organised",
+  vax_imm_type = NULL,
+  rho = 0.5,
+  per_imm_type = FALSE,
   quiet = TRUE,
   seed = TRUE
 )
@@ -142,6 +148,17 @@ Options are:
 \item "random": TO BE DETAILED
 }}
 
+\item{vax_imm_type}{A list mapping vaccines to immunity types fro computing per type immunity. The names of the list are the
+vaccine names (e.g., "OPV", "IPV") and the values are the immunity types (e.g., "mucosal", "humoral"). A vaccine can map to
+multiple immunity types given as a vector of strings. The default is \code{list(OPV = c("mucosal", "humoral"), IPV = "humoral")}
+which means that OPV induces both mucosal and humoral immunity while IPV induces only humoral immunity. This default value is
+meant for poliovirus vaccines and should be changed when using it another disease or if other vaccines are considered.}
+
+\item{rho}{A numeric value between 0 and 1 representing the correlation coefficient between different vaccines.
+This is useful when an immunity type is induced by multiple vaccines.}
+
+\item{per_imm_type}{Logical; if TRUE, computes immunity per immunity type. If FALSE (default), computes per vaccine immunity.}
+
 \item{quiet}{Logical; if TRUE (default), suppresses warnings during the redistribution process.}
 
 \item{n_samples}{The number of samples to compute. The default is 1. This argument is only used in 'stochastic' imputation mode.}
@@ -167,7 +184,7 @@ uniformly distributed across the 12 months.}
 multiple times. The number of samples is determined by the \code{n_samples} argument.
 }
 
-The returned data frame is the same as the one returned by\code{\link[=compute_immunity]{compute_immunity()}} with the addition of a \code{sample} column for
+The returned data frame is the same as the one returned by \code{\link[=compute_immunity_by_type]{compute_immunity_by_type()}} with the addition of a \code{sample} column for
 \code{compute_immunity_samples()} which indicates the sample number.
 }
 \description{

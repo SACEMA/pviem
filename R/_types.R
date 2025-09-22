@@ -69,6 +69,14 @@
 #'  - "organised" (default): TO BE DETAILED
 #'  - "random": TO BE DETAILED
 #' @param max_level The maximum neighborhood level to consider when redistributing doses.
+#' @param vax_imm_type A list mapping vaccines to immunity types fro computing per type immunity. The names of the list are the
+#' vaccine names (e.g., "OPV", "IPV") and the values are the immunity types (e.g., "mucosal", "humoral"). A vaccine can map to
+#' multiple immunity types given as a vector of strings. The default is `list(OPV = c("mucosal", "humoral"), IPV = "humoral")`
+#' which means that OPV induces both mucosal and humoral immunity while IPV induces only humoral immunity. This default value is
+#' meant for poliovirus vaccines and should be changed when using it another disease or if other vaccines are considered.
+#' @param rho A numeric value between 0 and 1 representing the correlation coefficient between different vaccines.
+#' This is useful when an immunity type is induced by multiple vaccines.
+#' @param per_imm_type Logical; if TRUE, computes immunity per immunity type. If FALSE (default), computes per vaccine immunity.
 #' @param quiet Logical; if TRUE (default), suppresses warnings during the redistribution process.
 #'
 #' @name commonParams
