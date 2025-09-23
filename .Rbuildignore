@@ -9,3 +9,4 @@
 ^vignettes/articles/*_files$
 ^doc$
 ^Meta$
+^README\.Rmd$
