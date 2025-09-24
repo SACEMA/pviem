@@ -1,5 +1,3 @@
-#' @keywords internal
-#'
 #' Sample missing values from a ratio
 #'
 #' Fill missing values in a vector `x` based on the ratio `r` and the denominator `den`.
@@ -13,23 +11,30 @@
 #' @return A vector `x` with missing values filled.
 #'
 #' @examples
-#' x <- c(10, 12, NA, 24, NA, 20)
-#' den <- c(15, NA, 30, 16, 40, 25)
-#' r <- x / den
-#' sampler(r, x, den)
+#' \dontrun{
+#'   x <- c(10, 12, NA, 24, NA, 20)
+#'   den <- c(15, NA, 30, 16, 40, 25)
+#'   r <- x / den
+#'   sampler(r, x, den)
+#' }
 #'
 #' @note
 #' `r`, `x`, and `den` should be of the same length.
 #'
 #' Normal sampling is not implemented yet.
 #'
+#' @keywords internal
+#'
 sampler <- function(r, x, den, imputation_mode, sample_mode, bandwidth = 1.0, zero.rm = TRUE, ...) {
   na_idx <- which(is.na(x))
   if (length(na_idx)) {
-    if (anyNA(den[na_idx]))
-      stop("Cannot impute missing values when the denominator is also missing") # TODO: Handle this case
+    if (anyNA(den[na_idx])) {
+      stop("Cannot impute missing values when the denominator is also missing")
+    } # TODO: Handle this case
     notnull_idx <- which(is.finite(r) & (!zero.rm | r != 0))
-    if (!length(notnull_idx)) stop("No valid ratio to sample from")
+    if (!length(notnull_idx)) {
+      stop("No valid ratio to sample from")
+    }
 
     # Handle custom mode separately
     if (imputation_mode == "custom") {
@@ -39,14 +44,14 @@ sampler <- function(r, x, den, imputation_mode, sample_mode, bandwidth = 1.0, ze
       r_sampled <- switch(
         sample_mode,
         # Standard stochastic modes
-        uniform   = sample(r[notnull_idx], length(na_idx), replace = TRUE),
-        position  = positional_sampler(r, na_idx, notnull_idx, bandwidth, method = "position"),
-        gaussian  = positional_sampler(r, na_idx, notnull_idx, bandwidth, method = "gaussian"),
+        uniform = sample(r[notnull_idx], length(na_idx), replace = TRUE),
+        position = positional_sampler(r, na_idx, notnull_idx, bandwidth, method = "position"),
+        gaussian = positional_sampler(r, na_idx, notnull_idx, bandwidth, method = "gaussian"),
         # Standard deterministic modes
-        mean      = mean(r[notnull_idx]),
-        min       = min(r[notnull_idx]),
-        max       = max(r[notnull_idx]),
-        median    = stats::median(r[notnull_idx]),
+        mean = mean(r[notnull_idx]),
+        min = min(r[notnull_idx]),
+        max = max(r[notnull_idx]),
+        median = stats::median(r[notnull_idx]),
         stop("Unknown sampling mode: ", imputation_mode)
       )
     }
@@ -57,8 +62,6 @@ sampler <- function(r, x, den, imputation_mode, sample_mode, bandwidth = 1.0, ze
 }
 
 
-#' @keywords internal
-#'
 #' Sample missing values from non-null values
 #'
 #' Fill missing values in a vector `r` based on the non-null values and their positions.
@@ -69,6 +72,8 @@ sampler <- function(r, x, den, imputation_mode, sample_mode, bandwidth = 1.0, ze
 #' @param method A character string representing the sampling method. It can be either "position" or "gaussian".
 #'
 #' @return A vector of length equal to the number of missing values in `r` with sampled values.
+#'
+#' @keywords internal
 #'
 positional_sampler <- function(r, na_idx, notnull_idx, bandwidth = 1.0, method = c("position", "gaussian")) {
   # Precompute all Gaussian weights matrix
@@ -86,8 +91,6 @@ positional_sampler <- function(r, na_idx, notnull_idx, bandwidth = 1.0, method =
 }
 
 
-#' @keywords internal
-#'
 #' @description
 #' Fill missing values in a vector `r` based on the non-null values using a custom function.
 #'
@@ -95,7 +98,10 @@ positional_sampler <- function(r, na_idx, notnull_idx, bandwidth = 1.0, method =
 #' @param fun A function that takes as first three arguments `r` (ratios vector), `na_idx` (missing values index vector),
 #' and `notnull_idx` (non null values index vector) respectively and returns a vector of only sampled values.
 #'
-custom_sampler <- function(r, na_idx, notnull_idx, fun, ...) { # Might be replaced match.fun or validate custom sampler
+#' @keywords internal
+#'
+custom_sampler <- function(r, na_idx, notnull_idx, fun, ...) {
+  # Might be replaced match.fun or validate custom sampler
   # if (!is.numeric(x)) stop("x must be numeric")
   # if (!is.function(fun)) stop("fun must be a function")
 
@@ -103,8 +109,9 @@ custom_sampler <- function(r, na_idx, notnull_idx, fun, ...) { # Might be replac
   r_sampled <- fun(r, na_idx, notnull_idx, ...)
 
   # Quick output validation
-  if (length(r_sampled) != 1 && length(r_sampled) != length(na_idx))
+  if (length(r_sampled) != 1 && length(r_sampled) != length(na_idx)) {
     stop("sample_mode function must return single value or vector of same length as input for 'custom' imputation_mode")
+  }
 
   r_sampled
 }

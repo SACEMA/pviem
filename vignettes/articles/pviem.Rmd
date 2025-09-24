@@ -71,9 +71,6 @@ plan(multisession)  #TODO: Uncomment this line to enable parallel processing
 # For reproducibility
 seed = 42
 set.seed(seed)
-
-# For the illustations figures
-figs_dir <- 'illustrations' # Directory to save figures
 ```
 
 We also define some color schemes and other variables that will be used throughout the document.
@@ -98,9 +95,6 @@ legend_labels <- c(
   redist = "redistributed doses"
 )
 
-tab_w <- '100%' # Width of the tables in the document
-tab_h <- '400px' # Height of the tables in the document
-
 dose_ex <- 'IPV2'
 year_ex <- 2010
 serotype_ex <- 'PV1'
@@ -120,10 +114,10 @@ The data used in this workflow have been generated in the package and are availa
 
 The vaccination schedule is a crucial component of the analysis. It defines the timing and the different vaccines administered to children in a given country to immunize them against poliovirus. The expected format for the vaccination schedule requires the following columns:
 
--   `vaccine`: The different vaccines used for Routine Immunization (e.g., OPV, IPV).
--   `dose_num`: The ordinal number of each vaccine dose (e.g., 1, 2, 3).
--   `age`: The age at which the vaccine is administered.
--   `age_unit`: The unit of age. Possible values are "week", "month" or "year".
+* `vaccine`: The different vaccines used for Routine Immunization (e.g., OPV, IPV).
+* `dose_num`: The ordinal number of each vaccine dose (e.g., 1, 2, 3).
+* `age`: The age at which the vaccine is administered.
+* `age_unit`: The unit of age. Possible values are "week", "month" or "year".
 
 For our *Fakeland* example, we generate a dummy vaccination schedule available as `dummy_vs` or `pviem::dummy_vs`. The details provided here can be found in the package documentation by running `?dummy_vs` or `help(dummy_vs)` in R.
 
@@ -134,9 +128,9 @@ vs_info_ex
 
 The vaccination schedule preprocessing is performed using the function `preprocess_vs()`. The function `preprocess_vs()` ensures that the data is in the correct format and will also handle any necessary conversions for age units to make them all in year unit. The output will be a data frame with the columns:
 
--   `vaccine`: As defined in the input.
--   `dose`: The dose identifier for each vaccine which is a combination of the vaccine and dose number (e.g., OPV0, IPV1).
--   `age`: The age at which the vaccine is administered, converted to years.
+* `vaccine`: As defined in the input.
+* `dose`: The dose identifier for each vaccine which is a combination of the vaccine and dose nuer (e.g., OPV0, IPV1).
+* `age`: The age at which the vaccine is administered, converted to years.
 
 The code snippet below shows how to use the `preprocess_vs()` function to preprocess the vaccination schedule data. the output is the same as the data `preprocessed_dummy_vs` or `pviem::preprocessed_dummy_vs` which is available in the package to show the expected format of the vaccination schedule data. You can get the documentation about it by running `?preprocessed_dummy_vs` or `help(preprocessed_dummy_vs)`.
 
@@ -149,13 +143,13 @@ vs_info
 
 The efficacy gives the probability of a vaccine to protect against the disease. The expected format for the efficacy estimates requires the following columns:
 
--   `type`: The type of efficacy. Either "per-dose" or "n-doses".
--   `serotype`: The different serotypes of poliovirus (e.g., PV1, PV2, PV3). In the case the efficacy is the same for more than one serotype for a given vaccine type, the user can provide a single value with the serotype set to "PV" followed by the serotypes number (e.g., PV13).
--   `vaccine_type`: The type of vaccine. Note that the type of vaccine is not the same as the vaccine name. The types of vaccines are the different variant of the vaccine used in the vaccination schedule. For example, "tOPV" and "bOPV" are two types of OPV vaccines.
--   `dose_num`: The ordinal number of each vaccine dose (e.g., 1, 2, 3).
--   `efficacy`: The efficacy of each vaccine dose. This is a numeric value between 0 and 1, representing the probability of the vaccine to protect against poliovirus infection.
--   `from`: The starting year of the vaccine type usage. May be `NA` assuming 'from the beginning of the study'.
--   `to`: The ending year of the vaccine type usage. May be `NA` assuming 'until the end of the study'.
+* `type`: The type of efficacy. Either "per-dose" or "n-doses".
+* `serotype`: The different serotypes of poliovirus (e.g., PV1, PV2, PV3). In the case the efficacy is the same for more than one serotype for a given vaccine type, the user can provide a single value with the serotype set to "PV" followed by the serotypes number (e.g., PV13).
+* `vaccine_type`: The type of vaccine. Note that the type of vaccine is not the same as the vaccine name. The types of vaccines are the different variant of the vaccine used in the vaccination schedule. For example, "tOPV" and "bOPV" are two types of OPV vaccines.
+* `dose_num`: The ordinal number of each vaccine dose (e.g., 1, 2, 3).
+* `efficacy`: The efficacy of each vaccine dose. This is a numeric value between 0 and 1, representing the probability of the vaccine to protect against poliovirus infection.
+* `from`: The starting year of the vaccine type usage. May be `NA` assuming 'from the beginning of the study'.
+* `to`: The ending year of the vaccine type usage. May be `NA` assuming 'until the end of the study'.
 
 **NOTE**: The efficacy estimates should be provided for each vaccine type dose. However, in the case the *per-dose* efficacy is the same for all doses for a given vaccine type, the user can provide a single value with the dose number (`dose_num`) set to the first dose index.
 
@@ -238,9 +232,9 @@ shapefile %>%
 
 The birth data is used as denominator when computing the bootstraping process. The expected format for the birth data requires the following columns:
 
--   `dist_code`: The unique identifier for each district. This should match the district codes in the shapefile.
--   `year`: The year of the birth count.
--   `live_births`: The number of live births in the district for each year.
+* `dist_code`: The unique identifier for each district. This should match the district codes in the shapefile.
+* `year`: The year of the birth count.
+* `live_births`: The number of live births in the district for each year.
 
 In our *Fakeland* example, we generate a dummy birth data available as `dummy_births` or `pviem::dummy_births`. The details provided here can be found in the package documentation by running `?dummy_births` or `help(dummy_births)` in R.
 
@@ -289,23 +283,26 @@ shapefile %>%
 
 ## Birth distribution
 
-The birth distribution is used to shift the live births data to the vaccination schedule ages as shown in section \@ref(sssec:shift). This data provides the distribution of live births across the 12 months of the year for each district with the assumption that the distribution is the same for all years. The expected format for the birth distribution data requires the following columns: - `dist_code`: The unique identifier for each district. This should match the district codes in the shapefile. - `month`: The month of the year (1 to 12). - `monthly_births`: The proportion of live births in each month. This should be a numeric value between 0 and 1, representing the proportion of live births in that month compared to the total number of live births in the year. It should sum to 1 for each district across all months.
+The birth distribution is used to shift the live births data to the vaccination schedule ages as shown in section \@ref(sssec:shift). This data provides the distribution of live births across the 12 months of the year for each district with the assumption that the distribution is the same for all years. The expected format for the birth distribution data requires the following columns:
+* `dist_code`: The unique identifier for each district. This should match the district codes in the shapefile.
+* `month`: The month of the year (1 to 12).
+* `births`: The proportion of live births in each month. This should be a numeric value between 0 and 1, representing the proportion of live births in that month compared to the total number of live births in the year. It should sum to 1 for each district across all months.
 
-For our *Fakeland* example, we generate a dummy birth distribution data available as `dummy_monthly_births` or `pviem::dummy_monthly_births`. The details provided here can be found in the package documentation by running `?dummy_monthly_births` or `help(dummy_monthly_births)` in R.
+For our *Fakeland* example, we generate a dummy birth distribution data available as `dummy_birth_seasonality` or `pviem::dummy_birth_seasonality`. The details provided here can be found in the package documentation by running `?dummy_birth_seasonality` or `help(dummy_birth_seasonality)` in R.
 
 **NOTE**: The birth distribution data is not mandatory, but it is recommended to use it to improve the accuracy of the analysis. If the birth distribution data is not provided when using the all in one function `compute_immunity_samples()` in section \@ref(sec:all_in_one), the function will use a uniform distribution across the 12 months of the year, which may not reflect the actual birth distribution in the country.
 
 ```{r}
 ## Birth distribution data
 dist_codes <- shapefile$admin2_code %>% unique()
-monthly_births <- dummy_monthly_births
+birth_seasonality <- dummy_birth_seasonality
 
-monthly_births
+birth_seasonality
 ```
 
 ```{r}
 ## Visualize your birth data
-monthly_births %>%
+birth_seasonality %>%
 	filter(str_detect(dist_code, "01")) %>%
 	ggplot(aes(x = month, y = births, group = dist_code, color = "birth")) +
 	geom_line() +
@@ -323,7 +320,7 @@ monthly_births %>%
 ```{r warning=FALSE, message=FALSE}
 shapefile %>%
 	left_join(
-		monthly_births %>% filter(month == 1),
+		birth_seasonality %>% filter(month == 1),
 		by = c("admin2_code" = "dist_code")
 	) %>%
 	ggplot() +
@@ -345,22 +342,22 @@ shapefile %>%
 
 This data should contain the number of doses of each vaccine administered in each district for each year. The expected format for the vaccination coverage data requires the following columns:
 
--   `dist_code`: The unique identifier for each district. This should match the district codes in the shapefile.
--   `year`: The year of vaccination.
--   A column for each vaccine dose administered (e.g., OPV0, IPV2). The column names should match the `dose` column unique values in the efficacy estimates data.
+* `dist_code`: The unique identifier for each district. This should match the district codes in the shapefile.
+* `year`: The year of vaccination.
+* A column for each vaccine dose administered (e.g., OPV0, IPV2). The column names should match the `dose` column unique values in the efficacy estimates data.
 
 In our *Fakeland* example, we generate a dummy routine immunization coverage data available as `dummy_ri` or `pviem::dummy_ri`. The details provided here can be found in the package documentation by running `?dummy_ri` or `help(dummy_ri)` in R.
 
 ```{r}
 ## TODO: Load your vaccination data
-# known_doses <- fread("../fake data/known_doses.csv")
-known_doses <- dummy_ri
-known_doses
+# doses_data <- fread("../fake data/doses_data.csv")
+doses_data <- dummy_ri
+doses_data
 ```
 
 ```{r}
 ## Visualizing known doses
-known_doses %>%
+doses_data %>%
 	filter(str_detect(dist_code, "01")) %>%
 	ggplot(aes(x = year, y = !!sym(dose_ex), group = dist_code, color = "known"), na.rm = TRUE) +
 	geom_line(na.rm = TRUE) +
@@ -378,7 +375,7 @@ known_doses %>%
 ```{r warning=FALSE, message=FALSE}
 shapefile %>%
 	left_join(
-		known_doses %>% filter(year == year_ex),
+		doses_data %>% filter(year == year_ex),
 		by = c("admin2_code" = "dist_code")
 	) %>%
 	ggplot(aes(colour="")) +
@@ -402,7 +399,7 @@ shapefile %>%
 	)
 ```
 
-In the data we have `r sum(is.na(known_doses)) / (nrow(known_doses) * (ncol(known_doses)-2)) * 100`% of missing values, which is not ideal but can be handled by the bootstrapping process. The bootstrapping process will estimate the missing values based on the known values in the data.
+In the data we have `r sum(is.na(doses_data)) / (nrow(doses_data) * (ncol(doses_data)-2)) * 100`% of missing values, which is not ideal but can be handled by the bootstrapping process. The bootstrapping process will estimate the missing values based on the known values in the data.
 
 In the case your data does not match the expected format, you will need to preprocess it to ensure that the column names and data types are correct.
 
@@ -421,12 +418,12 @@ Before running the bootstrapping process, we need to prepare the data we want to
 More details about the ratios calculation function can be found in the package documentation or by running `?compute_boot_sample` or `help(compute_boot_sample)` in R. The code snippet below shows how to use this function:
 
 ```{r}
-dose_ids <- names(known_doses) |> setdiff(c("dist_code", "year", "live_births")) # Doses id only
+dose_ids <- names(doses_data) |> setdiff(c("dist_code", "year", "live_births")) # Doses id only
 sample_pair <- get_default_sample_pair(dose_ids) # TODO: Define the sample pair for the
                            # bootstrap process as defined in the function documentation
 sample_pair
 
-doses_ratio <- compute_doses_ratio(known_doses, live_births, sample_pair)
+doses_ratio <- compute_doses_ratio(doses_data, live_births, sample_pair)
 doses_ratio
 ```
 
@@ -449,7 +446,7 @@ sample_mode <- "uniform" # TODO: Choose the sampling mode for the bootstrap proc
 #                                as defined in the function documentation
 bandwidth <- 1.0 # TODO: Choose the bandwidth for the Gaussian sampling mode.
 imputed_doses  <- impute_missing_doses(
-  known_doses     = known_doses,
+  doses_data     = doses_data,
   doses_ratio     = doses_ratio,
   sample_pair     = sample_pair,
   imputation_mode = imputation_mode,
@@ -463,7 +460,7 @@ imputed_doses
 ```{r}
 # Visualizing bootstrapped doses
 imputed_doses %>%
-	mutate(source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")) %>%
+	mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
 	filter(str_detect(dist_code, "01")) %>%
 	ggplot(aes(x = year, y = !!sym(dose_ex), group = dist_code, color = source)) +
 	geom_line() +
@@ -485,7 +482,7 @@ imputed_doses %>%
 ```{r}
 # Visualizing known and bootsrapped doses against live births
 imputed_doses %>%
-	mutate(source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")) %>%
+	mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
 	filter(str_detect(dist_code, "01")) %>%
 	ggplot(aes(x = year, group = dist_code, color = source, alpha = "scale"), na.rm = TRUE) +
 	geom_line(aes(y = !!sym(dose_ex))) +
@@ -511,7 +508,7 @@ imputed_doses %>%
 shapefile %>%
 	left_join(
 		imputed_doses %>%
-			mutate(source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")) %>%
+			mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
 			filter(year == year_ex),
 		by = c("admin2_code" = "dist_code")) %>%
 	ggplot() +
@@ -538,13 +535,18 @@ The dose shifting process is used to adjust the number of doses administered in 
 knitr::include_graphics(system.file("illustrations", "shifting.png", package = pkgname))
 ```
 
-Before shifting the doses, we need to compute the proportion of doses to shift for each district and year. This is done using the function `compute_shift_prop()`. The expected input for this function is the vaccination schedule information (`vs_info`) and the birth distribution data (`monthly_births`) or the vector of district codes (`dist_codes`) if the birth distribution data is not available. When the birth distribution data is not provided, the function will assume a uniform distribution across the 12 months of the year. The output will be a data frame with the following columns: - `dist_code`: Type character representing the unique identifier for each district. This should match the district codes in the shapefile. - `vaccine`: Type character representing each vaccine name. - `dose`: Type character representing the dose identifier for each vaccine (e.g., OPV0, IPV1). - `shift_prop`: Type numeric representing the proportion of each vaccine doses to shift for each district.
+Before shifting the doses, we need to compute the proportion of doses to shift for each district and year. This is done using the function `compute_shift_prop()`. The expected input for this function is the vaccination schedule information (`vs_info`) and the birth distribution data (`birth_seasonality`) or the vector of district codes (`dist_codes`) if the birth distribution data is not available. When the birth distribution data is not provided, the function will assume a uniform distribution across the 12 months of the year. The output will be a data frame with the following columns:
+
+* `dist_code`: Type character representing the unique identifier for each district. This should match the district codes in the shapefile.
+* `vaccine`: Type character representing each vaccine name.
+* `dose`: Type character representing the dose identifier for each vaccine (e.g., OPV0, IPV1).
+* `prop`: Type numeric representing the proportion of each vaccine doses to shift for each district.
 
 More details about the `compute_shift_prop()` function can be found in the package documentation or by running `?compute_shift_prop` or `help(compute_shift_prop)` in R. The code snippet below shows how to use this function:
 
 ```{r}
 ## Compute the proportion of doses to shift
-shift_prop_df <- compute_shift_prop(vs_info, monthly_births = monthly_births)
+shift_prop_df <- compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)
 shift_prop_df
 ```
 
@@ -575,7 +577,7 @@ shifted_doses %>%
 
 ```{r}
 shifted_doses %>%
-	mutate(source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")) %>%
+	mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
 	filter(str_detect(dist_code, "01")) %>%
 	left_join(imputed_doses, by = c("dist_code", "year"), suffix = c("", "_booted")) %>%
 	ggplot(aes(x = year, group = dist_code, alpha = "scale")) +
@@ -604,7 +606,7 @@ shifted_doses %>%
 shapefile %>%
 	left_join(
 		shifted_doses %>%
-			mutate(source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")) %>%
+			mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
 			filter(year == year_ex),
 		by = c("admin2_code" = "dist_code")) %>%
 	ggplot() +
@@ -627,9 +629,9 @@ shapefile %>%
 
 After shifting the doses, it might turn out that the number of doses administered in a given year is higher than - (i) the number of babies who received the dose before the current dose - (ii) or the number of live births. In a perfect life scenario, the number of doses administered in a given birth year should be less than or equal to the number of babies who received the dose before the current dose in the same birth year. However, this is not always the case due to different factors like death, migration, misreporting, etc. The redistribution process is designed to redistribute the extra doses under some assumptions. In the context of this study, three scenarios have been considered:
 
--   **Scenario 1**: The extra doses are redistributed to the neighboring districts. This scenario assumes that the extra doses are more likely due to migration of babies from a neighboring district. This is the default scenario (see Figure \@ref(fig:redist-birth) and \@ref(fig:redist-previous)).
--   **Scenario 2**: The extra doses are just discarded. This scenario assumes that the extra doses are due to overreporting (see Figure \@ref(fig:redist-birth) and \@ref(fig:redist-previous)).
--   **Scenario 3**: The live births are scaled to the maximum number of doses administered in a given year in a given district across all vaccine doses. This scenario assumes that the extra doses are due to underreporting of live births (see Figure \@ref(fig:birth-scaling)).
+* **Scenario 1**: The extra doses are redistributed to the neighboring districts. This scenario assumes that the extra doses are more likely due to migration of babies from a neighboring district. This is the default scenario (see Figure \@ref(fig:redist-birth) and \@ref(fig:redist-previous)).
+* **Scenario 2**: The extra doses are just discarded. This scenario assumes that the extra doses are due to overreporting (see Figure \@ref(fig:redist-birth) and \@ref(fig:redist-previous)).
+* **Scenario 3**: The live births are scaled to the maximum number of doses administered in a given year in a given district across all vaccine doses. This scenario assumes that the extra doses are due to underreporting of live births (see Figure \@ref(fig:birth-scaling)).
 
 This process is performed using the function `handle_extra_doses()`. The reference used to calculate the extra doses is given by the argument `hed_pair_ref` with the options "birth" and "previous". The "birth" option (Figure \@ref(fig:redist-birth)) uses the number of live births as reference, while the "previous" (Figure \@ref(fig:redist-previous)) option uses the number of doses administered in the previous year for all doses number of given vaccine except for the first dose which uses the live births as reference as it does not have a previous dose. The "birth" option is stricter than the "previous" option, as it assumes that the number of babies who received the $n^{th}$ dose of a given vaccine in a given district in a given birth year should be less than or equal to the number of those who received the $(n-1)^{th}$ dose of the same vaccine in the same district in the same birth year or the birth cohort in that district in that year for the first dose. The "previous" option does the same but uses the birth cohort of the year for all doses.
 
@@ -731,7 +733,7 @@ The figure below shows the vaccination coverage in `r year_ex` for the `r dose_e
 ```{r warning=FALSE, message=FALSE, echo=FALSE}
 p1 <- shapefile %>%
 	left_join(
-		known_doses %>% filter(year == year_ex),
+		doses_data %>% filter(year == year_ex),
 		by = c("admin2_code" = "dist_code")) %>%
 	left_join(
 		imputed_doses %>% select(dist_code, year, live_births),
@@ -781,13 +783,13 @@ p1 + p2 + p3 + p4 +
 
 The immunity estimation process is the final step in the analysis, where we calculate the immunity levels in the population based on the vaccination coverage data (redistributed) and the efficacy estimates. This process is performed using the function `compute_immunity()`. Two assumptions have been implemented in this functions throuh the argument `dd_assumption` to estimate the immunity levels:
 
--   "organised" (default): Ideally, we want the number of babies who received the $n^{th}$ vaccine dose in a given birth year in a district to be less than or equal to those who received the $(n-1)^{th}$ dose of the same vaccine in the same district in the same birth year or the birth cohort in that district in that year for the first dose. However, this is not always the case due to different factors like death, migration, misreporting, etc. The "organised" assumption ensure that this is the case. Under the hood, the number of babies who received the $n^{th}$ vaccine dose in a given birth year in a district is calculated as the minimum between the number of those who received the $k$ doses is calculated ($k = 1\dots n$). To do that, the dose with the smallest number administered become the number of babies who received all $n$ doses in a birth year and district. The number who received $(n-1)$ doses is then calculated as the next smallest number of doses administered in that birth year and district minus the number of babies $n$ doses population. The same operation is done for $n-2$ doses and so on. At the end of this process, the number of babies who received $k$ doses is obtained and we use our $n$-doses efficacy to estimate the immunity levels output per district, year, serotype and vaccine. The figure below illustrates how the number of babies who received exactly $n$ doses is computed.
+* "organised" (default): Ideally, we want the number of babies who received the $n^{th}$ vaccine dose in a given birth year in a district to be less than or equal to those who received the $(n-1)^{th}$ dose of the same vaccine in the same district in the same birth year or the birth cohort in that district in that year for the first dose. However, this is not always the case due to different factors like death, migration, misreporting, etc. The "organised" assumption ensure that this is the case. Under the hood, the number of babies who received the $n^{th}$ vaccine dose in a given birth year in a district is calculated as the minimum between the number of those who received the $k$ doses is calculated ($k = 1\dots n$). To do that, the dose with the smallest number administered become the number of babies who received all $n$ doses in a birth year and district. The number who received $(n-1)$ doses is then calculated as the next smallest number of doses administered in that birth year and district minus the number of babies $n$ doses population. The same operation is done for $n-2$ doses and so on. At the end of this process, the number of babies who received $k$ doses is obtained and we use our $n$-doses efficacy to estimate the immunity levels output per district, year, serotype and vaccine. The figure below illustrates how the number of babies who received exactly $n$ doses is computed.
 
 ```{r dose-distro, echo=FALSE, fig.cap="How the number of babies who received exactly n doses is computed", out.width = '100%', fig.align= 'center'}
 knitr::include_graphics(system.file("illustrations", "dose_distribution.png", package = pkgname))
 ```
 
--   "random": This option assumes that dose number is recorded based only on age of child and not vaccination history, and that receiving doses at an older age is uncorrelated with receiving doses at a younger age (an extreme assumption and unlikely to be supported, but included as a bounding case).
+* "random": This option assumes that dose number is recorded based only on age of child and not vaccination history, and that receiving doses at an older age is uncorrelated with receiving doses at a younger age (an extreme assumption and unlikely to be supported, but included as a bounding case).
 
 The code snippets below shows how to use this function:
 
@@ -895,7 +897,7 @@ More details about those functions can be found in the function documentation or
 # TODO: Immunity estimation for one bootstrap sample
 
 immunity_1 <- compute_immunity_sample(
-	known_doses     = known_doses,
+	doses_data     = doses_data,
 	doses_ratio     = doses_ratio,
 	shift_prop_df   = shift_prop_df,
 	efficacy        = efficacy,
@@ -963,9 +965,9 @@ shapefile %>%
 
 immunity_n <- compute_immunity_samples(
 	n_samples       = 5, # TODO: Change the number of samples as per your needs
-	known_doses     = known_doses,
+	doses_data     = doses_data,
 	live_births     = live_births,
-	monthly_births  = monthly_births,
+	birth_seasonality  = birth_seasonality,
 	vs_info         = vs_info,
 	efficacy        = efficacy,
 	neighbors       = neighbors,
@@ -1043,7 +1045,7 @@ shapefile %>%
 
 The current implementation of the **`r pkgname`** package provides a solid foundation for estimating polio immunity levels. However, there are several potential improvements that could enhance the functionality and usability of the package:
 
-<!-- -   **Normal sampling**: As stated [here](#sssec:boot), the "normal" sampling mode is not yet implemented in the package. This mode would allow users to sample doses ratios based on a normal distribution, where the closer a ratio's year is to the target missing value's year, the higher the probability of sampling that ratio. Implementing this mode would provide users with more flexibility in their analysis. -->
-
--   **Add SIAs data**: The current implementation does not account for supplementary immunization activities (SIAs) that may occur in a given year. SIAs are important for polio eradication efforts, and their inclusion in the analysis could provide a more accurate picture of immunity levels. The package could be extended to allow users to specify SIA data and incorporate it into the analysis.
--   **Overlapped vaccination years**: The current implementation assumes that the vaccination years do not overlap for multiple types of the same vaccine. In other words, as *tOPV* and *bOPV* are two types of OPV vaccines, the current implementation assumes that the vaccination years for *tOPV* and *bOPV* do not overlap. This is not always the case, as some countries may use both types of OPV vaccines in the same year especially during the transition period from *tOPV* to *bOPV*. To address this, the package could be extended to handle overlapping vaccination years by allowing users to specify the years for each vaccine type and adjusting the calculations accordingly. <!-- -   **Track doses movement during redistribution**: The current implementation of the redistribution process does not track the movement of doses between districts. This could be improved by adding a feature that tracks the movement of doses during the redistribution process, allowing users to see how doses are redistributed across districts and years. -->
+<!-- *   **Normal sampling**: As stated [here](#sssec:boot), the "normal" sampling mode is not yet implemented in the package. This mode would allow users to sample doses ratios based on a normal distribution, where the closer a ratio's year is to the target missing value's year, the higher the probability of sampling that ratio. Implementing this mode would provide users with more flexibility in their analysis. -->
+* **Add SIAs data**: The current implementation does not account for supplementary immunization activities (SIAs) that may occur in a given year. SIAs are important for polio eradication efforts, and their inclusion in the analysis could provide a more accurate picture of immunity levels. The package could be extended to allow users to specify SIA data and incorporate it into the analysis.
+* **Overlapped vaccination years**: The current implementation assumes that the vaccination years do not overlap for multiple types of the same vaccine. In other words, as *tOPV* and *bOPV* are two types of OPV vaccines, the current implementation assumes that the vaccination years for *tOPV* and *bOPV* do not overlap. This is not always the case, as some countries may use both types of OPV vaccines in the same year especially during the transition period from *tOPV* to *bOPV*. To address this, the package could be extended to handle overlapping vaccination years by allowing users to specify the years for each vaccine type and adjusting the calculations accordingly.
+<!-- *   **Track doses movement during redistribution**: The current implementation of the redistribution process does not track the movement of doses between districts. This could be improved by adding a feature that tracks the movement of doses during the redistribution process, allowing users to see how doses are redistributed across districts and years. -->

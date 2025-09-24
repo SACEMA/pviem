@@ -25,6 +25,6 @@ dummy_birth_distro
 A data frame containing dummy data for live births distribution across the 12 months of a year in \link{fakeland} country.
 It also represents the format of the live births distribution data that is expected by the package functions.
 
-This dataset is deprecated. Please use \link{dummy_monthly_births} instead.
+This dataset is deprecated. Please use \link{dummy_birth_seasonality} instead.
 }
 \keyword{datasets}

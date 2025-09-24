@@ -17,21 +17,26 @@ preprocess_efficacy <- function(efficacy, vs_info) {
 
   efficacy %>%
     mutate(vaccine = stringr::str_extract(vaccine_type, vax_patt)) %>%
-    left_join(vs_info %>%
-                group_by(vaccine) %>%
-                dplyr::tally(name = "n_doses"), # get the number of doses per vaccine / act like summarise()
-              by = "vaccine") %>%
+    left_join(
+      vs_info %>%
+        group_by(vaccine) %>%
+        dplyr::tally(name = "n_doses"), # get the number of doses per vaccine / act like summarise()
+      by = "vaccine"
+    ) %>%
     group_by(vaccine, vaccine_type, serotype) %>%
     arrange(dose_num, .by_group = TRUE) %>%
     mutate(n_doses = ifelse(dplyr::n() == 1, n_doses, 1)) %>%
     tidyr::uncount(n_doses) %>%
-    group_modify(~ {
-      if (grepl(patterns$dose_type$per_dose, .x$type[1], perl = TRUE, ignore.case = TRUE)) {
-        .x %>%
-          mutate(efficacy = compute_ndoses_efficacy(efficacy),
-                 dose_num = rank(efficacy) + min(dose_num) - 1)
-      } else .x
-    }) %>%
+    group_modify(
+      ~ {
+        if (grepl(patterns$dose_type$per_dose, .x$type[1], perl = TRUE, ignore.case = TRUE)) {
+          .x %>%
+            mutate(efficacy = compute_ndoses_efficacy(efficacy), dose_num = rank(efficacy) + min(dose_num) - 1)
+        } else {
+          .x
+        }
+      }
+    ) %>%
     ungroup() %>%
     tidyr::unite("dose", c("vaccine", "dose_num"), sep = "", remove = FALSE) %>%
     mutate(
@@ -49,7 +54,6 @@ preprocess_efficacy <- function(efficacy, vs_info) {
 # $$ndoses\_efficacy_k = 1 - \prod_{i=1}^{k} (1 - perdose\_efficacy_i)$$
 # where $k \in {0,1,\dots, n}$ with $n$ being the number of doses.
 
-#' @keywords internal
 #' Convert per-dose efficacy to n-doses efficacy
 #'
 #' Calculates the n-doses efficacy from per-dose efficacy values
@@ -62,18 +66,22 @@ preprocess_efficacy <- function(efficacy, vs_info) {
 #' @return A vector of n-doses efficacy values.
 #'
 #' @examples
-#' compute_ndoses_efficacy(c(0.4, 0.5)) #> [1] 0.4 0.7
-#' compute_ndoses_efficacy(0.5, n_doses = 3) #> [1] 0.5 0.75 0.875
+#' \dontrun{
+#'   compute_ndoses_efficacy(c(0.4, 0.5)) #> [1] 0.4 0.7
+#'   compute_ndoses_efficacy(0.5, n_doses = 3) #> [1] 0.5 0.75 0.875
+#' }
+#'
+#' @keywords internal
 #'
 compute_ndoses_efficacy = function(efficacy, n_doses = NULL) {
   n_eff <- length(efficacy)
-  n_doses <- if(is.null(n_doses)) n_eff else n_doses
+  n_doses <- if (is.null(n_doses)) n_eff else n_doses
   if (n_eff > 1 & n_eff != n_doses) {
     stop(abort_bad_arg(
-      arg  = sprintf("n_doses=%d", n_doses),
+      arg = sprintf("n_doses=%d", n_doses),
       must = sprintf("be equal to #efficacy=%d when #efficacy > 1", n_eff)
     ))
   }
   efficacy = if (n_eff == 1) rep(efficacy, n_doses) else efficacy
-  efficacy = 1 - cumprod(1-efficacy)
+  efficacy = 1 - cumprod(1 - efficacy)
 }

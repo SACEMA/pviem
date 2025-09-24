@@ -8,15 +8,16 @@
 ---
 
     Code
-      waldo::compare(expected, compute_shift_prop(vs_info, monthly_births = monthly_births))
+      waldo::compare(expected, compute_shift_prop(vs_info, birth_seasonality = birth_seasonality))
     Output
       v No differences
 
 ---
 
     Code
-      waldo::compare(compute_shift_prop(vs_info, dist_codes = dcodes, monthly_births = monthly_births),
-      compute_shift_prop(vs_info, monthly_births = monthly_births))
+      waldo::compare(compute_shift_prop(vs_info, dist_codes = dcodes,
+        birth_seasonality = birth_seasonality), compute_shift_prop(vs_info,
+        birth_seasonality = birth_seasonality))
     Output
       v No differences
 

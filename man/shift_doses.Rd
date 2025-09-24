@@ -4,12 +4,17 @@
 \alias{shift_doses}
 \title{Shift doses to match birth cohort}
 \usage{
-shift_doses(booted_doses, shift_prop_df, shift_mode = "full")
+shift_doses(doses_data, shift_prop, shift_mode = "full")
 }
 \arguments{
-\item{booted_doses}{A data frame containing bootstrapped doses as the return value of \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
+\item{doses_data}{A data frame containing Routine immunization data doses as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
+\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
+\itemize{
+\item should contain 'live_births' column and
+\item shouldn't contain any missing values.
+}}
 
-\item{shift_prop_df}{A data frame containing the shift proportions for each vaccine and dose in each district as the return value of
+\item{shift_prop}{A data frame containing the shift proportions for each vaccine and dose in each district as the return value of
 \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
 
 \item{shift_mode}{A character string indicating the shift mode.
@@ -23,8 +28,12 @@ moved to the previous year. So the difference with the "full" mode is that nothi
 }}
 }
 \value{
-A data frame containing the shifted doses. The columns are the same as in \code{booted_doses}.
+A data frame containing the shifted doses. The columns are the same as the input \code{doses_data}.
 }
 \description{
 Shift doses based on the vaccination schedule to match the birth cohort.
+}
+\note{
+Ideally, 'doses_data' should be the output of \code{\link[=impute_missing_doses]{impute_missing_doses()}}. However, if there is no
+missing value, it is unnecessary but make sure it contains 'live_births' column.
 }

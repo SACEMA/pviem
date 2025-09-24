@@ -8,7 +8,7 @@ compute_shift_prop(
   vs_info,
   dist_codes = NULL,
   birth_distro = lifecycle::deprecated(),
-  monthly_births = NULL
+  birth_seasonality = NULL
 )
 }
 \arguments{
@@ -20,8 +20,8 @@ compute_shift_prop(
 of a year for each district as defined in \link{dummy_birth_distro} data. If \code{NULL}, a uniform distribution is assumed, meaning that
 the live births are uniformly distributed across the 12 months.}
 
-\item{monthly_births}{A data frame containing the distribution of births across the 12 months of a year for each district
-as defined in \link{dummy_monthly_births} data. If \code{NULL}, a uniform distribution is assumed, meaning that the live births are
+\item{birth_seasonality}{A data frame containing the distribution of births across the 12 months of a year for each district
+as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that the live births are
 uniformly distributed across the 12 months.}
 }
 \value{
@@ -30,11 +30,11 @@ A data frame containing the shift proportions for each vaccine and dose in each 
 \item \code{dist_code}: Type character representing each district unique identifier (code).
 \item \code{vaccine}: Type character representing the vaccine name.
 \item \code{dose}: Type character representing for each vaccine, the dose identifier (e.g., "OPV1", "IPV2").
-\item \code{shift_prop}: Type numeric representing the proportion of the dose to be shifted to accommodate the birth cohort.
+\item \code{prop}: Type numeric representing the proportion of the dose to be shifted to accommodate the birth cohort.
 }
 
 The shift proportion is calculated based on the age and the birth distribution. When the birth is uniformly
-distributed across the 12 months of a year, \code{shift_prop} is the proportion of that age in a year. For instance,
+distributed across the 12 months of a year, \code{prop} is the proportion of that age in a year. For instance,
 if a dose is given at 6 months of age, the shift proportion will be 0.5 (6 months / 12 months) and then half of the
 babies who has received that dose are more likely to be born in the second half of the previous year. That's why this
 half of the doses is shifted to the previous year.
@@ -44,6 +44,6 @@ Compute the proportions of doses to be shifted based on the vaccination schedule
 to accommodate the birth cohort.
 }
 \note{
-The districts unique identifier parameter (\code{dist_codes}) is required when \code{birth_distro} is not provided in order to compute
+The districts unique identifier parameter (\code{dist_codes}) is required when \code{birth_seasonality} is not provided in order to compute
 the uniform birth distribution across the 12 months of a year for each district.
 }

@@ -6,13 +6,13 @@
 \title{Compute immunity coverage}
 \usage{
 compute_immunity_sample(
-  known_doses,
+  doses_data,
   doses_ratio,
-  shift_prop_df,
+  shift_prop,
   efficacy,
   neighbors,
-  max_level,
-  sample_pair,
+  max_level = 1,
+  sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
   bandwidth = 1,
@@ -30,10 +30,10 @@ compute_immunity_sample(
 
 compute_immunity_samples(
   n_samples = 1,
-  known_doses,
+  doses_data,
   live_births,
   birth_distro = lifecycle::deprecated(),
-  monthly_births = NULL,
+  birth_seasonality = NULL,
   vs_info,
   efficacy,
   neighbors,
@@ -56,12 +56,17 @@ compute_immunity_samples(
 )
 }
 \arguments{
-\item{known_doses}{A data frame containing RI known doses as defined in \link{dummy_ri} data.}
+\item{doses_data}{A data frame containing Routine immunization data doses as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
+\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
+\itemize{
+\item should contain 'live_births' column and
+\item shouldn't contain any missing values.
+}}
 
 \item{doses_ratio}{A data frame containing the ratios for bootstrapping. The columns are the same as in \code{known_doses} with the addition
 of \code{live_births} column. It is typically the output of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}.}
 
-\item{shift_prop_df}{A data frame containing the shift proportions for each vaccine and dose in each district as the return value of
+\item{shift_prop}{A data frame containing the shift proportions for each vaccine and dose in each district as the return value of
 \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
 
 \item{efficacy}{A data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
@@ -82,7 +87,7 @@ or any other dose.}
 }}
 
 \item{sample_mode}{A character string indicating the sampling mode. The options to choose from, depend on the \code{imputation_mode} value.
-If \code{imputation_mode} is "stochastic", options are:
+If \code{imputation_mode = stochastic}, options are:
 \itemize{
 \item "uniform" (default for this imputation mode): Sample uniformly from all non-null ratios for each missing value. This options
 is equivalent to a simple bootstrap.
@@ -91,14 +96,14 @@ to a missing one, the higher its wight will be and thus the higher its probabili
 \item "gaussian": Similar to "position" but the weights are computed using a Gaussian function.
 }
 
-If \code{imputation_mode} is "deterministic", options are:
+If \code{imputation_mode = deterministic}, options are:
 \itemize{
 \item "mean" (default for this imputation mode): Impute missing values using the mean of all non-null ratios for each missing value.
 \item "min": Impute missing values using the minimum of all non-null ratios for each missing value.
 \item "max": Impute missing values using the maximum of all non-null ratios for each missing value.
 }
 
-If \code{imputation_mode} is "custom", \code{sample_mode} should be a function like \code{fun(r, na_idx, notnull_idx, ...)} where:
+If \code{imputation_mode = custom}, \code{sample_mode} should be a function like \code{fun(r, na_idx, notnull_idx, ...)} where:
 \itemize{
 \item \code{r}: is a numeric vector of ratios.
 \item \code{na_idx}: is an integer vector of indices of missing values in \code{r}.
@@ -169,8 +174,8 @@ This is useful when an immunity type is induced by multiple vaccines.}
 of a year for each district as defined in \link{dummy_birth_distro} data. If \code{NULL}, a uniform distribution is assumed, meaning that
 the live births are uniformly distributed across the 12 months.}
 
-\item{monthly_births}{A data frame containing the distribution of births across the 12 months of a year for each district
-as defined in \link{dummy_monthly_births} data. If \code{NULL}, a uniform distribution is assumed, meaning that the live births are
+\item{birth_seasonality}{A data frame containing the distribution of births across the 12 months of a year for each district
+as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that the live births are
 uniformly distributed across the 12 months.}
 
 \item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}

@@ -3,16 +3,19 @@
 #' Compute immunity based on redistributed doses and vaccine efficacy.
 #'
 #' @inheritParams commonParams
-#' @param redistributed_doses A data frame containing redistributed doses as the return value of [handle_extra_doses()].
 #'
 #' @return A data frame containing computed immunity estimates by district, year, serotype and vaccine.
 #' The columns are: `dist_code`, `year`, `serotype`, `vaccine`, `immunity_level`, `zero_dose` and `live_births`.
 #' `immunity_level` is the proportion of individuals who get immunity from a given vaccine while `zero_dose` is the
 #' proportion of individuals who did not receive any dose of a given  vaccine in a birth cohort.
 #'
+#' @note
+#' Ideally, 'doses_data' should be the output of [handle_extra_doses()] to make sure that no dose count exceed the
+#' birth cohort.
+#'
 #' @export
 #'
-compute_immunity <- function(redistributed_doses, efficacy, dd_assumption = "organised") {
+compute_immunity <- function(doses_data, efficacy, dd_assumption = "organised") {
   vax_patt <- efficacy$vaccine |> unique() |> paste(collapse = "|")
 
   is_between <- function(x, from, to) {
@@ -23,20 +26,27 @@ compute_immunity <- function(redistributed_doses, efficacy, dd_assumption = "org
       (is_na_to & from <= x)
   }
 
-  redistributed_doses %>%
+  doses_data %>%
     pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
     left_join(efficacy, by = c("dose")) %>%
     dplyr::filter(!is.na(efficacy) & is_between(year, from, to)) %>%
     group_by(dist_code, year, serotype, vaccine) %>%
     arrange(dose, .by_group = TRUE) %>%
-    group_modify(~ {
-      .x %>%
-        mutate(distributed_doses = distribute_doses(doses, live_births[1], dd_assumption) / live_births, .after="doses")
-    }) %>%
-    dplyr::summarise(immunity_level = sum(distributed_doses * efficacy),
-                     zero_dose = 1 - sum(distributed_doses),
-                     live_births = dplyr::first(live_births),
-                     .groups = "keep") %>%
+    group_modify(
+      ~ {
+        .x %>%
+          mutate(
+            distributed_doses = distribute_doses(doses, live_births[1], dd_assumption) / live_births,
+            .after = "doses"
+          )
+      }
+    ) %>%
+    dplyr::summarise(
+      immunity_level = sum(distributed_doses * efficacy),
+      zero_dose = 1 - sum(distributed_doses),
+      live_births = dplyr::first(live_births),
+      .groups = "keep"
+    ) %>%
     # mutate(immunity_level = immunity_level / live_births) %>%
     ungroup()
 }
@@ -63,14 +73,18 @@ compute_immunity_by_type <- function(immunity_estimates, vax_imm_type = NULL, rh
     tidyr::unnest(type) %>%
     group_by(dist_code, year, serotype, type) %>%
     arrange(vaccine, .by_group = TRUE) %>%
-    group_modify(~ {
-      if (nrow(.x) > 1) {
+    group_modify(
+      ~ {
+        if (nrow(.x) > 1) {
           dplyr::tibble(
             immunity_level = calculate_multi_immunity(.x$immunity_level, rho = rho),
             live_births = .x$live_births[1]
           )
-      } else .x %>% select(immunity_level, live_births)
-    }) %>%
+        } else {
+          .x %>% select(immunity_level, live_births)
+        }
+      }
+    ) %>%
     ungroup()
 }
 
@@ -124,15 +138,20 @@ distribute_doses <- function(doses, pop_size = NULL, dd_assumption = "organised"
 
   if (dd_assumption == "organised") {
     doses <- doses[order(doses, decreasing = T)]
-    doses[1:(n_doses-1)] <- doses[1:(n_doses-1)] - doses[2:n_doses]
+    doses[1:(n_doses - 1)] <- doses[1:(n_doses - 1)] - doses[2:n_doses]
     doses
   } else {
     stopifnot(!is.null(pop_size))
     a <- doses / pop_size
-    p <- prod(1-a) |>
-      c(seq_along(doses) |>
-          sapply(\(k) utils::combn(n_doses, k, simplify = FALSE) |>
-                   sapply(\(indices) prod(a[indices]) * prod(1 - a[-indices])) |> sum()))
-    stats::rmultinom(n=1, size=pop_size, prob=p)[2:(n_doses+1),1]
+    p <- prod(1 - a) |>
+      c(
+        seq_along(doses) |>
+          sapply(\(k) {
+            utils::combn(n_doses, k, simplify = FALSE) |>
+              sapply(\(indices) prod(a[indices]) * prod(1 - a[-indices])) |>
+              sum()
+          })
+      )
+    stats::rmultinom(n = 1, size = pop_size, prob = p)[2:(n_doses + 1), 1]
   }
 }

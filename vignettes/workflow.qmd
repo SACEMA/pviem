@@ -334,9 +334,9 @@ The birth distribution is used to shift the live births data to the vaccination 
 
 * `dist_code`: The unique identifier for each district. This should match the district codes in the shapefile.
 * `month`: The month of the year (1 to 12).
-* `monthly_births`: The proportion of live births in each month. This should be a numeric value between 0 and 1, representing the proportion of live births in that month compared to the total number of live births in the year. It should sum to 1 for each district across all months.
+* `births`: The proportion of live births in each month. This should be a numeric value between 0 and 1, representing the proportion of live births in that month compared to the total number of live births in the year. It should sum to 1 for each district across all months.
 
-For our *Fakeland* example, we generate a dummy birth distribution data available as `dummy_monthly_births` or `pviem::dummy_monthly_births`. The details provided here can be found in the package documentation by running `?dummy_monthly_births` or `help(dummy_monthly_births)` in R.
+For our *Fakeland* example, we generate a dummy birth distribution data available as `dummy_birth_seasonality` or `pviem::dummy_birth_seasonality`. The details provided here can be found in the package documentation by running `?dummy_birth_seasonality` or `help(dummy_birth_seasonality)` in R.
 
 :::{.callout-note}
 The birth distribution data is not mandatory, but it is recommended to use it to improve the accuracy of the analysis. If the birth distribution data is not provided when using the all in one function `compute_immunity_samples()` in @sec-all-in-one, the function will use a uniform distribution across the 12 months of the year, which may not reflect the actual birth distribution in the country.
@@ -346,15 +346,15 @@ The birth distribution data is not mandatory, but it is recommended to use it to
 #| label: monthly-births
 
 dist_codes <- shapefile$admin2_code %>% unique()
-monthly_births <- dummy_monthly_births
+birth_seasonality <- dummy_birth_seasonality
 
-monthly_births
+birth_seasonality
 ```
 
 ```{r}
 #| label: monthly-births-plot
 
-monthly_births %>%
+birth_seasonality %>%
   filter(str_detect(dist_code, "01")) %>%
   ggplot(aes(x = month, y = births, group = dist_code, color = "birth")) +
   geom_line() +
@@ -376,7 +376,7 @@ monthly_births %>%
 
 shapefile %>%
   left_join(
-    monthly_births %>% filter(month == 1),
+    birth_seasonality %>% filter(month == 1),
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot() +
@@ -407,14 +407,14 @@ In our *Fakeland* example, we generate a dummy routine immunization coverage dat
 
 ```{r}
 #| label: ri-data
-known_doses <- dummy_ri
-known_doses
+doses_data <- dummy_ri
+doses_data
 ```
 
 ```{r}
 #| label: ri-data-plot
 
-known_doses %>%
+doses_data %>%
   filter(str_detect(dist_code, "01")) %>%
   ggplot(
     aes(x = year, y = !!sym(dose_ex), group = dist_code, color = "known")
@@ -441,7 +441,7 @@ known_doses %>%
 
 shapefile %>%
   left_join(
-    known_doses %>% filter(year == year_ex),
+    doses_data %>% filter(year == year_ex),
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot(aes(colour = "")) +
@@ -470,7 +470,7 @@ shapefile %>%
   )
 ```
 
-In the data we have `r sum(is.na(known_doses)) / (nrow(known_doses) * (ncol(known_doses)-2)) * 100`% of missing values, which is not ideal but can be handled by the bootstrapping process. The bootstrapping process will estimate the missing values based on the known values in the data.
+In the data we have `r sum(is.na(doses_data)) / (nrow(doses_data) * (ncol(doses_data)-2)) * 100`% of missing values, which is not ideal but can be handled by the bootstrapping process. The bootstrapping process will estimate the missing values based on the known values in the data.
 
 In the case your data does not match the expected format, you will need to preprocess it to ensure that the column names and data types are correct.
 
@@ -491,7 +491,7 @@ More details about the ratios calculation function can be found in the package d
 ```{r}
 #| label: sample-pair-computing
 
-dose_ids <- names(known_doses) |> setdiff(c("dist_code", "year", "live_births")) # Doses id only
+dose_ids <- names(doses_data) |> setdiff(c("dist_code", "year", "live_births")) # Doses id only
 sample_pair <- get_default_sample_pair(dose_ids) # TODO: Define the sample pair for the
 # bootstrap process as defined in the function documentation
 sample_pair
@@ -499,7 +499,7 @@ sample_pair
 
 ```{r}
 #| label: doses-ratio-computing
-doses_ratio <- compute_doses_ratio(known_doses, live_births, sample_pair)
+doses_ratio <- compute_doses_ratio(doses_data, live_births, sample_pair)
 doses_ratio
 ```
 
@@ -533,7 +533,7 @@ sample_mode <- "uniform" # TODO: Choose the sampling mode for the bootstrap proc
 bandwidth <- 1.0 # TODO: Choose the bandwidth for the Gaussian sampling mode.
 
 imputed_doses <- impute_missing_doses(
-  known_doses = known_doses,
+  doses_data = doses_data,
   doses_ratio = doses_ratio,
   sample_pair = sample_pair,
   imputation_mode = imputation_mode,
@@ -549,7 +549,7 @@ imputed_doses
 #| label: imputed-doses-plot
 
 imputed_doses %>%
-  mutate(source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")) %>%
+  mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
   filter(str_detect(dist_code, "01")) %>%
   ggplot(aes(x = year, y = !!sym(dose_ex), group = dist_code, color = source)) +
   geom_line() +
@@ -573,7 +573,7 @@ imputed_doses %>%
 #| label: imputed-doses-vs-live-births-plot
 
 imputed_doses %>%
-  mutate(source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")) %>%
+  mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
   filter(str_detect(dist_code, "01")) %>%
   ggplot(
     aes(x = year, group = dist_code, color = source, alpha = "scale")
@@ -609,7 +609,7 @@ shapefile %>%
   left_join(
     imputed_doses %>%
       mutate(
-        source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")
+        source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")
       ) %>%
       filter(year == year_ex),
     by = c("admin2_code" = "dist_code")
@@ -647,20 +647,20 @@ knitr::include_graphics(system.file(
 ))
 ```
 
-Before shifting the doses, we need to compute the proportion of doses to shift for each district and year. This is done using the function `compute_shift_prop()`. The expected input for this function is the vaccination schedule information (`vs_info`) and the birth distribution data (`monthly_births`) or the vector of district codes (`dist_codes`) if the birth distribution data is not available. When the birth distribution data is not provided, the function will assume a uniform distribution across the 12 months of the year. The output will be a data frame with the following columns:
+Before shifting the doses, we need to compute the proportion of doses to shift for each district and year. This is done using the function `compute_shift_prop()`. The expected input for this function is the vaccination schedule information (`vs_info`) and the birth distribution data (`birth_seasonality`) or the vector of district codes (`dist_codes`) if the birth distribution data is not available. When the birth distribution data is not provided, the function will assume a uniform distribution across the 12 months of the year. The output will be a data frame with the following columns:
 
 * `dist_code`: Type character representing the unique identifier for each district. This should match the district codes in the shapefile.
 * `vaccine`: Type character representing each vaccine name.
 * `dose`: Type character representing the dose identifier for each vaccine (e.g., OPV0, IPV1).
-* `shift_prop`: Type numeric representing the proportion of each vaccine doses to shift for each district.
+* `prop`: Type numeric representing the proportion of each vaccine doses to shift for each district.
 
 More details about the `compute_shift_prop()` function can be found in the package documentation or by running `?compute_shift_prop` or `help(compute_shift_prop)` in R. The code snippet below shows how to use this function:
 
 ```{r}
 #| label: doses-proportion-to-shift-calculation
 
-shift_prop_df <- compute_shift_prop(vs_info, monthly_births = monthly_births)
-shift_prop_df
+shift_prop <- compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)
+shift_prop
 ```
 
 The shifting process is performed using the function `shift_doses()`. Two options are available for the user to choose from: "full", "partial" and "random". Details about them can be found in the function documentation or by running `?shift_doses` or `help(shift_doses)` in R. The code snippet below shows how to use this function:
@@ -670,7 +670,7 @@ The shifting process is performed using the function `shift_doses()`. Two option
 
 shift_mode <- "full" # TODO: Choose the shifting mode for the bootstrap process
 #                            as defined in the function documentation
-shifted_doses <- shift_doses(imputed_doses, shift_prop_df, shift_mode)
+shifted_doses <- shift_doses(imputed_doses, shift_prop, shift_mode)
 shifted_doses
 ```
 
@@ -702,7 +702,7 @@ shifted_doses %>%
 #| label: shifted-vs-imputed-doses-plot
 
 shifted_doses %>%
-  mutate(source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")) %>%
+  mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
   filter(str_detect(dist_code, "01")) %>%
   left_join(
     imputed_doses,
@@ -740,7 +740,7 @@ shapefile %>%
   left_join(
     shifted_doses %>%
       mutate(
-        source = if_else(is.na(known_doses[[dose_ex]]), "booted", "known")
+        source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")
       ) %>%
       filter(year == year_ex),
     by = c("admin2_code" = "dist_code")
@@ -814,7 +814,7 @@ The three scenarios described above are implemented in the argument `hed_assumpt
 #| label: extra-doses-handling
 
 handled_doses <- handle_extra_doses(
-  all_doses = shifted_doses, # Name changed from all_doses to shifted_doses (to be done)
+  doses_data = shifted_doses,
   neighbors = neighbors,
   max_level = 4,
   hed_pair_ref = "birth",
@@ -915,7 +915,7 @@ The figure below shows the vaccination coverage in `r year_ex` for the `r dose_e
 
 p1 <- shapefile %>%
   left_join(
-    known_doses %>% filter(year == year_ex),
+    doses_data %>% filter(year == year_ex),
     by = c("admin2_code" = "dist_code")
   ) %>%
   left_join(
@@ -1119,9 +1119,9 @@ More details about those functions can be found in the function documentation or
 
 # Immunity estimation for one bootstrap sample
 immunity_1 <- compute_immunity_sample(
-  known_doses     = known_doses,
+  doses_data     = doses_data,
   doses_ratio     = doses_ratio,
-  shift_prop_df   = shift_prop_df,
+  shift_prop      = shift_prop,
   efficacy        = efficacy,
   neighbors       = neighbors,
   max_level       = 4,
@@ -1196,9 +1196,9 @@ shapefile %>%
 # Immunity estimation for multiple samples
 immunity_n <- compute_immunity_samples(
   n_samples       = 5, # TODO: Change the number of samples as per your needs
-  known_doses     = known_doses,
+  doses_data     = doses_data,
   live_births     = live_births,
-  monthly_births  = monthly_births,
+  birth_seasonality  = birth_seasonality,
   vs_info         = vs_info,
   efficacy        = efficacy,
   neighbors       = neighbors,

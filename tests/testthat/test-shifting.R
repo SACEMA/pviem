@@ -19,18 +19,19 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
     dose = c("VaxA0", "VaxA1", "VaxB1", "VaxB2"),
     age = c(0, .5, .6, 1.5)
   )
-  monthly_births <- tidyr::expand_grid(
+  birth_seasonality <- tidyr::expand_grid(
     dist_code = dcodes,
     month = seq_len(12)
   ) %>%
     mutate(births = c(seq_len(12), 12.5 - seq_len(6), 6.1 + seq_len(6)))
 
-#--- Uniform birth distribution
-  expected <- dplyr::tibble( # vs_info expanded by dist_code and shift_prop = age (in year)
-    dist_code = c("D1",  "D1",    "D1",    "D1",    "D2",    "D2",    "D2",    "D2"),
-    vaccine  = c("VaxA", "VaxA",  "VaxB",  "VaxB",  "VaxA",  "VaxA",  "VaxB",  "VaxB"),
-    dose    = c("VaxA0", "VaxA1", "VaxB1", "VaxB2", "VaxA0", "VaxA1", "VaxB1", "VaxB2"),
-    shift_prop = c(0,     .5,      .6,      1.5,     0,       .5,      .6,      1.5)
+  #--- Uniform birth distribution
+  expected <- dplyr::tibble(
+    # vs_info expanded by dist_code and prop = age (in year)
+    dist_code = c("D1", "D1", "D1", "D1", "D2", "D2", "D2", "D2"),
+    vaccine = c("VaxA", "VaxA", "VaxB", "VaxB", "VaxA", "VaxA", "VaxB", "VaxB"),
+    dose = c("VaxA0", "VaxA1", "VaxB1", "VaxB2", "VaxA0", "VaxA1", "VaxB1", "VaxB2"),
+    prop = c(0, .5, .6, 1.5, 0, .5, .6, 1.5)
   )
 
   expect_snapshot({
@@ -39,39 +40,41 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
       compute_shift_prop(vs_info, dist_codes = dcodes)
     )
   })
-#--- When monthly_births is provided
+  #--- When birth_seasonality is provided
   expected <- expected %>%
-    mutate(shift_prop = {
-        birth_props <- monthly_births  %>%
-          group_by(dist_code) %>%
-          mutate(birth_prop = births / sum(births)) %>%
-          ungroup()
-        c(
-          0, sum(birth_props$birth_prop[7:12]),
-          sum(birth_props$birth_prop[6:12]) + birth_props$birth_prop[5] * 0.2,
-          1 + sum(birth_props$birth_prop[7:12]),
-          0, sum(birth_props$birth_prop[19:24]),
-          sum(birth_props$birth_prop[18:24]) + birth_props$birth_prop[17] * 0.2,
-          1 + sum(birth_props$birth_prop[19:24])
-        )
+    mutate(prop = {
+      birth_props <- birth_seasonality %>%
+        group_by(dist_code) %>%
+        mutate(birth_prop = births / sum(births)) %>%
+        ungroup()
+      c(
+        0,
+        sum(birth_props$birth_prop[7:12]),
+        sum(birth_props$birth_prop[6:12]) + birth_props$birth_prop[5] * 0.2,
+        1 + sum(birth_props$birth_prop[7:12]),
+        0,
+        sum(birth_props$birth_prop[19:24]),
+        sum(birth_props$birth_prop[18:24]) + birth_props$birth_prop[17] * 0.2,
+        1 + sum(birth_props$birth_prop[19:24])
+      )
     })
 
   expect_snapshot({
     waldo::compare(
       expected,
-      compute_shift_prop(vs_info, monthly_births = monthly_births)
+      compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)
     )
   })
-#--- Monthly births is prioritized over dist_codes
+  #--- Monthly births is prioritized over dist_codes
   expect_snapshot({
     waldo::compare(
-      compute_shift_prop(vs_info, dist_codes = dcodes, monthly_births = monthly_births),
-      compute_shift_prop(vs_info, monthly_births = monthly_births)
+      compute_shift_prop(vs_info, dist_codes = dcodes, birth_seasonality = birth_seasonality),
+      compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)
     )
   })
-#--- Deprecated argument
+  #--- Deprecated argument
   expect_warning(
-    compute_shift_prop(vs_info, birth_distro = monthly_births %>% dplyr::rename(birth_prop = births)),
+    compute_shift_prop(vs_info, birth_distro = birth_seasonality %>% dplyr::rename(birth_prop = births)),
     "deprecated"
   )
   expect_error(compute_shift_prop(vs_info), class = "error_bad_arg")
@@ -82,11 +85,12 @@ test_that("doses shifting computation works (shift_doses)", {
   withr::local_seed(123)
   dcodes <- c("D1", "D2")
 
-  shift_props <- dplyr::tibble( # vs_info expanded by dist_code and shift_prop = age (in year)
-    dist_code = c("D1",  "D1",    "D1",    "D1",    "D2",    "D2",    "D2",    "D2"),
-    vaccine  = c("VaxA", "VaxA",  "VaxB",  "VaxB",  "VaxA",  "VaxA",  "VaxB",  "VaxB"),
-    dose    = c("VaxA0", "VaxA1", "VaxB1", "VaxB2", "VaxA0", "VaxA1", "VaxB1", "VaxB2"),
-    shift_prop = c(0,     .5,      .6,      1.5,     0,       .4,      .6,      1.8)
+  shift_props <- dplyr::tibble(
+    # vs_info expanded by dist_code and prop = age (in year)
+    dist_code = c("D1", "D1", "D1", "D1", "D2", "D2", "D2", "D2"),
+    vaccine = c("VaxA", "VaxA", "VaxB", "VaxB", "VaxA", "VaxA", "VaxB", "VaxB"),
+    dose = c("VaxA0", "VaxA1", "VaxB1", "VaxB2", "VaxA0", "VaxA1", "VaxB1", "VaxB2"),
+    prop = c(0, .5, .6, 1.5, 0, .4, .6, 1.8)
   )
   doses <- tidyr::expand_grid(
     dist_code = dcodes,
@@ -102,10 +106,12 @@ test_that("doses shifting computation works (shift_doses)", {
 
   #--- No Full shift
   shift_fn <- function(vax_doses, prop_idx) {
-    i <- floor(shift_props$shift_prop[prop_idx])
-    p <- rep(c(shift_props$shift_prop[prop_idx], shift_props$shift_prop[prop_idx+4]), each = 4) - i
-    if (i > 0) vax_doses <- c(vax_doses[2:4], 0, vax_doses[6:8], 0)
-    temp <- (1-p) * vax_doses
+    i <- floor(shift_props$prop[prop_idx])
+    p <- rep(c(shift_props$prop[prop_idx], shift_props$prop[prop_idx + 4]), each = 4) - i
+    if (i > 0) {
+      vax_doses <- c(vax_doses[2:4], 0, vax_doses[6:8], 0)
+    }
+    temp <- (1 - p) * vax_doses
     temp[1:3] <- temp[1:3] + p[1] * vax_doses[2:4]
     temp[5:7] <- temp[5:7] + p[5] * vax_doses[6:8]
     temp
@@ -123,7 +129,7 @@ test_that("doses shifting computation works (shift_doses)", {
       tolerance = 1e-6
     )
   })
-#--- Partial shift
+  #--- Partial shift
   expected_partial <- doses %>%
     mutate(VaxB2 = c(VaxB2[2:4], 0, VaxB2[6:8], 0))
   expect_snapshot({

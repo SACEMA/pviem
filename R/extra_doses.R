@@ -3,9 +3,8 @@
 #' Manage extra doses across all years and districts based on surplus doses.
 #'
 #' @inheritParams commonParams
-#' @param all_doses A data frame containing dose information for all years and all districts as the return value of [shift_doses()].
 #'
-#' @return A data frame with extra doses handled. The columns are the same as in `all_doses`.
+#' @return A data frame with extra doses handled. The columns are the same as the input `doses_data`.
 #'
 #' @details
 #' For each year and each specified dose, it computes the extra-doses as `extra_doses = focus_dose - previous_dose`.
@@ -35,50 +34,61 @@
 #'
 #' @export
 #'
-handle_extra_doses <- function(all_doses, neighbors, max_level, hed_pair_ref = "birth",
-                               hed_assumption = "redistribute", quiet = TRUE) {
-
+handle_extra_doses <- function(
+  doses_data,
+  neighbors,
+  max_level,
+  hed_pair_ref = "birth",
+  hed_assumption = "redistribute",
+  quiet = TRUE
+) {
   hed_pair_ref <- match.arg(hed_pair_ref, choices = hed_pair_ref_options)
   hed_assumption <- match.arg(hed_assumption, choices = hed_assumption_options)
 
-  dose_cols <- names(all_doses)
+  dose_cols <- names(doses_data)
   dose_cols <- dose_cols[grep(patterns$dose_id, dose_cols, perl = TRUE)]
   doses_pair <- dose_cols |>
     get_hed_pairs(hed_pair_ref = match.arg(hed_pair_ref)) # To be in desc order if I want to redist and/or discard or not
   hed_assumption <- match.arg(hed_assumption)
 
   if (hed_assumption == "redistribute") {
-    all_doses %>%
+    doses_data %>%
       group_by(year) %>%
-      group_modify(~ {
-        for (dose in names(doses_pair))
-          .x[dose] <- redistribute_extra_doses_year(
-            dist_codes = .x$dist_code,
-            focus_year = .y,
-            focus_dose = .x[[dose]],
-            previous_dose = .x[[doses_pair[[dose]]]],
-            focus_dose_name = dose,
-            neighbors = neighbors,
-            max_level = max_level,
-            quiet = quiet
-          )
-        .x
-      }) %>%
+      group_modify(
+        ~ {
+          for (dose in names(doses_pair)) {
+            .x[dose] <- redistribute_extra_doses_year(
+              dist_codes = .x$dist_code,
+              focus_year = .y,
+              focus_dose = .x[[dose]],
+              previous_dose = .x[[doses_pair[[dose]]]],
+              focus_dose_name = dose,
+              neighbors = neighbors,
+              max_level = max_level,
+              quiet = quiet
+            )
+          }
+          .x
+        }
+      ) %>%
       ungroup()
   } else if (hed_assumption == "discard") {
-    all_doses %>%
+    doses_data %>%
       # tidyr::pivot_longer(tidyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
       # group_by(dist_code, year) %>%
       # mutate(doses = min(doses, live_births)) %>%
       group_by(dist_code, year) %>%
-      group_modify(~ {
-        for (dose in names(doses_pair))
-          .x[dose] <- min(.x[dose], .x[[doses_pair[[dose]]]])
-        .x
-      }) %>%
+      group_modify(
+        ~ {
+          for (dose in names(doses_pair)) {
+            .x[dose] <- min(.x[dose], .x[[doses_pair[[dose]]]])
+          }
+          .x
+        }
+      ) %>%
       ungroup()
   } else if (hed_assumption == "scale") {
-    all_doses %>%
+    doses_data %>%
       tidyr::pivot_longer(tidyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
       group_by(dist_code, year) %>%
       mutate(live_births = max(doses, live_births)) %>%
@@ -121,8 +131,16 @@ handle_extra_doses <- function(all_doses, neighbors, max_level, hed_pair_ref = "
 #' 3. No eligible recipient districts remain.
 #' 4. The maximum neighbor level has been reached.
 #'
-redistribute_extra_doses_year <- function(dist_codes, focus_year, focus_dose, previous_dose, focus_dose_name,
-                                          neighbors, max_level, quiet = TRUE) {
+redistribute_extra_doses_year <- function(
+  dist_codes,
+  focus_year,
+  focus_dose,
+  previous_dose,
+  focus_dose_name,
+  neighbors,
+  max_level,
+  quiet = TRUE
+) {
   # initial_dose <- focus_dose
   extra_doses <- focus_dose - previous_dose
   donors <- which(extra_doses > 0)
@@ -135,9 +153,18 @@ redistribute_extra_doses_year <- function(dist_codes, focus_year, focus_dose, pr
       receivers <- which(extra_doses < 0)
       if (length(receivers) == 0) {
         early_stop <- TRUE
-        if (!quiet)
-          warning(sprintf("No districts to receive %g extra %s doses from %s in %g.\n\n",
-                          round(doses_to_move), focus_dose_name, focus_district, focus_year), call. = FALSE)
+        if (!quiet) {
+          warning(
+            sprintf(
+              "No districts to receive %g extra %s doses from %s in %g.\n\n",
+              round(doses_to_move),
+              focus_dose_name,
+              focus_district,
+              focus_year
+            ),
+            call. = FALSE
+          )
+        }
         break
       }
 
@@ -149,9 +176,19 @@ redistribute_extra_doses_year <- function(dist_codes, focus_year, focus_dose, pr
 
       if (length(focus_neighbors) == 0) {
         if (level == n_depth) {
-          if (!quiet)
-            warning(sprintf("No districts up to level %g to receive %g extra %s doses from %s in %g.\n\n",
-                            level, round(doses_to_move), focus_dose_name, focus_district, focus_year), call. = FALSE)
+          if (!quiet) {
+            warning(
+              sprintf(
+                "No districts up to level %g to receive %g extra %s doses from %s in %g.\n\n",
+                level,
+                round(doses_to_move),
+                focus_dose_name,
+                focus_district,
+                focus_year
+              ),
+              call. = FALSE
+            )
+          }
         }
         next
       }
@@ -163,8 +200,9 @@ redistribute_extra_doses_year <- function(dist_codes, focus_year, focus_dose, pr
       focus_dose[focus_donor] <- focus_dose[focus_donor] - sum(doses_receive)
       extra_doses <- focus_dose - previous_dose
     }
-    if (early_stop || length(donors) == 0)
+    if (early_stop || length(donors) == 0) {
       break
+    }
 
     donors <- which(extra_doses > 0)
   }

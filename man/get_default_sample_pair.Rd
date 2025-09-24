@@ -4,10 +4,17 @@
 \alias{get_default_sample_pair}
 \title{Get the default sample pair for bootstrapping}
 \usage{
-get_default_sample_pair(dose_ids)
+get_default_sample_pair(dose_names = NULL, doses_data = NULL)
 }
 \arguments{
-\item{dose_ids}{A vector of dose ids.}
+\item{dose_names}{A character vector of dose names.}
+
+\item{doses_data}{A data frame containing Routine immunization data doses as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
+\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
+\itemize{
+\item should contain 'live_births' column and
+\item shouldn't contain any missing values.
+}}
 }
 \value{
 A named list where each name is a dose id and the corresponding value is "live_births".

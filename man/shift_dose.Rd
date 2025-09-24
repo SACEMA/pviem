@@ -10,8 +10,8 @@ shift_dose(doses, prop, shift_mode = "full")
 \item{doses}{A vector of doses of a specific vaccine given to babies in a given district. Each element
 corresponds to a specific year. The values are assumed to be in the ascending order of the year.}
 
-\item{prop}{A vector of dose proportions to shift as described in the \code{shift_prop} column of \code{\link[=compute_shift_prop]{compute_shift_prop()}}
-returned value.}
+\item{prop}{A vector of dose proportions to shift. It corresponds to \code{prop} column of the return data
+of \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
 
 \item{shift_mode}{A character string indicating the shift mode.
 \itemize{

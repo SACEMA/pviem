@@ -4,10 +4,15 @@
 \alias{compute_immunity}
 \title{Estimate immunity}
 \usage{
-compute_immunity(redistributed_doses, efficacy, dd_assumption = "organised")
+compute_immunity(doses_data, efficacy, dd_assumption = "organised")
 }
 \arguments{
-\item{redistributed_doses}{A data frame containing redistributed doses as the return value of \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
+\item{doses_data}{A data frame containing Routine immunization data doses as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
+\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
+\itemize{
+\item should contain 'live_births' column and
+\item shouldn't contain any missing values.
+}}
 
 \item{efficacy}{A data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
@@ -26,4 +31,8 @@ proportion of individuals who did not receive any dose of a given  vaccine in a 
 }
 \description{
 Compute immunity based on redistributed doses and vaccine efficacy.
+}
+\note{
+Ideally, 'doses_data' should be the output of \code{\link[=handle_extra_doses]{handle_extra_doses()}} to make sure that no dose count exceed the
+birth cohort.
 }

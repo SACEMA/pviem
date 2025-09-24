@@ -21,10 +21,10 @@
 #' @source Generated data
 'dummy_births'
 
-#' Dummy data for live births distribution
+#' Dummy data for live births seasonality
 #'
 #' A data frame containing dummy data for live births distribution across the 12 months of a year in [fakeland] country.
-#' It also represents the format of the live births distribution data that is expected by the package functions.
+#' It also represents the format of the births seasonality data that is expected by the package functions.
 #'
 #' @format A data frame with the following columns:
 #' \describe{
@@ -35,7 +35,7 @@
 #' }
 #'
 #' @source Generated data
-'dummy_monthly_births'
+'dummy_birth_seasonality'
 
 #' Dummy data for live births distribution
 #' `r lifecycle::badge("deprecated")`
@@ -44,7 +44,7 @@
 #' A data frame containing dummy data for live births distribution across the 12 months of a year in [fakeland] country.
 #' It also represents the format of the live births distribution data that is expected by the package functions.
 #'
-#' This dataset is deprecated. Please use [dummy_monthly_births] instead.
+#' This dataset is deprecated. Please use [dummy_birth_seasonality] instead.
 #'
 #' @format A data frame with the following columns:
 #' \describe{
