@@ -46,7 +46,7 @@ get_vaccines <- function(dose_names, with_doses = FALSE) {
   ) |>
     unique()
   if (with_doses) {
-    sapply(vaccines, \(v) dose_names[grep(v, dose_names)], simplify = FALSE)
+    sapply(vaccines, \(v) dose_names[grep(v, dose_names, perl = TRUE)], simplify = FALSE)
   } else {
     vaccines
   }

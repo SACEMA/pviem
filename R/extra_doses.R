@@ -48,8 +48,7 @@ handle_extra_doses <- function(
   dose_cols <- names(doses_data)
   dose_cols <- dose_cols[grep(patterns$dose_id, dose_cols, perl = TRUE)]
   doses_pair <- dose_cols |>
-    get_hed_pairs(hed_pair_ref = match.arg(hed_pair_ref)) # To be in desc order if I want to redist and/or discard or not
-  hed_assumption <- match.arg(hed_assumption)
+    get_hed_pairs(hed_pair_ref = hed_pair_ref) # To be in desc order if I want to redist and/or discard or not
 
   if (hed_assumption == "redistribute") {
     doses_data %>%
