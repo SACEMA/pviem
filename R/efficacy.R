@@ -1,3 +1,56 @@
+#' Preprocess vaccine efficacy data
+#'
+#' Transforms the vaccine efficacy data to ensure that all vaccine efficacy values are n-doses efficacy.
+#'
+#' @inheritParams commonParams
+#' @param efficacy A data frame containing vaccine efficacy data as defined in [efficacy_default] data frame.
+#'
+#' @return A data frame of n-doses efficacy data as defined in [preprocessed_efficacy_default] data.
+#'
+#' @export
+#'
+preprocess_efficacy <- function(efficacy, vs_info) {
+  validate_vs_info(vs_info, preprocessed = TRUE)
+  validate_efficacy(efficacy, preprocessed = FALSE)
+
+  vax_patt <- vs_info$vaccine |> unique() |> paste(collapse = "|")
+
+  efficacy %>%
+    mutate(vaccine = stringr::str_extract(vaccine_type, vax_patt)) %>%
+    left_join(
+      vs_info %>%
+        group_by(vaccine) %>%
+        dplyr::tally(name = "n_doses"), # get the number of doses per vaccine / act like summarise()
+      by = "vaccine"
+    ) %>%
+    group_by(vaccine, vaccine_type, serotype) %>%
+    arrange(dose_num, .by_group = TRUE) %>%
+    mutate(n_doses = ifelse(dplyr::n() == 1, n_doses, 1)) %>%
+    tidyr::uncount(n_doses) %>%
+    group_modify(
+      ~ {
+        if (grepl(patterns$dose_type$per_dose, .x$type[1], perl = TRUE, ignore.case = TRUE)) {
+          .x %>%
+            mutate(efficacy = compute_ndoses_efficacy(efficacy), dose_num = rank(efficacy) + min(dose_num) - 1)
+        } else {
+          .x
+        }
+      }
+    ) %>%
+    ungroup() %>%
+    tidyr::unite("dose", c("vaccine", "dose_num"), sep = "", remove = FALSE) %>%
+    mutate(
+      prefix = stringr::str_extract(serotype, "[A-Za-z]+"),
+      digits = stringr::str_extract(serotype, "\\d+"),
+      digits = stringr::str_split(digits, "")
+    ) %>%
+    tidyr::unnest(digits) %>%
+    tidyr::unite("serotype", c("prefix", "digits"), sep = "") %>%
+    select(vaccine, vaccine_type, serotype, dose, efficacy, from, to) %>%
+    arrange(vaccine, vaccine_type, serotype, dose)
+}
+
+
 # $$ndoses\_efficacy_k = 1 - \prod_{i=1}^{k} (1 - perdose\_efficacy_i)$$
 # where $k \in {0,1,\dots, n}$ with $n$ being the number of doses.
 
@@ -13,66 +66,22 @@
 #' @return A vector of n-doses efficacy values.
 #'
 #' @examples
-#' compute_ndoses_efficacy(c(0.4, 0.5)) #> [1] 0.4 0.7
-#' compute_ndoses_efficacy(0.5, n_doses = 3) #> [1] 0.5 0.75 0.875
+#' \dontrun{
+#'   compute_ndoses_efficacy(c(0.4, 0.5)) #> [1] 0.4 0.7
+#'   compute_ndoses_efficacy(0.5, n_doses = 3) #> [1] 0.5 0.75 0.875
+#' }
 #'
-#' @keyword internal
-#' @noRd
+#' @keywords internal
 #'
 compute_ndoses_efficacy = function(efficacy, n_doses = NULL) {
   n_eff <- length(efficacy)
-  n_doses <- if(is.null(n_doses)) n_eff else n_doses
+  n_doses <- if (is.null(n_doses)) n_eff else n_doses
   if (n_eff > 1 & n_eff != n_doses) {
-    stop(sprintf("#doses=%d should be equal to #efficacy=%d when #efficacy > 1", n_doses, n_eff))
+    stop(abort_bad_arg(
+      arg = sprintf("n_doses=%d", n_doses),
+      must = sprintf("be equal to #efficacy=%d when #efficacy > 1", n_eff)
+    ))
   }
   efficacy = if (n_eff == 1) rep(efficacy, n_doses) else efficacy
-  efficacy = 1 - cumprod(1-efficacy)
-}
-
-
-#' Preprocess vaccine efficacy data
-#'
-#' Transforms the vaccine efficacy data to ensure that all vaccine efficacy values are n-doses efficacy.
-#'
-#' @inheritParams commonParams
-#' @param efficacy A data frame containing vaccine efficacy data as defined in [efficacy_default] data frame.
-#'
-#' @return A data frame of n-doses efficacy data as defined in [preprocessed_efficacy_default] data.
-#'
-#' @export
-#'
-preprocess_efficacy <- function(efficacy, vs_info) {
-  vax_patt <- vs_info$vaccine |> unique() |> paste(collapse = "|")
-  efficacy %>%
-    mutate(vaccine = stringr::str_extract(vaccine_type, vax_patt)) %>%
-    left_join(vs_info %>%
-                group_by(vaccine) %>%
-                dplyr::tally(name = "n_doses"),
-              by = "vaccine") %>%
-    arrange(dose_num, from) %>%
-    mutate(vaccine = forcats::fct(vaccine),
-           vaccine_type = forcats::fct(vaccine_type)) %>%
-    group_by(serotype, vaccine_type) %>%
-    arrange(dose_num, .by_group = TRUE) %>%
-    mutate(n_doses = ifelse(dplyr::n() == 1, n_doses, 1)) %>%
-    tidyr::uncount(n_doses) %>%
-    group_modify(~ {
-      if (grepl(patterns$dose_type$per_dose, .x$type[1], perl = TRUE))
-        .x %>%
-          mutate(efficacy = compute_ndoses_efficacy(efficacy),
-                 dose_num = rank(efficacy) + min(dose_num) - 1)
-      else
-        .x
-    }) %>%
-    ungroup() %>%
-    tidyr::unite("dose", c("vaccine", "dose_num"), sep = "", remove = FALSE) %>%
-    mutate(
-      prefix = stringr::str_extract(serotype, "[A-Za-z]+"),
-      digits = stringr::str_extract(serotype, "\\d+"),
-      digits = stringr::str_split(digits, "")
-    ) %>%
-    tidyr::unnest(digits) %>%
-    tidyr::unite("serotype", c("prefix", "digits"), sep = "") %>%
-    arrange(dose_num, vaccine_type, serotype) %>%
-    select(serotype, vaccine, vaccine_type, dose, efficacy, from, to)
+  efficacy = 1 - cumprod(1 - efficacy)
 }

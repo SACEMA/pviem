@@ -11,6 +11,7 @@
 #' @importFrom dplyr mutate
 #' @importFrom dplyr select
 #' @importFrom dplyr ungroup
+#' @importFrom lifecycle deprecated
 #' @importFrom tidyr pivot_longer
 #' @importFrom tidyr pivot_wider
 ## usethis namespace: end

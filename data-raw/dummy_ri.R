@@ -37,10 +37,9 @@ make_dummy_ri <- function(births,
 }
 
 #------ Generate and save dummy routine immunization data
-load_dummy_data("dummy_births")
+# load_dummy_data("dummy_births")
 dummy_ri <- make_dummy_ri(dummy_births)
 
-path <- "data-raw/dummy_ri.csv"
-write.csv(dummy_ri, path, row.names = FALSE)
+write.csv(dummy_ri, "data-raw/dummy_ri.csv", row.names = FALSE)
 
 usethis::use_data(dummy_ri, overwrite = TRUE, compress = "xz")

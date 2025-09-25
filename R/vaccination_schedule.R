@@ -9,17 +9,16 @@
 #' @export
 #'
 preprocess_vs <- function(vs_info) {
+  validate_vs_info(vs_info, preprocessed = FALSE)
   vs_info %>%
     tidyr::unite("dose", c("vaccine", "dose_num"), sep = "", remove = FALSE) %>%
-    arrange(age) %>%
     mutate(
-      vaccine = forcats::fct(vaccine),
+      age_unit = stringr::str_to_lower(age_unit),
       age = dplyr::case_when(
-        age_unit == "week" ~ age / 52,
+        age_unit == "week"  ~ age / 52,
         age_unit == "month" ~ age / 12,
         TRUE ~ age
       )
     ) %>%
-    arrange(vaccine, age) %>%
     select(vaccine, dose, age)
 }

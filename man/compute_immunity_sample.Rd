@@ -6,47 +6,67 @@
 \title{Compute immunity coverage}
 \usage{
 compute_immunity_sample(
-  known_doses,
+  doses_data,
   doses_ratio,
-  shift_prop_df,
+  shift_prop,
   efficacy,
   neighbors,
-  max_level,
-  sample_pair,
-  sample_mode = "uniform",
+  max_level = 1,
+  sample_pair = NULL,
+  imputation_mode = NULL,
+  sample_mode = NULL,
+  bandwidth = 1,
+  zero.rm = TRUE,
+  ...,
   shift_mode = "full",
   hed_pair_ref = "birth",
   hed_assumption = "redistribute",
   dd_assumption = "organised",
+  vax_imm_type = NULL,
+  rho = 0.5,
+  per_imm_type = FALSE,
   quiet = TRUE
 )
 
 compute_immunity_samples(
-  n_samples,
-  known_doses,
+  n_samples = 1,
+  doses_data,
   live_births,
-  birth_distro = NULL,
+  birth_distro = lifecycle::deprecated(),
+  birth_seasonality = NULL,
   vs_info,
   efficacy,
   neighbors,
-  max_level,
+  max_level = 1,
   sample_pair = NULL,
-  sample_mode = "uniform",
+  imputation_mode = NULL,
+  sample_mode = NULL,
+  bandwidth = 1,
+  zero.rm = TRUE,
+  ...,
   shift_mode = "full",
   hed_pair_ref = "birth",
   hed_assumption = "redistribute",
   dd_assumption = "organised",
+  vax_imm_type = NULL,
+  rho = 0.5,
+  per_imm_type = FALSE,
   quiet = TRUE,
   seed = TRUE
 )
 }
 \arguments{
-\item{known_doses}{A data frame containing RI known doses as defined in \link{dummy_ri} data.}
+\item{doses_data}{A data frame containing Routine immunization data doses as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
+\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
+\itemize{
+\item should contain 'live_births' column and
+\item shouldn't contain any missing values.
+}}
 
 \item{doses_ratio}{A data frame containing the ratios for bootstrapping. The columns are the same as in \code{known_doses} with the addition
 of \code{live_births} column. It is typically the output of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}.}
 
-\item{shift_prop_df}{A data frame containing the shift proportions for each vaccine and dose in each district as the return value of
+\item{shift_prop}{A data frame containing the shift proportions for each vaccine and dose in each district as the return value of
 \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
 
 \item{efficacy}{A data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
@@ -59,12 +79,50 @@ of \code{live_births} column. It is typically the output of \code{\link[=compute
 we would like to use as denominator to compute the ratio used for bootstrapping. The reference dose may represent live births
 or any other dose.}
 
-\item{sample_mode}{A character string indicating the sampling mode. Either:
+\item{imputation_mode}{A character string indicating the imputation mode. Either:
 \itemize{
-\item "uniform" (default): Sample uniformly from all non-null ratios for each missing value.
-\item "normal": Sample normally from the ratios. The closest non-null ratios to a missing value will have the highest
-probability of being sampled.
+\item "stochastic" (default): Impute missing values using the bootstrapping approach.
+\item "deterministic": Impute missing values using the mean, the minimum and the maximum ratios.
+\item "custom": Impute missing values using a custom sampling function.
 }}
+
+\item{sample_mode}{A character string indicating the sampling mode. The options to choose from, depend on the \code{imputation_mode} value.
+If \code{imputation_mode = stochastic}, options are:
+\itemize{
+\item "uniform" (default for this imputation mode): Sample uniformly from all non-null ratios for each missing value. This options
+is equivalent to a simple bootstrap.
+\item "position": Non-null ratios are weighted based on their distance (in time) to the missing ratios. The Closer a non-null ratio is
+to a missing one, the higher its wight will be and thus the higher its probability of being sampled.
+\item "gaussian": Similar to "position" but the weights are computed using a Gaussian function.
+}
+
+If \code{imputation_mode = deterministic}, options are:
+\itemize{
+\item "mean" (default for this imputation mode): Impute missing values using the mean of all non-null ratios for each missing value.
+\item "min": Impute missing values using the minimum of all non-null ratios for each missing value.
+\item "max": Impute missing values using the maximum of all non-null ratios for each missing value.
+}
+
+If \code{imputation_mode = custom}, \code{sample_mode} should be a function like \code{fun(r, na_idx, notnull_idx, ...)} where:
+\itemize{
+\item \code{r}: is a numeric vector of ratios.
+\item \code{na_idx}: is an integer vector of indices of missing values in \code{r}.
+\item \code{notnull_idx}: is an integer vector of indices of non-missing and non-zero (if \code{zero.rm} is \code{TRUE}) values in \code{r}.
+\item \code{...}: additional arguments passed to the function.
+}
+
+Note that the imputation is done by district.}
+
+\item{bandwidth}{A numeric value indicating the bandwidth to use when \code{sample_mode} is "gaussian". The value has to be chosen carefully.
+\itemize{
+\item Small bandwidth (0.5-1): Very local imputation
+\item Medium bandwidth (1-2): Balanced imputation
+\item Large bandwidth (2+): Approaches simple bootstrap (when \code{sample_mode} is 'uniform')
+}}
+
+\item{zero.rm}{Logical; if TRUE (default), zeros are removed when sampling during the imputation of missing doses.}
+
+\item{...}{Additional arguments to the sampling function when \code{imputation_mode} is "custom".}
 
 \item{shift_mode}{A character string indicating the shift mode.
 \itemize{
@@ -74,8 +132,6 @@ in a given year will be shifted to the year before the previous year.
 \item "partial": Shift doses using the integer part of the proportion. This means that if the proportion is 0.5,
 nothing happens. In the other hand, if the proportion is 1.25, the number of doses in a given year will be
 moved to the previous year. So the difference with the "full" mode is that nothing/everything is shifted.
-\item "random": This is used when the proportion is not the same for all years for a given dose mainly due to
-some randomness which might have been introduced in the ratio.
 }}
 
 \item{hed_pair_ref}{A character specifying the reference (dose and/or live births) to be used to compute the extra doses.
@@ -97,15 +153,30 @@ Options are:
 \item "random": TO BE DETAILED
 }}
 
+\item{vax_imm_type}{A list mapping vaccines to immunity types fro computing per type immunity. The names of the list are the
+vaccine names (e.g., "OPV", "IPV") and the values are the immunity types (e.g., "mucosal", "humoral"). A vaccine can map to
+multiple immunity types given as a vector of strings. The default is \code{list(OPV = c("mucosal", "humoral"), IPV = "humoral")}
+which means that OPV induces both mucosal and humoral immunity while IPV induces only humoral immunity. This default value is
+meant for poliovirus vaccines and should be changed when using it another disease or if other vaccines are considered.}
+
+\item{rho}{A numeric value between 0 and 1 representing the correlation coefficient between different vaccines.
+This is useful when an immunity type is induced by multiple vaccines.}
+
+\item{per_imm_type}{Logical; if TRUE, computes immunity per immunity type. If FALSE (default), computes per vaccine immunity.}
+
 \item{quiet}{Logical; if TRUE (default), suppresses warnings during the redistribution process.}
 
-\item{n_samples}{The number of samples to compute.}
+\item{n_samples}{The number of samples to compute. The default is 1. This argument is only used in 'stochastic' imputation mode.}
 
 \item{live_births}{A data frame containing the number of babies born in a given district in a given year as defined in \link{dummy_births} data.}
 
-\item{birth_distro}{A data frame containing the distribution of births across the 12 months of a year for each district as defined in
-\link{dummy_birth_distro} data
-If \code{NULL}, a uniform distribution is assumed, meaning that the live births are uniformly distributed across the 12 months.}
+\item{birth_distro}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}  A data frame containing the distribution of births across the 12 months
+of a year for each district as defined in \link{dummy_birth_distro} data. If \code{NULL}, a uniform distribution is assumed, meaning that
+the live births are uniformly distributed across the 12 months.}
+
+\item{birth_seasonality}{A data frame containing the distribution of births across the 12 months of a year for each district
+as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that the live births are
+uniformly distributed across the 12 months.}
 
 \item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}
 
@@ -118,7 +189,7 @@ If \code{NULL}, a uniform distribution is assumed, meaning that the live births 
 multiple times. The number of samples is determined by the \code{n_samples} argument.
 }
 
-The returned data frame is the same as the one returned by\code{\link[=compute_immunity]{compute_immunity()}} with the addition of a \code{boot} column for
+The returned data frame is the same as the one returned by \code{\link[=compute_immunity_by_type]{compute_immunity_by_type()}} with the addition of a \code{sample} column for
 \code{compute_immunity_samples()} which indicates the sample number.
 }
 \description{

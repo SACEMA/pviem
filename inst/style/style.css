@@ -8,10 +8,16 @@ body {
 }
 
 
-pre, code {
+pre,
+code {
   background-color: #f6f8fa;
   padding: 0.5em;
   border-radius: 5px;
   tab-size: 2;
   -moz-tab-size: 2;
-}ß
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}

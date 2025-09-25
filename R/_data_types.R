@@ -21,10 +21,30 @@
 #' @source Generated data
 'dummy_births'
 
-#' Dummy data for live births distribution
+#' Dummy data for live births seasonality
 #'
 #' A data frame containing dummy data for live births distribution across the 12 months of a year in [fakeland] country.
+#' It also represents the format of the births seasonality data that is expected by the package functions.
+#'
+#' @format A data frame with the following columns:
+#' \describe{
+#'   \item{dist_code}{Each district unique identifier (code). Should match the district codes in the shapefile.}
+#'   \item{month}{Month number in a year (1 to 12)}
+#'   \item{births}{Number of live births or proportion of live births in each month of a year representing the birth
+#'   seasonality.}
+#' }
+#'
+#' @source Generated data
+'dummy_birth_seasonality'
+
+#' Dummy data for live births distribution
+#' `r lifecycle::badge("deprecated")`
+#'
+#' @description
+#' A data frame containing dummy data for live births distribution across the 12 months of a year in [fakeland] country.
 #' It also represents the format of the live births distribution data that is expected by the package functions.
+#'
+#' This dataset is deprecated. Please use [dummy_birth_seasonality] instead.
 #'
 #' @format A data frame with the following columns:
 #' \describe{
