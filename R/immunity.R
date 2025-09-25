@@ -18,14 +18,6 @@
 compute_immunity <- function(doses_data, efficacy, dd_assumption = "organised") {
   vax_patt <- efficacy$vaccine |> unique() |> paste(collapse = "|")
 
-  is_between <- function(x, from, to) {
-    is_na_from <- is.na(from)
-    is_na_to <- is.na(to)
-    dplyr::between(x, from, to) |
-      (is_na_from & (is_na_to | x <= to)) |
-      (is_na_to & from <= x)
-  }
-
   doses_data %>%
     pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
     left_join(efficacy, by = c("dose")) %>%
@@ -47,7 +39,6 @@ compute_immunity <- function(doses_data, efficacy, dd_assumption = "organised") 
       live_births = dplyr::first(live_births),
       .groups = "keep"
     ) %>%
-    # mutate(immunity_level = immunity_level / live_births) %>%
     ungroup()
 }
 

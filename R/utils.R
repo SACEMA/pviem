@@ -9,6 +9,17 @@ patterns <- list(
 #   patterns |> vapply(\(x) paste0(if (start) "^", x, if (end) "$"), character(1))
 # }
 
+#' Check weither `x` is between `from` and `to`
+#'
+#' `NA` in `from` and `to` means `-Inf` and and `Inf` respectively
+#' @keywords internal
+is_between <- function(x, from, to) {
+  # from[is.na(from)] <- -Inf
+  # to[is.na(to)] <- Inf
+  # (x >= from) & (x <= to)
+  ((x >= from) | is.na(from)) & ((x <= to) | is.na(to))
+}
+
 #' Validate dose names
 #'
 #' @inheritParams commonParams

@@ -34,14 +34,12 @@ knitr:
     # fig.width: 10
     # fig.height: 4
     out.width: "97%"
-params:
-  pkgname: pviem
 ---
 
 
 # Introduction {#sec-intro}
 
-The purpose of this document is to guide users through the basic usage of the **{{<meta params.pkgname>}}** package. This package provides a set of tools for estimating polio immunity at district level using various datasets such as vaccination coverage, live births, efficacy estimates, information on the vaccination schedule, etc. The package is designed to be user-friendly and flexible, allowing users to adapt the functions to their specific needs. Different assumptions have been implemented giving users the flexibility to choose the scenario that best fits their data.
+The purpose of this document is to guide users through the basic usage of the **pviem** package. This package provides a set of tools for estimating polio immunity at district level using various datasets such as routine immunization data, live births, efficacy estimates, vaccination schedule, etc. The package is designed to be user-friendly and flexible, allowing users to adapt the functions to their specific needs. Different assumptions have been implemented giving users the possibility to choose the scenario that best fits their data.
 
 Whether you're a new user exploring the package for the first time or an experienced user looking for a reference, this guide will walk you through key functions, expected input formats, and example workflows.
 
@@ -61,7 +59,7 @@ Before getting started, make sure the package is installed and loaded:
 library(pviem)
 ```
 
-In addition to the installed dependencies, it is recommended to install the package `furrr` for parallel processing. This package is not a required dependency of **{{<meta params.pkgname>}}**, but it can significantly speed up the computations, especially when working with large datasets or using large numbers of bootstrap samples. Some additional packages are also required in this workflow, including as shown below:
+In addition to the installed dependencies, it is recommended to install the package `furrr` for parallel processing. This package is not a required dependency of **pviem**, but it can significantly speed up the computations, especially when working with large datasets or using large numbers of imputation samples. Some additional packages are also required in this workflow as shown below:
 
 ```{r}
 #| label: additional-packages
@@ -71,7 +69,7 @@ library(dplyr)
 library(tidyr)
 library(stringr)
 library(ggplot2)
-library(data.table)
+# library(data.table)
 library(sf)
 library(patchwork)
 
@@ -121,9 +119,9 @@ In order to show how the package works, this document uses a fake country we cre
 
 # Data preparation {#sec-data-preparation}
 
-Working with well-structured data is a key step when applying the functions from **{{<meta params.pkgname>}}**. This section will guide you through the required data format and essential preparation steps to ensure reliable and reproducible data analysis.
+Working with well-structured data is a key step when applying the functions from **pviem**. This section will guide you through the required data format and essential preparation steps to ensure reliable and reproducible data analysis.
 
-The data used in this workflow have been generated in the package and are available in the package mostly as `dummy_*` objects. You can get the documentation about them by running `?<data>` or `help(<data>)` where `<data>` is the name of the data object you want to know more about. For example, you can run `?dummy_vs` or `help(dummy_vs)` to get the documentation about the vaccination schedule data used in this workflow. All `dummy_*` data are generated for the purpose of this workflow and are not real data. They are used to illustrate the usage of the package functions and should not be used for any real-world analysis. However, you data should follow the same structure as the `dummy_*` data to ensure that the functions work correctly. The expected format for each dataset is described in the section dedicated to that dataset.
+The data used in this workflow have been generated in the package and are available in the package mostly as `dummy_*` objects. You can get the documentation about them by running `?<data>` or `help(<data>)` where `<data>` is the name of the data object you want to know more about. For example, you can run `?dummy_vs` or `help(dummy_vs)` to get the documentation about the vaccination schedule used in this workflow. All `dummy_*` data are generated for the purpose of this workflow and are not real data. They are used to illustrate the usage of the package functions and should not be used for any real-world analysis. However, you data should follow the same structure as the `dummy_*` data to ensure that the functions work correctly. The expected format for each dataset is described in the section dedicated to that dataset.
 
 ## Vaccination schedule {#sec-data-vs-info}
 
@@ -1110,7 +1108,7 @@ shapefile %>%
 
 ## All in one {#sec-all-in-one}
 
-The **{{<meta params.pkgname>}}** package provides two functions to perform the whole process described above in one go. The first function is `compute_immunity_sample()`, which doses all the steps for on bootstrap sample of doses. The second function is `compute_immunity_samples()` (note the *s* at the end), which does the same but for multiple bootstrap samples. `compute_immunity_sample()` requires you to provide the doses ratios as computed in @sec-doses-ratio.
+The **pviem** package provides two functions to perform the whole process described above in one go. The first function is `compute_immunity_sample()`, which doses all the steps for on bootstrap sample of doses. The second function is `compute_immunity_samples()` (note the *s* at the end), which does the same but for multiple bootstrap samples. `compute_immunity_sample()` requires you to provide the doses ratios as computed in @sec-doses-ratio.
 
 More details about those functions can be found in the function documentation or by running `?compute_immunity_sample` or `?compute_immunity_samples`. To allow parallel samples processing, follow the instructions in @sec-intallation. The code snippets below shows how to use those functions:
 
@@ -1212,10 +1210,10 @@ immunity_n <- compute_immunity_samples(
   hed_pair_ref    = "birth",
   hed_assumption  = "redistribute",
   dd_assumption   = "organised",
-  quiet           = TRUE,
   vax_imm_type    = NULL,
   rho             = 0,
   per_imm_type    = TRUE,
+  quiet           = TRUE,
   seed            = seed
 ) %>%
   mutate(type = factor(type, levels = c("mucosal", "humoral")))
@@ -1282,7 +1280,7 @@ shapefile %>%
 
 # Future potential improvements {#sec-future-improvements}
 
-The current implementation of the **{{<meta params.pkgname>}}** package provides a solid foundation for estimating polio immunity levels. However, there are several potential improvements that could enhance the functionality and usability of the package:
+The current implementation of the **pviem** package provides a solid foundation for estimating polio immunity levels. However, there are several potential improvements that could enhance the functionality and usability of the package:
 
 <!-- -   **Normal sampling**: As stated in @sec-bootstrapping, the "normal" sampling mode is not yet implemented in the package. This mode would allow users to sample doses ratios based on a normal distribution, where the closer a ratio's year is to the target missing value's year, the higher the probability of sampling that ratio. Implementing this mode would provide users with more flexibility in their analysis. -->
 
