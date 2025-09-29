@@ -6,13 +6,6 @@ patterns <- list(
   dose_type = list(per_dose = "per[\\s\\W_]*dose", n_doses = "n[\\s\\W_]*doses")
 )
 
-#' Some type checking functions
-#' @keywords internal
-checkers <- list(
-  numeric = checkmate::test_numeric,
-  integer = checkmate::test_integer,
-  character = checkmate::test_character
-)
 # get_patterns <- \(pattern, start = TRUE, end = TRUE) {
 #   patterns |> vapply(\(x) paste0(if (start) "^", x, if (end) "$"), character(1))
 # }

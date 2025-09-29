@@ -184,4 +184,3 @@ validate_birth_seasonality <- function(birth_seasonality) {
     abort_on_condition_fail(FALSE, msg)
   }
 }
-

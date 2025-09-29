@@ -96,7 +96,7 @@ abort_bad_col_type <- function(df, req_cols_type, df_name = NULL) {
   cols <- names(req_cols_type)
   mcols = list()
   actual_types <- df[cols] |> sapply(class)
-  msg <- sprintf("colum(s) type mismatch in '%s' data:\n", df_name)
+  msg <- sprintf("Colum(s) type mismatch in '%s' data:", df_name)
   mmsg <- cols |>
     sapply(\(col) {
       must <- req_cols_type[[col]]
@@ -106,16 +106,15 @@ abort_bad_col_type <- function(df, req_cols_type, df_name = NULL) {
         if (length(must) > 1) {
           must <- paste(must, collapse = " or ")
         }
-        sprintf("- '%s' must be %s; not %s", col, must, not)
+        sprintf("'%s' must be of type %s; not %s", col, must, not)
       } else {
         NULL
       }
     }) |>
-    unlist() |>
-    paste(collapse = "\n")
+    unlist()
 
-  if (nchar(mmsg)) {
-    msg <- paste0(msg, mmsg)
+  if (length(mmsg)) {
+    msg <- c(msg, stats::setNames(mmsg, rep("x", length(mmsg))))
     rlang::abort("pviem_bad_col_type_error", message = msg, mismatch_cols = mcols, df_name = df_name)
   }
   invisible(TRUE)
