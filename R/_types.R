@@ -1,6 +1,6 @@
 #' @param dist_codes A character vector of district unique identifiers (codes).
 #' @param dose_names A character vector of dose names.
-#' @param doses_data A data frame containing Routine immunization data doses as defined in [dummy_ri]. Except for [impute_missing_doses()],
+#' @param ri_data A data frame containing Routine immunization data as defined in [dummy_ri]. Except for [impute_missing_doses()],
 #' [compute_doses_ratio()], [compute_immunity_sample()] and [compute_immunity_samples()] functions, this data:
 #'  * should contain 'live_births' column and
 #'  * shouldn't contain any missing values.

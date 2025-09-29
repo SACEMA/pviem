@@ -17,7 +17,7 @@
 #' @export
 #'
 compute_immunity_sample <- function(
-  doses_data,
+  ri_data,
   doses_ratio,
   shift_prop,
   efficacy,
@@ -39,9 +39,9 @@ compute_immunity_sample <- function(
   quiet = TRUE
 ) {
   sample_pair <- sample_pair %||%
-    get_default_sample_pair(doses_data = doses_data)
+    get_default_sample_pair(ri_data = ri_data)
 
-  immunity_sample <- doses_data %>%
+  immunity_sample <- ri_data %>%
     # boot_doses(doses_ratio, sample_pair, sample_mode) %>%
     impute_missing_doses(doses_ratio, sample_pair, imputation_mode, sample_mode, bandwidth, zero.rm, ...) %>%
     shift_doses(shift_prop, shift_mode) %>%
@@ -67,9 +67,9 @@ compute_immunity_sample <- function(
 #'
 compute_immunity_samples <- function(
   n_samples = 1,
-  doses_data,
+  ri_data,
   live_births,
-  birth_distro = lifecycle::deprecated(),
+  birth_distro = deprecated(),
   birth_seasonality = NULL,
   vs_info,
   efficacy,
@@ -98,11 +98,20 @@ compute_immunity_samples <- function(
   }
   imputation_mode = match.arg(imputation_mode, choices = imputation_mode_options)
 
-  # dose_names <- names(doses_data) |> stringr::str_subset(patterns$dose_id)
-  dose_names <- intersect(unique(vs_info$dose), names(doses_data))
+  # Data validation
+  validate_all_data(
+    vs_info = vs_info,
+    efficacy = efficacy,
+    ri_data = ri_data,
+    live_births = live_births,
+    birth_seasonality = birth_seasonality
+  )
+
+  # dose_names <- names(ri_data) |> stringr::str_subset(patterns$dose_id)
+  dose_names <- intersect(unique(vs_info$dose), names(ri_data))
   sample_pair <- sample_pair %||% get_default_sample_pair(dose_names = dose_names)
-  doses_ratio <- compute_doses_ratio(doses_data, live_births, sample_pair)
-  dist_codes <- if (is.null(birth_seasonality)) unique(doses_data$dist_code)
+  doses_ratio <- compute_doses_ratio(ri_data, live_births, sample_pair)
+  dist_codes <- if (is.null(birth_seasonality)) unique(ri_data$dist_code)
   shift_prop <- compute_shift_prop(vs_info, dist_codes = dist_codes, birth_seasonality = birth_seasonality)
 
   if (n_samples > 1 & imputation_mode != 'deterministic' & requireNamespace("furrr", quietly = TRUE)) {
@@ -111,11 +120,11 @@ compute_immunity_samples <- function(
       packages = c("dplyr", "tidyr", "stringr"),
       seed = seed
     )
-    1:n_samples %>%
+    seq_len(n_samples) %>%
       furrr::future_map(
         \(i) {
           compute_immunity_sample(
-            doses_data = doses_data,
+            ri_data = ri_data,
             doses_ratio = doses_ratio,
             shift_prop = shift_prop,
             efficacy = efficacy,
@@ -142,10 +151,10 @@ compute_immunity_samples <- function(
       ) %>%
       purrr::list_rbind()
   } else if (imputation_mode != 'deterministic') {
-    1:n_samples %>%
+    seq_len(n_samples) %>%
       purrr::map(\(i) {
         compute_immunity_sample(
-          doses_data = doses_data,
+          ri_data = ri_data,
           doses_ratio = doses_ratio,
           shift_prop = shift_prop,
           efficacy = efficacy,
@@ -173,7 +182,7 @@ compute_immunity_samples <- function(
     sample_mode_options[[imputation_mode]] %>%
       purrr::map(\(sample_mode_det) {
         compute_immunity_sample(
-          doses_data = doses_data,
+          ri_data = ri_data,
           doses_ratio = doses_ratio,
           shift_prop = shift_prop,
           efficacy = efficacy,
@@ -214,7 +223,6 @@ compute_immunity_samples <- function(
 #'
 summarize_immunity_samples <- function(immunity_samples) {
   immunity_samples %>%
-    group_by(dist_code, year, serotype, type) %>%
     dplyr::summarise(
       .mean = mean(immunity_level),
       .sd = stats::sd(immunity_level),
@@ -225,8 +233,8 @@ summarize_immunity_samples <- function(immunity_samples) {
       .se = .sd / sqrt(n),
       .ci95l = .mean - stats::qt(0.975, df = n - 1) * .se,
       .ci95u = .mean + stats::qt(0.975, df = n - 1) * .se,
-      live_births = dplyr::first(live_births)
+      live_births = dplyr::first(live_births),
+      .by = c('dist_code', 'year', 'serotype', 'type')
     ) %>%
-    ungroup() %>%
     select(-c(n, .se))
 }

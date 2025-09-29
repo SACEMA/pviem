@@ -6,7 +6,20 @@
 \usage{
 is_between(x, from, to)
 }
+\arguments{
+\item{x}{A numeric vector}
+
+\item{from}{Interval lower bound}
+
+\item{to}{Interval upper bound}
+}
+\value{
+Logical vector; TRUE where the \code{x} is between \code{from} and \code{to} and FALSE otherwise.
+}
 \description{
+Check weither \code{x} is between \code{from} and \code{to}
+}
+\note{
 \code{NA} in \code{from} and \code{to} means \code{-Inf} and and \code{Inf} respectively
 }
 \keyword{internal}

@@ -41,7 +41,8 @@ make_dummy_birth_seasonality <- function(births, seed = 42) {
             births = .x$live_births * softmax(births)
           )
       }
-    )
+    ) %>%
+    ungroup()
 }
 
 make_dummy_birth_distro <- function(shapefile, seed = 42) {

@@ -5,19 +5,50 @@ patterns <- list(
   dose_id = "^\\w+\\d$",
   dose_type = list(per_dose = "per[\\s\\W_]*dose", n_doses = "n[\\s\\W_]*doses")
 )
+
+#' Some type checking functions
+#' @keywords internal
+checkers <- list(
+  numeric = checkmate::test_numeric,
+  integer = checkmate::test_integer,
+  character = checkmate::test_character
+)
 # get_patterns <- \(pattern, start = TRUE, end = TRUE) {
 #   patterns |> vapply(\(x) paste0(if (start) "^", x, if (end) "$"), character(1))
 # }
 
 #' Check weither `x` is between `from` and `to`
 #'
+#' @param x A numeric vector
+#' @param from Interval lower bound
+#' @param to Interval upper bound
+#'
+#' @return Logical vector; TRUE where the `x` is between `from` and `to` and FALSE otherwise.
+#'
+#' @note
 #' `NA` in `from` and `to` means `-Inf` and and `Inf` respectively
+#'
 #' @keywords internal
+#'
 is_between <- function(x, from, to) {
   # from[is.na(from)] <- -Inf
   # to[is.na(to)] <- Inf
   # (x >= from) & (x <= to)
   ((x >= from) | is.na(from)) & ((x <= to) | is.na(to))
+}
+
+#' Check if a vector (of integer) contains consecutive values
+#'
+#' @param x A numeric vector
+#'
+#' @return Logical; TRUE if the values are consecutives, FALSE otherwise.
+#'
+#' @keywords internal
+#'
+is_consecutive <- function(x) {
+  n <- length(x)
+  if (n > 1) (max(x) - min(x) + 1) == n else TRUE
+  # all(diff(sort(x)) == 1)
 }
 
 #' Validate dose names
@@ -104,10 +135,10 @@ get_hed_pairs <- function(dose_names, hed_pair_ref = c("birth", "previous")) {
 #'
 #' @export
 #'
-get_default_sample_pair <- function(dose_names = NULL, doses_data = NULL) {
-  if (is.null(dose_names) & is.null(doses_data)) {
+get_default_sample_pair <- function(dose_names = NULL, ri_data = NULL) {
+  if (is.null(dose_names) & is.null(ri_data)) {
     abort_bad_arg(
-      arg = "Either 'dose_names' or 'doses_data'",
+      arg = "Either 'dose_names' or 'ri_data'",
       must = 'be provided'
     )
   }
@@ -123,7 +154,7 @@ get_default_sample_pair <- function(dose_names = NULL, doses_data = NULL) {
       ),
       'warn_sample_pair'
     )
-    dose_names <- names(doses_data) |> setdiff(non_dose_cols)
+    dose_names <- names(ri_data) |> setdiff(non_dose_cols)
   }
   rep("live_births", length(dose_names)) |>
     as.list() |>

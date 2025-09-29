@@ -5,10 +5,10 @@
 \title{Bootstrap doses
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}}
 \usage{
-boot_doses(doses_data, doses_ratio, sample_pair, sample_mode = "uniform")
+boot_doses(ri_data, doses_ratio, sample_pair, sample_mode = "uniform")
 }
 \arguments{
-\item{doses_data}{A data frame containing Routine immunization data doses as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
+\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
 \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
 \itemize{
 \item should contain 'live_births' column and
@@ -29,14 +29,14 @@ But here, only "uniform" is supported.}
 A data frame containing the bootstrapped doses. The columns are the same as in \code{doses_ratio}.
 }
 \description{
-Compute bootstrapped doses based on the ratios in \code{doses_ratio} and the doses count in \code{doses_data} with respect to the pair of doses
+Compute bootstrapped doses based on the ratios in \code{doses_ratio} and the doses count in \code{ri_data} with respect to the pair of doses
 in \code{sample_pair}.
 
 This function is deprecated and will be removed in a future version. Please use \code{\link[=impute_missing_doses]{impute_missing_doses()}} instead.
 }
 \note{
 By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and the dose number concatenated
-as described in the \code{doses_data} argument.
+as described in the \code{ri_data} argument.
 }
 \seealso{
 \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}

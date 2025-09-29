@@ -1,17 +1,17 @@
 #' Missing doses imputation
 #'
-#' Impute missing doses based on the ratios in `doses_ratio` and the doses count in `doses_data` with respect to the pair of doses
+#' Impute missing doses based on the ratios in `doses_ratio` and the doses count in `ri_data` with respect to the pair of doses
 #' in `sample_pair`.
 #'
 #' @inheritParams commonParams
 #' @inherit compute_doses_ratio
 #'
-#' @return A data frame containing the `doses_data` with missing values filled.
+#' @return A data frame containing the `ri_data` with missing values filled.
 #'
 #' @export
 #'
 impute_missing_doses <- function(
-  doses_data,
+  ri_data,
   doses_ratio,
   sample_pair = NULL,
   imputation_mode = NULL,
@@ -50,9 +50,9 @@ impute_missing_doses <- function(
       )
     }
   }
-  sample_pair <- sample_pair %||% get_default_sample_pair(doses_data = doses_data)
+  sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data)
 
-  doses_data %>%
+  ri_data %>%
     left_join(
       doses_ratio,
       by = c("dist_code", "year"),
@@ -86,7 +86,7 @@ impute_missing_doses <- function(
 #' `r lifecycle::badge("deprecated")`
 #'
 #' @description
-#' Compute bootstrapped doses based on the ratios in `doses_ratio` and the doses count in `doses_data` with respect to the pair of doses
+#' Compute bootstrapped doses based on the ratios in `doses_ratio` and the doses count in `ri_data` with respect to the pair of doses
 #' in `sample_pair`.
 #'
 #' This function is deprecated and will be removed in a future version. Please use [impute_missing_doses()] instead.
@@ -104,7 +104,7 @@ impute_missing_doses <- function(
 #' @export
 #'
 boot_doses <- function(
-  doses_data,
+  ri_data,
   doses_ratio,
   sample_pair,
   sample_mode = "uniform"
@@ -124,7 +124,7 @@ boot_doses <- function(
   }
 
   impute_missing_doses(
-    doses_data,
+    ri_data,
     doses_ratio,
     sample_pair,
     imputation_mode = "stochastic",
@@ -140,20 +140,20 @@ boot_doses <- function(
 #'
 #' @inheritParams commonParams
 #'
-#' @return A data frame containing the ratios for bootstrapping. The columns are the same as in `doses_data` with the addition
+#' @return A data frame containing the ratios for bootstrapping. The columns are the same as in `ri_data` with the addition
 #'  of `live_births` column.
 #'
 #' @note
 #'  By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and the dose number concatenated
-#'  as described in the `doses_data` argument.
+#'  as described in the `ri_data` argument.
 #'
 #' @export
 #'
-compute_doses_ratio <- function(doses_data, live_births, sample_pair = NULL, dose_names = NULL) {
+compute_doses_ratio <- function(ri_data, live_births, sample_pair = NULL, dose_names = NULL) {
   sample_pair <- sample_pair %||%
-    get_default_sample_pair(dose_names = dose_names, doses_data = doses_data)
+    get_default_sample_pair(dose_names = dose_names, ri_data = ri_data)
 
-  doses_data %>%
+  ri_data %>%
     left_join(live_births, by = c("dist_code", "year")) %>%
     mutate(dplyr::across(
       tidyr::all_of(names(sample_pair)),

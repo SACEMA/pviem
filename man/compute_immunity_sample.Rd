@@ -6,7 +6,7 @@
 \title{Compute immunity coverage}
 \usage{
 compute_immunity_sample(
-  doses_data,
+  ri_data,
   doses_ratio,
   shift_prop,
   efficacy,
@@ -30,9 +30,9 @@ compute_immunity_sample(
 
 compute_immunity_samples(
   n_samples = 1,
-  doses_data,
+  ri_data,
   live_births,
-  birth_distro = lifecycle::deprecated(),
+  birth_distro = deprecated(),
   birth_seasonality = NULL,
   vs_info,
   efficacy,
@@ -56,7 +56,7 @@ compute_immunity_samples(
 )
 }
 \arguments{
-\item{doses_data}{A data frame containing Routine immunization data doses as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
+\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
 \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
 \itemize{
 \item should contain 'live_births' column and

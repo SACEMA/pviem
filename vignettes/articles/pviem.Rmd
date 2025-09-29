@@ -350,14 +350,14 @@ In our *Fakeland* example, we generate a dummy routine immunization coverage dat
 
 ```{r}
 ## TODO: Load your vaccination data
-# doses_data <- fread("../fake data/doses_data.csv")
-doses_data <- dummy_ri
-doses_data
+# ri_data <- fread("../fake data/ri_data.csv")
+ri_data <- dummy_ri
+ri_data
 ```
 
 ```{r}
 ## Visualizing known doses
-doses_data %>%
+ri_data %>%
 	filter(str_detect(dist_code, "01")) %>%
 	ggplot(aes(x = year, y = !!sym(dose_ex), group = dist_code, color = "known"), na.rm = TRUE) +
 	geom_line(na.rm = TRUE) +
@@ -375,7 +375,7 @@ doses_data %>%
 ```{r warning=FALSE, message=FALSE}
 shapefile %>%
 	left_join(
-		doses_data %>% filter(year == year_ex),
+		ri_data %>% filter(year == year_ex),
 		by = c("admin2_code" = "dist_code")
 	) %>%
 	ggplot(aes(colour="")) +
@@ -399,7 +399,7 @@ shapefile %>%
 	)
 ```
 
-In the data we have `r sum(is.na(doses_data)) / (nrow(doses_data) * (ncol(doses_data)-2)) * 100`% of missing values, which is not ideal but can be handled by the bootstrapping process. The bootstrapping process will estimate the missing values based on the known values in the data.
+In the data we have `r sum(is.na(ri_data)) / (nrow(ri_data) * (ncol(ri_data)-2)) * 100`% of missing values, which is not ideal but can be handled by the bootstrapping process. The bootstrapping process will estimate the missing values based on the known values in the data.
 
 In the case your data does not match the expected format, you will need to preprocess it to ensure that the column names and data types are correct.
 
@@ -418,12 +418,12 @@ Before running the bootstrapping process, we need to prepare the data we want to
 More details about the ratios calculation function can be found in the package documentation or by running `?compute_boot_sample` or `help(compute_boot_sample)` in R. The code snippet below shows how to use this function:
 
 ```{r}
-dose_ids <- names(doses_data) |> setdiff(c("dist_code", "year", "live_births")) # Doses id only
+dose_ids <- names(ri_data) |> setdiff(c("dist_code", "year", "live_births")) # Doses id only
 sample_pair <- get_default_sample_pair(dose_ids) # TODO: Define the sample pair for the
                            # bootstrap process as defined in the function documentation
 sample_pair
 
-doses_ratio <- compute_doses_ratio(doses_data, live_births, sample_pair)
+doses_ratio <- compute_doses_ratio(ri_data, live_births, sample_pair)
 doses_ratio
 ```
 
@@ -446,7 +446,7 @@ sample_mode <- "uniform" # TODO: Choose the sampling mode for the bootstrap proc
 #                                as defined in the function documentation
 bandwidth <- 1.0 # TODO: Choose the bandwidth for the Gaussian sampling mode.
 imputed_doses  <- impute_missing_doses(
-  doses_data     = doses_data,
+  ri_data     = ri_data,
   doses_ratio     = doses_ratio,
   sample_pair     = sample_pair,
   imputation_mode = imputation_mode,
@@ -460,7 +460,7 @@ imputed_doses
 ```{r}
 # Visualizing bootstrapped doses
 imputed_doses %>%
-	mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
+	mutate(source = if_else(is.na(ri_data[[dose_ex]]), "booted", "known")) %>%
 	filter(str_detect(dist_code, "01")) %>%
 	ggplot(aes(x = year, y = !!sym(dose_ex), group = dist_code, color = source)) +
 	geom_line() +
@@ -482,7 +482,7 @@ imputed_doses %>%
 ```{r}
 # Visualizing known and bootsrapped doses against live births
 imputed_doses %>%
-	mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
+	mutate(source = if_else(is.na(ri_data[[dose_ex]]), "booted", "known")) %>%
 	filter(str_detect(dist_code, "01")) %>%
 	ggplot(aes(x = year, group = dist_code, color = source, alpha = "scale"), na.rm = TRUE) +
 	geom_line(aes(y = !!sym(dose_ex))) +
@@ -508,7 +508,7 @@ imputed_doses %>%
 shapefile %>%
 	left_join(
 		imputed_doses %>%
-			mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
+			mutate(source = if_else(is.na(ri_data[[dose_ex]]), "booted", "known")) %>%
 			filter(year == year_ex),
 		by = c("admin2_code" = "dist_code")) %>%
 	ggplot() +
@@ -577,7 +577,7 @@ shifted_doses %>%
 
 ```{r}
 shifted_doses %>%
-	mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
+	mutate(source = if_else(is.na(ri_data[[dose_ex]]), "booted", "known")) %>%
 	filter(str_detect(dist_code, "01")) %>%
 	left_join(imputed_doses, by = c("dist_code", "year"), suffix = c("", "_booted")) %>%
 	ggplot(aes(x = year, group = dist_code, alpha = "scale")) +
@@ -606,7 +606,7 @@ shifted_doses %>%
 shapefile %>%
 	left_join(
 		shifted_doses %>%
-			mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
+			mutate(source = if_else(is.na(ri_data[[dose_ex]]), "booted", "known")) %>%
 			filter(year == year_ex),
 		by = c("admin2_code" = "dist_code")) %>%
 	ggplot() +
@@ -733,7 +733,7 @@ The figure below shows the vaccination coverage in `r year_ex` for the `r dose_e
 ```{r warning=FALSE, message=FALSE, echo=FALSE}
 p1 <- shapefile %>%
 	left_join(
-		doses_data %>% filter(year == year_ex),
+		ri_data %>% filter(year == year_ex),
 		by = c("admin2_code" = "dist_code")) %>%
 	left_join(
 		imputed_doses %>% select(dist_code, year, live_births),
@@ -897,7 +897,7 @@ More details about those functions can be found in the function documentation or
 # TODO: Immunity estimation for one bootstrap sample
 
 immunity_1 <- compute_immunity_sample(
-	doses_data     = doses_data,
+	ri_data     = ri_data,
 	doses_ratio     = doses_ratio,
 	shift_prop_df   = shift_prop_df,
 	efficacy        = efficacy,
@@ -965,7 +965,7 @@ shapefile %>%
 
 immunity_n <- compute_immunity_samples(
 	n_samples       = 5, # TODO: Change the number of samples as per your needs
-	doses_data     = doses_data,
+	ri_data     = ri_data,
 	live_births     = live_births,
 	birth_seasonality  = birth_seasonality,
 	vs_info         = vs_info,

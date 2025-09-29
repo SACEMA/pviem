@@ -5,7 +5,7 @@
 \title{Handle extra doses}
 \usage{
 handle_extra_doses(
-  doses_data,
+  ri_data,
   neighbors,
   max_level,
   hed_pair_ref = "birth",
@@ -14,7 +14,7 @@ handle_extra_doses(
 )
 }
 \arguments{
-\item{doses_data}{A data frame containing Routine immunization data doses as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
+\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
 \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
 \itemize{
 \item should contain 'live_births' column and
@@ -40,7 +40,7 @@ live birth data may be underestimated.
 \item{quiet}{Logical; if TRUE (default), suppresses warnings during the redistribution process.}
 }
 \value{
-A data frame with extra doses handled. The columns are the same as the input \code{doses_data}.
+A data frame with extra doses handled. The columns are the same as the input \code{ri_data}.
 }
 \description{
 Manage extra doses across all years and districts based on surplus doses.

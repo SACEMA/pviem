@@ -65,7 +65,7 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
       compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)
     )
   })
-  #--- Monthly births is prioritized over dist_codes
+  #--- birth_seasonality is prioritized over dist_codes
   expect_snapshot({
     waldo::compare(
       compute_shift_prop(vs_info, dist_codes = dcodes, birth_seasonality = birth_seasonality),
@@ -77,7 +77,7 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
     compute_shift_prop(vs_info, birth_distro = birth_seasonality %>% dplyr::rename(birth_prop = births)),
     "deprecated"
   )
-  expect_error(compute_shift_prop(vs_info), class = "error_bad_arg")
+  expect_error(compute_shift_prop(vs_info), class = "pviem_bad_arg_error")
 })
 
 

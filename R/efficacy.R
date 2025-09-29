@@ -20,7 +20,8 @@ preprocess_efficacy <- function(efficacy, vs_info) {
     left_join(
       vs_info %>%
         group_by(vaccine) %>%
-        dplyr::tally(name = "n_doses"), # get the number of doses per vaccine / act like summarise()
+        dplyr::tally(name = "n_doses") %>% # get the number of doses per vaccine / act like summarise()
+        ungroup(),
       by = "vaccine"
     ) %>%
     group_by(vaccine, vaccine_type, serotype) %>%

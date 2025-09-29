@@ -4,7 +4,7 @@
 #'
 #' @inheritParams commonParams
 #'
-#' @return A data frame with extra doses handled. The columns are the same as the input `doses_data`.
+#' @return A data frame with extra doses handled. The columns are the same as the input `ri_data`.
 #'
 #' @details
 #' For each year and each specified dose, it computes the extra-doses as `extra_doses = focus_dose - previous_dose`.
@@ -35,7 +35,7 @@
 #' @export
 #'
 handle_extra_doses <- function(
-  doses_data,
+  ri_data,
   neighbors,
   max_level,
   hed_pair_ref = "birth",
@@ -45,13 +45,13 @@ handle_extra_doses <- function(
   hed_pair_ref <- match.arg(hed_pair_ref, choices = hed_pair_ref_options)
   hed_assumption <- match.arg(hed_assumption, choices = hed_assumption_options)
 
-  dose_cols <- names(doses_data)
+  dose_cols <- names(ri_data)
   dose_cols <- dose_cols[grep(patterns$dose_id, dose_cols, perl = TRUE)]
   doses_pair <- dose_cols |>
     get_hed_pairs(hed_pair_ref = hed_pair_ref) # To be in desc order if I want to redist and/or discard or not
 
   if (hed_assumption == "redistribute") {
-    doses_data %>%
+    ri_data %>%
       group_by(year) %>%
       group_modify(
         ~ {
@@ -72,8 +72,8 @@ handle_extra_doses <- function(
       ) %>%
       ungroup()
   } else if (hed_assumption == "discard") {
-    doses_data %>%
-      # tidyr::pivot_longer(tidyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
+    ri_data %>%
+      # pivot_longer(dplyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
       # group_by(dist_code, year) %>%
       # mutate(doses = min(doses, live_births)) %>%
       group_by(dist_code, year) %>%
@@ -87,11 +87,11 @@ handle_extra_doses <- function(
       ) %>%
       ungroup()
   } else if (hed_assumption == "scale") {
-    doses_data %>%
-      tidyr::pivot_longer(tidyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
+    ri_data %>%
+      pivot_longer(dplyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
       group_by(dist_code, year) %>%
       mutate(live_births = max(doses, live_births)) %>%
-      tidyr::pivot_wider(names_from = dose, values_from = doses) %>%
+      pivot_wider(names_from = dose, values_from = doses) %>%
       # group_by(dist_code, year) %>%
       # group_modify(~ {
       #   for (dose in names(doses_pair))

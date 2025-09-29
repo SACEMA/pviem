@@ -8,10 +8,12 @@ test_that("vaccination schedule preprocessing works", {
 
   expect_snapshot({
     waldo::compare(
-      vs_info %>% mutate(
-        dose = paste0(vaccine, dose_num),
-        age = age / c(52, 52, 12, 1)
-      ) %>% select(vaccine, dose, age),
+      vs_info %>%
+        mutate(
+          dose = paste0(vaccine, dose_num),
+          age = age / c(52, 52, 12, 1)
+        ) %>%
+        select(vaccine, dose, age),
       preprocess_vs(vs_info)
     )
   })
@@ -22,8 +24,11 @@ test_that("vaccination schedule preprocessing works", {
     )
   })
 
-  expect_error(preprocess_vs(vs_info %>% select(-age_unit)), class = "error_missing_cols")
-  expect_error(preprocess_vs(vs_info %>% mutate(age = as.character(age))), class = "error_bad_col_type")
-  expect_error(preprocess_vs(vs_info %>% mutate(age_unit = c("week", "week", "months", "year"))), class = "error_bad_set")
-  expect_error(preprocess_vs(vs_info %>% dplyr::add_row(vs_info[1, ])), class = "error_duplicated_rows")
+  expect_error(preprocess_vs(vs_info %>% select(-age_unit)), class = "pviem_bad_col_set_error")
+  expect_error(preprocess_vs(vs_info %>% mutate(age = as.character(age))), class = "pviem_bad_col_type_error")
+  expect_error(
+    preprocess_vs(vs_info %>% mutate(age_unit = c("week", "week", "months", "year"))),
+    class = "pviem_bad_set_error"
+  )
+  expect_error(preprocess_vs(vs_info %>% dplyr::add_row(vs_info[1, ])), class = "pviem_duplicated_rows_error")
 })

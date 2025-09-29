@@ -343,7 +343,7 @@ The birth distribution data is not mandatory, but it is recommended to use it to
 ```{r}
 #| label: monthly-births
 
-dist_codes <- shapefile$admin2_code %>% unique()
+# dist_codes <- shapefile$admin2_code %>% unique()
 birth_seasonality <- dummy_birth_seasonality
 
 birth_seasonality
@@ -405,14 +405,14 @@ In our *Fakeland* example, we generate a dummy routine immunization coverage dat
 
 ```{r}
 #| label: ri-data
-doses_data <- dummy_ri
-doses_data
+ri_data <- dummy_ri
+ri_data
 ```
 
 ```{r}
 #| label: ri-data-plot
 
-doses_data %>%
+ri_data %>%
   filter(str_detect(dist_code, "01")) %>%
   ggplot(
     aes(x = year, y = !!sym(dose_ex), group = dist_code, color = "known")
@@ -439,7 +439,7 @@ doses_data %>%
 
 shapefile %>%
   left_join(
-    doses_data %>% filter(year == year_ex),
+    ri_data %>% filter(year == year_ex),
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot(aes(colour = "")) +
@@ -468,7 +468,7 @@ shapefile %>%
   )
 ```
 
-In the data we have `r sum(is.na(doses_data)) / (nrow(doses_data) * (ncol(doses_data)-2)) * 100`% of missing values, which is not ideal but can be handled by the bootstrapping process. The bootstrapping process will estimate the missing values based on the known values in the data.
+In the data we have `r sum(is.na(ri_data)) / (nrow(ri_data) * (ncol(ri_data)-2)) * 100`% of missing values, which is not ideal but can be handled by the bootstrapping process. The bootstrapping process will estimate the missing values based on the known values in the data.
 
 In the case your data does not match the expected format, you will need to preprocess it to ensure that the column names and data types are correct.
 
@@ -489,7 +489,7 @@ More details about the ratios calculation function can be found in the package d
 ```{r}
 #| label: sample-pair-computing
 
-dose_ids <- names(doses_data) |> setdiff(c("dist_code", "year", "live_births")) # Doses id only
+dose_ids <- names(ri_data) |> setdiff(c("dist_code", "year", "live_births")) # Doses id only
 sample_pair <- get_default_sample_pair(dose_ids) # TODO: Define the sample pair for the
 # bootstrap process as defined in the function documentation
 sample_pair
@@ -497,7 +497,7 @@ sample_pair
 
 ```{r}
 #| label: doses-ratio-computing
-doses_ratio <- compute_doses_ratio(doses_data, live_births, sample_pair)
+doses_ratio <- compute_doses_ratio(ri_data, live_births, sample_pair)
 doses_ratio
 ```
 
@@ -511,9 +511,9 @@ The bootstrapping process is a statistical method used to estimate the distribut
 #| fig-cap: Bootstrapping process
 
 knitr::include_graphics(system.file(
-	"illustrations",
-	"bootstrapping.png",
-	package = 'pviem'
+  "illustrations",
+  "bootstrapping.png",
+  package = 'pviem'
 ))
 ```
 
@@ -531,7 +531,7 @@ sample_mode <- "uniform" # TODO: Choose the sampling mode for the bootstrap proc
 bandwidth <- 1.0 # TODO: Choose the bandwidth for the Gaussian sampling mode.
 
 imputed_doses <- impute_missing_doses(
-  doses_data = doses_data,
+  ri_data = ri_data,
   doses_ratio = doses_ratio,
   sample_pair = sample_pair,
   imputation_mode = imputation_mode,
@@ -547,7 +547,7 @@ imputed_doses
 #| label: imputed-doses-plot
 
 imputed_doses %>%
-  mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
+  mutate(source = if_else(is.na(ri_data[[dose_ex]]), "booted", "known")) %>%
   filter(str_detect(dist_code, "01")) %>%
   ggplot(aes(x = year, y = !!sym(dose_ex), group = dist_code, color = source)) +
   geom_line() +
@@ -571,7 +571,7 @@ imputed_doses %>%
 #| label: imputed-doses-vs-live-births-plot
 
 imputed_doses %>%
-  mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
+  mutate(source = if_else(is.na(ri_data[[dose_ex]]), "booted", "known")) %>%
   filter(str_detect(dist_code, "01")) %>%
   ggplot(
     aes(x = year, group = dist_code, color = source, alpha = "scale")
@@ -607,7 +607,7 @@ shapefile %>%
   left_join(
     imputed_doses %>%
       mutate(
-        source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")
+        source = if_else(is.na(ri_data[[dose_ex]]), "booted", "known")
       ) %>%
       filter(year == year_ex),
     by = c("admin2_code" = "dist_code")
@@ -639,9 +639,9 @@ The dose shifting process is used to adjust the number of doses administered in 
 #| fig-cap: Shifting process
 
 knitr::include_graphics(system.file(
-	"illustrations",
-	"shifting.png",
-	package = 'pviem'
+  "illustrations",
+  "shifting.png",
+  package = 'pviem'
 ))
 ```
 
@@ -700,7 +700,7 @@ shifted_doses %>%
 #| label: shifted-vs-imputed-doses-plot
 
 shifted_doses %>%
-  mutate(source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")) %>%
+  mutate(source = if_else(is.na(ri_data[[dose_ex]]), "booted", "known")) %>%
   filter(str_detect(dist_code, "01")) %>%
   left_join(
     imputed_doses,
@@ -738,7 +738,7 @@ shapefile %>%
   left_join(
     shifted_doses %>%
       mutate(
-        source = if_else(is.na(doses_data[[dose_ex]]), "booted", "known")
+        source = if_else(is.na(ri_data[[dose_ex]]), "booted", "known")
       ) %>%
       filter(year == year_ex),
     by = c("admin2_code" = "dist_code")
@@ -776,9 +776,9 @@ This process is performed using the function `handle_extra_doses()`. The referen
 #| fig-cap: "Handling extra doses process: 'redistribute' assumption with 'birth' option / 'discard' assumption"
 
 knitr::include_graphics(system.file(
-	"illustrations",
-	"redistribution_birth.png",
-	package = 'pviem'
+  "illustrations",
+  "redistribution_birth.png",
+  package = 'pviem'
 ))
 ```
 
@@ -788,9 +788,9 @@ knitr::include_graphics(system.file(
 #| fig-cap: "Handling extra doses process: 'redistribute' assumption with 'previous' option / 'discard' assumption"
 
 knitr::include_graphics(system.file(
-	"illustrations",
-	"redistribution_previous.png",
-	package = 'pviem'
+  "illustrations",
+  "redistribution_previous.png",
+  package = 'pviem'
 ))
 ```
 
@@ -800,9 +800,9 @@ knitr::include_graphics(system.file(
 #| fig-cap: "Handling extra doses process: live births scaling ('scale' assumption)"
 
 knitr::include_graphics(system.file(
-	"illustrations",
-	"birth_scaling.png",
-	package = 'pviem'
+  "illustrations",
+  "birth_scaling.png",
+  package = 'pviem'
 ))
 ```
 
@@ -812,7 +812,7 @@ The three scenarios described above are implemented in the argument `hed_assumpt
 #| label: extra-doses-handling
 
 handled_doses <- handle_extra_doses(
-  doses_data = shifted_doses,
+  ri_data = shifted_doses,
   neighbors = neighbors,
   max_level = 4,
   hed_pair_ref = "birth",
@@ -913,7 +913,7 @@ The figure below shows the vaccination coverage in `r year_ex` for the `r dose_e
 
 p1 <- shapefile %>%
   left_join(
-    doses_data %>% filter(year == year_ex),
+    ri_data %>% filter(year == year_ex),
     by = c("admin2_code" = "dist_code")
   ) %>%
   left_join(
@@ -1012,13 +1012,14 @@ immunity %>%
   ggplot(aes(x = year, y = immunity_level, group = vaccine, color = vaccine)) +
   geom_line() +
   geom_point() +
-  facet_wrap(~ dist_code, scales = "free_y") +
+  facet_wrap(~dist_code, scales = "free_y") +
   # scale_color_manual(values = color_scheme['known']) +
   theme_minimal() +
   labs(
     title = sprintf("Immunity estimates in Fakeland for %s", serotype_ex),
     subtitle = "Per district and birth cohort",
-    x = "Year", y = "Immunity level"
+    x = "Year",
+    y = "Immunity level"
   )
 ```
 
@@ -1029,13 +1030,15 @@ immunity %>%
 shapefile %>%
   left_join(
     immunity %>% filter(year == year_ex),
-    by = c("admin2_code" = "dist_code")) %>%
+    by = c("admin2_code" = "dist_code")
+  ) %>%
   ggplot() +
   geom_sf(aes(fill = immunity_level)) +
   facet_grid(vaccine ~ serotype) +
   scale_fill_gradient(
     name = "Immunity",
-    low = color_scheme['low'], high = color_scheme['high']
+    low = color_scheme['low'],
+    high = color_scheme['high']
   ) +
   theme_minimal() +
   theme(axis.title = element_blank(), axis.text = element_blank()) +
@@ -1067,13 +1070,15 @@ immunity_by_type
 shapefile %>%
   left_join(
     immunity_by_type %>% filter(year == 2015),
-    by = c("admin2_code" = "dist_code")) %>%
+    by = c("admin2_code" = "dist_code")
+  ) %>%
   ggplot() +
   geom_sf(aes(fill = immunity_level)) +
   facet_grid(type ~ serotype) +
   scale_fill_gradient(
     name = "Immunity",
-    low = color_scheme['low'], high = color_scheme['high']
+    low = color_scheme['low'],
+    high = color_scheme['high']
   ) +
   theme_minimal() +
   theme(axis.title = element_blank(), axis.text = element_blank()) +
@@ -1090,13 +1095,15 @@ shapefile %>%
 shapefile %>%
   left_join(
     immunity_by_type %>% filter(year == 2020),
-    by = c("admin2_code" = "dist_code")) %>%
+    by = c("admin2_code" = "dist_code")
+  ) %>%
   ggplot() +
   geom_sf(aes(fill = immunity_level)) +
   facet_grid(type ~ serotype) +
   scale_fill_gradient(
     name = "Immunity",
-    low = color_scheme['low'], high = color_scheme['high']
+    low = color_scheme['low'],
+    high = color_scheme['high']
   ) +
   theme_minimal() +
   theme(axis.title = element_blank(), axis.text = element_blank()) +
@@ -1117,25 +1124,25 @@ More details about those functions can be found in the function documentation or
 
 # Immunity estimation for one bootstrap sample
 immunity_1 <- compute_immunity_sample(
-  doses_data     = doses_data,
-  doses_ratio     = doses_ratio,
-  shift_prop      = shift_prop,
-  efficacy        = efficacy,
-  neighbors       = neighbors,
-  max_level       = 4,
-  sample_pair     = sample_pair,
+  ri_data = ri_data,
+  doses_ratio = doses_ratio,
+  shift_prop = shift_prop,
+  efficacy = efficacy,
+  neighbors = neighbors,
+  max_level = 4,
+  sample_pair = sample_pair,
   imputation_mode = "stochastic", # stochastic or "deterministic"
-  sample_mode     = "uniform",
-  bandwidth       = 1.0, # Only used if sample_mode is "gaussian"
-  zero.na         = TRUE,
-  shift_mode      = "full",
-  hed_pair_ref    = "birth",
-  hed_assumption  = "redistribute",
-  dd_assumption   = "organised",
-  vax_imm_type    = NULL,
-  rho             = 0,
-  per_imm_type    = TRUE,
-  quiet           = TRUE
+  sample_mode = "uniform",
+  bandwidth = 1.0, # Only used if sample_mode is "gaussian"
+  zero.na = TRUE,
+  shift_mode = "full",
+  hed_pair_ref = "birth",
+  hed_assumption = "redistribute",
+  dd_assumption = "organised",
+  vax_imm_type = NULL,
+  rho = 0,
+  per_imm_type = TRUE,
+  quiet = TRUE
 ) %>%
   mutate(type = factor(type, levels = c("mucosal", "humoral")))
 
@@ -1149,13 +1156,15 @@ immunity_1
 shapefile %>%
   left_join(
     immunity_1 %>% filter(year == year_ex),
-    by = c("admin2_code" = "dist_code")) %>%
+    by = c("admin2_code" = "dist_code")
+  ) %>%
   ggplot() +
   geom_sf(aes(fill = immunity_level)) +
   facet_grid(type ~ serotype) +
   scale_fill_gradient(
     name = "Immunity",
-    low = color_scheme['low'], high = color_scheme['high']
+    low = color_scheme['low'],
+    high = color_scheme['high']
   ) +
   theme_minimal() +
   theme(axis.title = element_blank(), axis.text = element_blank()) +
@@ -1172,13 +1181,15 @@ shapefile %>%
 shapefile %>%
   left_join(
     immunity_1 %>% filter(year == 2020),
-    by = c("admin2_code" = "dist_code")) %>%
+    by = c("admin2_code" = "dist_code")
+  ) %>%
   ggplot() +
   geom_sf(aes(fill = immunity_level)) +
   facet_grid(type ~ serotype) +
   scale_fill_gradient(
     name = "Immunity",
-    low = color_scheme['low'], high = color_scheme['high']
+    low = color_scheme['low'],
+    high = color_scheme['high']
   ) +
   theme_minimal() +
   theme(axis.title = element_blank(), axis.text = element_blank()) +
@@ -1193,28 +1204,28 @@ shapefile %>%
 
 # Immunity estimation for multiple samples
 immunity_n <- compute_immunity_samples(
-  n_samples       = 5, # TODO: Change the number of samples as per your needs
-  doses_data     = doses_data,
-  live_births     = live_births,
-  birth_seasonality  = birth_seasonality,
-  vs_info         = vs_info,
-  efficacy        = efficacy,
-  neighbors       = neighbors,
-  max_level       = 4,
-  sample_pair     = sample_pair,
+  n_samples = 5, # TODO: Change the number of samples as per your needs
+  ri_data = ri_data,
+  live_births = live_births,
+  birth_seasonality = birth_seasonality,
+  vs_info = vs_info,
+  efficacy = efficacy,
+  neighbors = neighbors,
+  max_level = 4,
+  sample_pair = sample_pair,
   imputation_mode = "stochastic", # "stochastic", "deterministic" or "custom"
-  sample_mode     = "uniform",
-  bandwidth       = 1.0, # Only used if sample_mode is "gaussian"
-  zero.na         = TRUE,
-  shift_mode      = "full",
-  hed_pair_ref    = "birth",
-  hed_assumption  = "redistribute",
-  dd_assumption   = "organised",
-  vax_imm_type    = NULL,
-  rho             = 0,
-  per_imm_type    = TRUE,
-  quiet           = TRUE,
-  seed            = seed
+  sample_mode = "uniform",
+  bandwidth = 1.0, # Only used if sample_mode is "gaussian"
+  zero.na = TRUE,
+  shift_mode = "full",
+  hed_pair_ref = "birth",
+  hed_assumption = "redistribute",
+  dd_assumption = "organised",
+  vax_imm_type = NULL,
+  rho = 0,
+  per_imm_type = TRUE,
+  quiet = TRUE,
+  seed = seed
 ) %>%
   mutate(type = factor(type, levels = c("mucosal", "humoral")))
 
@@ -1235,13 +1246,15 @@ immunity_agg
 shapefile %>%
   left_join(
     immunity_agg %>% filter(year == 2020),
-    by = c("admin2_code" = "dist_code")) %>%
+    by = c("admin2_code" = "dist_code")
+  ) %>%
   ggplot() +
   geom_sf(aes(fill = .mean)) +
   facet_grid(type ~ serotype) +
   scale_fill_gradient(
     name = "Immunity",
-    low = color_scheme['low'], high = color_scheme['high']
+    low = color_scheme['low'],
+    high = color_scheme['high']
   ) +
   theme_minimal() +
   theme(axis.title = element_blank(), axis.text = element_blank()) +
@@ -1258,13 +1271,15 @@ shapefile %>%
 shapefile %>%
   left_join(
     immunity_agg %>% filter(year == 2020),
-    by = c("admin2_code" = "dist_code")) %>%
+    by = c("admin2_code" = "dist_code")
+  ) %>%
   ggplot() +
   geom_sf(aes(fill = .sd)) +
   facet_grid(type ~ serotype) +
   scale_fill_gradient(
     name = "Immunity",
-    low = color_scheme['low'], high = color_scheme['high']
+    low = color_scheme['low'],
+    high = color_scheme['high']
   ) +
   theme_minimal() +
   theme(axis.title = element_blank(), axis.text = element_blank()) +

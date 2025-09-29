@@ -4,19 +4,19 @@
 #'
 #' @inheritParams commonParams
 #'
-#' @return A data frame containing the shifted doses. The columns are the same as the input `doses_data`.
+#' @return A data frame containing the shifted doses. The columns are the same as the input `ri_data`.
 #'
 #' @note
-#' Ideally, 'doses_data' should be the output of [impute_missing_doses()]. However, if there is no
+#' Ideally, 'ri_data' should be the output of [impute_missing_doses()]. However, if there is no
 #' missing value, it is unnecessary but make sure it contains 'live_births' column.
 #'
 #' @export
 #'
-shift_doses <- function(doses_data, shift_prop, shift_mode = "full") {
+shift_doses <- function(ri_data, shift_prop, shift_mode = "full") {
   shift_mode <- match.arg(shift_mode, choices = shift_mode_options)
   # vax_patt <- shift_prop$vaccine |> unique() |> paste(collapse = "|")
   dose_ids <- shift_prop$dose |> unique()
-  doses_data %>%
+  ri_data %>%
     # pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
     pivot_longer(tidyr::all_of(dose_ids), names_to = "dose", values_to = "doses") %>%
     left_join(shift_prop, by = c("dist_code", "dose")) %>%
@@ -100,7 +100,7 @@ shift_dose <- function(doses, prop, shift_mode = 'full') {
 compute_shift_prop <- function(
   vs_info,
   dist_codes = NULL,
-  birth_distro = lifecycle::deprecated(),
+  birth_distro = deprecated(),
   birth_seasonality = NULL
 ) {
   if (lifecycle::is_present(birth_distro)) {

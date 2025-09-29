@@ -10,15 +10,15 @@
 #' proportion of individuals who did not receive any dose of a given  vaccine in a birth cohort.
 #'
 #' @note
-#' Ideally, 'doses_data' should be the output of [handle_extra_doses()] to make sure that no dose count exceed the
+#' Ideally, 'ri_data' should be the output of [handle_extra_doses()] to make sure that no dose count exceed the
 #' birth cohort.
 #'
 #' @export
 #'
-compute_immunity <- function(doses_data, efficacy, dd_assumption = "organised") {
+compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
   vax_patt <- efficacy$vaccine |> unique() |> paste(collapse = "|")
 
-  doses_data %>%
+  ri_data %>%
     pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
     left_join(efficacy, by = c("dose")) %>%
     dplyr::filter(!is.na(efficacy) & is_between(year, from, to)) %>%

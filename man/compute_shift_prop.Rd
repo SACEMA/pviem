@@ -7,7 +7,7 @@
 compute_shift_prop(
   vs_info,
   dist_codes = NULL,
-  birth_distro = lifecycle::deprecated(),
+  birth_distro = deprecated(),
   birth_seasonality = NULL
 )
 }

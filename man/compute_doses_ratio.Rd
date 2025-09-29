@@ -5,14 +5,14 @@
 \title{Compute bootstrap samples}
 \usage{
 compute_doses_ratio(
-  doses_data,
+  ri_data,
   live_births,
   sample_pair = NULL,
   dose_names = NULL
 )
 }
 \arguments{
-\item{doses_data}{A data frame containing Routine immunization data doses as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
+\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
 \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
 \itemize{
 \item should contain 'live_births' column and
@@ -28,7 +28,7 @@ or any other dose.}
 \item{dose_names}{A character vector of dose names.}
 }
 \value{
-A data frame containing the ratios for bootstrapping. The columns are the same as in \code{doses_data} with the addition
+A data frame containing the ratios for bootstrapping. The columns are the same as in \code{ri_data} with the addition
 of \code{live_births} column.
 }
 \description{
@@ -36,5 +36,5 @@ Calculate the ratios to be used for bootstrapping using the pair of doses in the
 }
 \note{
 By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and the dose number concatenated
-as described in the \code{doses_data} argument.
+as described in the \code{ri_data} argument.
 }
