@@ -72,6 +72,34 @@ test_that("redistribute_extra_doses_year works", {
     regexp = '25 VaxA0 doses',
     class = 'pviem_dose_lost_warn'
   )
+  expect_warning(
+    # 0 neighbor
+    redistribute_extra_doses_year(
+      dist_codes = c('D0', 'D1', 'D2', 'D3', 'D4'),
+      focus_year = 2015,
+      focus_dose = list('VaxA0' = c(500, 300, 450, 400, 150)),
+      birth_cohort = c(400, 300, 400, 350, 250),
+      neighbors = neighbors,
+      max_level = 1,
+      quiet = FALSE
+    ),
+    regexp = '100 VaxA0 doses',
+    class = 'pviem_dose_lost_warn'
+  )
+  expect_warning(
+    # 0 receiver
+    redistribute_extra_doses_year(
+      dist_codes = c('D0', 'D1', 'D2', 'D3', 'D4'),
+      focus_year = 2015,
+      focus_dose = list('VaxA0' = c(500, 300, 450, 400, 250)),
+      birth_cohort = c(400, 300, 400, 350, 250),
+      neighbors = neighbors,
+      max_level = 1,
+      quiet = FALSE
+    ),
+    regexp = '200 VaxA0 doses',
+    class = 'pviem_dose_lost_warn'
+  )
 })
 
 test_that("handle_extra_doses works", {
@@ -154,4 +182,15 @@ test_that("handle_extra_doses works", {
       hed_assumption = 'scale'
     )
   ))
+
+  expect_error(
+    handle_extra_doses(
+      ri_data = ri_data,
+      neighbors = neighbors,
+      max_level = 1,
+      hed_assumption = 'unknown',
+      quiet = FALSE
+    ),
+    regexp = "redistribute"
+  )
 })
