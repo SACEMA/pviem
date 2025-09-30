@@ -94,7 +94,7 @@ compute_immunity_samples <- function(
     birth_seasonality <- birth_distro %>%
       dplyr::rename(births = birth_prop)
   }
-  imputation_mode = match.arg(imputation_mode, choices = imputation_mode_options)
+  imputation_mode = match.arg(imputation_mode, choices = .imputation_mode_options)
 
   # Data validation
   validate_all_data(
@@ -175,7 +175,7 @@ compute_immunity_samples <- function(
       }) %>%
       purrr::list_rbind()
   } else {
-    sample_mode_options[[imputation_mode]] %>%
+    .sample_mode_options[[imputation_mode]] %>%
       purrr::map(\(sample_mode_det) {
         compute_immunity_sample(
           ri_data = ri_data,

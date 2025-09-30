@@ -48,9 +48,9 @@ handle_extra_doses <- function(
       not = neighbors
     )
   }
-  hed_assumption <- match.arg(hed_assumption, choices = hed_assumption_options)
+  # hed_assumption <- match.arg(hed_assumption, choices = .hed_assumption_options)
 
-  dose_cols <- names(ri_data) |> setdiff(c('dist_code', 'year', 'live_births'))
+  dose_cols <- names(ri_data) |> setdiff(.non_dose_cols)
   # dose_cols <- dose_cols[grep(patterns$dose_id, dose_cols, perl = TRUE)]
 
   if (hed_assumption == "redistribute") {
@@ -80,7 +80,14 @@ handle_extra_doses <- function(
     ri_data %>%
       mutate(live_births = do.call(pmax, select(., dplyr::all_of(c(dose_cols, 'live_births')))))
   } else {
-    stop(sprintf("Unknown handling extra dose assumption %s.", hed_assumption))
+    abort_bad_arg(
+      arg = 'hed_assumption',
+      must = sprintf(
+        "be one of '%s'; not '%s'",
+        paste(.hed_assumption_options, collapse = "', '"),
+        hed_assumption
+      )
+    )
   }
 }
 

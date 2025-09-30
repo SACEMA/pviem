@@ -27,10 +27,4 @@ exactly n doses.
 \description{
 Distribute doses by allocating the number of babies who have received exactly a given number of doses.
 }
-\examples{
-doses <- c(4000, 9000, 5000, 7000)
-pop_size <- 10000
-distribute_doses(doses, pop_size, dd_assumption = "organised") #> [1] 2000 2000 1000 4000
-#' distribute_doses(doses, pop_size, dd_assumption = "random")
-
-}
+\keyword{internal}

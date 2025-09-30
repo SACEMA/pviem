@@ -106,18 +106,18 @@ get_default_sample_pair <- function(dose_names = NULL, ri_data = NULL) {
     )
   }
   if (is.null(dose_names)) {
-    non_dose_cols = c("dist_code", "year", "live_births")
+    # .non_dose_cols = c("dist_code", "year", "live_births")
     rlang::warn(
       paste(
         "It is important to know that when 'sample_pair'/'dose_names isn't provided, doses data column names",
         "will be used to retrieve the dose names of the different vaccine to get the default sample pair",
         "(see documentation about sample_pair for more details). So make sure that in your doses",
         "data you only have dose columns (i.e OPV0, IPV1) and all/any subset of the following columns:",
-        paste(non_dose_cols, collapse = ', ')
+        paste(.non_dose_cols, collapse = ', ')
       ),
       'warn_sample_pair'
     )
-    dose_names <- names(ri_data) |> setdiff(non_dose_cols)
+    dose_names <- names(ri_data) |> setdiff(.non_dose_cols)
   }
   rep("live_births", length(dose_names)) |>
     as.list() |>

@@ -160,6 +160,7 @@ test_that("handle_extra_doses works", {
       ri_data = ri_data,
       hed_assumption = 'redistribute'
     ),
+    regexp = 'neighbors',
     class = 'pviem_bad_arg_error'
   )
 
@@ -191,6 +192,7 @@ test_that("handle_extra_doses works", {
       hed_assumption = 'unknown',
       quiet = FALSE
     ),
-    regexp = "redistribute"
+    regexp = "redistribute",
+    class = 'pviem_bad_arg_error'
   )
 })

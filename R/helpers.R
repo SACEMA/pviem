@@ -18,10 +18,14 @@
 #' @keywords internal
 #'
 calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0) {
-
   # Input validation
   n_vaccines <- length(immunity_vector)
-  if (n_vaccines < 1) stop("Immunity vector must have at least one element.")
+  if (n_vaccines <= 1) {
+    if (n_vaccines == 1) {
+      return(immunity_vector)
+    }
+    stop("Immunity vector must have at least one element.")
+  }
   if (any(immunity_vector < 0 | immunity_vector > 1)) {
     stop("All immunity levels must be between 0 and 1.")
   }
@@ -36,7 +40,7 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0) {
     rho_matrix <- .create_corr_matrix_from_vector(rho_matrix, n_vaccines)
   } else if (!is.matrix(rho_matrix)) {
     abort_bad_arg(
-      arg  = "rho_matrix",
+      arg = "rho_matrix",
       must = "be a numeric matrix or vector",
       not = rho_matrix
     )
@@ -57,13 +61,16 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0) {
     # Get all combinations of indices for subsets of size k
     subsets <- utils::combn(n_vaccines, k, simplify = FALSE)
     # Sum the probability of intersection for each subset
-    sum_intersections <- sum(subsets |> sapply(\(subset) {
-      # Calculate joint probability for this specific combination of vaccines
-      .joint_prob_multiple(immunity_vector[subset], rho_matrix[subset, subset])
-    }))
+    sum_intersections <- sum(
+      subsets |>
+        sapply(\(subset) {
+          # Calculate joint probability for this specific combination of vaccines
+          .joint_prob_multiple(immunity_vector[subset], rho_matrix[subset, subset])
+        })
+    )
 
     # Alternate signs: + for odd k, - for even k
-    overall_immunity <- overall_immunity + (-1)^(k+1) * sum_intersections
+    overall_immunity <- overall_immunity + (-1)^(k + 1) * sum_intersections
   }
   overall_immunity
 }
@@ -72,7 +79,9 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0) {
 #' @keywords internal
 .joint_prob_multiple <- function(probs, corr_matrix) {
   # For a single event, just return its probability
-  if (length(probs) == 1) return(probs)
+  if (length(probs) == 1) {
+    return(probs)
+  }
 
   # For two events, use the standard method
   if (length(probs) == 2) {
@@ -87,7 +96,7 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0) {
   for (i in 3:length(probs)) {
     # Correlate the existing joint probability with the next vaccine
     # Estimate correlation between (I1∩I2) and I3
-    rho_estimate <- mean(c(corr_matrix[1:i-1, i])) # Average correlation
+    rho_estimate <- mean(c(corr_matrix[1:i - 1, i])) # Average correlation
     current_joint <- .joint_prob(current_joint, probs[i], rho_estimate)
   }
 

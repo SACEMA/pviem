@@ -16,30 +16,25 @@
 #' @export
 #'
 compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
-  vax_patt <- efficacy$vaccine |> unique() |> paste(collapse = "|")
+  # vax_patt <- efficacy$vaccine |> unique() |> paste(collapse = "|")
 
+  dose_cols <- setdiff(names(ri_data), .non_dose_cols)
   ri_data %>%
-    pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
-    left_join(efficacy, by = c("dose")) %>%
+    # pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
+    pivot_longer(dplyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
+    left_join(efficacy, by = "dose", relationship = 'many-to-many') %>%
     dplyr::filter(!is.na(efficacy) & is_between(year, from, to)) %>%
-    group_by(dist_code, year, serotype, vaccine) %>%
-    arrange(dose, .by_group = TRUE) %>%
-    group_modify(
-      ~ {
-        .x %>%
-          mutate(
-            distributed_doses = distribute_doses(doses, live_births[1], dd_assumption) / live_births,
-            .after = "doses"
-          )
-      }
+    mutate(
+      distributed_doses = distribute_doses(doses, live_births[1], dd_assumption) / live_births,
+      .by = c('dist_code', 'year', 'serotype', 'vaccine'),
+      .after = "doses"
     ) %>%
     dplyr::summarise(
       immunity_level = sum(distributed_doses * efficacy),
       zero_dose = 1 - sum(distributed_doses),
-      live_births = dplyr::first(live_births),
-      .groups = "keep"
-    ) %>%
-    ungroup()
+      live_births = live_births[1],
+      .by = c('dist_code', 'year', 'serotype', 'vaccine')
+    )
 }
 
 
@@ -62,45 +57,34 @@ compute_immunity_by_type <- function(immunity_estimates, vax_imm_type = NULL, rh
   immunity_estimates %>%
     mutate(type = vax_imm_type[vaccine]) %>%
     tidyr::unnest(type) %>%
-    group_by(dist_code, year, serotype, type) %>%
-    arrange(vaccine, .by_group = TRUE) %>%
-    group_modify(
-      ~ {
-        if (nrow(.x) > 1) {
-          dplyr::tibble(
-            immunity_level = calculate_multi_immunity(.x$immunity_level, rho = rho),
-            live_births = .x$live_births[1]
-          )
-        } else {
-          .x %>% select(immunity_level, live_births)
-        }
-      }
-    ) %>%
-    ungroup()
+    dplyr::summarise(
+      immunity_level = calculate_multi_immunity(immunity_level, rho_matrix = rho),
+      live_births = live_births[1],
+      .by = c('dist_code', 'year', 'serotype', 'type')
+    )
 }
 
 
-#' Estimate immunity by age group.
-#'
-#' Compute immunity by age group based on computed immunity and population sizes by age group.
-#'
-#' @param immunity A data frame containing computed immunity.
-#' @param prov_pop_sizes_by_age A data frame containing population sizes by age group.
-#'
-#' @return A data frame containing computed immunity by district, vaccine and age group.
-#'
-#' @export
-#'
-compute_immunity_by_age_group <- function(immunity, prov_pop_sizes_by_age) {
-  immunity %>%
-    mutate(age = 2022 - as.numeric(year)) %>%
-    left_join(prov_pop_sizes_by_age, by = c("dist_code", "age")) %>%
-    group_by(dist_code, vaccine, age_group) %>%
-    dplyr::summarise(immune = sum(immunity_level * pop_size) / sum(pop_size)) %>%
-    mutate(type = dplyr::if_else(vaccine == "IPV", "humoral", "mucosal")) %>%
-    ungroup()
-}
-
+# #' Estimate immunity by age group.
+# #'
+# #' Compute immunity by age group based on computed immunity and population sizes by age group.
+# #'
+# #' @inheritParams compute_immunity_by_type
+# #' @param prov_pop_sizes_by_age A data frame containing population sizes by age group.
+# #'
+# #' @return A data frame containing computed immunity by district, vaccine and age group.
+# #'
+# #' @export
+# #'
+# compute_immunity_by_age_group <- function(immunity_estimates, prov_pop_sizes_by_age) {
+#   immunity_estimates %>%
+#     mutate(age = 2022 - as.numeric(year)) %>%
+#     left_join(prov_pop_sizes_by_age, by = c("dist_code", "age")) %>%
+#     group_by(dist_code, vaccine, age_group) %>%
+#     dplyr::summarise(immune = sum(immunity_level * pop_size) / sum(pop_size)) %>%
+#     mutate(type = dplyr::if_else(vaccine == "IPV", "humoral", "mucosal")) %>%
+#     ungroup()
+# }
 
 #' Distribute doses
 #'
@@ -115,24 +99,27 @@ compute_immunity_by_age_group <- function(immunity, prov_pop_sizes_by_age) {
 #' @return A vector of distributed doses. The nth element represents the number of babies who have received
 #' exactly n doses.
 #'
-#' @examples
-#' doses <- c(4000, 9000, 5000, 7000)
-#' pop_size <- 10000
-#' distribute_doses(doses, pop_size, dd_assumption = "organised") #> [1] 2000 2000 1000 4000
-#' #' distribute_doses(doses, pop_size, dd_assumption = "random")
-#'
-#' @export
+#' @keywords internal
 #'
 distribute_doses <- function(doses, pop_size = NULL, dd_assumption = "organised") {
-  dd_assumption <- match.arg(dd_assumption, choices = dd_assumption_options)
-  n_doses <- length(doses)
+  dd_assumption <- match.arg(dd_assumption, choices = .dd_assumption_options)
 
+  # Should I clip doses? For now NO as this is an internal function and I always give the right input
+  n_doses <- length(doses)
+  if (n_doses < 2) {
+    return(doses)
+  }
   if (dd_assumption == "organised") {
     doses <- doses[order(doses, decreasing = T)]
     doses[1:(n_doses - 1)] <- doses[1:(n_doses - 1)] - doses[2:n_doses]
     doses
   } else {
-    stopifnot(!is.null(pop_size))
+    if (is.null(pop_size)) {
+      abort_bad_arg(
+        arg = 'pop_size',
+        must = "be provided for 'random' extra_doses handling assumption"
+      )
+    }
     a <- doses / pop_size
     p <- prod(1 - a) |>
       c(

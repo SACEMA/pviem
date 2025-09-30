@@ -13,12 +13,12 @@
 #' @export
 #'
 shift_doses <- function(ri_data, shift_prop, shift_mode = "full") {
-  shift_mode <- match.arg(shift_mode, choices = shift_mode_options)
-  # vax_patt <- shift_prop$vaccine |> unique() |> paste(collapse = "|")
-  dose_ids <- shift_prop$dose |> unique()
+  shift_mode <- match.arg(shift_mode, choices = .shift_mode_options)
+
+  dose_cols <- setdiff(names(ri_data), .non_dose_cols)
   ri_data %>%
     # pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
-    pivot_longer(tidyr::all_of(dose_ids), names_to = "dose", values_to = "doses") %>%
+    pivot_longer(dplyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
     left_join(shift_prop, by = c("dist_code", "dose")) %>%
     group_by(dist_code, vaccine, dose) %>%
     arrange(year, .by_group = TRUE) %>%

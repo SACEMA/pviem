@@ -22,7 +22,7 @@ impute_missing_doses <- function(
 ) {
   imputation_mode <- match.arg(
     imputation_mode,
-    choices = imputation_mode_options
+    choices = .imputation_mode_options
   )
   # Handle sample_mode validation based on imputation_mode
   if (imputation_mode == "custom") {
@@ -37,7 +37,7 @@ impute_missing_doses <- function(
   } else {
     sample_mode <- match.arg(
       sample_mode,
-      choices = sample_mode_options[[imputation_mode]]
+      choices = .sample_mode_options[[imputation_mode]]
     )
   }
   # Handle bandwidth validation for Gaussian sampling
