@@ -9,7 +9,6 @@ redistribute_extra_doses_year(
   focus_year,
   focus_dose,
   previous_dose,
-  focus_dose_name,
   neighbors,
   max_level,
   quiet = TRUE
@@ -24,8 +23,6 @@ redistribute_extra_doses_year(
 
 \item{previous_dose}{A numeric vector representing the number of babies who received the dose prior to the focus
 dose in each district.}
-
-\item{focus_dose_name}{The name of the focus dose (used for reference and messaging).}
 
 \item{neighbors}{A list specifying neighbors of each district by level as the return value of \code{\link[=get_neighbors]{get_neighbors()}}.}
 

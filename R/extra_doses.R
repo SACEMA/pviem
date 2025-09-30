@@ -36,12 +36,19 @@
 #'
 handle_extra_doses <- function(
   ri_data,
-  neighbors,
-  max_level,
+  neighbors = NULL,
+  max_level = 1,
   hed_pair_ref = "birth",
   hed_assumption = "redistribute",
   quiet = TRUE
 ) {
+  if (hed_assumption == "redistribute" & !is.list(neighbors)) {
+    abort_bad_arg(
+      arg = 'neighbors',
+      must = 'be a list of neighborhood by level per district',
+      not = neighbors
+    )
+  }
   hed_pair_ref <- match.arg(hed_pair_ref, choices = hed_pair_ref_options)
   hed_assumption <- match.arg(hed_assumption, choices = hed_assumption_options)
 
@@ -59,9 +66,8 @@ handle_extra_doses <- function(
             .x[dose] <- redistribute_extra_doses_year(
               dist_codes = .x$dist_code,
               focus_year = .y,
-              focus_dose = .x[[dose]],
+              focus_dose = .x[dose], # Definitely a single [] to be able to retrieve the dose name
               previous_dose = .x[[doses_pair[[dose]]]],
-              focus_dose_name = dose,
               neighbors = neighbors,
               max_level = max_level,
               quiet = quiet
@@ -73,32 +79,10 @@ handle_extra_doses <- function(
       ungroup()
   } else if (hed_assumption == "discard") {
     ri_data %>%
-      # pivot_longer(dplyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
-      # group_by(dist_code, year) %>%
-      # mutate(doses = min(doses, live_births)) %>%
-      group_by(dist_code, year) %>%
-      group_modify(
-        ~ {
-          for (dose in names(doses_pair)) {
-            .x[dose] <- min(.x[dose], .x[[doses_pair[[dose]]]])
-          }
-          .x
-        }
-      ) %>%
-      ungroup()
+      mutate(dplyr::across(dplyr::all_of(dose_cols), ~ pmin(.x, live_births)))
   } else if (hed_assumption == "scale") {
     ri_data %>%
-      pivot_longer(dplyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
-      group_by(dist_code, year) %>%
-      mutate(live_births = max(doses, live_births)) %>%
-      pivot_wider(names_from = dose, values_from = doses) %>%
-      # group_by(dist_code, year) %>%
-      # group_modify(~ {
-      #   for (dose in names(doses_pair))
-      #     .x[[doses_pair[[dose]]]] <- max(.x[dose], .x[[doses_pair[[dose]]]])
-      #   .x
-      # }) %>%
-      ungroup()
+      mutate(live_births = do.call(pmax, select(., dplyr::all_of(c(dose_cols, 'live_births')))))
   } else {
     stop(sprintf("Unknown handling extra dose assumption %s.", hed_assumption))
   }
@@ -112,7 +96,6 @@ handle_extra_doses <- function(
 #' @param focus_dose A numeric vector representing the number of babies who received the focus dose in each district.
 #' @param previous_dose A numeric vector representing the number of babies who received the dose prior to the focus
 #' dose in each district.
-#' @param focus_dose_name The name of the focus dose (used for reference and messaging).
 #'
 #' @return A numeric vector of redistributed dose values for the focus year across all districts.
 #'
@@ -135,17 +118,18 @@ redistribute_extra_doses_year <- function(
   focus_year,
   focus_dose,
   previous_dose,
-  focus_dose_name,
   neighbors,
   max_level,
   quiet = TRUE
 ) {
-  # initial_dose <- focus_dose
+  focus_dose_name <- names(focus_dose)
+  focus_dose <- focus_dose[[focus_dose_name]]
+  initial_dose_sum <- if (!quiet) sum(focus_dose)
   extra_doses <- focus_dose - previous_dose
   donors <- which(extra_doses > 0)
 
   early_stop <- FALSE
-  for (level in 1:max_level) {
+  for (level in seq_len(max_level)) {
     for (focus_donor in donors) {
       focus_district <- dist_codes[focus_donor]
       doses_to_move <- extra_doses[focus_donor]
@@ -153,6 +137,7 @@ redistribute_extra_doses_year <- function(
       if (length(receivers) == 0) {
         early_stop <- TRUE
         if (!quiet) {
+          # To be removed
           warning(
             sprintf(
               "No districts to receive %g extra %s doses from %s in %g.\n\n",
@@ -175,6 +160,7 @@ redistribute_extra_doses_year <- function(
 
       if (length(focus_neighbors) == 0) {
         if (level == n_depth) {
+          # To be removed
           if (!quiet) {
             warning(
               sprintf(
@@ -211,7 +197,31 @@ redistribute_extra_doses_year <- function(
   # 	stop(glue::glue("Error: Doses lost during redistribution! {sum(focus_dose) - sum(initial_dose)}"))
   # }
   # #------
-  # Chunk out extra doses
+
+  # Discard extra doses at the end if necessary
   focus_dose[donors] <- previous_dose[donors]
+
+  #-- Warning on dose lost
+  if (!quiet) {
+    nb_dose_lost <- abs(sum(focus_dose) - initial_dose_sum)
+    if (nb_dose_lost >= 1) {
+      rlang::warn(
+        'pviem_dose_lost_warn',
+        message = c(
+          "Dose lost:",
+          sprintf(
+            "%g %s doses have been lost during redistribution as neighboring districts up to %g level are full for %g birth cohort.",
+            nb_dose_lost,
+            focus_dose_name,
+            max_level,
+            focus_year
+          )
+        ),
+        max_level = max_level
+      )
+    }
+  }
+  #------
+
   focus_dose
 }

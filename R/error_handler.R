@@ -44,7 +44,6 @@ abort_bad_col_set <- function(df, req_cols, df_name = NULL, is = c('missing', 'u
   df_name <- df_name %||% (df |> rlang::enexpr() |> rlang::as_label())
   is <- match.arg(is)
   is <- if (is != 'both') is else c('missing', 'unknown')
-  # df_name <- df_name %||% ''
   cols <- names(df)
   bad_cols = is |>
     sapply(\(is_) if (is_ == 'missing') setdiff(req_cols, cols) else setdiff(cols, req_cols), simplify = F)
@@ -104,9 +103,9 @@ abort_bad_col_type <- function(df, req_cols_type, df_name = NULL) {
       if (!(not %in% must)) {
         mcols <- c(mcols, list(must = must, not = not))
         if (length(must) > 1) {
-          must <- paste(must, collapse = " or ")
+          must <- paste(must, collapse = "' or '")
         }
-        sprintf("'%s' must be of type %s; not %s", col, must, not)
+        sprintf("'%s' must be of type '%s'; not '%s'", col, must, not)
       } else {
         NULL
       }
