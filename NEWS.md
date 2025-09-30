@@ -18,6 +18,7 @@
 
 ### Breaking changes
 
+* `hed_pair_ref` arg completely removed from all functions using it as its 'previous' is less realistic.
 * `shift_prop_df` arg in `shift_doses()`, `compute_immunity_sample()` and `compute_immunity_samples()` functions is renamed to `shift_prop` and the `compute_shift_prop()` returned data's 'shift_prop' column renamed 'prop' to avoid confusion with the data frame itself.
 * Routine Immunuzation data argument normalized to `ri_data` across all related functions.
 

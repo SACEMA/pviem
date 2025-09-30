@@ -19,7 +19,6 @@ compute_immunity_sample(
   zero.rm = TRUE,
   ...,
   shift_mode = "full",
-  hed_pair_ref = "birth",
   hed_assumption = "redistribute",
   dd_assumption = "organised",
   vax_imm_type = NULL,
@@ -45,7 +44,6 @@ compute_immunity_samples(
   zero.rm = TRUE,
   ...,
   shift_mode = "full",
-  hed_pair_ref = "birth",
   hed_assumption = "redistribute",
   dd_assumption = "organised",
   vax_imm_type = NULL,
@@ -133,10 +131,6 @@ in a given year will be shifted to the year before the previous year.
 nothing happens. In the other hand, if the proportion is 1.25, the number of doses in a given year will be
 moved to the previous year. So the difference with the "full" mode is that nothing/everything is shifted.
 }}
-
-\item{hed_pair_ref}{A character specifying the reference (dose and/or live births) to be used to compute the extra doses.
-If "birth" (default), the reference is the live births for all doses. However, if "previous", the reference is the previous dose
-for each dose except for the first dose which does not have a previous dose. Its reference is the live births.}
 
 \item{hed_assumption}{A string indicating the assumption to use to deal with extra doses. Options are:
 \itemize{

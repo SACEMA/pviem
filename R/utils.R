@@ -87,36 +87,6 @@ get_vaccines <- function(dose_names, with_doses = FALSE) {
   }
 }
 
-#' Get the pairing for redistribution
-#'
-#' @inheritParams commonParams
-#' @inheritParams validate_doses
-#'
-#' @return A named list where each name is a focus dose and the corresponding value is the reference dose that
-#' should not be exceeded when dealing with extra doses. The reference dose may represent live births or a prior dose.
-#'
-#' @keywords internal
-#'
-get_hed_pairs <- function(dose_names, hed_pair_ref = c("birth", "previous")) {
-  hed_pair_ref <- match.arg(hed_pair_ref)
-  if (hed_pair_ref == "birth") {
-    validate_doses(dose_names)
-    rd_pair <- rep("live_births", length(dose_names)) |>
-      as.list() |>
-      stats::setNames(dose_names)
-  } else {
-    vaccines <- get_vaccines(dose_names, with_doses = TRUE)
-    rd_pair <- vaccines |>
-      unname() |>
-      lapply(\(vax) {
-        tmp <- vax[order(vax, decreasing = TRUE)]
-        c(utils::tail(tmp, -1), "live_births") |>
-          as.list() |>
-          stats::setNames(tmp)
-      }) %>%
-      unlist(recursive = FALSE)
-  }
-}
 
 #' Get the default sample pair for bootstrapping
 #'

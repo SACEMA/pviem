@@ -6,9 +6,8 @@
 \usage{
 handle_extra_doses(
   ri_data,
-  neighbors,
-  max_level,
-  hed_pair_ref = "birth",
+  neighbors = NULL,
+  max_level = 1,
   hed_assumption = "redistribute",
   quiet = TRUE
 )
@@ -24,10 +23,6 @@ handle_extra_doses(
 \item{neighbors}{A list specifying neighbors of each district by level as the return value of \code{\link[=get_neighbors]{get_neighbors()}}.}
 
 \item{max_level}{The maximum neighborhood level to consider when redistributing doses.}
-
-\item{hed_pair_ref}{A character specifying the reference (dose and/or live births) to be used to compute the extra doses.
-If "birth" (default), the reference is the live births for all doses. However, if "previous", the reference is the previous dose
-for each dose except for the first dose which does not have a previous dose. Its reference is the live births.}
 
 \item{hed_assumption}{A string indicating the assumption to use to deal with extra doses. Options are:
 \itemize{
@@ -46,8 +41,8 @@ A data frame with extra doses handled. The columns are the same as the input \co
 Manage extra doses across all years and districts based on surplus doses.
 }
 \details{
-For each year and each specified dose, it computes the extra-doses as \code{extra_doses = focus_dose - previous_dose}.
-\code{previous_dose} is either the live births or the previous dose depending on the \code{hed_pair_ref} argument.
+For each year and each specified dose, it computes the extra-doses as \code{extra_doses = focus_dose - birth_cohort} with
+\code{birth_cohort}, a numeric vector representing the number of babies born in a specific year (birth cohort) and district.
 
 The function handles extra doses based on the specified \code{hed_assumption}:
 \itemize{

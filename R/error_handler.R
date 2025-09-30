@@ -206,7 +206,6 @@ abort_duplicated_rows <- function(df, df_name = NULL) {
 
 #' Abort if a condition is FALSE
 #'
-#' @inheritParams handlerParams
 #' @param condition A logical condition that if FALSE will trigger the error.
 #' @param msg A character string containing the error message to display if the condition is FALSE.
 #'

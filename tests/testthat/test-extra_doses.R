@@ -13,7 +13,7 @@ test_that("redistribute_extra_doses_year works", {
       dist_codes = c('D0', 'D1', 'D2', 'D3', 'D4'),
       focus_year = 2015,
       focus_dose = list('VaxA0' = c(500, 275, 350, 400, 150)),
-      previous_dose = c(400, 300, 400, 350, 250),
+      birth_cohort = c(400, 300, 400, 350, 250),
       neighbors = neighbors,
       max_level = 1,
     )
@@ -24,7 +24,7 @@ test_that("redistribute_extra_doses_year works", {
       dist_codes = c('D0', 'D1', 'D2', 'D3', 'D4'),
       focus_year = 2015,
       focus_dose = list('VaxA0' = c(500, 275, 350, 400, 150)),
-      previous_dose = c(400, 300, 400, 350, 250),
+      birth_cohort = c(400, 300, 400, 350, 250),
       neighbors = neighbors,
       max_level = 2,
     )
@@ -35,7 +35,7 @@ test_that("redistribute_extra_doses_year works", {
       dist_codes = c('D0', 'D1', 'D2', 'D3', 'D4'),
       focus_year = 2015,
       focus_dose = list('VaxA0' = c(550, 275, 350, 400, 150)),
-      previous_dose = c(400, 300, 400, 350, 250),
+      birth_cohort = c(400, 300, 400, 350, 250),
       neighbors = neighbors,
       max_level = 2,
     )
@@ -45,7 +45,7 @@ test_that("redistribute_extra_doses_year works", {
       dist_codes = c('D0', 'D1', 'D2', 'D3', 'D4'),
       focus_year = 2015,
       focus_dose = list('VaxA0' = c(500, 275, 350, 400, 150)),
-      previous_dose = c(400, 300, 400, 350, 250),
+      birth_cohort = c(400, 300, 400, 350, 250),
       neighbors = neighbors,
       max_level = 2,
     ),
@@ -53,7 +53,7 @@ test_that("redistribute_extra_doses_year works", {
       dist_codes = c('D0', 'D1', 'D2', 'D3', 'D4'),
       focus_year = 2015,
       focus_dose = list('VaxA0' = c(500, 275, 350, 400, 150)),
-      previous_dose = c(400, 300, 400, 350, 250),
+      birth_cohort = c(400, 300, 400, 350, 250),
       neighbors = neighbors,
       max_level = 3,
     )
@@ -64,7 +64,7 @@ test_that("redistribute_extra_doses_year works", {
       dist_codes = c('D0', 'D1', 'D2', 'D3', 'D4'),
       focus_year = 2015,
       focus_dose = list('VaxA0' = c(550, 275, 350, 400, 150)),
-      previous_dose = c(400, 300, 400, 350, 250),
+      birth_cohort = c(400, 300, 400, 350, 250),
       neighbors = neighbors,
       max_level = 2,
       quiet = FALSE

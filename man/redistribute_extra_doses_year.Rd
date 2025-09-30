@@ -8,7 +8,7 @@ redistribute_extra_doses_year(
   dist_codes,
   focus_year,
   focus_dose,
-  previous_dose,
+  birth_cohort,
   neighbors,
   max_level,
   quiet = TRUE
@@ -21,8 +21,8 @@ redistribute_extra_doses_year(
 
 \item{focus_dose}{A numeric vector representing the number of babies who received the focus dose in each district.}
 
-\item{previous_dose}{A numeric vector representing the number of babies who received the dose prior to the focus
-dose in each district.}
+\item{birth_cohort}{A numeric vector representing the number of babies born in a specific year (birth cohort)
+and district.}
 
 \item{neighbors}{A list specifying neighbors of each district by level as the return value of \code{\link[=get_neighbors]{get_neighbors()}}.}
 
@@ -38,7 +38,7 @@ Redistribute extra doses to neighboring districts for a given year.
 }
 \details{
 This function redistributes surplus (extra) doses for a given year based on neighboring district availability.
-Extra doses are computed as \code{extra_doses = focus_dose - previous_dose}. Districts with extra doses attempt
+Extra doses are computed as \code{extra_doses = focus_dose - birth_cohort}. Districts with extra doses attempt
 to distribute them to their neighbors level by level:
 \itemize{
 \item Redistribution is proportional to the number of eligible babies in the neighboring districts.

@@ -30,7 +30,6 @@ compute_immunity_sample <- function(
   zero.rm = TRUE,
   ...,
   shift_mode = "full",
-  hed_pair_ref = "birth",
   hed_assumption = "redistribute",
   dd_assumption = "organised",
   vax_imm_type = NULL,
@@ -45,7 +44,7 @@ compute_immunity_sample <- function(
     # boot_doses(doses_ratio, sample_pair, sample_mode) %>%
     impute_missing_doses(doses_ratio, sample_pair, imputation_mode, sample_mode, bandwidth, zero.rm, ...) %>%
     shift_doses(shift_prop, shift_mode) %>%
-    handle_extra_doses(neighbors, max_level, hed_pair_ref, hed_assumption, quiet) %>%
+    handle_extra_doses(neighbors, max_level, hed_assumption, quiet) %>%
     compute_immunity(efficacy, dd_assumption)
 
   if (per_imm_type) {
@@ -82,7 +81,6 @@ compute_immunity_samples <- function(
   zero.rm = TRUE,
   ...,
   shift_mode = "full",
-  hed_pair_ref = "birth",
   hed_assumption = "redistribute",
   dd_assumption = "organised",
   vax_imm_type = NULL,
@@ -137,7 +135,6 @@ compute_immunity_samples <- function(
             zero.rm = zero.rm,
             ... = ...,
             shift_mode = shift_mode,
-            hed_pair_ref = hed_pair_ref,
             hed_assumption = hed_assumption,
             dd_assumption = dd_assumption,
             vax_imm_type = vax_imm_type,
@@ -167,7 +164,6 @@ compute_immunity_samples <- function(
           zero.rm = zero.rm,
           ... = ...,
           shift_mode = shift_mode,
-          hed_pair_ref = hed_pair_ref,
           hed_assumption = hed_assumption,
           dd_assumption = dd_assumption,
           vax_imm_type = vax_imm_type,
@@ -195,7 +191,6 @@ compute_immunity_samples <- function(
           zero.rm = zero.rm,
           # ... = ...,
           shift_mode = shift_mode,
-          hed_pair_ref = hed_pair_ref,
           hed_assumption = hed_assumption,
           dd_assumption = dd_assumption,
           vax_imm_type = vax_imm_type,

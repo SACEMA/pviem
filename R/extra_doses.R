@@ -7,8 +7,8 @@
 #' @return A data frame with extra doses handled. The columns are the same as the input `ri_data`.
 #'
 #' @details
-#' For each year and each specified dose, it computes the extra-doses as `extra_doses = focus_dose - previous_dose`.
-#' `previous_dose` is either the live births or the previous dose depending on the `hed_pair_ref` argument.
+#' For each year and each specified dose, it computes the extra-doses as `extra_doses = focus_dose - birth_cohort` with
+#' `birth_cohort`, a numeric vector representing the number of babies born in a specific year (birth cohort) and district.
 #'
 #' The function handles extra doses based on the specified `hed_assumption`:
 #' * For `hed_assumption = "redistribute"`, this function redistributes extra doses based to neighboring districts. To do that,
@@ -38,7 +38,6 @@ handle_extra_doses <- function(
   ri_data,
   neighbors = NULL,
   max_level = 1,
-  hed_pair_ref = "birth",
   hed_assumption = "redistribute",
   quiet = TRUE
 ) {
@@ -49,25 +48,22 @@ handle_extra_doses <- function(
       not = neighbors
     )
   }
-  hed_pair_ref <- match.arg(hed_pair_ref, choices = hed_pair_ref_options)
   hed_assumption <- match.arg(hed_assumption, choices = hed_assumption_options)
 
-  dose_cols <- names(ri_data)
-  dose_cols <- dose_cols[grep(patterns$dose_id, dose_cols, perl = TRUE)]
-  doses_pair <- dose_cols |>
-    get_hed_pairs(hed_pair_ref = hed_pair_ref) # To be in desc order if I want to redist and/or discard or not
+  dose_cols <- names(ri_data) |> setdiff(c('dist_code', 'year', 'live_births'))
+  # dose_cols <- dose_cols[grep(patterns$dose_id, dose_cols, perl = TRUE)]
 
   if (hed_assumption == "redistribute") {
     ri_data %>%
       group_by(year) %>%
       group_modify(
         ~ {
-          for (dose in names(doses_pair)) {
+          for (dose in dose_cols) {
             .x[dose] <- redistribute_extra_doses_year(
               dist_codes = .x$dist_code,
               focus_year = .y,
               focus_dose = .x[dose], # Definitely a single [] to be able to retrieve the dose name
-              previous_dose = .x[[doses_pair[[dose]]]],
+              birth_cohort = .x$live_births,
               neighbors = neighbors,
               max_level = max_level,
               quiet = quiet
@@ -94,14 +90,14 @@ handle_extra_doses <- function(
 #' @inheritParams commonParams
 #' @param focus_year The year of interest.
 #' @param focus_dose A numeric vector representing the number of babies who received the focus dose in each district.
-#' @param previous_dose A numeric vector representing the number of babies who received the dose prior to the focus
-#' dose in each district.
+#' @param birth_cohort A numeric vector representing the number of babies born in a specific year (birth cohort)
+#' and district.
 #'
 #' @return A numeric vector of redistributed dose values for the focus year across all districts.
 #'
 #' @details
 #' This function redistributes surplus (extra) doses for a given year based on neighboring district availability.
-#' Extra doses are computed as `extra_doses = focus_dose - previous_dose`. Districts with extra doses attempt
+#' Extra doses are computed as `extra_doses = focus_dose - birth_cohort`. Districts with extra doses attempt
 #' to distribute them to their neighbors level by level:
 #' - Redistribution is proportional to the number of eligible babies in the neighboring districts.
 #' - If a neighbor cannot receive the full proportional allocation (e.g., due to limited eligible population),
@@ -117,7 +113,7 @@ redistribute_extra_doses_year <- function(
   dist_codes,
   focus_year,
   focus_dose,
-  previous_dose,
+  birth_cohort,
   neighbors,
   max_level,
   quiet = TRUE
@@ -125,7 +121,7 @@ redistribute_extra_doses_year <- function(
   focus_dose_name <- names(focus_dose)
   focus_dose <- focus_dose[[focus_dose_name]]
   initial_dose_sum <- if (!quiet) sum(focus_dose)
-  extra_doses <- focus_dose - previous_dose
+  extra_doses <- focus_dose - birth_cohort
   donors <- which(extra_doses > 0)
 
   early_stop <- FALSE
@@ -136,19 +132,6 @@ redistribute_extra_doses_year <- function(
       receivers <- which(extra_doses < 0)
       if (length(receivers) == 0) {
         early_stop <- TRUE
-        if (!quiet) {
-          # To be removed
-          warning(
-            sprintf(
-              "No districts to receive %g extra %s doses from %s in %g.\n\n",
-              round(doses_to_move),
-              focus_dose_name,
-              focus_district,
-              focus_year
-            ),
-            call. = FALSE
-          )
-        }
         break
       }
 
@@ -159,22 +142,6 @@ redistribute_extra_doses_year <- function(
         match(dist_codes)
 
       if (length(focus_neighbors) == 0) {
-        if (level == n_depth) {
-          # To be removed
-          if (!quiet) {
-            warning(
-              sprintf(
-                "No districts up to level %g to receive %g extra %s doses from %s in %g.\n\n",
-                level,
-                round(doses_to_move),
-                focus_dose_name,
-                focus_district,
-                focus_year
-              ),
-              call. = FALSE
-            )
-          }
-        }
         next
       }
 
@@ -183,7 +150,7 @@ redistribute_extra_doses_year <- function(
       doses_receive <- pmin(prop_receive * doses_to_move, -extra_doses[focus_neighbors]) |> round()
       focus_dose[focus_neighbors] <- focus_dose[focus_neighbors] + doses_receive
       focus_dose[focus_donor] <- focus_dose[focus_donor] - sum(doses_receive)
-      extra_doses <- focus_dose - previous_dose
+      extra_doses <- focus_dose - birth_cohort
     }
     if (early_stop || length(donors) == 0) {
       break
@@ -199,7 +166,7 @@ redistribute_extra_doses_year <- function(
   # #------
 
   # Discard extra doses at the end if necessary
-  focus_dose[donors] <- previous_dose[donors]
+  focus_dose[donors] <- birth_cohort[donors]
 
   #-- Warning on dose lost
   if (!quiet) {

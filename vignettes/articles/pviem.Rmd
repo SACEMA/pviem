@@ -655,7 +655,6 @@ handled_doses <- handle_extra_doses(
 	all_doses = shifted_doses, # Name changed from all_doses to shifted_doses (to be done)
 	neighbors = neighbors,
 	max_level = 4,
-	hed_pair_ref = "birth",
 	hed_assumption = "redistribute",
 	quiet = TRUE
 )
@@ -909,7 +908,6 @@ immunity_1 <- compute_immunity_sample(
 	bandwidth       = 1.0, # Only used if sample_mode is "gaussian"
 	zero.na         = TRUE,
 	shift_mode      = "full",
-	hed_pair_ref    = "birth",
 	hed_assumption  = "redistribute",
 	dd_assumption   = "organised",
   # vax_imm_type    = NULL,
@@ -978,7 +976,6 @@ immunity_n <- compute_immunity_samples(
 	bandwidth       = 1.0, # Only used if sample_mode is "gaussian"
 	zero.na         = TRUE,
 	shift_mode      = "full",
-	hed_pair_ref    = "birth",
 	hed_assumption  = "redistribute",
 	dd_assumption   = "organised",
 	quiet           = TRUE,

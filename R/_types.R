@@ -61,9 +61,6 @@
 #'  * "partial": Shift doses using the integer part of the proportion. This means that if the proportion is 0.5,
 #'  nothing happens. In the other hand, if the proportion is 1.25, the number of doses in a given year will be
 #'  moved to the previous year. So the difference with the "full" mode is that nothing/everything is shifted.
-#' @param hed_pair_ref A character specifying the reference (dose and/or live births) to be used to compute the extra doses.
-#'  If "birth" (default), the reference is the live births for all doses. However, if "previous", the reference is the previous dose
-#'  for each dose except for the first dose which does not have a previous dose. Its reference is the live births.
 #' @param hed_assumption A string indicating the assumption to use to deal with extra doses. Options are:
 #'  * "redistribute" (default): Extra doses are redistributed proportionally to neighboring districts.
 #'  * "discard": Extra doses are discarded if they exceed the reference dose.

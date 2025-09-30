@@ -482,7 +482,7 @@ The imputation process is a crucial step in the analysis, as it allows us to est
 
 ### Doses ratio calculation {#sec-doses-ratio}
 
-Before running the bootstrapping process, we need to prepare the data we want to use to do it. This is where calculating the doses ratios comes in. The doses ratios are calculated by dividing the number of babies who received a given vaccine dose in each district by the number of live births or another dose (preferably of the same vaccine) in that district for each year. It is important to note that the target dose and the denominator (live births or another dose) should both have a value at least for one year for each district, otherwise they will be no ratio to sample from during the bootstrapping process. The function `compute_doses_ratio()` is used to calculate the doses ratios. The denominator used for each dose is defined in the `sample_pair` argument, which is a named list where the names are the dose identifiers and the values are the denominator identifiers (dose identifiers or 'live_birth'). The default case is to use the live births as denominator for all doses, but you can define a custom pair of doses to use as denominator. The function `get_default_sample_pair()` is provided to help you define that default sample pair for the bootstrap process.
+Before running the bootstrapping process, we need to prepare the data we want to use to do it. This is where calculating the doses ratios comes in. The doses ratios are calculated by dividing the number of babies who received a given vaccine dose in each district by the number of live births or another dose (preferably of the same vaccine) in that district for each year. It is important to note that the target dose and the denominator (live births or another dose) should both have a value at least for one year for each district, otherwise they will be no ratio to sample from during the bootstrapping process. The function `compute_doses_ratio()` is used to calculate the doses ratios. The denominator used for each dose is defined in the `sample_pair` argument, which is a named list where the names are the dose identifiers and the values are the denominator identifiers (dose identifiers or 'live_births'). The default case is to use the live births as denominator for all doses, but you can define a custom pair of doses to use as denominator. The function `get_default_sample_pair()` is provided to help you define that default sample pair for the bootstrap process.
 
 More details about the ratios calculation function can be found in the package documentation or by running `?compute_doses_ratio` or `help(compute_doses_ratio)` in R. The code snippet below shows how to use this function:
 
@@ -815,7 +815,6 @@ handled_doses <- handle_extra_doses(
   ri_data = shifted_doses,
   neighbors = neighbors,
   max_level = 4,
-  hed_pair_ref = "birth",
   hed_assumption = "redistribute",
   quiet = TRUE
 )
@@ -1136,7 +1135,6 @@ immunity_1 <- compute_immunity_sample(
   bandwidth = 1.0, # Only used if sample_mode is "gaussian"
   zero.na = TRUE,
   shift_mode = "full",
-  hed_pair_ref = "birth",
   hed_assumption = "redistribute",
   dd_assumption = "organised",
   vax_imm_type = NULL,
@@ -1218,7 +1216,6 @@ immunity_n <- compute_immunity_samples(
   bandwidth = 1.0, # Only used if sample_mode is "gaussian"
   zero.na = TRUE,
   shift_mode = "full",
-  hed_pair_ref = "birth",
   hed_assumption = "redistribute",
   dd_assumption = "organised",
   vax_imm_type = NULL,
