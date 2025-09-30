@@ -4,7 +4,18 @@
 \alias{.create_corr_matrix_from_vector}
 \title{Create Correlation Matrix from Vector}
 \usage{
-.create_corr_matrix_from_vector(rho_matrix, n_vaccines)
+.create_corr_matrix_from_vector(rho_vector, n)
+}
+\arguments{
+\item{rho_vector}{A numeric vector of correlation matrix upper triagular matrix columnwise.
+Its length should be equal to the total number of unique pairs of \code{n} events which is \code{n(n-1)/2}.
+The values should be each event correlation with all events it's not correlated yet. For example,
+for \code{n = 4} we should have \verb{rho_vector = [corr12, corr13, corr14, corr23, corr24, corr34]}.}
+
+\item{n}{A numeric value representing the matrix size/the number of events.}
+}
+\value{
+A correlation matrix of dimension \verb{n x n}.
 }
 \description{
 Create Correlation Matrix from Vector

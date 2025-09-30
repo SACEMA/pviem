@@ -14,12 +14,8 @@ If a single number is provided, it is used for all pairs.
 If NULL, independence is assumed (rho = 0 for all pairs).}
 }
 \value{
-An object of class \code{multi_immunity_result} containing:
-\itemize{
-\item \code{immunity}: Overall population immunity.
-\item \code{immunity_vector}: Input immunity levels.
-\item \code{rho_matrix}: Correlation matrix used.
-}
+A numeric value representing the proportion of individuals who get a specific
+type of immunity
 }
 \description{
 This function calculates the overall probability of being immune

@@ -4,7 +4,17 @@
 \alias{.joint_prob_multiple}
 \title{Calculate Joint Probability for Multiple Events}
 \usage{
-.joint_prob_multiple(probs, corr_matrix)
+.joint_prob_multiple(probs, rho_matrix)
+}
+\arguments{
+\item{probs}{A numeric vector of probabilities, each value for an event}
+
+\item{rho_matrix}{Numeric matrix. Correlation matrix for immunity between vaccines.
+If a single number is provided, it is used for all pairs.
+If NULL, independence is assumed (rho = 0 for all pairs).}
+}
+\value{
+Numeric value of the joint probability of all events
 }
 \description{
 Calculate Joint Probability for Multiple Events
