@@ -7,7 +7,7 @@
 shift_doses(ri_data, shift_prop, shift_mode = "full")
 }
 \arguments{
-\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
+\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri_data}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
 \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
 \itemize{
 \item should contain 'live_births' column and

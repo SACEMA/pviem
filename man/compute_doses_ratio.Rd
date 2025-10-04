@@ -12,14 +12,14 @@ compute_doses_ratio(
 )
 }
 \arguments{
-\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
+\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri_data}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
 \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
 \itemize{
 \item should contain 'live_births' column and
 \item shouldn't contain any missing values.
 }}
 
-\item{live_births}{A data frame containing the number of babies born in a given district in a given year as defined in \link{dummy_births} data.}
+\item{live_births}{A data frame containing the number of babies born in a given district in a given year as defined in \link{dummy_live_births} data.}
 
 \item{sample_pair}{A named list where each name is a dose we would like to bootstrap and the corresponding value is the dose
 we would like to use as denominator to compute the ratio used for bootstrapping. The reference dose may represent live births

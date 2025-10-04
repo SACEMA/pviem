@@ -108,7 +108,7 @@ In order to show how the package works, this document uses a fake country we cre
 
 Working with well-structured data is a key step when applying the functions from **`r pkgname`**. This section will guide you through the required data format and essential preparation steps to ensure reliable and reproducible data analysis.
 
-The data used in this workflow have been generated in the package and are available in the package mostly as `dummy_*` objects. You can get the documentation about them by running `?<data>` or `help(<data>)` where `<data>` is the name of the data object you want to know more about. For example, you can run `?dummy_vs` or `help(dummy_vs)` to get the documentation about the vaccination schedule data used in this workflow. All `dummy_*` data are generated for the purpose of this workflow and are not real data. They are used to illustrate the usage of the package functions and should not be used for any real-world analysis. However, you data should follow the same structure as the `dummy_*` data to ensure that the functions work correctly. The expected format for each dataset is described in the section dedicated to that dataset.
+The data used in this workflow have been generated in the package and are available in the package mostly as `dummy_*` objects. You can get the documentation about them by running `?<data>` or `help(<data>)` where `<data>` is the name of the data object you want to know more about. For example, you can run `?dummy_vs_info` or `help(dummy_vs_info)` to get the documentation about the vaccination schedule data used in this workflow. All `dummy_*` data are generated for the purpose of this workflow and are not real data. They are used to illustrate the usage of the package functions and should not be used for any real-world analysis. However, you data should follow the same structure as the `dummy_*` data to ensure that the functions work correctly. The expected format for each dataset is described in the section dedicated to that dataset.
 
 ## Vaccination schedule
 
@@ -119,10 +119,10 @@ The vaccination schedule is a crucial component of the analysis. It defines the 
 * `age`: The age at which the vaccine is administered.
 * `age_unit`: The unit of age. Possible values are "week", "month" or "year".
 
-For our *Fakeland* example, we generate a dummy vaccination schedule available as `dummy_vs` or `pviem::dummy_vs`. The details provided here can be found in the package documentation by running `?dummy_vs` or `help(dummy_vs)` in R.
+For our *Fakeland* example, we generate a dummy vaccination schedule available as `dummy_vs_info` or `pviem::dummy_vs_info`. The details provided here can be found in the package documentation by running `?dummy_vs_info` or `help(dummy_vs_info)` in R.
 
 ```{r message=FALSE}
-vs_info_ex <- dummy_vs
+vs_info_ex <- dummy_vs_info
 vs_info_ex
 ```
 
@@ -132,7 +132,7 @@ The vaccination schedule preprocessing is performed using the function `preproce
 * `dose`: The dose identifier for each vaccine which is a combination of the vaccine and dose nuer (e.g., OPV0, IPV1).
 * `age`: The age at which the vaccine is administered, converted to years.
 
-The code snippet below shows how to use the `preprocess_vs()` function to preprocess the vaccination schedule data. the output is the same as the data `preprocessed_dummy_vs` or `pviem::preprocessed_dummy_vs` which is available in the package to show the expected format of the vaccination schedule data. You can get the documentation about it by running `?preprocessed_dummy_vs` or `help(preprocessed_dummy_vs)`.
+The code snippet below shows how to use the `preprocess_vs()` function to preprocess the vaccination schedule data. the output is the same as the data `prep_dummy_vs_info` or `pviem::prep_dummy_vs_info` which is available in the package to show the expected format of the vaccination schedule data. You can get the documentation about it by running `?prep_dummy_vs_info` or `help(prep_dummy_vs_info)`.
 
 ```{r}
 vs_info <- preprocess_vs(vs_info_ex)
@@ -164,7 +164,7 @@ efficacy_ex <- efficacy_default
 efficacy_ex
 ```
 
-The code snippet below shows how to use the `preprocess_efficacy()` function and preprocessed vaccination schedule data to preprocess the efficacy estimates data. The output is the same as the data `preprocessed_efficacy_default` or `pviem::preprocessed_efficacy_default` which is available in the package to show the expected format of the efficacy estimates data. You can get the documentation about it by running `?preprocessed_efficacy_default` or `help(preprocessed_efficacy_default)`.
+The code snippet below shows how to use the `preprocess_efficacy()` function and preprocessed vaccination schedule data to preprocess the efficacy estimates data. The output is the same as the data `prep_efficacy_default` or `pviem::prep_efficacy_default` which is available in the package to show the expected format of the efficacy estimates data. You can get the documentation about it by running `?prep_efficacy_default` or `help(prep_efficacy_default)`.
 
 ```{r}
 efficacy <- preprocess_efficacy(efficacy_ex, vs_info)
@@ -236,12 +236,12 @@ The birth data is used as denominator when computing the bootstraping process. T
 * `year`: The year of the birth count.
 * `live_births`: The number of live births in the district for each year.
 
-In our *Fakeland* example, we generate a dummy birth data available as `dummy_births` or `pviem::dummy_births`. The details provided here can be found in the package documentation by running `?dummy_births` or `help(dummy_births)` in R.
+In our *Fakeland* example, we generate a dummy birth data available as `dummy_live_births` or `pviem::dummy_live_births`. The details provided here can be found in the package documentation by running `?dummy_live_births` or `help(dummy_live_births)` in R.
 
 ```{r}
 ## TODO: Load your birth data
 # live_births <- fread("../fake data/live_births.csv")
-live_births <- dummy_births
+live_births <- dummy_live_births
 live_births
 ```
 
@@ -346,12 +346,12 @@ This data should contain the number of doses of each vaccine administered in eac
 * `year`: The year of vaccination.
 * A column for each vaccine dose administered (e.g., OPV0, IPV2). The column names should match the `dose` column unique values in the efficacy estimates data.
 
-In our *Fakeland* example, we generate a dummy routine immunization coverage data available as `dummy_ri` or `pviem::dummy_ri`. The details provided here can be found in the package documentation by running `?dummy_ri` or `help(dummy_ri)` in R.
+In our *Fakeland* example, we generate a dummy routine immunization coverage data available as `dummy_ri_data` or `pviem::dummy_ri_data`. The details provided here can be found in the package documentation by running `?dummy_ri_data` or `help(dummy_ri_data)` in R.
 
 ```{r}
 ## TODO: Load your vaccination data
 # ri_data <- fread("../fake data/ri_data.csv")
-ri_data <- dummy_ri
+ri_data <- dummy_ri_data
 ri_data
 ```
 

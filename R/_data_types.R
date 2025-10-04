@@ -19,7 +19,7 @@
 #' }
 #'
 #' @source Generated data
-'dummy_births'
+'dummy_live_births'
 
 #' Dummy data for live births seasonality
 #'
@@ -72,7 +72,7 @@
 #' }
 #'
 #' @source Generated data
-'dummy_vs'
+'dummy_vs_info'
 
 #' Preprocessed dummy data for vaccination schedule
 #'
@@ -82,12 +82,12 @@
 #' @format A data frame with the following columns:
 #' \describe{
 #'    \item{vaccine}{Vaccine name (i.e 'OPV').}
-#'    \item{dose}{Dose identifier which is the concatenation of `vaccine` and `dose_num` columns in [dummy_vs] data (i.e 'OPV1').}
+#'    \item{dose}{Dose identifier which is the concatenation of `vaccine` and `dose_num` columns in [dummy_vs_info] data (i.e 'OPV1').}
 #'    \item{age}{Age the dose is given in year.}
 #' }
 #'
-#' @source Preprocessed [dummy_vs] using [preprocess_vs()] function.
-'preprocessed_dummy_vs'
+#' @source Preprocessed [dummy_vs_info] using [preprocess_vs()] function.
+'prep_dummy_vs_info'
 
 #' Dummy data for Routine Immunization (RI)
 #'
@@ -100,11 +100,11 @@
 #'    \item{year}{Year the doses distributed have been recorded.}
 #'    \item{OPV0, OPV1, IPV1, IPV2}{A set of columns representing the doses distributed in a given district in a given year.
 #'    Each column name is in the format `<vaccine><dose number>`, where `<vaccine>` is either "OPV" or "IPV" other vaccine
-#'    and `<dose number>` is an integer indicating the dose number as in [dummy_vs] data frame.}
+#'    and `<dose number>` is an integer indicating the dose number as in [dummy_vs_info] data frame.}
 #' }
 #'
 #' @source Generated data.
-'dummy_ri'
+'dummy_ri_data'
 
 #' Dummy data for vaccine efficacy
 #'
@@ -149,7 +149,7 @@
 #'    \item{vaccine_type}{Type of vaccine. Note that the type of vaccine is not the same as the vaccine name. The types of
 #'    vaccines are the different variant of the vaccine used in the vaccination schedule. For example, "tOPV" and "bOPV" are two
 #'    types of OPV vaccines.}
-#'    \item{dose}{Dose identifier which is the concatenation of `vaccine` and `dose_num` columns in [dummy_vs] data (i.e 'OPV1').}
+#'    \item{dose}{Dose identifier which is the concatenation of `vaccine` and `dose_num` columns in [dummy_vs_info] data (i.e 'OPV1').}
 #'    \item{efficacy}{n-doses efficacy of each vaccine dose. This is a numeric value between 0 and 1, representing the probability
 #'    of the vaccine to protect against poliovirus infection after getting n doses of the vaccine.}
 #'    \item{from, to}{First/last year the a given vaccine type is given. This is useful especially for the case
@@ -162,5 +162,5 @@
 #'  for the corresponding vaccine. However, if the `type` is "per dose", the `efficacy` might be given for the first
 #'  dose only. That case assume that the per dose efficacy is the same for all doses.
 #'
-#' @source Preprocessed [efficacy_default] using [preprocess_efficacy()] function and [preprocessed_dummy_vs] data.
-'preprocessed_efficacy_default'
+#' @source Preprocessed [efficacy_default] using [preprocess_efficacy()] function and [prep_dummy_vs_info] data.
+'prep_efficacy_default'

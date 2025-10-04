@@ -2,9 +2,9 @@
 #'
 #' Transform the vaccination schedule data frame to a format suitable for further processing.
 #'
-#' @param vs_info A data frame containing the vaccination schedule information as defined in the [dummy_vs] data
+#' @param vs_info A data frame containing the vaccination schedule information as defined in the [dummy_vs_info] data
 #'
-#' @return A data frame with preprocessed vaccination schedule as defined in [preprocessed_dummy_vs] data.
+#' @return A data frame with preprocessed vaccination schedule as defined in [prep_dummy_vs_info] data.
 #'
 #' @export
 #'
@@ -15,7 +15,7 @@ preprocess_vs <- function(vs_info) {
     mutate(
       age_unit = stringr::str_to_lower(age_unit),
       age = dplyr::case_when(
-        age_unit == "week"  ~ age / 52,
+        age_unit == "week" ~ age / 52,
         age_unit == "month" ~ age / 12,
         TRUE ~ age
       )

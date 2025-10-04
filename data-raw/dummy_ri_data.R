@@ -1,9 +1,13 @@
 library(dplyr)
 
-make_dummy_ri <- function(births,
-                         vaccines = c("OPV", "IPV"),
-                         n_doses = c(2, 2), first_idx = c(0, 1),
-                         na_rate = 0.2, seed = 42) {
+make_dummy_ri <- function(
+  births,
+  vaccines = c("OPV", "IPV"),
+  n_doses = c(2, 2),
+  first_idx = c(0, 1),
+  na_rate = 0.2,
+  seed = 42
+) {
   set.seed(seed)
 
   # Base dataframe
@@ -11,9 +15,15 @@ make_dummy_ri <- function(births,
   n <- nrow(df)
 
   # Define vaccine dose names
-  vax_doses <- sapply(1:length(vaccines), function(i) {
-    paste0(vaccines[i], first_idx[i] + 1:n_doses[i] - 1)
-  }, simplify = FALSE, USE.NAMES = TRUE) |> stats::setNames(vaccines)
+  vax_doses <- sapply(
+    1:length(vaccines),
+    function(i) {
+      paste0(vaccines[i], first_idx[i] + 1:n_doses[i] - 1)
+    },
+    simplify = FALSE,
+    USE.NAMES = TRUE
+  ) |>
+    stats::setNames(vaccines)
 
   # Simulate dose counts: assume each dose is 50–120% of live_births
   compute_doses <- \(ref) as.integer(df[[ref]] * runif(n, 0.5, 1.2))
@@ -28,7 +38,6 @@ make_dummy_ri <- function(births,
       missing_idx <- sample(seq_len(n), size = floor(na_rate * n))
       df[[dose]][missing_idx] <- NA
     }
-
   }
 
   df %>%
@@ -37,9 +46,9 @@ make_dummy_ri <- function(births,
 }
 
 #------ Generate and save dummy routine immunization data
-# load_dummy_data("dummy_births")
-dummy_ri <- make_dummy_ri(dummy_births)
+# load_dummy_data("dummy_live_births")
+dummy_ri_data <- make_dummy_ri(dummy_live_births)
 
-write.csv(dummy_ri, "data-raw/dummy_ri.csv", row.names = FALSE)
+write.csv(dummy_ri_data, "data-raw/dummy_ri_data.csv", row.names = FALSE)
 
-usethis::use_data(dummy_ri, overwrite = TRUE, compress = "xz")
+usethis::use_data(dummy_ri_data, overwrite = TRUE, compress = "xz")

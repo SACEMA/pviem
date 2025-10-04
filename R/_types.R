@@ -1,15 +1,14 @@
 #' @param dist_codes A character vector of district unique identifiers (codes).
 #' @param dose_names A character vector of dose names.
-#' @param ri_data A data frame containing Routine immunization data as defined in [dummy_ri]. Except for [impute_missing_doses()],
+#' @param ri_data A data frame containing Routine immunization data as defined in [dummy_ri_data]. Except for [impute_missing_doses()],
 #' [compute_doses_ratio()], [compute_immunity_sample()] and [compute_immunity_samples()] functions, this data:
 #'  * should contain 'live_births' column and
 #'  * shouldn't contain any missing values.
-#' @param known_doses A data frame containing RI known doses as defined in [dummy_ri] data.
 #' @param doses_ratio A data frame containing the ratios for bootstrapping. The columns are the same as in `known_doses` with the addition
 #'  of `live_births` column. It is typically the output of [compute_doses_ratio()].
 #' @param vs_info A data frame containing the vaccination schedule information as the return value of [preprocess_vs()].
 #' @param efficacy A data frame containing vaccine efficacy as the return value of [preprocess_efficacy()].
-#' @param live_births A data frame containing the number of babies born in a given district in a given year as defined in [dummy_births] data.
+#' @param live_births A data frame containing the number of babies born in a given district in a given year as defined in [dummy_live_births] data.
 #' @param birth_distro `r lifecycle::badge("deprecated")`  A data frame containing the distribution of births across the 12 months
 #' of a year for each district as defined in [dummy_birth_distro] data. If `NULL`, a uniform distribution is assumed, meaning that
 #' the live births are uniformly distributed across the 12 months.

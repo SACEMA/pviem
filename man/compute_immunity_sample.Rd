@@ -54,7 +54,7 @@ compute_immunity_samples(
 )
 }
 \arguments{
-\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
+\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri_data}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
 \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
 \itemize{
 \item should contain 'live_births' column and
@@ -162,7 +162,7 @@ This is useful when an immunity type is induced by multiple vaccines.}
 
 \item{n_samples}{The number of samples to compute. The default is 1. This argument is only used in 'stochastic' imputation mode.}
 
-\item{live_births}{A data frame containing the number of babies born in a given district in a given year as defined in \link{dummy_births} data.}
+\item{live_births}{A data frame containing the number of babies born in a given district in a given year as defined in \link{dummy_live_births} data.}
 
 \item{birth_distro}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}  A data frame containing the distribution of births across the 12 months
 of a year for each district as defined in \link{dummy_birth_distro} data. If \code{NULL}, a uniform distribution is assumed, meaning that

@@ -5,7 +5,7 @@
 #' @inheritParams commonParams
 #' @param efficacy A data frame containing vaccine efficacy data as defined in [efficacy_default] data frame.
 #'
-#' @return A data frame of n-doses efficacy data as defined in [preprocessed_efficacy_default] data.
+#' @return A data frame of n-doses efficacy data as defined in [prep_efficacy_default] data.
 #'
 #' @export
 #'

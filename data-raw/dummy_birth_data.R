@@ -70,18 +70,18 @@ make_dummy_birth_distro <- function(shapefile, seed = 42) {
 
 # # Generate and save dummy birth data
 # load_dummy_data("fakeland")
-dummy_births <- make_dummy_births(
+dummy_live_births <- make_dummy_births(
   fakeland,
   years = 2010:2024,
   birth_range = c(3000, 5000),
 )
-dummy_birth_seasonality <- make_dummy_birth_seasonality(dummy_births)
+dummy_birth_seasonality <- make_dummy_birth_seasonality(dummy_live_births)
 dummy_birth_distro <- make_dummy_birth_distro(fakeland)
 
-write.csv(dummy_births, "data-raw/dummy_births.csv", row.names = FALSE)
+write.csv(dummy_live_births, "data-raw/dummy_live_births.csv", row.names = FALSE)
 write.csv(dummy_birth_seasonality, "data-raw/dummy_birth_seasonality.csv", row.names = FALSE)
 write.csv(dummy_birth_distro, "data-raw/dummy_birth_distro.csv", row.names = FALSE)
 
-usethis::use_data(dummy_births, overwrite = TRUE, compress = "xz")
+usethis::use_data(dummy_live_births, overwrite = TRUE, compress = "xz")
 usethis::use_data(dummy_birth_seasonality, overwrite = TRUE, compress = "xz")
 usethis::use_data(dummy_birth_distro, overwrite = TRUE, compress = "xz")
