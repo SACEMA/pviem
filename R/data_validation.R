@@ -40,22 +40,7 @@ validate_all_data <- function(
 #'
 validate_vs_info <- function(vs_info, preprocessed = FALSE) {
   df_name <- vs_info |> rlang::enexpr() |> rlang::as_label()
-  # prefix <- ''
-  req_cols_type <- if (preprocessed) {
-    # prefix <- 'preprocessed'
-    list(
-      vaccine = c('character', 'factor'),
-      dose = c('character', 'factor'),
-      age = c('numeric', 'integer')
-    )
-  } else {
-    list(
-      vaccine = c('character', 'factor'),
-      dose_num = c('numeric', 'integer'),
-      age = c('numeric', 'integer'),
-      age_unit = c('character', 'factor')
-    )
-  }
+  req_cols_type <- .data_specs$vs_info |> with(if (preprocessed) type[req_cols] else type[raw_cols])
 
   abort_bad_arg_type(vs_info, 'data.frame', null.ok = FALSE)
   abort_bad_col_set(vs_info, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
@@ -82,29 +67,7 @@ validate_vs_info <- function(vs_info, preprocessed = FALSE) {
 #'
 validate_efficacy <- function(efficacy, preprocessed = FALSE) {
   df_name <- efficacy |> rlang::enexpr() |> rlang::as_label()
-  # prefix <- ''
-  req_cols_type <- if (preprocessed) {
-    # prefix <- 'preprocessed'
-    list(
-      vaccine = c('character', 'factor'),
-      vaccine_type = c('character', 'factor'),
-      serotype = c('character', 'factor'),
-      dose = c('character', 'factor'),
-      efficacy = c('numeric', 'integer'),
-      from = c('numeric', 'integer'),
-      to = c('numeric', 'integer')
-    )
-  } else {
-    list(
-      type = c('character', 'factor'),
-      vaccine_type = c('character', 'factor'),
-      serotype = c('character', 'factor'),
-      dose_num = c('numeric', 'integer'),
-      efficacy = c('numeric', 'integer'),
-      from = c('numeric', 'integer'),
-      to = c('numeric', 'integer')
-    )
-  }
+  req_cols_type <- .data_specs$efficacy |> with(if (preprocessed) type[req_cols] else type[raw_cols])
 
   abort_bad_arg_type(efficacy, 'data.frame', null.ok = FALSE)
   abort_bad_col_set(efficacy, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
@@ -151,13 +114,7 @@ validate_ri_data <- function(ri_data, vs_info) {
     .call = rlang::current_call()
   )
   dose_cols <- c(dose_cols, if ('live_births' %in% names(ri_data)) 'live_births')
-  req_cols_type <- c(
-    list(
-      dist_code = c('character', 'factor'),
-      year = c('numeric', 'integer')
-    ),
-    dose_cols |> sapply(\(col) c('numeric', 'integer'), simplify = FALSE)
-  )
+  req_cols_type <- .data_specs$ri_data |> with(c(type[req_cols], type_fn(dose_cols)))
 
   abort_bad_col_set(ri_data, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(ri_data, req_cols_type, df_name = df_name, .call = rlang::current_call())
@@ -176,11 +133,7 @@ validate_ri_data <- function(ri_data, vs_info) {
 #'
 validate_live_births <- function(live_births) {
   df_name <- live_births |> rlang::enexpr() |> rlang::as_label()
-  req_cols_type <- list(
-    dist_code = c('character', 'factor'),
-    year = c('numeric', 'integer'),
-    live_births = c('numeric', 'integer')
-  )
+  req_cols_type <- .data_specs$live_births |> with(type[req_cols])
 
   abort_bad_arg_type(live_births, 'data.frame', null.ok = FALSE)
   abort_bad_col_set(live_births, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
@@ -200,11 +153,7 @@ validate_live_births <- function(live_births) {
 #'
 validate_birth_seasonality <- function(birth_seasonality) {
   df_name <- birth_seasonality |> rlang::enexpr() |> rlang::as_label()
-  req_cols_type <- list(
-    dist_code = c('character', 'factor'),
-    month = c('numeric', 'integer'),
-    births = c('numeric', 'integer')
-  )
+  req_cols_type <- .data_specs$birth_seasonality |> with(type[req_cols])
 
   abort_bad_arg_type(birth_seasonality, 'data.frame', null.ok = FALSE)
   abort_bad_col_set(
