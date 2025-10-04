@@ -23,12 +23,4 @@ test_that("vaccination schedule preprocessing works", {
       preprocess_vs(vs_info %>% mutate(age_unit = c("week", "Week", "MONth", "year")))
     )
   })
-
-  expect_error(preprocess_vs(vs_info %>% select(-age_unit)), class = "pviem_bad_col_set_error")
-  expect_error(preprocess_vs(vs_info %>% mutate(age = as.character(age))), class = "pviem_bad_col_type_error")
-  expect_error(
-    preprocess_vs(vs_info %>% mutate(age_unit = c("week", "week", "months", "year"))),
-    class = "pviem_bad_set_error"
-  )
-  expect_error(preprocess_vs(vs_info %>% dplyr::add_row(vs_info[1, ])), class = "pviem_duplicated_rows_error")
 })

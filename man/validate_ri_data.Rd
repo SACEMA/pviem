@@ -16,6 +16,9 @@ validate_ri_data(ri_data, vs_info)
 
 \item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}
 }
+\value{
+Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
+}
 \description{
 Validate routine immunization data
 }

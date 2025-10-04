@@ -8,7 +8,8 @@ abort_bad_col_set(
   df,
   req_cols,
   df_name = NULL,
-  is = c("missing", "unknown", "both")
+  is = c("missing", "unknown", "both"),
+  .call = rlang::caller_env()
 )
 }
 \arguments{
@@ -20,6 +21,11 @@ abort_bad_col_set(
 the validation is not on data.}
 
 \item{is}{A character string indicating whether to check for 'missing' or 'unknown' columns or 'both'.}
+
+\item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
+}
+\value{
+Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
 }
 \description{
 Abort with a bad column type error

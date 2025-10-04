@@ -4,7 +4,7 @@
 \alias{abort_bad_arg}
 \title{Abort with a bad argument error}
 \usage{
-abort_bad_arg(arg, must, not = NULL)
+abort_bad_arg(arg, must, not = NULL, .call = rlang::caller_env())
 }
 \arguments{
 \item{arg}{The argument to validate.}
@@ -12,9 +12,11 @@ abort_bad_arg(arg, must, not = NULL)
 \item{must}{A character string describing what the argument must be.}
 
 \item{not}{The actual value of the argument used to get the type of the argument.}
+
+\item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
 }
 \value{
-This function does not return anything. It aborts with an error.
+Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
 }
 \description{
 Abort with a bad argument error

@@ -4,12 +4,17 @@
 \alias{abort_on_condition_fail}
 \title{Abort if a condition is FALSE}
 \usage{
-abort_on_condition_fail(condition, msg)
+abort_on_condition_fail(condition, msg, .call = rlang::caller_env(), ...)
 }
 \arguments{
 \item{condition}{A logical condition that if FALSE will trigger the error.}
 
 \item{msg}{A character string containing the error message to display if the condition is FALSE.}
+
+\item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
+}
+\value{
+Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
 }
 \description{
 Abort if a condition is FALSE

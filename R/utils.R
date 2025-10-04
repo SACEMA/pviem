@@ -39,9 +39,24 @@ is_between <- function(x, from, to) {
 #' @keywords internal
 #'
 is_consecutive <- function(x) {
-  n <- length(x)
-  if (n > 1) (max(x) - min(x) + 1) == n else TRUE
-  # all(diff(sort(x)) == 1)
+  all(diff(sort(x)) == 1)
+}
+
+# Operators
+#' Intersection operator
+#' @keywords internal
+`%n%` <- function(a, b) {
+  intersect(a, b)
+}
+#' Union operator
+#' @keywords internal
+`%u%` <- function(a, b) {
+  union(a, b)
+}
+#' Diff operator
+#' @keywords internal
+`%//%` <- function(a, b) {
+  setdiff(a, b)
 }
 
 #' Validate dose names
@@ -106,7 +121,6 @@ get_default_sample_pair <- function(dose_names = NULL, ri_data = NULL) {
     )
   }
   if (is.null(dose_names)) {
-    # .non_dose_cols = c("dist_code", "year", "live_births")
     rlang::warn(
       paste(
         "It is important to know that when 'sample_pair'/'dose_names isn't provided, doses data column names",
@@ -117,42 +131,65 @@ get_default_sample_pair <- function(dose_names = NULL, ri_data = NULL) {
       ),
       'warn_sample_pair'
     )
-    dose_names <- names(ri_data) |> setdiff(.non_dose_cols)
+    dose_names <- names(ri_data) %//% .non_dose_cols
   }
   rep("live_births", length(dose_names)) |>
     as.list() |>
     stats::setNames(dose_names)
 }
 
-#' Save data to .rds or .rda files
-#'
-#' @param data_vars A named list of variables to save.
-#' Might be a list of data frames for .rds files or a any other object for .rda files.
-#' @param out_folder The folder where the files will be saved.
-#' @param name The name of the file (without extension) for .rda files.
-#' @param ext The file extension to use (either ".rds" or ".rda").
-#'
-#' @return NULL
-#'
-#' @export
-#'
-save_data <- function(data_vars, out_folder, name = NULL, ext = c(".rds", ".rda")) {
-  ext <- match.arg(ext)
-  if (ext == ".rda" & (!is.character(name) | !nchar(name))) {
-    stop("Please provide a name for the .rda file.")
-  }
-  if (!(is.list(data_vars) & is.null(names(data_vars))) | is.data.frame(data_vars)) {
-    stop("data_vars must be a named list.")
-  }
 
-  get_path <- \(name) paste0(out_folder, name, ext)
-  invisible(
-    if (ext == ".rds") {
-      lapply(names(data_vars), \(name) {
-        saveRDS(data_vars[[name]], file = get_path(name))
-      })
-    } else {
-      save(list = names(data_vars), file = get_path(name), envir = data_vars)
-    }
+#' Create a self-contained test case object.
+#'
+#' @param input_data A named list of arguments for the function under test.
+#' @param checks A list of unevaluated expressions to validate the output.
+#' @param description A string describing the test case.
+#' @param ... Additional named arguments for the function under test.
+#'
+#' @return A list object representing a test case.
+#'
+#' @keywords internal
+#'
+create_test_case <- function(input_data, checks, description = NULL, ...) {
+  structure(
+    list(
+      input_data = c(input_data, list(...)),
+      checks = checks,
+      description = description
+    ),
+    class = "test_case"
   )
 }
+
+# #' Save data to .rds or .rda files
+# #'
+# #' @param data_vars A named list of variables to save.
+# #' Might be a list of data frames for .rds files or a any other object for .rda files.
+# #' @param out_folder The folder where the files will be saved.
+# #' @param name The name of the file (without extension) for .rda files.
+# #' @param ext The file extension to use (either ".rds" or ".rda").
+# #'
+# #' @return NULL
+# #'
+# #' @export
+# #'
+# save_data <- function(data_vars, out_folder, name = NULL, ext = c(".rds", ".rda")) {
+#   ext <- match.arg(ext)
+#   if (ext == ".rda" & (!is.character(name) | !nchar(name))) {
+#     stop("Please provide a name for the .rda file.")
+#   }
+#   if (!(is.list(data_vars) & is.null(names(data_vars))) | is.data.frame(data_vars)) {
+#     stop("data_vars must be a named list.")
+#   }
+
+#   get_path <- \(name) paste0(out_folder, name, ext)
+#   invisible(
+#     if (ext == ".rds") {
+#       lapply(names(data_vars), \(name) {
+#         saveRDS(data_vars[[name]], file = get_path(name))
+#       })
+#     } else {
+#       save(list = names(data_vars), file = get_path(name), envir = data_vars)
+#     }
+#   )
+# }

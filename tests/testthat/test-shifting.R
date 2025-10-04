@@ -77,7 +77,11 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
     compute_shift_prop(vs_info, birth_distro = birth_seasonality %>% dplyr::rename(birth_prop = births)),
     "deprecated"
   )
-  expect_error(compute_shift_prop(vs_info), class = "pviem_bad_arg_error")
+  expect_error(
+    compute_shift_prop(vs_info),
+    regexp = "\\bbirth_seasonality\\b.*\\bdist_codes|dist_codes\\b.*\\bbirth_seasonality\\b",
+    class = "pviem_bad_arg_error"
+  )
 })
 
 

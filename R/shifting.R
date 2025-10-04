@@ -15,7 +15,7 @@
 shift_doses <- function(ri_data, shift_prop, shift_mode = "full") {
   shift_mode <- match.arg(shift_mode, choices = .shift_mode_options)
 
-  dose_cols <- setdiff(names(ri_data), .non_dose_cols)
+  dose_cols <- names(ri_data) %//% .non_dose_cols
   ri_data %>%
     # pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
     pivot_longer(dplyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%

@@ -9,7 +9,9 @@ validate_all_data(
   efficacy,
   ri_data,
   live_births,
-  birth_seasonality = NULL
+  birth_seasonality = NULL,
+  sample_pair = NULL,
+  vax_imm_type = NULL
 )
 }
 \arguments{
@@ -29,6 +31,19 @@ validate_all_data(
 \item{birth_seasonality}{A data frame containing the distribution of births across the 12 months of a year for each district
 as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that the live births are
 uniformly distributed across the 12 months.}
+
+\item{sample_pair}{A named list where each name is a dose we would like to bootstrap and the corresponding value is the dose
+we would like to use as denominator to compute the ratio used for bootstrapping. The reference dose may represent live births
+or any other dose.}
+
+\item{vax_imm_type}{A list mapping vaccines to immunity types fro computing per type immunity. The names of the list are the
+vaccine names (e.g., "OPV", "IPV") and the values are the immunity types (e.g., "mucosal", "humoral"). A vaccine can map to
+multiple immunity types given as a vector of strings. The default is \code{list(OPV = c("mucosal", "humoral"), IPV = "humoral")}
+which means that OPV induces both mucosal and humoral immunity while IPV induces only humoral immunity. This default value is
+meant for poliovirus vaccines and should be changed when using it another disease or if other vaccines are considered.}
+}
+\value{
+Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
 }
 \description{
 Validate all the data required by the package

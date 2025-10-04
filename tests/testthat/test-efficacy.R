@@ -38,24 +38,4 @@ test_that("Efficacy preprocessing works", {
     expected,
     preprocess_efficacy(efficacy, vs_info)
   ))
-
-  expect_error(preprocess_efficacy(efficacy %>% dplyr::select(-dose_num), vs_info), class = "pviem_bad_col_set_error")
-  expect_error(
-    preprocess_efficacy(efficacy %>% dplyr::mutate(efficacy = as.character(efficacy)), vs_info),
-    class = "pviem_bad_col_type_error"
-  )
-  expect_error(
-    preprocess_efficacy(efficacy %>% dplyr::add_row(efficacy[1, ]), vs_info),
-    class = "pviem_duplicated_rows_error"
-  )
-  expect_error(
-    preprocess_efficacy(
-      efficacy %>%
-        dplyr::mutate(
-          type = c("m-doses", "n doses", "per_dose", "per-dose", "n~doses", "ndoses", "per dose", "perdose") # invalid type in the first row ("m-doses")
-        ),
-      vs_info
-    ),
-    class = "pviem_mismatch_error"
-  )
 })

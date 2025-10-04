@@ -13,7 +13,7 @@
 #'
 #' @keywords internal
 #'
-calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0) {
+calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
   # Input validation
   n_vaccines <- length(immunity_vector)
   if (n_vaccines < 1) {

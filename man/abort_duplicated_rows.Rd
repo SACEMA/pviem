@@ -4,13 +4,18 @@
 \alias{abort_duplicated_rows}
 \title{Abort with a duplicated rows error}
 \usage{
-abort_duplicated_rows(df, df_name = NULL)
+abort_duplicated_rows(df, df_name = NULL, .call = rlang::caller_env())
 }
 \arguments{
 \item{df}{The data frame to validate.}
 
 \item{df_name}{The data frame name to be printed in the error message for more clarity. Might be NULL meaning
 the validation is not on data.}
+
+\item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
+}
+\value{
+Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
 }
 \description{
 Abort with a duplicated rows error

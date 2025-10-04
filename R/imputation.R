@@ -20,34 +20,60 @@ impute_missing_doses <- function(
   zero.rm = TRUE,
   ...
 ) {
-  imputation_mode <- match.arg(
-    imputation_mode,
-    choices = .imputation_mode_options
-  )
+  imputation_mode <- match.arg(imputation_mode, choices = .imputation_mode_options)
+  dot_args <- rlang::list2(...)
+
   # Handle sample_mode validation based on imputation_mode
   if (imputation_mode == "custom") {
-    if (is.null(sample_mode)) {
-      stop(
-        "For 'custom' imputation_mode, sample_mode must be provided as a function"
-      )
-    }
     if (!is.function(sample_mode)) {
-      stop("For 'custom' imputation_mode, sample_mode must be a function")
-    }
-  } else {
-    sample_mode <- match.arg(
-      sample_mode,
-      choices = .sample_mode_options[[imputation_mode]]
-    )
-  }
-  # Handle bandwidth validation for Gaussian sampling
-  if (sample_mode == "gaussian") {
-    if (bandwidth <= 0) {
-      stop("bandwidth should be a positive value")
-    } else if (bandwidth < .5) {
-      warning(
-        "bandwidth < 0.5 might be too small for gaussian sampling. The sampling might be very localised."
+      abort_bad_arg(
+        arg = "For imputation_mode = 'custom' , sample_mode",
+        must = "be provided as a function",
+        not = sample_mode
       )
+    }
+    abort_bad_function_signature(
+      fun = sample_mode,
+      required_args = c('r', 'na_idx', 'notnull_idx'),
+      test_cases = list(
+        list(r = sample(3, 5, T) / 2, description = "NA handling test 1"),
+        list(r = c(1, sample(c(seq_len(3) - 1, NA, NA) / 1.5, 8, T)), description = "NA handling test 2"),
+        list(r = c(1, sample(c(seq_len(3) - 1, NA, NA) / 1.5, 12, T)), description = "NA handling test 3")
+      ) |>
+        lapply(\(tc) {
+          create_test_case(
+            input_data = list(
+              r = tc$r,
+              na_idx = which(is.na(tc$r)),
+              notnull_idx = which(is.finite(tc$r) & (!zero.rm | tc$r != 0))
+            ),
+            checks = list(
+              quote(is.numeric(output)),
+              quote(length(output) %in% c(length(r[na_idx]), 1)),
+              quote(!any(is.na(output)))
+              # quote(all(output[notnull_idx] == r[notnull_idx]))
+            ),
+            description = tc$description
+          )
+        }),
+      no_extra_args = FALSE
+    )
+  } else {
+    sample_mode <- match.arg(sample_mode, choices = .sample_mode_options[[imputation_mode]])
+
+    if (sample_mode == "gaussian") {
+      if (bandwidth <= 0) {
+        abort_bad_arg(
+          arg = "bandwidth",
+          must = "be a positive value"
+        )
+      } else if (bandwidth < .5) {
+        rlang::warn(
+          'pviem_small_bandwidth_warn',
+          message = "bandwidth < 0.5 might be too small for gaussian sampling. The sampling might be very localised.",
+          bandwidth = bandwidth
+        )
+      }
     }
   }
   sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data)
@@ -63,15 +89,18 @@ impute_missing_doses <- function(
     group_modify(
       ~ {
         for (dose in names(sample_pair)) {
-          .x[[dose]] <- sampler(
-            r = .x[[stringr::str_c(dose, "_ratio")]],
-            x = .x[[dose]],
-            den = .x[[sample_pair[[dose]]]],
-            imputation_mode = imputation_mode,
-            sample_mode = sample_mode,
-            bandwidth = bandwidth,
-            zero.rm = zero.rm,
-            ...
+          .x[dose] <- do.call(
+            sampler,
+            rlang::list2(
+              r = .x[[stringr::str_c(dose, "_ratio")]],
+              x = .x[[dose]],
+              den = .x[[sample_pair[[dose]]]],
+              imputation_mode = imputation_mode,
+              sample_mode = sample_mode,
+              bandwidth = bandwidth,
+              zero.rm = zero.rm,
+              !!!dot_args
+            )
           )
         }
         .x

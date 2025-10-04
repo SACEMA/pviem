@@ -14,6 +14,8 @@
 #'  The returned data frame is the same as the one returned by [compute_immunity_by_type()] with the addition of a `sample` column for
 #'  `compute_immunity_samples()` which indicates the sample number.
 #'
+#' @seealso [summarize_immunity_samples()], [compute_immunity_by_type()]
+#'
 #' @export
 #'
 compute_immunity_sample <- function(
@@ -106,7 +108,7 @@ compute_immunity_samples <- function(
   )
 
   # dose_names <- names(ri_data) |> stringr::str_subset(patterns$dose_id)
-  dose_names <- intersect(unique(vs_info$dose), names(ri_data))
+  dose_names <- unique(vs_info$dose) %n% names(ri_data)
   sample_pair <- sample_pair %||% get_default_sample_pair(dose_names = dose_names)
   doses_ratio <- compute_doses_ratio(ri_data, live_births, sample_pair)
   dist_codes <- if (is.null(birth_seasonality)) unique(ri_data$dist_code)

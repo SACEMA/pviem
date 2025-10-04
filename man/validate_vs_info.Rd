@@ -11,6 +11,9 @@ validate_vs_info(vs_info, preprocessed = FALSE)
 
 \item{preprocessed}{TRUE means the data is preprocessed while FALSE means it isn't.}
 }
+\value{
+Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
+}
 \description{
 Validate vaccination schedule information data frame
 }

@@ -18,7 +18,7 @@
 compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
   # vax_patt <- efficacy$vaccine |> unique() |> paste(collapse = "|")
 
-  dose_cols <- setdiff(names(ri_data), .non_dose_cols)
+  dose_cols <- names(ri_data) %//% .non_dose_cols
   ri_data %>%
     # pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
     pivot_longer(dplyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%

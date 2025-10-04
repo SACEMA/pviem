@@ -1,4 +1,3 @@
-
 #' Get all districts neighbors
 #'
 #' Retrieve the neighbors for each district in a shapefile up to a specified level.
@@ -19,14 +18,13 @@
 get_neighbors <- function(shapefile, dcolname, level = Inf) {
   districts <- shapefile[[dcolname]]
 
-  neighbors <- shapefile %>%
-    spdep::poly2nb() %>%
+  neighbors <- shapefile |>
+    spdep::poly2nb() |>
     lapply(\(item) districts[item])
   names(neighbors) <- districts
 
-  neighbors_per_level <- districts %>%
-    sapply(\(district) get_neighbors_per_level(district, neighbors, level),
-           simplify = FALSE, USE.NAMES = TRUE)
+  districts |>
+    sapply(\(district) get_neighbors_per_level(district, neighbors, level), simplify = FALSE, USE.NAMES = TRUE)
 }
 
 
@@ -64,10 +62,10 @@ get_neighbors_per_level <- function(district, l1_neighbors, level = Inf) {
   i <- 1
   while (i < level) {
     i <- i + 1
-    neighbors <- l1_neighbors[neighbors] |>
-      unlist() |> unique() |> setdiff(exclude)
-    if (length(neighbors) == 0)
+    neighbors <- (l1_neighbors[neighbors] |> unlist() |> unique()) %//% exclude
+    if (length(neighbors) == 0) {
       break
+    }
     level_neighbors[[i]] <- neighbors
     exclude <- unique(c(exclude, neighbors))
   }

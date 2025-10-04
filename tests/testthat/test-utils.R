@@ -22,3 +22,48 @@ test_that("get_default_sample_pair works", {
     get_default_sample_pair(ri_data = doses) |> suppressWarnings()
   )
 })
+
+test_that("operators work", {
+  expect_equal(
+    c(1, 2, 3) %u% c(2, 3, 4),
+    c(1, 2, 3, 4)
+  )
+  expect_equal(
+    # Same for the others
+    c(1, 1, 2, 3) %u% c(2, 3, 4),
+    c(1, 2, 3) %u% c(2, 3, 4)
+  )
+  expect_equal(
+    c(1, 2, 3) %n% c(2, 3, 4),
+    c(2, 3)
+  )
+  expect_equal(
+    c(1, 2, 3) %//% c(2, 3, 4),
+    1
+  )
+})
+
+test_that("is_between works", {
+  expect_true(
+    c(1, 2, 3, 2, 5) |> is_between(1, 5) |> all()
+  )
+  expect_false(
+    c(1, 2, 3, 2, 5) |> is_between(6, 10) |> all()
+  )
+  expect_equal(
+    c(8, 1, 2, 3, 0, 4, 7) |> is_between(4, 10) |> which(),
+    c(1, 6, 7)
+  )
+})
+
+test_that("is_consecutive works", {
+  expect_true(
+    c(1, 2, 3, 4, 5) |> is_consecutive()
+  )
+  expect_false(
+    c(1, 2, 3, 2, 5) |> is_consecutive()
+  )
+  expect_false(
+    c(1, 1, 2, 3, 4) |> is_consecutive()
+  )
+})

@@ -10,7 +10,8 @@ abort_mismatch(
   must,
   arg_name = NULL,
   df_name = NULL,
-  ignore.case = FALSE
+  ignore.case = FALSE,
+  .call = rlang::caller_env()
 )
 }
 \arguments{
@@ -27,6 +28,11 @@ the argument name will be retrieved from arg itself.}
 the validation is not on data.}
 
 \item{ignore.case}{A logical indicating whether to ignore case when matching the pattern.}
+
+\item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
+}
+\value{
+Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
 }
 \description{
 Abort with a bad match

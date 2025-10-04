@@ -36,23 +36,40 @@ sampler <- function(r, x, den, imputation_mode, sample_mode, bandwidth = 1.0, ze
       stop("No valid ratio to sample from")
     }
 
-    # Handle custom mode separately
-    if (imputation_mode == "custom") {
-      r_sampled <- custom_sampler(r, na_idx, notnull_idx, fun = sample_mode, ...)
-    } else {
-      # Handle standard modes with switch
+    # Standard stochastic imputation modes
+    if (imputation_mode == "stochastic") {
       r_sampled <- switch(
         sample_mode,
-        # Standard stochastic modes
         uniform = sample(r[notnull_idx], length(na_idx), replace = TRUE),
         position = positional_sampler(r, na_idx, notnull_idx, bandwidth, method = "position"),
         gaussian = positional_sampler(r, na_idx, notnull_idx, bandwidth, method = "gaussian"),
-        # Standard deterministic modes
+        abort_bad_arg(
+          arg = "For 'imputation_mode = stochastic', sample_mode",
+          must = sprintf("be one of '%s'", paste(.sample_mode_options['stochastic'], collapse = "', '"))
+        )
+      )
+    } else if (imputation_mode == "deterministic") {
+      # Standard deterministic imputation modes
+      r_sampled <- switch(
+        sample_mode,
         mean = mean(r[notnull_idx]),
         min = min(r[notnull_idx]),
         max = max(r[notnull_idx]),
         median = stats::median(r[notnull_idx]),
-        stop("Unknown sampling mode: ", imputation_mode)
+        abort_bad_arg(
+          arg = "For imputation_mode = 'deterministic', sample_mode",
+          must = sprintf("be one of '%s'", paste(.sample_mode_options['deterministic'], collapse = "', '"))
+        )
+      )
+    } else if (imputation_mode == "custom") {
+      # Handle custom imputation mode
+      # r_sampled <- custom_sampler(r, na_idx, notnull_idx, fun = sample_mode, ...)
+      r_sampled <- sample_mode(r = r, na_idx = na_idx, notnull_idx = notnull_idx, ...)
+    } else {
+      # Handle unknown mode
+      abort_bad_arg(
+        arg = "imputation_mode",
+        must = sprintf("be one of '%s'", paste(.imputation_mode_options, collapse = "', '"))
       )
     }
 
@@ -106,11 +123,17 @@ custom_sampler <- function(r, na_idx, notnull_idx, fun, ...) {
   # if (!is.function(fun)) stop("fun must be a function")
 
   # Apply function and return result
-  r_sampled <- fun(r, na_idx, notnull_idx, ...)
+  r_sampled <- fun(r = r, na_idx = na_idx, notnull_idx = notnull_idx, ...)
 
   # Quick output validation
   if (length(r_sampled) != 1 && length(r_sampled) != length(na_idx)) {
-    stop("sample_mode function must return single value or vector of same length as input for 'custom' imputation_mode")
+    abort_bad_arg(
+      arg = "For imputation_mode = 'custom', sample_mode function",
+      must = sprintf(
+        "return single value or vector of length, the number of missing values which is %d",
+        length(na_idx)
+      )
+    )
   }
 
   r_sampled

@@ -4,7 +4,14 @@
 \alias{abort_out_of_range}
 \title{Abort if an argument is out of a specified range}
 \usage{
-abort_out_of_range(arg, lower, upper, arg_name = NULL, df_name = NULL)
+abort_out_of_range(
+  arg,
+  lower,
+  upper,
+  arg_name = NULL,
+  df_name = NULL,
+  .call = rlang::caller_env()
+)
 }
 \arguments{
 \item{arg}{The argument to validate.}
@@ -18,6 +25,11 @@ the argument name will be retrieved from arg itself.}
 
 \item{df_name}{The data frame name to be printed in the error message for more clarity. Might be NULL meaning
 the validation is not on data.}
+
+\item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
+}
+\value{
+Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
 }
 \description{
 Abort if an argument is out of a specified range

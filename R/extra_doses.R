@@ -50,7 +50,7 @@ handle_extra_doses <- function(
   }
   # hed_assumption <- match.arg(hed_assumption, choices = .hed_assumption_options)
 
-  dose_cols <- names(ri_data) |> setdiff(.non_dose_cols)
+  dose_cols <- names(ri_data) %//% .non_dose_cols
   # dose_cols <- dose_cols[grep(patterns$dose_id, dose_cols, perl = TRUE)]
 
   if (hed_assumption == "redistribute") {
@@ -144,8 +144,7 @@ redistribute_extra_doses_year <- function(
 
       neighbors_ <- neighbors[[focus_district]]
       n_depth = min(length(neighbors_), max_level)
-      focus_neighbors <- dist_codes[receivers] |>
-        intersect(neighbors_[[level]]) |>
+      focus_neighbors <- (dist_codes[receivers] %n% neighbors_[[level]]) |>
         match(dist_codes)
 
       if (length(focus_neighbors) == 0) {

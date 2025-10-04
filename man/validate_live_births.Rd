@@ -9,6 +9,9 @@ validate_live_births(live_births)
 \arguments{
 \item{live_births}{A data frame containing the number of babies born in a given district in a given year as defined in \link{dummy_births} data.}
 }
+\value{
+Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
+}
 \description{
 Validate live births data
 }

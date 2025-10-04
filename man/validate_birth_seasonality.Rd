@@ -11,6 +11,9 @@ validate_birth_seasonality(birth_seasonality)
 as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that the live births are
 uniformly distributed across the 12 months.}
 }
+\value{
+Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
+}
 \description{
 Validate birth seasonality data
 }
