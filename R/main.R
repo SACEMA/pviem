@@ -104,7 +104,9 @@ compute_immunity_samples <- function(
     efficacy = efficacy,
     ri_data = ri_data,
     live_births = live_births,
-    birth_seasonality = birth_seasonality
+    birth_seasonality = birth_seasonality,
+    sample_pair = sample_pair,
+    vax_imm_type = vax_imm_type
   )
 
   # dose_names <- names(ri_data) |> stringr::str_subset(patterns$dose_id)
