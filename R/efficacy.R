@@ -7,6 +7,8 @@
 #'
 #' @return A data frame of n-doses efficacy data as defined in [prep_efficacy_default] data.
 #'
+#' @seealso [preprocess_vs_info()]
+#'
 #' @export
 #'
 preprocess_efficacy <- function(efficacy, vs_info) {

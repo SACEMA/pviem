@@ -8,6 +8,9 @@
 #'
 #' @return A data frame containing the `ri_data` with missing values filled.
 #'
+#' @seealso [compute_doses_ratio()], [validate_ri_data()], [get_default_sample_pair()], [shift_doses()],
+#' [compute_immunity_sample()]
+#'
 #' @export
 #'
 impute_missing_doses <- function(
@@ -128,7 +131,7 @@ impute_missing_doses <- function(
 #'
 #' @return A data frame containing the bootstrapped doses. The columns are the same as in `doses_ratio`.
 #'
-#' @seealso [compute_doses_ratio()]
+#' @seealso [compute_doses_ratio()], [impute_missing_doses()]
 #'
 #' @export
 #'
@@ -175,6 +178,8 @@ boot_doses <- function(
 #' @note
 #'  By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and the dose number concatenated
 #'  as described in the `ri_data` argument.
+#'
+#' @seealso [impute_missing_doses()]
 #'
 #' @export
 #'

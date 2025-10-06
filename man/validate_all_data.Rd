@@ -2,7 +2,14 @@
 % Please edit documentation in R/data_validation.R
 \name{validate_all_data}
 \alias{validate_all_data}
-\title{Validate all the data required by the package}
+\alias{validate_vs_info}
+\alias{validate_efficacy}
+\alias{validate_ri_data}
+\alias{validate_live_births}
+\alias{validate_birth_seasonality}
+\alias{validate_sample_pair}
+\alias{validate_vax_imm_type}
+\title{Validate data required by the package}
 \usage{
 validate_all_data(
   vs_info,
@@ -13,6 +20,20 @@ validate_all_data(
   sample_pair = NULL,
   vax_imm_type = NULL
 )
+
+validate_vs_info(vs_info, preprocessed = FALSE)
+
+validate_efficacy(efficacy, preprocessed = FALSE)
+
+validate_ri_data(ri_data, vs_info)
+
+validate_live_births(live_births)
+
+validate_birth_seasonality(birth_seasonality)
+
+validate_sample_pair(sample_pair, ri_data)
+
+validate_vax_imm_type(vax_imm_type, vs_info)
 }
 \arguments{
 \item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
@@ -51,10 +72,21 @@ If you are working exclusively with OPV and IPV, you can omit this argument. The
 The function accommodates any number of immunity types and vaccine combinations, provided that (1) the immunity types are
 specified in vax_imm_type, and (2) the corresponding vaccine doses appear in both your routine immunization data and
 efficacy estimates.}
+
+\item{preprocessed}{\verb{[logical(1)]} TRUE means the data is preprocessed while FALSE means it isn't.}
 }
 \value{
-Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
+Throws an error if the validation fails, with descriptive messages or returns invisibly 'TRUE'.
 }
 \description{
-Validate all the data required by the package
+\itemize{
+\item \code{validate_all_data()}: Validate all data required by the package.
+\item \code{validate_vs_info()}: Validate vaccination schedule information data frame.
+\item \code{validate_efficacy()}: Validate efficacy data frame.
+\item \code{validate_ri_data()}: Validate routine immunization data frame.
+\item \code{validate_live_births()}: Validate live births data frame.
+\item \code{validate_birth_seasonality()}: Validate birth seasonality data frame.
+\item \code{validate_sample_pair()}: Validate sample pair list.
+\item \code{validate_vax_imm_type()}: Validate vaccine immunity type list.
+}
 }

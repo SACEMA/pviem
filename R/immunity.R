@@ -1,17 +1,28 @@
 #' Estimate immunity
 #'
-#' Compute immunity based on redistributed doses and vaccine efficacy.
+#' @description
+#' * `compute_immunity()`: Compute immunity based on handled extra-doses routine immunization data and
+#' dose-specific vaccine efficacy.
+#' * `compute_immunity_by_type()`: Compute immunity by immunity type based on computed immunity by
+#' `compute_immunity()` and immunity type conferred by each vaccine.
 #'
 #' @inheritParams commonParams
 #'
-#' @return A data frame containing computed immunity estimates by district, year, serotype and vaccine.
+#' @return
+#' * `compute_immunity()`: A data frame containing computed immunity estimates by district, year, serotype and vaccine.
 #' The columns are: `dist_code`, `year`, `serotype`, `vaccine`, `immunity_level`, `zero_dose` and `live_births`.
 #' `immunity_level` is the proportion of individuals who get immunity from a given vaccine while `zero_dose` is the
 #' proportion of individuals who did not receive any dose of a given  vaccine in a birth cohort.
+#' * `compute_immunity_by_type()`: A data frame containing computed immunity estimates by district, year, serotype and
+#' immunity type. The columns are the same as in `compute_immunity()` with the addition of `type` column which is the
+#' immunity type and `vaccine` column is removed. Here `immunity_level` is the proportion of individuals who get
+#' immunity of a given type.
 #'
 #' @note
-#' Ideally, 'ri_data' should be the output of [handle_extra_doses()] to make sure that no dose count exceed the
+#' Ideally, `ri_data` should be the output of [handle_extra_doses()] to make sure that no dose count exceed the
 #' birth cohort.
+#'
+#' @seealso [handle_extra_doses()], [compute_immunity_sample()], [validate_ri_data()], [preprocess_efficacy()]
 #'
 #' @export
 #'
@@ -38,16 +49,9 @@ compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
 }
 
 
-#' Estimate immunity by immunity type.
+#' @rdname compute_immunity
 #'
-#' Compute immunity by age group based on computed immunity and population sizes by age group.
-#'
-#' @inheritParams commonParams
 #' @param immunity_estimates `[data.frame(1)]` Data frame containing computed immunity estimates by vaccine.
-#'
-#' @return A data frame containing computed immunity estimates by district, year, serotype and immunity type.
-#' The columns are: `dist_code`, `year`, `serotype`, `type`, `immunity_level` and `live_births`. `type` is the immunity type
-#' and `immunity_level` is the proportion of individuals who get immunity of a given type in a birth cohort.
 #'
 #' @export
 #'

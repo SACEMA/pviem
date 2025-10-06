@@ -31,11 +31,10 @@ to compute the\code{ r}.}
 \item \code{'custom'}: Impute missing values using a custom sampling function.
 }}
 
-\item{sample_mode}{\verb{[character(1)|function]} A character string indicating the sampling mode. The options
+\item{sample_mode}{\verb{[character(1)|function(1)]} A string indicating the sampling mode. The options
 to choose from, depend on the \code{imputation_mode} value.
 \itemize{
 \item For \code{imputation_mode = stochastic}, options are:
-}
 \itemize{
 \item \code{'uniform'} (default for this imputation mode): Assumes equal probability of sampling from any non-missing year within
 a district. All observed years are treated identically regardless of their temporal distance from the missing value.
@@ -44,22 +43,19 @@ Observations near the gap receive more weight.
 \item \code{'gaussian'}: Similar to \code{'position'} but applies a Gaussian-shaped weighting function, providing a smooth decay in
 probability as temporal distance increases.
 }
-\itemize{
 \item For \code{imputation_mode = deterministic}, options are:
-}
 \itemize{
 \item \code{'mean'} (default for this imputation mode): Impute missing values using the mean of all non-null ratios for each missing value.
 \item \code{'min'}: Impute missing values using the minimum of all non-null ratios for each missing value.
 \item \code{'max'}: Impute missing values using the maximum of all non-null ratios for each missing value.
 }
-\itemize{
 \item For \code{imputation_mode = custom}, \code{sample_mode} should be a function like \code{fun(r, na_idx, notnull_idx, ...)} where:
-}
 \itemize{
 \item \code{r}: is a numeric vector of ratios.
 \item \code{na_idx}: is an integer vector of indices of missing values in \code{r}.
 \item \code{notnull_idx}: is an integer vector of indices of non-missing and non-zero (if \code{zero.rm} is \code{TRUE}) values in \code{r}.
 \item \code{...}: additional arguments passed to the function.
+}
 }
 
 Note that the imputation is done by district and vaccine dose.}

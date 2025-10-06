@@ -53,7 +53,6 @@ The function handles extra doses based on the specified \code{hed_assumption}:
 \itemize{
 \item For \code{hed_assumption = "redistribute"}, this function redistributes extra doses based to neighboring districts. To do that,
 extra doses are distributed to neighboring districts level by level:
-}
 \itemize{
 \item Districts with surplus doses first attempt to allocate them to their immediate (first-level) neighbors.
 \item If a neighbor cannot receive the full allocated share (e.g., the number of babies is insufficient), the maximum
@@ -69,11 +68,13 @@ For each year and each vaccine dose, the redistribution process continues until 
 }
 
 This approach assumes the extra doses are due to migration of babies from neighboring districts.
-\itemize{
 \item For \code{hed_assumption = "discard"}, this function discards extra doses that exceed for each district and year. This
 assumes that the reported doses are accurate and live birth data may be overestimated.
 \item For \code{hed_assumption = "scale"}, this function scales the number of live births to match the maximum number of doses
 across all vaccine doses for each district and year. This assumes that the reported doses are accurate and live birth
 data may be underestimated.
 }
+}
+\seealso{
+\code{\link[=shift_doses]{shift_doses()}}, \code{\link[=compute_immunity]{compute_immunity()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=get_neighbors]{get_neighbors()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}
 }

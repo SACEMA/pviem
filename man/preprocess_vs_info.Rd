@@ -15,3 +15,6 @@ A data frame with preprocessed vaccination schedule as defined in \link{prep_dum
 \description{
 Transform the vaccination schedule data frame to a format suitable for further processing.
 }
+\seealso{
+\code{\link[=preprocess_efficacy]{preprocess_efficacy()}}
+}

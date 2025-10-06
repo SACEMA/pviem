@@ -38,3 +38,7 @@ Shift doses based on the vaccination schedule to match the birth cohort.
 Ideally, 'ri_data' should be the output of \code{\link[=impute_missing_doses]{impute_missing_doses()}}. However, if there is no
 missing value, it is unnecessary but make sure it contains 'live_births' column.
 }
+\seealso{
+\code{\link[=compute_shift_prop]{compute_shift_prop()}}, \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}},
+\code{\link[=validate_ri_data]{validate_ri_data()}}
+}

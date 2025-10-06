@@ -22,7 +22,9 @@
 #'  * `summarize_immunity_samples()`: A data frame containing summary statistics of immunity estimates across samples by
 #'  district, year, serotype and immunity type.
 #'
-#' @seealso [compute_immunity()], [compute_immunity_by_type()]
+#' @seealso [compute_immunity()], [impute_missing_doses()], [shift_doses()], [handle_extra_doses()],
+#' [compute_doses_ratio()], [compute_shift_prop()], [get_neighbors()], [get_default_sample_pair()],
+#' [validate_ri_data()], [preprocess_efficacy()], [preprocess_vs_info()]
 #'
 #' @export
 #'
@@ -65,8 +67,10 @@ compute_immunity_sample <- function(
 }
 
 #' @rdname compute_immunity_sample
-#' @param n_samples The number of samples to compute. The default is 1. This argument is only used in 'stochastic' imputation mode.
-#' @param seed A seed for reproducibility as described in [furrr::furrr_options()].
+#' @order 1
+#'
+#' @param n_samples `[numeric(1)]` The number of samples to compute. The default is 1. This argument is only used in 'stochastic' imputation mode.
+#' @param seed `[numeric(1)]` A seed for reproducibility as described in [furrr::furrr_options()].
 #'
 #' @note
 #' When `furrr` package is installed and `plan(multisession)` or friends is set, the `compute_immunity_samples()` will compute
@@ -217,14 +221,10 @@ compute_immunity_samples <- function(
 }
 
 
-#' Summarize immunity samples
+#' @rdname compute_immunity_sample
 #'
-#' Compute summary statistics for immunity samples.
-#'
-#' @param immunity_samples A data frame containing immunity estimates samples as the return value of [compute_immunity_samples()].
-#'
-#' @return A data frame containing summary statistics (eg. mean, sd, median, 95% CI) of immunity estimates
-#' by district, year, serotype and immunity type.
+#' @param immunity_samples `[data.frame(1)]` A data frame containing immunity estimates samples as the return
+#' value of [compute_immunity_samples()].
 #'
 #' @export
 #'

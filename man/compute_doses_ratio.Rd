@@ -40,3 +40,6 @@ Calculate the ratios to be used for bootstrapping using the pair of doses in the
 By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and the dose number concatenated
 as described in the \code{ri_data} argument.
 }
+\seealso{
+\code{\link[=impute_missing_doses]{impute_missing_doses()}}
+}

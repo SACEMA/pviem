@@ -17,3 +17,6 @@ A data frame of n-doses efficacy data as defined in \link{prep_efficacy_default}
 \description{
 Transforms the vaccine efficacy data to ensure that all vaccine efficacy values are n-doses efficacy.
 }
+\seealso{
+\code{\link[=preprocess_vs_info]{preprocess_vs_info()}}
+}

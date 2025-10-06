@@ -334,7 +334,7 @@ shapefile %>%
   )
 ```
 
-## Birth seasonality {#sec-data-birth-seasonality}
+## Birth seasonality (optional) {#sec-data-birth-seasonality}
 
 Birth seasonality data captures the typical monthly distribution pattern of births throughout the year for each district. This pattern is used to temporally shift live births to align with vaccination schedule ages (see @sec-shifting). The analysis assumes this seasonal pattern remains consistent across all years. Required columns:
 
@@ -349,12 +349,12 @@ You can validate your birth seasonality data using `validate_birth_seasonality()
 
 # dist_codes <- shapefile$admin2_code %>% unique()
 birth_seasonality <- dummy_birth_seasonality
-
+validate_birth_seasonality(birth_seasonality)
 birth_seasonality
 ```
 
 :::{.callout-note}
-While not mandatory, birth seasonality data significantly improves analytical accuracy. If omitted in `compute_immunity_samples()` (@sec-all-in-one), the function defaults to uniform monthly distribution, which may not reflect actual seasonal birth patterns.
+While not mandatory, birth seasonality data significantly improves analytical accuracy. If omitted in `compute_immunity_samples()` (@sec-shift-prop), the function defaults to uniform monthly distribution, which may not reflect actual seasonal birth patterns.
 :::
 
 ```{r}
@@ -414,10 +414,11 @@ You can validate your routine immunization data using `validate_ri_data()` to en
 ```{r}
 #| label: ri-data
 ri_data <- dummy_ri_data
+validate_ri_data(ri_data, vs_info)
 ri_data
 ```
 
-The dataset contains `r round(sum(is.na(ri_data)) / (nrow(ri_data) * (ncol(ri_data)-2)) * 100, 1)`% missing values, which the immputation process will estimate based on available data (see @sec-sec-imputation).
+The dataset contains `r round(sum(is.na(ri_data)) / (nrow(ri_data) * (ncol(ri_data)-2)) * 100, 1)`% missing values, which the immputation process will estimate based on available data (see @sec-imputation).
 
 ```{r}
 #| label: ri-data-plot
@@ -523,9 +524,11 @@ knitr::include_graphics(system.file(
 ### Doses ratio calculation {#sec-doses-ratio}
 
 Before imputing missing values, we must prepare the data by calculating dose ratios. These ratios are computed by dividing the number of children who received a specific vaccine dose in each district by the number of live births (or another reference dose) in that district for each year.
+
 :::{.callout-important}
 For imputation to work properly, both the target dose and its denominator (live births or reference dose) must have at least one non-missing value per district across the available years. Without this, no ratio can be computed for imputation.
 :::
+
 The `compute_doses_ratio()` function calculates these ratios. The denominator for each dose is specified through the `sample_pair` argument—a named list where names represent dose names (e.g., "OPV0") and values indicate the denominator (either another dose name or "live_births"). By default, live births serve as the denominator for all doses, but you can customize this based on epidemiological relationships.
 
 The selection of a denominator should be guided by known correlations between doses. For example, *If children who receive OPV1 are highly likely to receive IPV1 (such as when doses are administered at similar ages), consider using IPV1 as the denominator for OPV1 ratio calculation (and vice versa)*.
@@ -540,6 +543,7 @@ The general principle: if you expect a strong correlation between two doses, use
 
 dose_ids <- names(ri_data) |> setdiff(c("dist_code", "year", "live_births")) # Doses id only
 sample_pair <- get_default_sample_pair(dose_ids)
+validate_sample_pair(sample_pair, ri_data)
 sample_pair
 ```
 
@@ -604,7 +608,7 @@ Example: A simple custom function equivalent to `sample_mode = 'mean'` in determ
 ```r
 my_imputation_fun <- function(r, na_idx, notnull_idx) mean(r[notnull_idx])
 ```
-The `impute_missing_doses()` function generates a new dataset with imputed values for each district and year. The output is a data frame with the same structure as your input routine immunization data, with the live births column added. For complete documentation, run `?impute_missing_doses`.
+The `impute_missing_doses()` function generates a new dataset with imputed values for each district and year. The output is a data frame with the same structure as your input routine immunization data, with the live births column added. For complete documentation, run `?impute_missing_doses`. The code snippet below demonstrates how to use this function.
 
 ```{r}
 #| label: missing-doses-imputation
@@ -717,7 +721,7 @@ shapefile %>%
 <!-- The dose shifting process is used to adjust the number of doses administered in a given year to match the birth cohort of that year. This is particularly important when working with vaccination data, as the number of doses administered may not always align with the number of live births in a given year. To explain this, let's assume that a vaccine's dose is given at 6 months of age. If a child is born in January, they will receive their first dose in July of the same year. However, if a child is born in September, they will receive their first dose in March of the following year. And then, this child vaccination for that dose will be counted in the following year. To account for this, we need to shift the number of babies who receive a given vaccine dose in a given year to a previous one proportionally to the age at which this dose is given and the birth seasonality. This process cam be visualized in the figure below. -->
 The dose shifting process adjusts vaccine dose counts to align with birth cohorts rather than administration years. This alignment is essential because the timing of vaccine administration relative to birth creates a mismatch between the year a child is born and the year their vaccination is recorded.
 
-**Why shifting is necessar?y** Consider a vaccine dose administered at 6 months of age. A child born in January receives this dose in July of the same year, so their vaccination is counted in their birth year. However, a child born in September receives the same dose in March of the following year, meaning their vaccination is recorded in the year after their birth.
+**Why shifting is necessary?** Consider a vaccine dose administered at 6 months of age. A child born in January receives this dose in July of the same year, so their vaccination is counted in their birth year. However, a child born in September receives the same dose in March of the following year, meaning their vaccination is recorded in the year after their birth.
 
 To address this temporal misalignment, we shift doses backward proportionally based on the age at administration and the birth seasonality. This process cam be visualized in the figure below.
 
@@ -1128,6 +1132,7 @@ knitr::include_graphics(system.file(
 ### "random" assumption
 
 This assumption represents a bounding case with extreme assumptions: dose numbers are recorded based solely on the child's age, independent of vaccination history. Under this scenario, receiving doses at older ages is uncorrelated with receiving doses at younger ages.
+
 :::{.callout-note}
 This assumption is epidemiologically unlikely and not typically supported by real-world vaccination patterns. It is included primarily as a sensitivity analysis boundary case.
 :::
@@ -1226,6 +1231,8 @@ If more than two vaccines contribute to the same immunity type, `rho` might be:
 This parameter reflects assumptions about whether individuals who receive and respond to one vaccine are more or less likely to receive and respond to another vaccine that confers the same immunity type.
 
 **Design rationale**: The `vax_imm_type` argument ensures the package remains flexible for use beyond polio vaccines and can accommodate future vaccine developments without requiring code modifications.
+
+The function `validate_vax_imm_type()` can be used to check that the `vax_imm_type` argument is correctly specified and consistent with the vaccines present in your data.
 
 For detailed documentation, run `?compute_immunity_by_type`. The code snippet below shows how to use this function:
 

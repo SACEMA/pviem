@@ -6,6 +6,8 @@
 #'
 #' @return A data frame with preprocessed vaccination schedule as defined in [prep_dummy_vs_info] data.
 #'
+#' @seealso [preprocess_efficacy()]
+#'
 #' @export
 #'
 preprocess_vs_info <- function(vs_info) {

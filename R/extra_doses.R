@@ -13,17 +13,17 @@
 #' The function handles extra doses based on the specified `hed_assumption`:
 #' * For `hed_assumption = "redistribute"`, this function redistributes extra doses based to neighboring districts. To do that,
 #'  extra doses are distributed to neighboring districts level by level:
-#'  - Districts with surplus doses first attempt to allocate them to their immediate (first-level) neighbors.
-#'  - If a neighbor cannot receive the full allocated share (e.g., the number of babies is insufficient), the maximum
-#'    feasible number of doses is assigned, and the remaining surplus is carried forward to the next neighbor level.
+#'   - Districts with surplus doses first attempt to allocate them to their immediate (first-level) neighbors.
+#'   - If a neighbor cannot receive the full allocated share (e.g., the number of babies is insufficient), the maximum
+#'   feasible number of doses is assigned, and the remaining surplus is carried forward to the next neighbor level.
 #'
-#'  For each year and each vaccine dose, the redistribution process continues until one of the following conditions is met:
-#'    1. All extra doses have been redistributed.
-#'    2. No districts have remaining extra doses.
-#'    3. No eligible recipient districts are available.
-#'    4. The maximum neighbor level has been reached.
+#'   For each year and each vaccine dose, the redistribution process continues until one of the following conditions is met:
+#'   1. All extra doses have been redistributed.
+#'   2. No districts have remaining extra doses.
+#'   3. No eligible recipient districts are available.
+#'   4. The maximum neighbor level has been reached.
 #'
-#'  This approach assumes the extra doses are due to migration of babies from neighboring districts.
+#'   This approach assumes the extra doses are due to migration of babies from neighboring districts.
 #'
 #' * For `hed_assumption = "discard"`, this function discards extra doses that exceed for each district and year. This
 #' assumes that the reported doses are accurate and live birth data may be overestimated.
@@ -31,6 +31,8 @@
 #' * For `hed_assumption = "scale"`, this function scales the number of live births to match the maximum number of doses
 #' across all vaccine doses for each district and year. This assumes that the reported doses are accurate and live birth
 #' data may be underestimated.
+#'
+#' @seealso [shift_doses()], [compute_immunity()], [compute_immunity_sample()], [get_neighbors()], [validate_ri_data()]
 #'
 #' @export
 #'

@@ -1,7 +1,19 @@
-#' Validate all the data required by the package
+#' Validate data required by the package
+#'
+#' @description
+#' * `validate_all_data()`: Validate all data required by the package.
+#' * `validate_vs_info()`: Validate vaccination schedule information data frame.
+#' * `validate_efficacy()`: Validate efficacy data frame.
+#' * `validate_ri_data()`: Validate routine immunization data frame.
+#' * `validate_live_births()`: Validate live births data frame.
+#' * `validate_birth_seasonality()`: Validate birth seasonality data frame.
+#' * `validate_sample_pair()`: Validate sample pair list.
+#' * `validate_vax_imm_type()`: Validate vaccine immunity type list.
 #'
 #' @inheritParams commonParams
 #' @inherit handlerParams
+#'
+#' @return Throws an error if the validation fails, with descriptive messages or returns invisibly 'TRUE'.
 #'
 #' @export
 #'
@@ -31,10 +43,7 @@ validate_all_data <- function(
   invisible(TRUE)
 }
 
-#' Validate vaccination schedule information data frame
-#'
-#' @inheritParams commonParams
-#' @inherit handlerParams
+#' @rdname validate_all_data
 #'
 #' @export
 #'
@@ -58,10 +67,7 @@ validate_vs_info <- function(vs_info, preprocessed = FALSE) {
   invisible(TRUE)
 }
 
-#' Validate vaccination schedule information data frame
-#'
-#' @inheritParams commonParams
-#' @inherit handlerParams
+#' @rdname validate_all_data
 #'
 #' @export
 #'
@@ -93,10 +99,7 @@ validate_efficacy <- function(efficacy, preprocessed = FALSE) {
   invisible(TRUE)
 }
 
-#' Validate routine immunization data
-#'
-#' @inheritParams commonParams
-#' @inherit handlerParams
+#' @rdname validate_all_data
 #'
 #' @export
 #'
@@ -124,10 +127,7 @@ validate_ri_data <- function(ri_data, vs_info) {
   invisible(TRUE)
 }
 
-#' Validate live births data
-#'
-#' @inheritParams commonParams
-#' @inherit handlerParams
+#' @rdname validate_all_data
 #'
 #' @export
 #'
@@ -144,10 +144,7 @@ validate_live_births <- function(live_births) {
   invisible(TRUE)
 }
 
-#' Validate birth seasonality data
-#'
-#' @inheritParams commonParams
-#' @inherit handlerParams
+#' @rdname validate_all_data
 #'
 #' @export
 #'
@@ -207,10 +204,7 @@ validate_birth_seasonality <- function(birth_seasonality) {
   invisible(TRUE)
 }
 
-#' Validate sample pair
-#'
-#' @inheritParams commonParams
-#' @inherit handlerParams
+#' @rdname validate_all_data
 #'
 #' @export
 #'
@@ -232,10 +226,7 @@ validate_sample_pair <- function(sample_pair, ri_data) {
   invisible(TRUE)
 }
 
-#' Validate vaccine immunity type
-#'
-#' @inheritParams commonParams
-#' @inherit handlerParams
+#' @rdname validate_all_data
 #'
 #' @export
 #'

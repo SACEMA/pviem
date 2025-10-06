@@ -30,27 +30,27 @@
 #'  * `'stochastic'` (default): Impute missing values using the bootstrapping approach.
 #'  * `'deterministic'`: Impute missing values using the mean, the minimum and the maximum ratios.
 #'  * `'custom'`: Impute missing values using a custom sampling function.
-#' @param sample_mode `[character(1)|function]` A character string indicating the sampling mode. The options
+#' @param sample_mode `[character(1)|function(1)]` A string indicating the sampling mode. The options
 #' to choose from, depend on the `imputation_mode` value.
 #'
 #' * For `imputation_mode = stochastic`, options are:
-#'  - `'uniform'` (default for this imputation mode): Assumes equal probability of sampling from any non-missing year within
-#'  a district. All observed years are treated identically regardless of their temporal distance from the missing value.
-#'  - `'position'`: Assigns higher sampling probability to non-missing values that are temporally closer to the missing year.
-#'  Observations near the gap receive more weight.
-#'  - `'gaussian'`: Similar to `'position'` but applies a Gaussian-shaped weighting function, providing a smooth decay in
-#'  probability as temporal distance increases.
+#'   - `'uniform'` (default for this imputation mode): Assumes equal probability of sampling from any non-missing year within
+#'   a district. All observed years are treated identically regardless of their temporal distance from the missing value.
+#'   - `'position'`: Assigns higher sampling probability to non-missing values that are temporally closer to the missing year.
+#'   Observations near the gap receive more weight.
+#'   - `'gaussian'`: Similar to `'position'` but applies a Gaussian-shaped weighting function, providing a smooth decay in
+#'   probability as temporal distance increases.
 #'
 #' * For `imputation_mode = deterministic`, options are:
-#'  - `'mean'` (default for this imputation mode): Impute missing values using the mean of all non-null ratios for each missing value.
-#'  - `'min'`: Impute missing values using the minimum of all non-null ratios for each missing value.
-#'  - `'max'`: Impute missing values using the maximum of all non-null ratios for each missing value.
+#'   - `'mean'` (default for this imputation mode): Impute missing values using the mean of all non-null ratios for each missing value.
+#'   - `'min'`: Impute missing values using the minimum of all non-null ratios for each missing value.
+#'   - `'max'`: Impute missing values using the maximum of all non-null ratios for each missing value.
 #'
 #' * For `imputation_mode = custom`, `sample_mode` should be a function like `fun(r, na_idx, notnull_idx, ...)` where:
-#'  - `r`: is a numeric vector of ratios.
-#'  - `na_idx`: is an integer vector of indices of missing values in `r`.
-#'  - `notnull_idx`: is an integer vector of indices of non-missing and non-zero (if `zero.rm` is `TRUE`) values in `r`.
-#'  - `...`: additional arguments passed to the function.
+#'   - `r`: is a numeric vector of ratios.
+#'   - `na_idx`: is an integer vector of indices of missing values in `r`.
+#'   - `notnull_idx`: is an integer vector of indices of non-missing and non-zero (if `zero.rm` is `TRUE`) values in `r`.
+#'   - `...`: additional arguments passed to the function.
 #'
 #' Note that the imputation is done by district and vaccine dose.
 #'

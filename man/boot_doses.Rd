@@ -40,5 +40,5 @@ By dose, we mean the identifier of each given dose for each vaccine which is the
 as described in the \code{ri_data} argument.
 }
 \seealso{
-\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}
+\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=impute_missing_doses]{impute_missing_doses()}}
 }

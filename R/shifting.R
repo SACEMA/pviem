@@ -10,6 +10,9 @@
 #' Ideally, 'ri_data' should be the output of [impute_missing_doses()]. However, if there is no
 #' missing value, it is unnecessary but make sure it contains 'live_births' column.
 #'
+#' @seealso [compute_shift_prop()], [impute_missing_doses()], [handle_extra_doses()], [compute_immunity_sample()],
+#' [validate_ri_data()]
+#'
 #' @export
 #'
 shift_doses <- function(ri_data, shift_prop, shift_mode = "full") {
