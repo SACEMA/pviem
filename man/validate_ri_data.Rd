@@ -7,14 +7,15 @@
 validate_ri_data(ri_data, vs_info)
 }
 \arguments{
-\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri_data}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
-\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
+\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
+Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
+functions, this data:
 \itemize{
 \item should contain 'live_births' column and
 \item shouldn't contain any missing values.
 }}
 
-\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
+\item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 }
 \value{
 Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.

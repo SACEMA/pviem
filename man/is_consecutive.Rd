@@ -7,7 +7,7 @@
 is_consecutive(x)
 }
 \arguments{
-\item{x}{A numeric vector}
+\item{x}{\verb{[numeric]} A numeric vector}
 }
 \value{
 Logical; TRUE if the values are consecutives, FALSE otherwise.

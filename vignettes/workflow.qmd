@@ -877,13 +877,13 @@ shapefile %>%
 - **Scenario 3**: The live births are scaled to the maximum number of doses administered in a given year in a given district across all vaccine doses (see @fig-birth-scaling). This scenario assumes that the extra doses are due to underreporting of live births.
 
 This process is performed using the function `handle_extra_doses()`. The reference used to calculate the extra doses is given by the argument `hed_pair_ref` with the options "birth" and "previous". The "birth" option (@fig-redistribute-birth) uses the number of live births as reference, while the "previous" (@fig-redistribute-previous) option uses the number of doses administered in the previous year for all doses number of given vaccine except for the first dose which uses the live births as reference as it does not have a previous dose. The "birth" option is stricter than the "previous" option, as it assumes that the number of babies who received the $n^{th}$ dose of a given vaccine in a given district in a given birth year should be less than or equal to the number of those who received the $(n-1)^{th}$ dose of the same vaccine in the same district in the same birth year or the birth cohort in that district in that year for the first dose. The "previous" option does the same but uses the birth cohort of the year for all doses. -->
-After shifting doses to align with birth cohorts, some districts may show more doses administered than either (i) the number of children who received the preceding dose in the sequence, or (ii) the number of live births in that cohort. Ideally, the number of children receiving the $n^{th}$ dose should not exceed those who received the $(n-1)^{th}$ dose in the same birth cohort. However, discrepancies arise due to factors such as population migration, mortality, data misreporting, or administrative errors. The redistribution process addresses these excess doses under different epidemiological assumptions.
+After shifting doses to align with birth cohorts, some districts may show more doses administered than either (i) the number of children who received the preceding dose in the sequence, or (ii) the number of live births in that cohort. Ideally, the number of children receiving the $n^{th}$ dose should not exceed those who received the $(n-1)^{th}$ dose in the same birth cohort. However, discrepancies arise due to factors such as population migration, mortality, data misreporting, or administrative errors. The redistribution process addresses these extra doses under different epidemiological assumptions.
 
 The `handle_extra_doses()` function implements three scenarios via the `hed_assumption` argument:
 
-- **Scenario 1 ("redistribute")**: Redistributes excess doses to neighboring districts (see @fig-redist-discard). This assumes excess doses primarily result from inter-district migration of children. This is the default scenario.
-- **Scenario 2 ("discard")**: Removes excess doses from the dataset (see @fig-redist-discard). This assumes excess doses result from overreporting or data quality issues.
-- **Scenario 3 ("scale")**: Adjusts live birth counts upward to match the maximum dose count observed across all vaccine doses in each district-year (see @fig-birth-scaling). This assumes excess doses indicate underreporting of live births.
+- **Scenario 1 ("redistribute")**: Redistributes extra doses to neighboring districts (see @fig-redist-discard). This assumes extra doses primarily result from inter-district migration of children. This is the default scenario.
+- **Scenario 2 ("discard")**: Removes extra doses from the dataset (see @fig-redist-discard). This assumes extra doses result from overreporting or data quality issues.
+- **Scenario 3 ("scale")**: Adjusts live birth counts upward to match the maximum dose count observed across all vaccine doses in each district-year (see @fig-birth-scaling). This assumes extra doses indicate underreporting of live births.
 
 ```{r}
 #| label: fig-redist-discard
@@ -922,7 +922,7 @@ knitr::include_graphics(system.file(
 ))
 ```
 
-When using the "redistribute" assumption, the `max_level` argument controls how far excess doses can be redistributed, specifying the maximum neighbor distance (in levels of adjacency) to consider. For complete documentation, run `?handle_extra_doses`. The code snippet below shows how to use this function:
+When using the "redistribute" assumption, the `max_level` argument controls how far extra doses can be redistributed, specifying the maximum neighbor distance (in levels of adjacency) to consider. For complete documentation, run `?handle_extra_doses`. The code snippet below shows how to use this function:
 
 ```{r}
 #| label: extra-doses-handling
@@ -1099,7 +1099,7 @@ The immunity estimation process represents the final step in the analytical pipe
 
 ### "organised" assumption (default)
 
-Ideally, the number of children receiving the *n*th dose of a vaccine in a given district-year should not exceed those who received the $(n-1)^{th}$ dose (or the birth cohort size for first doses). However, real-world data often violates this logical constraint due to migration, mortality, or reporting inconsistencies.
+Ideally, the number of children receiving the $n^{th}$ dose of a vaccine in a given district-year should not exceed those who received the $(n-1)^{th}$ dose (or the birth cohort size for first doses). However, real-world data often violates this logical constraint due to migration, mortality, or reporting inconsistencies.
 
 The "organised" assumption enforces sequential consistency in dose receipt. The algorithm works as follows:
 
@@ -1314,7 +1314,7 @@ The **pviem** package provides three convenience functions that execute the enti
   * **'deterministic'**: Fixed at 3 samples (minimum, mean, and maximum aggregations)
   * **'stochastic'**: User-specified via the `n_samples` argument
   * **'custom'**: Specify `n_samples` if your custom function is stochastic; otherwise, all samples will yield identical results
-- **`summarize_immunity_samples()`**: Aggregates immunity estimates across multiple samples, computing summary statistics including mean, median, quantiles, standard deviation, and confidence intervals.
+- **`summarize_immunity_samples()`**: Aggregates immunity estimates across multiple samples by computing summary statistics including mean, median, quantiles, standard deviation, and confidence intervals.
 
 ### Performance optimization
 

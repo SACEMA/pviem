@@ -13,14 +13,14 @@ abort_bad_col_set(
 )
 }
 \arguments{
-\item{df}{The data frame to validate.}
+\item{df}{\verb{[data.frame(1)]} The data frame to validate.}
 
-\item{req_cols}{A character vector containing the data required column names.}
+\item{req_cols}{\verb{[character]} Contains the data required column names.}
 
-\item{df_name}{The data frame name to be printed in the error message for more clarity. Might be NULL meaning
-the validation is not on data.}
+\item{df_name}{\verb{[character]} The data frame name to be printed in the error message for more clarity. Might be
+\code{NULL} meaning the validation is not on data.}
 
-\item{is}{A character string indicating whether to check for 'missing' or 'unknown' columns or 'both'.}
+\item{is}{\verb{['missing'|'unknown'|'both']} Indicates whether to check for missing or unknown columns or both.}
 
 \item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
 }

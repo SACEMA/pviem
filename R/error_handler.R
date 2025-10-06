@@ -1,13 +1,13 @@
-#' @param df The data frame to validate.
-#' @param req_cols_type Named list containing the data required columns as name and a character vector of the
-#' possible types for that column as value
-#' @param req_cols A character vector containing the data required column names.
-#' @param df_name The data frame name to be printed in the error message for more clarity. Might be NULL meaning
-#' the validation is not on data.
-#' @param arg The argument to validate.
-#' @param arg_name The argument name to be printed in the error message for more clarity. Might be NULL meaning
-#' the argument name will be retrieved from arg itself.
-#' @param preprocessed TRUE means the data is preprocessed while FALSE means it isn't.
+#' @param df `[data.frame(1)]` The data frame to validate.
+#' @param req_cols_type `[character(1) = vector]` Named list containing the data required columns as name and a
+#' character vector of the possible types for that column as value
+#' @param req_cols `[character]` Contains the data required column names.
+#' @param df_name `[character]` The data frame name to be printed in the error message for more clarity. Might be
+#' `NULL` meaning the validation is not on data.
+#' @param arg `[any(1)]` The argument to validate.
+#' @param arg_name `[character]` The argument name to be printed in the error message for more clarity. Might be `NULL`
+#' meaning the argument name will be retrieved from arg itself.
+#' @param preprocessed `[logical(1)]` TRUE means the data is preprocessed while FALSE means it isn't.
 #' @param .call The same as `call` arg in [rlang::abort()]
 #'
 #' @return Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
@@ -19,8 +19,8 @@ NULL
 #' Abort with a bad argument error
 #'
 #' @inherit handlerParams
-#' @param must A character string describing what the argument must be.
-#' @param not The actual value of the argument used to get the type of the argument.
+#' @param must `[character(1)]` Describes what the argument must be.
+#' @param not `[any(1)]` The actual value of the argument used to get the type of the argument.
 #'
 #' @keywords internal
 #'
@@ -70,7 +70,7 @@ abort_bad_arg_type <- function(arg, must, null.ok = TRUE, arg_name = NULL, .call
 #' Abort with a bad column type error
 #'
 #' @inherit handlerParams
-#' @param is A character string indicating whether to check for 'missing' or 'unknown' columns or 'both'.
+#' @param is `['missing'|'unknown'|'both']` Indicates whether to check for missing or unknown columns or both.
 #'
 #' @keywords internal
 #'
@@ -163,7 +163,7 @@ abort_bad_col_type <- function(df, req_cols_type, df_name = NULL, .call = rlang:
 #' Abort with a bad set error
 #'
 #' @inherit handlerParams
-#' @param req_set A vector containing the required set of values.
+#' @param req_set `[any]` Containes the required set of values.
 #'
 #' @keywords internal
 #'
@@ -195,8 +195,8 @@ abort_bad_set <- function(arg, req_set, arg_name = NULL, df_name = NULL, .call =
 #'
 #' @inherit handlerParams
 #' @inheritParams abort_bad_arg
-#' @param set `[any()]` - The set to check.
-#' @param na.rm `logical()` - 'TRUE' if NA should be considered as 'NULL' (empty).
+#' @param set `[any]` The set to check.
+#' @param na.rm `[logical(1)]` 'TRUE' if NA should be considered as 'NULL' (empty).
 #'
 #' @keywords internal
 #'
@@ -212,9 +212,9 @@ abort_empty_set <- function(set, arg_name, must = NULL, na.rm = TRUE, .call = rl
 #' Abort with a bad match
 #'
 #' @inherit handlerParams
-#' @param patt A regular expression pattern to match the argument against.
-#' @param must A character string describing what the argument must be.
-#' @param ignore.case A logical indicating whether to ignore case when matching the pattern.
+#' @param patt `[character(1)]` A regular expression pattern to match the argument against.
+#' @param must `[character(1)]` A string describing what the argument must be.
+#' @param ignore.case `[logical(1)]` Indicates whether to ignore case when matching the pattern.
 #'
 #' @keywords internal
 #'
@@ -276,8 +276,8 @@ abort_duplicated_rows <- function(df, df_name = NULL, .call = rlang::caller_env(
 #' Abort if a condition is FALSE
 #'
 #' @inherit handlerParams
-#' @param condition A logical condition that if FALSE will trigger the error.
-#' @param msg A character string containing the error message to display if the condition is FALSE.
+#' @param condition `[logical(1)]` If FALSE will trigger the error.
+#' @param msg `[character(1)]` A string containing the error message to display if the condition is FALSE.
 #'
 #' @keywords internal
 #'
@@ -291,8 +291,8 @@ abort_on_condition_fail <- function(condition, msg, .call = rlang::caller_env(),
 #' Abort if an argument is out of a specified range
 #'
 #' @inherit handlerParams
-#' @param lower The lower bound of the range.
-#' @param upper The upper bound of the range.
+#' @param lower `[numeric(1)]` The lower bound of the range.
+#' @param upper `[numeric(1)]` The upper bound of the range.
 #'
 #' @keywords internal
 #'
@@ -357,8 +357,8 @@ abort_non_consecutive_years <- function(df, df_name, .call = rlang::caller_env()
 #' Abort if a function doesn't have a specific signature
 #'
 #' @inherit handlerParams
-#' @param fun `function()` - The function to validate
-#' @param required_args `[character()]` - The function's required argument names
+#' @param fun `[function(1)]` - The function to validate
+#' @param required_args `[character]` - The function's required argument names
 #'
 #' @param test_cases `[test_case]` - A list of objects created with `create_test_case()`.
 #'

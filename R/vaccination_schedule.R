@@ -2,7 +2,7 @@
 #'
 #' Transform the vaccination schedule data frame to a format suitable for further processing.
 #'
-#' @param vs_info A data frame containing the vaccination schedule information as defined in the [dummy_vs_info] data
+#' @param vs_info `[data.frame(1)]` A data frame containing the vaccination schedule information as defined in the [dummy_vs_info] data
 #'
 #' @return A data frame with preprocessed vaccination schedule as defined in [prep_dummy_vs_info] data.
 #'

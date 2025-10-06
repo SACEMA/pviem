@@ -13,15 +13,15 @@ abort_bad_set(
 )
 }
 \arguments{
-\item{arg}{The argument to validate.}
+\item{arg}{\verb{[any(1)]} The argument to validate.}
 
-\item{req_set}{A vector containing the required set of values.}
+\item{req_set}{\verb{[any]} Containes the required set of values.}
 
-\item{arg_name}{The argument name to be printed in the error message for more clarity. Might be NULL meaning
-the argument name will be retrieved from arg itself.}
+\item{arg_name}{\verb{[character]} The argument name to be printed in the error message for more clarity. Might be \code{NULL}
+meaning the argument name will be retrieved from arg itself.}
 
-\item{df_name}{The data frame name to be printed in the error message for more clarity. Might be NULL meaning
-the validation is not on data.}
+\item{df_name}{\verb{[character]} The data frame name to be printed in the error message for more clarity. Might be
+\code{NULL} meaning the validation is not on data.}
 
 \item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
 }

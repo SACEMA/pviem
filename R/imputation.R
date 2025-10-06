@@ -123,7 +123,7 @@ impute_missing_doses <- function(
 #'
 #' @inheritParams commonParams
 #' @inherit compute_doses_ratio
-#' @param sample_mode The same as in [impute_missing_doses()] when `imputation_mode = "stochastic"`.
+#' @param sample_mode `[character(1)]` The same as in [impute_missing_doses()] when `imputation_mode = "stochastic"`.
 #' But here, only "uniform" is supported.
 #'
 #' @return A data frame containing the bootstrapped doses. The columns are the same as in `doses_ratio`.

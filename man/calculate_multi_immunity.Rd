@@ -7,9 +7,9 @@
 calculate_multi_immunity(immunity_vector, rho_matrix = 0)
 }
 \arguments{
-\item{immunity_vector}{Numeric vector. Population immunity levels from each vaccine (0-1).}
+\item{immunity_vector}{\verb{[numeric]} Numeric vector. Population immunity levels from each vaccine (0-1).}
 
-\item{rho_matrix}{Numeric matrix. Correlation matrix for immunity between vaccines.
+\item{rho_matrix}{\verb{[matrix]} Numeric matrix. Correlation matrix for immunity between vaccines.
 If a single number is provided, it is used for all pairs.
 If NULL, independence is assumed (rho = 0 for all pairs).}
 }

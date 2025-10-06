@@ -7,9 +7,9 @@
 validate_vs_info(vs_info, preprocessed = FALSE)
 }
 \arguments{
-\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
+\item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 
-\item{preprocessed}{TRUE means the data is preprocessed while FALSE means it isn't.}
+\item{preprocessed}{\verb{[logical(1)]} TRUE means the data is preprocessed while FALSE means it isn't.}
 }
 \value{
 Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.

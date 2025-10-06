@@ -3,7 +3,7 @@
 #' Transforms the vaccine efficacy data to ensure that all vaccine efficacy values are n-doses efficacy.
 #'
 #' @inheritParams commonParams
-#' @param efficacy A data frame containing vaccine efficacy data as defined in [efficacy_default] data frame.
+#' @param efficacy `[data.frame(1)]` A data frame containing vaccine efficacy data as defined in [efficacy_default] data frame.
 #'
 #' @return A data frame of n-doses efficacy data as defined in [prep_efficacy_default] data.
 #'
@@ -59,10 +59,10 @@ preprocess_efficacy <- function(efficacy, vs_info) {
 #'
 #' Calculates the n-doses efficacy from per-dose efficacy values
 #'
-#' @param efficacy A vector of per-dose efficacy values for a given vaccine. is expected to be either either a single value
+#' @param efficacy `[numeric]` A vector of per-dose efficacy values for a given vaccine. is expected to be either either a single value
 #' or a vector of length equal to `n_doses`. A single value assumes that the same efficacy applies to all doses. In this case,
 #' `n_doses` should be specified.
-#' @param n_doses The number of doses to consider. If NULL, it will be set to the length of efficacy.
+#' @param n_doses `[numeric(1)]` The number of doses to consider. If NULL, it will be set to the length of efficacy.
 #'
 #' @return A vector of n-doses efficacy values.
 #'

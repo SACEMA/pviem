@@ -95,9 +95,9 @@ handle_extra_doses <- function(
 #' Redistribute extra doses to neighboring districts for a given year.
 #'
 #' @inheritParams commonParams
-#' @param focus_year The year of interest.
-#' @param focus_dose A numeric vector representing the number of babies who received the focus dose in each district.
-#' @param birth_cohort A numeric vector representing the number of babies born in a specific year (birth cohort)
+#' @param focus_year `[numeric(1)]` The year of interest.
+#' @param focus_dose `[numeric]` A numeric vector representing the number of babies who received the focus dose in each district.
+#' @param birth_cohort `[numeric]` A numeric vector representing the number of babies born in a specific year (birth cohort)
 #' and district.
 #'
 #' @return A numeric vector of redistributed dose values for the focus year across all districts.

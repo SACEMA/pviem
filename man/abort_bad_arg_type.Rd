@@ -13,15 +13,15 @@ abort_bad_arg_type(
 )
 }
 \arguments{
-\item{arg}{The argument to validate.}
+\item{arg}{\verb{[any(1)]} The argument to validate.}
 
 \item{must}{\verb{[character]} Class names to check for inheritance with \code{inherits.}
 \code{arg} must inherit from any of the specified classes.}
 
 \item{null.ok}{\verb{[logocal(1)]} Whether \code{arg} might be 'NULL' if  'TRUE' or not. Default to 'TRUE'}
 
-\item{arg_name}{The argument name to be printed in the error message for more clarity. Might be NULL meaning
-the argument name will be retrieved from arg itself.}
+\item{arg_name}{\verb{[character]} The argument name to be printed in the error message for more clarity. Might be \code{NULL}
+meaning the argument name will be retrieved from arg itself.}
 
 \item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
 }

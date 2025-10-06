@@ -6,6 +6,14 @@
 \usage{
 a \%n\% b
 }
+\arguments{
+\item{a}{\verb{[any]} A vector}
+
+\item{b}{\verb{[any]} A vector}
+}
+\value{
+The intersection of \code{a} and \code{b}
+}
 \description{
 Intersection operator
 }

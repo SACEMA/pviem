@@ -7,20 +7,39 @@
 compute_immunity(ri_data, efficacy, dd_assumption = "organised")
 }
 \arguments{
-\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri_data}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
-\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
+\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
+Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
+functions, this data:
 \itemize{
 \item should contain 'live_births' column and
 \item shouldn't contain any missing values.
 }}
 
-\item{efficacy}{A data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
+\item{efficacy}{\verb{[data.frame(1)]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
-\item{dd_assumption}{A string indicating how to handle vaccine extra-doses based on the specification in \code{dose_pair}.
-Options are:
+\item{dd_assumption}{\verb{['organised'|'random']} Indicates assumptions about dose receipt patterns when computing immunity.
 \itemize{
-\item "organised" (default): TO BE DETAILED
-\item "random": TO BE DETAILED
+\item \code{'organised'} (default): Ideally, the number of children receiving the \emph{n}th dose of a vaccine in a given district-year
+should not exceed those who received the *(n-1)*th dose (or the birth cohort size for first doses). However,
+real-world data often violates this logical constraint due to migration, mortality, or reporting inconsistencies.
+}
+
+The \code{'organised'} assumption enforces sequential consistency in dose receipt. The algorithm works as follows:
+\enumerate{
+\item For each district-year, identify the dose with the smallest count across the vaccine series (doses 1 through \emph{n})
+\item This minimum count represents the number of children who received \strong{all} \emph{n} doses
+\item Remove this dose count from the list an substract \emph{n}-doses count from each of the remaining count
+\item The minimum count from the new list represents the number of children who received \emph{n-1} doses
+\item Repeat this process iteratively for \emph{n-2}, \emph{n-3}, down to 0 dose.
+}
+
+This process ensures no child is counted as receiving dose \emph{k} without having received all preceding doses. The resulting
+dose-specific populations are then combined with dose-specific efficacy estimates to calculate immunity levels by district,
+year, serotype, and vaccine.
+\itemize{
+\item \code{'random'}: Represents a bounding case with extreme assumptions: dose numbers are recorded based solely on the child's
+age, independent of vaccination history. Under this scenario, receiving doses at older ages is uncorrelated with
+receiving doses at younger ages.
 }}
 }
 \value{

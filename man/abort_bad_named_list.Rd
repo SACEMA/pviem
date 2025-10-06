@@ -12,10 +12,10 @@ abort_bad_named_list(
 )
 }
 \arguments{
-\item{arg}{The argument to validate.}
+\item{arg}{\verb{[any(1)]} The argument to validate.}
 
-\item{arg_name}{The argument name to be printed in the error message for more clarity. Might be NULL meaning
-the argument name will be retrieved from arg itself.}
+\item{arg_name}{\verb{[character]} The argument name to be printed in the error message for more clarity. Might be \code{NULL}
+meaning the argument name will be retrieved from arg itself.}
 
 \item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
 }

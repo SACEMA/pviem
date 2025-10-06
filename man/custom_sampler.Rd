@@ -7,14 +7,14 @@
 custom_sampler(r, na_idx, notnull_idx, fun, ...)
 }
 \arguments{
-\item{r}{A vector of ratios. It might contains \code{NA} as it is supposed to be computed as \code{ r = x / den}. However, it
-should contains at least one non-null value.}
+\item{r}{\verb{[numeric]} A vector of ratios. It might contains \code{NA} as it is supposed to be computed as \code{ r = x / den}.
+However, it should contains at least one non-null value.}
 
-\item{na_idx}{A vector of indices of missing values in \code{r}.}
+\item{na_idx}{\verb{[numeric]} A vector of indices of missing values in \code{r}.}
 
-\item{notnull_idx}{A vector of indices of non-null (exclude 0) values in \code{r}.}
+\item{notnull_idx}{\verb{[numeric]} A vector of indices of non-null (exclude 0) values in \code{r}.}
 
-\item{fun}{A function that takes as first three arguments \code{r} (ratios vector), \code{na_idx} (missing values index vector),
+\item{fun}{\verb{[function(1)]} A function that takes as first three arguments \code{r} (ratios vector), \code{na_idx} (missing values index vector),
 and \code{notnull_idx} (non null values index vector) respectively and returns a vector of only sampled values.}
 }
 \value{

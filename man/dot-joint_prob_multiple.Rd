@@ -7,9 +7,9 @@
 .joint_prob_multiple(probs, rho_matrix)
 }
 \arguments{
-\item{probs}{A numeric vector of probabilities, each value for an event}
+\item{probs}{\verb{[numeric]} A numeric vector of probabilities, each value for an event}
 
-\item{rho_matrix}{Numeric matrix. Correlation matrix for immunity between vaccines.
+\item{rho_matrix}{\verb{[matrix]} Numeric matrix. Correlation matrix for immunity between vaccines.
 If a single number is provided, it is used for all pairs.
 If NULL, independence is assumed (rho = 0 for all pairs).}
 }

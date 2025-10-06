@@ -12,9 +12,9 @@ patterns <- list(
 
 #' Check weither `x` is between `from` and `to`
 #'
-#' @param x A numeric vector
-#' @param from Interval lower bound
-#' @param to Interval upper bound
+#' @param x `[numeric]` A numeric vector
+#' @param from `[numeric]` Interval lower bound
+#' @param to `[numeric]` Interval upper bound
 #'
 #' @return Logical vector; TRUE where the `x` is between `from` and `to` and FALSE otherwise.
 #'
@@ -32,7 +32,7 @@ is_between <- function(x, from, to) {
 
 #' Check if a vector (of integer) contains consecutive values
 #'
-#' @param x A numeric vector
+#' @param x `[numeric]` A numeric vector
 #'
 #' @return Logical; TRUE if the values are consecutives, FALSE otherwise.
 #'
@@ -44,16 +44,28 @@ is_consecutive <- function(x) {
 
 # Operators
 #' Intersection operator
+#' @param a `[any]` A vector
+#' @param b `[any]` A vector
+#' @return The intersection of `a` and `b`
+#'
 #' @keywords internal
 `%n%` <- function(a, b) {
   intersect(a, b)
 }
 #' Union operator
+#' @param a `[any]` A vector
+#' @param b `[any]` A vector
+#' @return The union of `a` and `b`
+#'
 #' @keywords internal
 `%u%` <- function(a, b) {
   union(a, b)
 }
 #' Diff operator
+#' @param a `[any]` A vector
+#' @param b `[any]` A vector
+#' @return The difference of `a` and `b` (i.e., elements in `a` not in `b`)
+#'
 #' @keywords internal
 `%//%` <- function(a, b) {
   setdiff(a, b)
@@ -62,7 +74,7 @@ is_consecutive <- function(x) {
 #' Validate dose names
 #'
 #' @inheritParams commonParams
-#' @param stopif_invalid Logical; if TRUE (default), stops execution with an error if any dose id is invalid.
+#' @param stopif_invalid `[logical(1)]` If TRUE (default), stops execution with an error if any dose id is invalid.
 #'
 #' @return Logical; TRUE if all dose ids are valid, FALSE otherwise.
 #'
@@ -79,7 +91,7 @@ validate_doses <- function(dose_names, stopif_invalid = TRUE) {
 #' Get vaccines from doses names
 #'
 #' @inheritParams validate_doses
-#' @param with_doses Logical; if TRUE, returns a named list where each name is a vaccine and the corresponding value
+#' @param with_doses `[logical(1)]` If TRUE, returns a named list where each name is a vaccine and the corresponding value
 #' is a vector of dose ids for that vaccine. If FALSE (default), returns a vector of unique vaccine names.
 #'
 #' @return A vector of unique vaccine names or a named list of dose ids for each vaccine.
@@ -141,9 +153,9 @@ get_default_sample_pair <- function(dose_names = NULL, ri_data = NULL) {
 
 #' Create a self-contained test case object.
 #'
-#' @param input_data A named list of arguments for the function under test.
-#' @param checks A list of unevaluated expressions to validate the output.
-#' @param description A string describing the test case.
+#' @param input_data `[character(1) = any]` A named list of arguments for the function under test.
+#' @param checks `[expression]` A list of unevaluated expressions to validate the output.
+#' @param description `[character(1)]` A string describing the test case.
 #' @param ... Additional named arguments for the function under test.
 #'
 #' @return A list object representing a test case.

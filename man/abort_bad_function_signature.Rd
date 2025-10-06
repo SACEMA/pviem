@@ -13,9 +13,9 @@ abort_bad_function_signature(
 )
 }
 \arguments{
-\item{fun}{\verb{function()} - The function to validate}
+\item{fun}{\verb{[function(1)]} - The function to validate}
 
-\item{required_args}{\verb{[character()]} - The function's required argument names}
+\item{required_args}{\verb{[character]} - The function's required argument names}
 
 \item{test_cases}{\verb{[test_case]} - A list of objects created with \code{create_test_case()}.}
 

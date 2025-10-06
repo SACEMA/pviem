@@ -6,6 +6,14 @@
 \usage{
 a \%u\% b
 }
+\arguments{
+\item{a}{\verb{[any]} A vector}
+
+\item{b}{\verb{[any]} A vector}
+}
+\value{
+The union of \code{a} and \code{b}
+}
 \description{
 Union operator
 }

@@ -15,19 +15,19 @@ abort_mismatch(
 )
 }
 \arguments{
-\item{arg}{The argument to validate.}
+\item{arg}{\verb{[any(1)]} The argument to validate.}
 
-\item{patt}{A regular expression pattern to match the argument against.}
+\item{patt}{\verb{[character(1)]} A regular expression pattern to match the argument against.}
 
-\item{must}{A character string describing what the argument must be.}
+\item{must}{\verb{[character(1)]} A string describing what the argument must be.}
 
-\item{arg_name}{The argument name to be printed in the error message for more clarity. Might be NULL meaning
-the argument name will be retrieved from arg itself.}
+\item{arg_name}{\verb{[character]} The argument name to be printed in the error message for more clarity. Might be \code{NULL}
+meaning the argument name will be retrieved from arg itself.}
 
-\item{df_name}{The data frame name to be printed in the error message for more clarity. Might be NULL meaning
-the validation is not on data.}
+\item{df_name}{\verb{[character]} The data frame name to be printed in the error message for more clarity. Might be
+\code{NULL} meaning the validation is not on data.}
 
-\item{ignore.case}{A logical indicating whether to ignore case when matching the pattern.}
+\item{ignore.case}{\verb{[logical(1)]} Indicates whether to ignore case when matching the pattern.}
 
 \item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
 }

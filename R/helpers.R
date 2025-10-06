@@ -3,8 +3,8 @@
 #' This function calculates the overall probability of being immune
 #' from any of n vaccines, accounting for correlated immunity.
 #'
-#' @param immunity_vector Numeric vector. Population immunity levels from each vaccine (0-1).
-#' @param rho_matrix Numeric matrix. Correlation matrix for immunity between vaccines.
+#' @param immunity_vector `[numeric]` Numeric vector. Population immunity levels from each vaccine (0-1).
+#' @param rho_matrix `[matrix]` Numeric matrix. Correlation matrix for immunity between vaccines.
 #'                   If a single number is provided, it is used for all pairs.
 #'                   If NULL, independence is assumed (rho = 0 for all pairs).
 #'
@@ -84,7 +84,7 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
 #' Calculate Joint Probability for Multiple Events
 #'
 #' @inheritParams calculate_multi_immunity
-#' @param probs A numeric vector of probabilities, each value for an event
+#' @param probs `[numeric]` A numeric vector of probabilities, each value for an event
 #'
 #' @return Numeric value of the joint probability of all events
 #'
@@ -122,9 +122,9 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
 #' This internal function calculates P(A ∩ B) for two events with correlation as follows:
 #' P(A ∩ B) = P(A)P(B) + ρ sqrt(P(A)(1 - P(A))P(B)(1 - P(B)))
 #'
-#' @param p_a Numeric. Probability of event A.
-#' @param p_b Numeric. Probability of event B.
-#' @param rho Numeric. Correlation coefficient between A and B (-1 <= rho <= 1).
+#' @param p_a `[numeric]` Probability of event A.
+#' @param p_b `[numeric]` Probability of event B.
+#' @param rho `[numeric]` Correlation coefficient between A and B (-1 <= rho <= 1).
 #'
 #' @return Numeric. The joint probability P(A ∩ B).
 #'
@@ -160,11 +160,11 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
 
 #' Create Correlation Matrix from Vector
 #'
-#' @param rho_vector A numeric vector of correlation matrix upper triagular matrix columnwise.
+#' @param rho_vector `[numeric]` A numeric vector of correlation matrix upper triagular matrix columnwise.
 #' Its length should be equal to the total number of unique pairs of `n` events which is `n(n-1)/2`.
 #' The values should be each event correlation with all events it's not correlated yet. For example,
 #' for `n = 4` we should have `rho_vector = [corr12, corr13, corr14, corr23, corr24, corr34]`.
-#' @param n A numeric value representing the matrix size/the number of events.
+#' @param n `[numeric(1)]` A numeric value representing the matrix size/the number of events.
 #'
 #' @return A correlation matrix of dimension `n x n`.
 #'

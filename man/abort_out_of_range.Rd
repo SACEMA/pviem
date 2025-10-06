@@ -14,17 +14,17 @@ abort_out_of_range(
 )
 }
 \arguments{
-\item{arg}{The argument to validate.}
+\item{arg}{\verb{[any(1)]} The argument to validate.}
 
-\item{lower}{The lower bound of the range.}
+\item{lower}{\verb{[numeric(1)]} The lower bound of the range.}
 
-\item{upper}{The upper bound of the range.}
+\item{upper}{\verb{[numeric(1)]} The upper bound of the range.}
 
-\item{arg_name}{The argument name to be printed in the error message for more clarity. Might be NULL meaning
-the argument name will be retrieved from arg itself.}
+\item{arg_name}{\verb{[character]} The argument name to be printed in the error message for more clarity. Might be \code{NULL}
+meaning the argument name will be retrieved from arg itself.}
 
-\item{df_name}{The data frame name to be printed in the error message for more clarity. Might be NULL meaning
-the validation is not on data.}
+\item{df_name}{\verb{[character]} The data frame name to be printed in the error message for more clarity. Might be
+\code{NULL} meaning the validation is not on data.}
 
 \item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
 }

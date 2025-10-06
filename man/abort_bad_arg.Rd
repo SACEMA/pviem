@@ -7,11 +7,11 @@
 abort_bad_arg(arg, must, not = NULL, .call = rlang::caller_env())
 }
 \arguments{
-\item{arg}{The argument to validate.}
+\item{arg}{\verb{[any(1)]} The argument to validate.}
 
-\item{must}{A character string describing what the argument must be.}
+\item{must}{\verb{[character(1)]} Describes what the argument must be.}
 
-\item{not}{The actual value of the argument used to get the type of the argument.}
+\item{not}{\verb{[any(1)]} The actual value of the argument used to get the type of the argument.}
 
 \item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
 }

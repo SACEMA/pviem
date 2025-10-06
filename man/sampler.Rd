@@ -16,38 +16,45 @@ sampler(
 )
 }
 \arguments{
-\item{r}{A vector of ratios. It might contains \code{NA} as it is supposed to be computed as \code{ r = x / den}. However, it
-should contains at least one non-null value.}
+\item{r}{\verb{[numeric]} A vector of ratios. It might contains \code{NA} as it is supposed to be computed as \code{ r = x / den}.
+However, it should contains at least one non-null value.}
 
-\item{x}{A vector with missing values to be filled (dose count).}
+\item{x}{\verb{[numeric]} A vector with missing values to be filled (dose count).}
 
-\item{den}{A vector of denominators such that \code{x = r * den}. It is supposed to be the denominator used to compute the\code{ r}.}
+\item{den}{\verb{[numeric]} A vector of denominators such that \code{x = r * den}. It is supposed to be the denominator used
+to compute the\code{ r}.}
 
-\item{imputation_mode}{A character string indicating the imputation mode. Either:
+\item{imputation_mode}{\verb{['stochastic'|'deterministic'|'custom']} Indicates the imputation mode.
 \itemize{
-\item "stochastic" (default): Impute missing values using the bootstrapping approach.
-\item "deterministic": Impute missing values using the mean, the minimum and the maximum ratios.
-\item "custom": Impute missing values using a custom sampling function.
+\item \code{'stochastic'} (default): Impute missing values using the bootstrapping approach.
+\item \code{'deterministic'}: Impute missing values using the mean, the minimum and the maximum ratios.
+\item \code{'custom'}: Impute missing values using a custom sampling function.
 }}
 
-\item{sample_mode}{A character string indicating the sampling mode. The options to choose from, depend on the \code{imputation_mode} value.
-If \code{imputation_mode = stochastic}, options are:
+\item{sample_mode}{\verb{[character(1)|function]} A character string indicating the sampling mode. The options
+to choose from, depend on the \code{imputation_mode} value.
 \itemize{
-\item "uniform" (default for this imputation mode): Sample uniformly from all non-null ratios for each missing value. This options
-is equivalent to a simple bootstrap.
-\item "position": Non-null ratios are weighted based on their distance (in time) to the missing ratios. The Closer a non-null ratio is
-to a missing one, the higher its wight will be and thus the higher its probability of being sampled.
-\item "gaussian": Similar to "position" but the weights are computed using a Gaussian function.
+\item For \code{imputation_mode = stochastic}, options are:
 }
-
-If \code{imputation_mode = deterministic}, options are:
 \itemize{
-\item "mean" (default for this imputation mode): Impute missing values using the mean of all non-null ratios for each missing value.
-\item "min": Impute missing values using the minimum of all non-null ratios for each missing value.
-\item "max": Impute missing values using the maximum of all non-null ratios for each missing value.
+\item \code{'uniform'} (default for this imputation mode): Assumes equal probability of sampling from any non-missing year within
+a district. All observed years are treated identically regardless of their temporal distance from the missing value.
+\item \code{'position'}: Assigns higher sampling probability to non-missing values that are temporally closer to the missing year.
+Observations near the gap receive more weight.
+\item \code{'gaussian'}: Similar to \code{'position'} but applies a Gaussian-shaped weighting function, providing a smooth decay in
+probability as temporal distance increases.
 }
-
-If \code{imputation_mode = custom}, \code{sample_mode} should be a function like \code{fun(r, na_idx, notnull_idx, ...)} where:
+\itemize{
+\item For \code{imputation_mode = deterministic}, options are:
+}
+\itemize{
+\item \code{'mean'} (default for this imputation mode): Impute missing values using the mean of all non-null ratios for each missing value.
+\item \code{'min'}: Impute missing values using the minimum of all non-null ratios for each missing value.
+\item \code{'max'}: Impute missing values using the maximum of all non-null ratios for each missing value.
+}
+\itemize{
+\item For \code{imputation_mode = custom}, \code{sample_mode} should be a function like \code{fun(r, na_idx, notnull_idx, ...)} where:
+}
 \itemize{
 \item \code{r}: is a numeric vector of ratios.
 \item \code{na_idx}: is an integer vector of indices of missing values in \code{r}.
@@ -55,16 +62,16 @@ If \code{imputation_mode = custom}, \code{sample_mode} should be a function like
 \item \code{...}: additional arguments passed to the function.
 }
 
-Note that the imputation is done by district.}
+Note that the imputation is done by district and vaccine dose.}
 
-\item{bandwidth}{A numeric value indicating the bandwidth to use when \code{sample_mode} is "gaussian". The value has to be chosen carefully.
+\item{bandwidth}{\verb{[numeric(1)]} Indicates the bandwidth to use when \code{sample_mode} is "gaussian". The value has to be chosen carefully.
 \itemize{
 \item Small bandwidth (0.5-1): Very local imputation
 \item Medium bandwidth (1-2): Balanced imputation
 \item Large bandwidth (2+): Approaches simple bootstrap (when \code{sample_mode} is 'uniform')
 }}
 
-\item{zero.rm}{Logical; if TRUE (default), zeros are removed when sampling during the imputation of missing doses.}
+\item{zero.rm}{\verb{[logical(1)]} If TRUE (default), zeros are removed when sampling during the imputation of missing doses.}
 
 \item{...}{Additional arguments to the sampling function when \code{imputation_mode} is "custom".}
 }

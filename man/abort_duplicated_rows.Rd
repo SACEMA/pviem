@@ -7,10 +7,10 @@
 abort_duplicated_rows(df, df_name = NULL, .call = rlang::caller_env())
 }
 \arguments{
-\item{df}{The data frame to validate.}
+\item{df}{\verb{[data.frame(1)]} The data frame to validate.}
 
-\item{df_name}{The data frame name to be printed in the error message for more clarity. Might be NULL meaning
-the validation is not on data.}
+\item{df_name}{\verb{[character]} The data frame name to be printed in the error message for more clarity. Might be
+\code{NULL} meaning the validation is not on data.}
 
 \item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
 }

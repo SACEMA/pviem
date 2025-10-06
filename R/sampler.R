@@ -3,10 +3,11 @@
 #' Fill missing values in a vector `x` based on the ratio `r` and the denominator `den`.
 #'
 #' @inheritParams commonParams
-#' @param r A vector of ratios. It might contains `NA` as it is supposed to be computed as ` r = x / den`. However, it
-#'  should contains at least one non-null value.
-#' @param x A vector with missing values to be filled (dose count).
-#' @param den A vector of denominators such that `x = r * den`. It is supposed to be the denominator used to compute the` r`.
+#' @param r `[numeric]` A vector of ratios. It might contains `NA` as it is supposed to be computed as ` r = x / den`.
+#' However, it should contains at least one non-null value.
+#' @param x `[numeric]` A vector with missing values to be filled (dose count).
+#' @param den `[numeric]` A vector of denominators such that `x = r * den`. It is supposed to be the denominator used
+#' to compute the` r`.
 #'
 #' @return A vector `x` with missing values filled.
 #'
@@ -84,9 +85,9 @@ sampler <- function(r, x, den, imputation_mode, sample_mode, bandwidth = 1.0, ze
 #' Fill missing values in a vector `r` based on the non-null values and their positions.
 #'
 #' @inheritParams sampler
-#' @param na_idx A vector of indices of missing values in `r`.
-#' @param notnull_idx A vector of indices of non-null (exclude 0) values in `r`.
-#' @param method A character string representing the sampling method. It can be either "position" or "gaussian".
+#' @param na_idx `[numeric]` A vector of indices of missing values in `r`.
+#' @param notnull_idx `[numeric]` A vector of indices of non-null (exclude 0) values in `r`.
+#' @param method `['position'|'gaussian']` The sampling method.
 #'
 #' @return A vector of length equal to the number of missing values in `r` with sampled values.
 #'
@@ -112,7 +113,7 @@ positional_sampler <- function(r, na_idx, notnull_idx, bandwidth = 1.0, method =
 #' Fill missing values in a vector `r` based on the non-null values using a custom function.
 #'
 #' @inherit positional_sampler
-#' @param fun A function that takes as first three arguments `r` (ratios vector), `na_idx` (missing values index vector),
+#' @param fun `[function(1)]` A function that takes as first three arguments `r` (ratios vector), `na_idx` (missing values index vector),
 #' and `notnull_idx` (non null values index vector) respectively and returns a vector of only sampled values.
 #'
 #' @keywords internal

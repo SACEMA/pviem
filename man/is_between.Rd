@@ -7,11 +7,11 @@
 is_between(x, from, to)
 }
 \arguments{
-\item{x}{A numeric vector}
+\item{x}{\verb{[numeric]} A numeric vector}
 
-\item{from}{Interval lower bound}
+\item{from}{\verb{[numeric]} Interval lower bound}
 
-\item{to}{Interval upper bound}
+\item{to}{\verb{[numeric]} Interval upper bound}
 }
 \value{
 Logical vector; TRUE where the \code{x} is between \code{from} and \code{to} and FALSE otherwise.

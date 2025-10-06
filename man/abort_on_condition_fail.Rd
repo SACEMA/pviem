@@ -7,9 +7,9 @@
 abort_on_condition_fail(condition, msg, .call = rlang::caller_env(), ...)
 }
 \arguments{
-\item{condition}{A logical condition that if FALSE will trigger the error.}
+\item{condition}{\verb{[logical(1)]} If FALSE will trigger the error.}
 
-\item{msg}{A character string containing the error message to display if the condition is FALSE.}
+\item{msg}{\verb{[character(1)]} A string containing the error message to display if the condition is FALSE.}
 
 \item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
 }

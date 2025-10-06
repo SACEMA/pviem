@@ -7,9 +7,9 @@
 validate_efficacy(efficacy, preprocessed = FALSE)
 }
 \arguments{
-\item{efficacy}{A data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
+\item{efficacy}{\verb{[data.frame(1)]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
-\item{preprocessed}{TRUE means the data is preprocessed while FALSE means it isn't.}
+\item{preprocessed}{\verb{[logical(1)]} TRUE means the data is preprocessed while FALSE means it isn't.}
 }
 \value{
 Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.

@@ -7,11 +7,11 @@
 create_test_case(input_data, checks, description = NULL, ...)
 }
 \arguments{
-\item{input_data}{A named list of arguments for the function under test.}
+\item{input_data}{\verb{[character(1) = any]} A named list of arguments for the function under test.}
 
-\item{checks}{A list of unevaluated expressions to validate the output.}
+\item{checks}{\verb{[expression]} A list of unevaluated expressions to validate the output.}
 
-\item{description}{A string describing the test case.}
+\item{description}{\verb{[character(1)]} A string describing the test case.}
 
 \item{...}{Additional named arguments for the function under test.}
 }

@@ -43,7 +43,7 @@ compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
 #' Compute immunity by age group based on computed immunity and population sizes by age group.
 #'
 #' @inheritParams commonParams
-#' @param immunity_estimates A data frame containing computed immunity estimates by vaccine.
+#' @param immunity_estimates `[data.frame(1)]` Data frame containing computed immunity estimates by vaccine.
 #'
 #' @return A data frame containing computed immunity estimates by district, year, serotype and immunity type.
 #' The columns are: `dist_code`, `year`, `serotype`, `type`, `immunity_level` and `live_births`. `type` is the immunity type
@@ -91,9 +91,9 @@ compute_immunity_by_type <- function(immunity_estimates, vax_imm_type = NULL, rh
 #' Distribute doses by allocating the number of babies who have received exactly a given number of doses.
 #'
 #' @inheritParams commonParams
-#' @param doses A vector of doses to be distributed. The nth element represents the number of babies who
+#' @param doses `[numeric]` A vector of doses to be distributed. The nth element represents the number of babies who
 #'  received the nth dose.
-#' @param pop_size A numeric value representing the population size. This value is typically the live births
+#' @param pop_size `[numeric(1)]` A numeric value representing the population size. This value is typically the live births
 #'  (number of babies born in a given year). This is only used if `dd_assumption` is "random".
 #'
 #' @return A vector of distributed doses. The nth element represents the number of babies who have received

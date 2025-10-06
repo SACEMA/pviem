@@ -12,13 +12,13 @@ abort_bad_col_type(
 )
 }
 \arguments{
-\item{df}{The data frame to validate.}
+\item{df}{\verb{[data.frame(1)]} The data frame to validate.}
 
-\item{req_cols_type}{Named list containing the data required columns as name and a character vector of the
-possible types for that column as value}
+\item{req_cols_type}{\verb{[character(1) = vector]} Named list containing the data required columns as name and a
+character vector of the possible types for that column as value}
 
-\item{df_name}{The data frame name to be printed in the error message for more clarity. Might be NULL meaning
-the validation is not on data.}
+\item{df_name}{\verb{[character]} The data frame name to be printed in the error message for more clarity. Might be
+\code{NULL} meaning the validation is not on data.}
 
 \item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
 }

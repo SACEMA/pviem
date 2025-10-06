@@ -12,20 +12,22 @@ compute_doses_ratio(
 )
 }
 \arguments{
-\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri_data}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
-\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
+\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
+Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
+functions, this data:
 \itemize{
 \item should contain 'live_births' column and
 \item shouldn't contain any missing values.
 }}
 
-\item{live_births}{A data frame containing the number of babies born in a given district in a given year as defined in \link{dummy_live_births} data.}
+\item{live_births}{\verb{[data.frame(1)]} Data frame containing the number of babies born in a given district in a given year
+as defined in \link{dummy_live_births} data.}
 
-\item{sample_pair}{A named list where each name is a dose we would like to bootstrap and the corresponding value is the dose
-we would like to use as denominator to compute the ratio used for bootstrapping. The reference dose may represent live births
-or any other dose.}
+\item{sample_pair}{\verb{[character(1) = character(1)]} Named list where each name is a dose we would like to impute
+and the corresponding value is the dose we would like to use as denominator to compute the ratio used for missing dose
+imputation. The reference dose may represent live births or any other dose.}
 
-\item{dose_names}{A character vector of dose names.}
+\item{dose_names}{\verb{[character]} Dose names.}
 }
 \value{
 A data frame containing the ratios for bootstrapping. The columns are the same as in \code{ri_data} with the addition

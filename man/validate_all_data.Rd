@@ -15,32 +15,42 @@ validate_all_data(
 )
 }
 \arguments{
-\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
+\item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 
-\item{efficacy}{A data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
+\item{efficacy}{\verb{[data.frame(1)]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
-\item{ri_data}{A data frame containing Routine immunization data as defined in \link{dummy_ri_data}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
-\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
+\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
+Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
+functions, this data:
 \itemize{
 \item should contain 'live_births' column and
 \item shouldn't contain any missing values.
 }}
 
-\item{live_births}{A data frame containing the number of babies born in a given district in a given year as defined in \link{dummy_live_births} data.}
+\item{live_births}{\verb{[data.frame(1)]} Data frame containing the number of babies born in a given district in a given year
+as defined in \link{dummy_live_births} data.}
 
-\item{birth_seasonality}{A data frame containing the distribution of births across the 12 months of a year for each district
+\item{birth_seasonality}{\verb{[data.frame(1)]} Data frame containing the distribution of births across the 12 months of a year for each district
 as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that the live births are
 uniformly distributed across the 12 months.}
 
-\item{sample_pair}{A named list where each name is a dose we would like to bootstrap and the corresponding value is the dose
-we would like to use as denominator to compute the ratio used for bootstrapping. The reference dose may represent live births
-or any other dose.}
+\item{sample_pair}{\verb{[character(1) = character(1)]} Named list where each name is a dose we would like to impute
+and the corresponding value is the dose we would like to use as denominator to compute the ratio used for missing dose
+imputation. The reference dose may represent live births or any other dose.}
 
-\item{vax_imm_type}{A list mapping vaccines to immunity types fro computing per type immunity. The names of the list are the
-vaccine names (e.g., "OPV", "IPV") and the values are the immunity types (e.g., "mucosal", "humoral"). A vaccine can map to
-multiple immunity types given as a vector of strings. The default is \code{list(OPV = c("mucosal", "humoral"), IPV = "humoral")}
-which means that OPV induces both mucosal and humoral immunity while IPV induces only humoral immunity. This default value is
-meant for poliovirus vaccines and should be changed when using it another disease or if other vaccines are considered.}
+\item{vax_imm_type}{\verb{[character(1) = vector]} Specifies which immunity types each vaccine confers. This should be a named
+list where:
+\itemize{
+\item \strong{Keys}: Vaccine names (e.g., "OPV", "IPV"
+\item \strong{Values}: Character vectors of immunity types (e.g., \code{c("mucosal", "humoral")})
+}
+
+If you are working exclusively with OPV and IPV, you can omit this argument. The function defaults to:
+\code{list(OPV = c("mucosal", "humoral"), IPV = "humoral")}.
+
+The function accommodates any number of immunity types and vaccine combinations, provided that (1) the immunity types are
+specified in vax_imm_type, and (2) the corresponding vaccine doses appear in both your routine immunization data and
+efficacy estimates.}
 }
 \value{
 Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.

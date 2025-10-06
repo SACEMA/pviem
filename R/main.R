@@ -1,20 +1,28 @@
 #' Compute immunity estimates
 #'
 #' @description
-#'  - `compute_immunity_sample()`: Compute one immunity estimates sample.
-#'  - `compute_immunity_samples()`: Compute multiple immunity estimates samples based in parallel if possible.
+#'  * `compute_immunity_sample()`: Wrapper function that computes immunity estimates for a single imputation sample from
+#'  imputation through immunity estimation. It requires pre-computed dose ratios (using [compute_doses_ratio()]) and shift
+#' proportions (using [compute_shift_prop()]).
+#'  * `compute_immunity_samples()`: Performs the complete process across multiple imputation samples. The number of samples
+#'  depends on your chosen `imputation_mode`:
+#'    - 'deterministic': Fixed at 3 samples (minimum, mean, and maximum aggregations);
+#'    - 'stochastic': User-specified via the `n_samples` argument;
+#'    - 'custom': Specify `n_samples` if your custom function is stochastic; otherwise, all samples will yield identical results
+#'  * `summarize_immunity_samples()`: Aggregates immunity estimates across multiple samples (output of `compute_immunity_samples()`)
+#'  by computing summary statistics including mean, median, quantiles, standard deviation, and 95% confidence intervals.
 #'
 #' @inheritParams commonParams
 #'
 #' @return
-#'  - `compute_immunity_sample()`: A data frame representing a single immunity coverage sample per district, year and vaccine.
-#'  - `compute_immunity_samples()`: A data frame containing multiple immunity coverage samples by calling `compute_immunity_sample()`
-#'    multiple times. The number of samples is determined by the `n_samples` argument.
+#'  * `compute_immunity_sample()`: A data frame representing a single immunity estimates sample as the return data of
+#'  [compute_immunity_by_type()] or [compute_immunity()] whether `per_imm_type` is `TRUE` or `FALSE`.
+#'  * `compute_immunity_samples()`: A data frame containing multiple immunity estimates samples each representing a return
+#'  data frame from `compute_immunity_sample()` and identified by the `sample` column.
+#'  * `summarize_immunity_samples()`: A data frame containing summary statistics of immunity estimates across samples by
+#'  district, year, serotype and immunity type.
 #'
-#'  The returned data frame is the same as the one returned by [compute_immunity_by_type()] with the addition of a `sample` column for
-#'  `compute_immunity_samples()` which indicates the sample number.
-#'
-#' @seealso [summarize_immunity_samples()], [compute_immunity_by_type()]
+#' @seealso [compute_immunity()], [compute_immunity_by_type()]
 #'
 #' @export
 #'

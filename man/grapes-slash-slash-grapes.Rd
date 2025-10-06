@@ -6,6 +6,14 @@
 \usage{
 a \%//\% b
 }
+\arguments{
+\item{a}{\verb{[any]} A vector}
+
+\item{b}{\verb{[any]} A vector}
+}
+\value{
+The difference of \code{a} and \code{b} (i.e., elements in \code{a} not in \code{b})
+}
 \description{
 Diff operator
 }

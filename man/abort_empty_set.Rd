@@ -13,14 +13,14 @@ abort_empty_set(
 )
 }
 \arguments{
-\item{set}{\verb{[any()]} - The set to check.}
+\item{set}{\verb{[any]} The set to check.}
 
-\item{arg_name}{The argument name to be printed in the error message for more clarity. Might be NULL meaning
-the argument name will be retrieved from arg itself.}
+\item{arg_name}{\verb{[character]} The argument name to be printed in the error message for more clarity. Might be \code{NULL}
+meaning the argument name will be retrieved from arg itself.}
 
-\item{must}{A character string describing what the argument must be.}
+\item{must}{\verb{[character(1)]} Describes what the argument must be.}
 
-\item{na.rm}{\code{logical()} - 'TRUE' if NA should be considered as 'NULL' (empty).}
+\item{na.rm}{\verb{[logical(1)]} 'TRUE' if NA should be considered as 'NULL' (empty).}
 
 \item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
 }

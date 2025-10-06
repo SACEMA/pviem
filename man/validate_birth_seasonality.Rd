@@ -7,7 +7,7 @@
 validate_birth_seasonality(birth_seasonality)
 }
 \arguments{
-\item{birth_seasonality}{A data frame containing the distribution of births across the 12 months of a year for each district
+\item{birth_seasonality}{\verb{[data.frame(1)]} Data frame containing the distribution of births across the 12 months of a year for each district
 as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that the live births are
 uniformly distributed across the 12 months.}
 }
