@@ -7,16 +7,17 @@
 #'  * shouldn't contain any missing values.
 #' @param doses_ratio `[data.frame(1)]` Data frame containing the ratios for the missing doese imputation. The columns are
 #' the same as in `ri_data` with the addition of `live_births` column. It is typically the output of [compute_doses_ratio()].
-#' @param vs_info `[data.frame(1)]` Data frame containing the vaccination schedule information as the return value of [preprocess_vs_info()].
+#' @param vs_info `[data.frame(1)]` Data frame containing the vaccination schedule information as the return value
+#' of [preprocess_vs_info()].
 #' @param efficacy `[data.frame(1)]` Data frame containing vaccine efficacy as the return value of [preprocess_efficacy()].
 #' @param live_births `[data.frame(1)]` Data frame containing the number of babies born in a given district in a given year
 #' as defined in [dummy_live_births] data.
 #' @param birth_distro `[data.frame(1)]` `r lifecycle::badge("deprecated")`  Data frame containing the distribution of births
 #' across the 12 months of a year for each district as defined in [dummy_birth_distro] data. If `NULL`, a uniform distribution
 #' is assumed, meaning that the live births are uniformly distributed across the 12 months.
-#' @param birth_seasonality `[data.frame(1)]` Data frame containing the distribution of births across the 12 months of a year for each district
-#' as defined in [dummy_birth_seasonality] data. If `NULL`, a uniform distribution is assumed, meaning that the live births are
-#' uniformly distributed across the 12 months.
+#' @param birth_seasonality `[data.frame(1)]` Data frame containing the distribution of births across the 12 months of a year
+#' for each district as defined in [dummy_birth_seasonality] data. If `NULL`, a uniform distribution is assumed, meaning that
+#' the live births are uniformly distributed across the 12 months.
 #' @param shift_prop `[data.frame(1)]` Data frame containing the shift proportions for each vaccine and dose in each
 #' district as the return value of [compute_shift_prop()].
 #' @param neighbors `[character(1) = [character(1)]]` Named list specifying neighbors of each district by level as the
@@ -106,12 +107,26 @@
 #' `list(OPV = c("mucosal", "humoral"), IPV = "humoral")`.
 #'
 #' The function accommodates any number of immunity types and vaccine combinations, provided that (1) the immunity types are
-#' specified in vax_imm_type, and (2) the corresponding vaccine doses appear in both your routine immunization data and
-#' efficacy estimates.
+#' specified in `vax_imm_type`, and (2) the corresponding vaccine doses appear in both your routine immunization and
+#' efficacy estimates data.
 #'
-#' @param rho `[numeric(1)|vector|matrix]` A numeric value between 0 and 1 representing the correlation coefficient between different vaccines.
-#' This is useful when an immunity type is induced by multiple vaccines.
-#' @param per_imm_type `[logical(1)]` If TRUE, computes immunity per immunity type. If FALSE (default), computes per vaccine immunity.
+#' @param rho `[numeric(1)|matrix]` Controls the correlation between different vaccines when calculating immunity
+#' at the population level. This parameter is crucial when multiple vaccines contribute to the same immunity type:
+#' * `rho = 0`: Assumes independence between vaccines (no correlation), meaning that taking one vaccine does not tell
+#' you anything about taking another.
+#' * `rho = 1`: Assumes perfect correlation (dependence), meaning that if a child receives one vaccine, they are
+#' guaranteed to receive the other.
+#' * `0 < rho < 1`: Assumes partial correlation, indicating some level of association between vaccine uptake.
+#'
+#' If more than two vaccines contribute to the same immunity type, `rho` can be:
+#' * a single value applied uniformly across all vaccine pairs, or
+#' * a correlation matrix specifying pairwise correlations between each vaccine.
+#'
+#' This parameter reflects assumptions about whether individuals who receive and respond to one vaccine are
+#' more or less likely to receive and respond to another vaccine that confers the same immunity type.
+#'
+#' @param per_imm_type `[logical(1)]` If TRUE, computes immunity per immunity type. If FALSE (default), computes
+#' per vaccine immunity.
 #' @param quiet `[logical(1)]` If TRUE (default), suppresses warnings during the redistribution process.
 #'
 #' @name commonParams

@@ -12,7 +12,8 @@ compute_shift_prop(
 )
 }
 \arguments{
-\item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
+\item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value
+of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 
 \item{dist_codes}{\verb{[character]} District codes.}
 
@@ -20,9 +21,9 @@ compute_shift_prop(
 across the 12 months of a year for each district as defined in \link{dummy_birth_distro} data. If \code{NULL}, a uniform distribution
 is assumed, meaning that the live births are uniformly distributed across the 12 months.}
 
-\item{birth_seasonality}{\verb{[data.frame(1)]} Data frame containing the distribution of births across the 12 months of a year for each district
-as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that the live births are
-uniformly distributed across the 12 months.}
+\item{birth_seasonality}{\verb{[data.frame(1)]} Data frame containing the distribution of births across the 12 months of a year
+for each district as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that
+the live births are uniformly distributed across the 12 months.}
 }
 \value{
 A data frame containing the shift proportions for each vaccine and dose in each district. The columns are:

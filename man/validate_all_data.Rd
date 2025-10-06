@@ -36,7 +36,8 @@ validate_sample_pair(sample_pair, ri_data)
 validate_vax_imm_type(vax_imm_type, vs_info)
 }
 \arguments{
-\item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
+\item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value
+of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 
 \item{efficacy}{\verb{[data.frame(1)]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
@@ -51,9 +52,9 @@ functions, this data:
 \item{live_births}{\verb{[data.frame(1)]} Data frame containing the number of babies born in a given district in a given year
 as defined in \link{dummy_live_births} data.}
 
-\item{birth_seasonality}{\verb{[data.frame(1)]} Data frame containing the distribution of births across the 12 months of a year for each district
-as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that the live births are
-uniformly distributed across the 12 months.}
+\item{birth_seasonality}{\verb{[data.frame(1)]} Data frame containing the distribution of births across the 12 months of a year
+for each district as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that
+the live births are uniformly distributed across the 12 months.}
 
 \item{sample_pair}{\verb{[character(1) = character(1)]} Named list where each name is a dose we would like to impute
 and the corresponding value is the dose we would like to use as denominator to compute the ratio used for missing dose
@@ -70,8 +71,8 @@ If you are working exclusively with OPV and IPV, you can omit this argument. The
 \code{list(OPV = c("mucosal", "humoral"), IPV = "humoral")}.
 
 The function accommodates any number of immunity types and vaccine combinations, provided that (1) the immunity types are
-specified in vax_imm_type, and (2) the corresponding vaccine doses appear in both your routine immunization data and
-efficacy estimates.}
+specified in \code{vax_imm_type}, and (2) the corresponding vaccine doses appear in both your routine immunization and
+efficacy estimates data.}
 
 \item{preprocessed}{\verb{[logical(1)]} TRUE means the data is preprocessed while FALSE means it isn't.}
 }

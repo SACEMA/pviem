@@ -58,11 +58,27 @@ If you are working exclusively with OPV and IPV, you can omit this argument. The
 \code{list(OPV = c("mucosal", "humoral"), IPV = "humoral")}.
 
 The function accommodates any number of immunity types and vaccine combinations, provided that (1) the immunity types are
-specified in vax_imm_type, and (2) the corresponding vaccine doses appear in both your routine immunization data and
-efficacy estimates.}
+specified in \code{vax_imm_type}, and (2) the corresponding vaccine doses appear in both your routine immunization and
+efficacy estimates data.}
 
-\item{rho}{\verb{[numeric(1)|vector|matrix]} A numeric value between 0 and 1 representing the correlation coefficient between different vaccines.
-This is useful when an immunity type is induced by multiple vaccines.}
+\item{rho}{\verb{[numeric(1)|matrix]} Controls the correlation between different vaccines when calculating immunity
+at the population level. This parameter is crucial when multiple vaccines contribute to the same immunity type:
+\itemize{
+\item \code{rho = 0}: Assumes independence between vaccines (no correlation), meaning that taking one vaccine does not tell
+you anything about taking another.
+\item \code{rho = 1}: Assumes perfect correlation (dependence), meaning that if a child receives one vaccine, they are
+guaranteed to receive the other.
+\item \verb{0 < rho < 1}: Assumes partial correlation, indicating some level of association between vaccine uptake.
+}
+
+If more than two vaccines contribute to the same immunity type, \code{rho} can be:
+\itemize{
+\item a single value applied uniformly across all vaccine pairs, or
+\item a correlation matrix specifying pairwise correlations between each vaccine.
+}
+
+This parameter reflects assumptions about whether individuals who receive and respond to one vaccine are
+more or less likely to receive and respond to another vaccine that confers the same immunity type.}
 }
 \value{
 \itemize{
