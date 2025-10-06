@@ -13,13 +13,13 @@ A data frame with the following columns:
 }
 }
 \source{
-Preprocessed \link{dummy_vs_info} using \code{\link[=preprocess_vs]{preprocess_vs()}} function.
+Preprocessed \link{dummy_vs_info} using \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} function.
 }
 \usage{
 prep_dummy_vs_info
 }
 \description{
-A data frame containing preprocessed dummy data for vaccination schedule in \link{fakeland} country using \code{\link[=preprocess_vs]{preprocess_vs()}}
+A data frame containing preprocessed dummy data for vaccination schedule in \link{fakeland} country using \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}
 function.
 }
 \keyword{datasets}

@@ -6,7 +6,7 @@
 #'  * shouldn't contain any missing values.
 #' @param doses_ratio A data frame containing the ratios for bootstrapping. The columns are the same as in `known_doses` with the addition
 #'  of `live_births` column. It is typically the output of [compute_doses_ratio()].
-#' @param vs_info A data frame containing the vaccination schedule information as the return value of [preprocess_vs()].
+#' @param vs_info A data frame containing the vaccination schedule information as the return value of [preprocess_vs_info()].
 #' @param efficacy A data frame containing vaccine efficacy as the return value of [preprocess_efficacy()].
 #' @param live_births A data frame containing the number of babies born in a given district in a given year as defined in [dummy_live_births] data.
 #' @param birth_distro `r lifecycle::badge("deprecated")`  A data frame containing the distribution of births across the 12 months

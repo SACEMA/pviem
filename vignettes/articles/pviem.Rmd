@@ -126,16 +126,16 @@ vs_info_ex <- dummy_vs_info
 vs_info_ex
 ```
 
-The vaccination schedule preprocessing is performed using the function `preprocess_vs()`. The function `preprocess_vs()` ensures that the data is in the correct format and will also handle any necessary conversions for age units to make them all in year unit. The output will be a data frame with the columns:
+The vaccination schedule preprocessing is performed using the function `preprocess_vs_info()`. The function `preprocess_vs_info()` ensures that the data is in the correct format and will also handle any necessary conversions for age units to make them all in year unit. The output will be a data frame with the columns:
 
 * `vaccine`: As defined in the input.
 * `dose`: The dose identifier for each vaccine which is a combination of the vaccine and dose nuer (e.g., OPV0, IPV1).
 * `age`: The age at which the vaccine is administered, converted to years.
 
-The code snippet below shows how to use the `preprocess_vs()` function to preprocess the vaccination schedule data. the output is the same as the data `prep_dummy_vs_info` or `pviem::prep_dummy_vs_info` which is available in the package to show the expected format of the vaccination schedule data. You can get the documentation about it by running `?prep_dummy_vs_info` or `help(prep_dummy_vs_info)`.
+The code snippet below shows how to use the `preprocess_vs_info()` function to preprocess the vaccination schedule data. the output is the same as the data `prep_dummy_vs_info` or `pviem::prep_dummy_vs_info` which is available in the package to show the expected format of the vaccination schedule data. You can get the documentation about it by running `?prep_dummy_vs_info` or `help(prep_dummy_vs_info)`.
 
 ```{r}
-vs_info <- preprocess_vs(vs_info_ex)
+vs_info <- preprocess_vs_info(vs_info_ex)
 vs_info
 ```
 

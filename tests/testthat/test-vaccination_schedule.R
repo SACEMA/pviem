@@ -14,13 +14,13 @@ test_that("vaccination schedule preprocessing works", {
           age = age / c(52, 52, 12, 1)
         ) %>%
         select(vaccine, dose, age),
-      preprocess_vs(vs_info)
+      preprocess_vs_info(vs_info)
     )
   })
   expect_snapshot({
     waldo::compare(
-      preprocess_vs(vs_info),
-      preprocess_vs(vs_info %>% mutate(age_unit = c("week", "Week", "MONth", "year")))
+      preprocess_vs_info(vs_info),
+      preprocess_vs_info(vs_info %>% mutate(age_unit = c("week", "Week", "MONth", "year")))
     )
   })
 })

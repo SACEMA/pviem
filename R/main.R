@@ -1,8 +1,8 @@
-#' Compute immunity coverage
+#' Compute immunity estimates
 #'
 #' @description
-#'  - `compute_immunity_sample()`: Compute one immunity coverage sample.
-#'  - `compute_immunity_samples()`: Compute multiple immunity coverage samples based in parallel if possible.
+#'  - `compute_immunity_sample()`: Compute one immunity estimates sample.
+#'  - `compute_immunity_samples()`: Compute multiple immunity estimates samples based in parallel if possible.
 #'
 #' @inheritParams commonParams
 #'

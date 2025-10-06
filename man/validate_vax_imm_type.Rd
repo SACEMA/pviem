@@ -13,7 +13,7 @@ multiple immunity types given as a vector of strings. The default is \code{list(
 which means that OPV induces both mucosal and humoral immunity while IPV induces only humoral immunity. This default value is
 meant for poliovirus vaccines and should be changed when using it another disease or if other vaccines are considered.}
 
-\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}
+\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 }
 \value{
 Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.

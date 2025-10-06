@@ -3,7 +3,7 @@
 \name{compute_immunity_sample}
 \alias{compute_immunity_sample}
 \alias{compute_immunity_samples}
-\title{Compute immunity coverage}
+\title{Compute immunity estimates}
 \usage{
 compute_immunity_sample(
   ri_data,
@@ -172,7 +172,7 @@ the live births are uniformly distributed across the 12 months.}
 as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that the live births are
 uniformly distributed across the 12 months.}
 
-\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}
+\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 
 \item{seed}{A seed for reproducibility as described in \code{\link[furrr:furrr_options]{furrr::furrr_options()}}.}
 }
@@ -188,8 +188,8 @@ The returned data frame is the same as the one returned by \code{\link[=compute_
 }
 \description{
 \itemize{
-\item \code{compute_immunity_sample()}: Compute one immunity coverage sample.
-\item \code{compute_immunity_samples()}: Compute multiple immunity coverage samples based in parallel if possible.
+\item \code{compute_immunity_sample()}: Compute one immunity estimates sample.
+\item \code{compute_immunity_samples()}: Compute multiple immunity estimates samples based in parallel if possible.
 }
 }
 \note{

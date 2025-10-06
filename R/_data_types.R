@@ -76,7 +76,7 @@
 
 #' Preprocessed dummy data for vaccination schedule
 #'
-#' A data frame containing preprocessed dummy data for vaccination schedule in [fakeland] country using [preprocess_vs()]
+#' A data frame containing preprocessed dummy data for vaccination schedule in [fakeland] country using [preprocess_vs_info()]
 #' function.
 #'
 #' @format A data frame with the following columns:
@@ -86,7 +86,7 @@
 #'    \item{age}{Age the dose is given in year.}
 #' }
 #'
-#' @source Preprocessed [dummy_vs_info] using [preprocess_vs()] function.
+#' @source Preprocessed [dummy_vs_info] using [preprocess_vs_info()] function.
 'prep_dummy_vs_info'
 
 #' Dummy data for Routine Immunization (RI)

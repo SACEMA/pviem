@@ -12,7 +12,7 @@ compute_shift_prop(
 )
 }
 \arguments{
-\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}
+\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 
 \item{dist_codes}{A character vector of district unique identifiers (codes).}
 

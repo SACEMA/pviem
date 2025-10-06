@@ -14,7 +14,7 @@ validate_ri_data(ri_data, vs_info)
 \item shouldn't contain any missing values.
 }}
 
-\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}
+\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 }
 \value{
 Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.

@@ -22,7 +22,7 @@ test_that("Efficacy preprocessing works", {
     age = c(0, 6, 10, 18),
     age_unit = c("week", "month", "week", "month")
   ) %>%
-    preprocess_vs()
+    preprocess_vs_info()
 
   expected <- dplyr::tibble(
     vaccine = rep(c("VaxA", "VaxB"), times = c(8, 6)),

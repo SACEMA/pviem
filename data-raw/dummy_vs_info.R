@@ -6,7 +6,7 @@ dummy_vs_info <- data.frame(
   age = c(0, 6, 6, 6),
   age_unit = c("week", "week", "week", "month")
 )
-prep_dummy_vs_info <- preprocess_vs(dummy_vs_info)
+prep_dummy_vs_info <- preprocess_vs_info(dummy_vs_info)
 
 write.csv(dummy_vs_info, "data-raw/dummy_vs_info.csv", row.names = FALSE)
 write.csv(prep_dummy_vs_info, "data-raw/prep_dummy_vs_info.csv", row.names = FALSE)

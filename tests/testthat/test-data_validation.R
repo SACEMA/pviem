@@ -7,7 +7,7 @@ test_that("vaccination schedule validation works", {
   )
 
   expect_true(validate_vs_info(vs_info, preprocessed = FALSE))
-  expect_true(validate_vs_info(preprocess_vs(vs_info), preprocessed = TRUE))
+  expect_true(validate_vs_info(preprocess_vs_info(vs_info), preprocessed = TRUE))
 
   expect_error(
     validate_vs_info(names(vs_info), preprocessed = FALSE),

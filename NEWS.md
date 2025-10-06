@@ -9,15 +9,16 @@
 
 ## Minor improvements and bug fixes
 
+* Vignette rewritten in quarto version and updated to reflect new changes.
 * `sample_pair` arg is now optional everywhere it's used. When not provided or `NULL`, default value is computed using `get_default_sample_pair()` with doses data column names combined with dose column entries from vaccination schedule information when possible to accurately retrieve the dose names.
-* Vigniette rewritten in quarto version.
-* Issue making cumpute_immunity_samples producing the same output for all samples fixed.
+* Issue making `cumpute_immunity_samples()` producing the same output for all samples fixed.
 * Unit tests added to ensure consistency when making chages.
 
 ## Lifecycle changes
 
 ### Breaking changes
 
+* `preprocess_vs()` is renamed `preprocess_vs_info()` for more clarity
 * `hed_pair_ref` arg completely removed from all functions using it as its 'previous' is less realistic.
 * `shift_prop_df` arg in `shift_doses()`, `compute_immunity_sample()` and `compute_immunity_samples()` functions is renamed to `shift_prop` and the `compute_shift_prop()` returned data's 'shift_prop' column renamed 'prop' to avoid confusion with the data frame itself.
 * Routine Immunuzation data argument normalized to `ri_data` across all related functions.

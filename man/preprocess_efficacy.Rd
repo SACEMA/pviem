@@ -9,7 +9,7 @@ preprocess_efficacy(efficacy, vs_info)
 \arguments{
 \item{efficacy}{A data frame containing vaccine efficacy data as defined in \link{efficacy_default} data frame.}
 
-\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs]{preprocess_vs()}}.}
+\item{vs_info}{A data frame containing the vaccination schedule information as the return value of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 }
 \value{
 A data frame of n-doses efficacy data as defined in \link{prep_efficacy_default} data.
