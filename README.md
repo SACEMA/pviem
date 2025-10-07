@@ -10,12 +10,14 @@
 coverage](https://codecov.io/gh/SACEMA/pviem/graph/badge.svg)](https://app.codecov.io/gh/SACEMA/pviem)
 <!-- badges: end -->
 
+## Overview
+
 The goal of pviem is to make it easy to estimate population immunity to
 poliovirus using diverse data sources such as routine immunization, live
-birth data, vaccine effectiveness, etc. It is also intended to be
-flexible enough to be used for diverse vaccination schedules. Although
-the package is currently focused on poliovirus, its modular structure
-makes it possible to be used for other vaccine-preventable diseases.
+birth, vaccine effectiveness, etc. It is also intended to be flexible
+enough to be used for diverse vaccination schedules. Although the
+package is currently focused on poliovirus, its modular structure makes
+it possible to be used for other vaccine-preventable diseases.
 
 ## Installation
 
