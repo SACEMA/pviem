@@ -5,6 +5,9 @@
 
 <!-- badges: start -->
 
+[![R-CMD-check](https://github.com/olivieradjagba/PVIEM/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/olivieradjagba/PVIEM/actions/workflows/R-CMD-check.yaml)
+[![Codecov test
+coverage](https://codecov.io/gh/olivieradjagba/PVIEM/graph/badge.svg)](https://app.codecov.io/gh/olivieradjagba/PVIEM)
 <!-- badges: end -->
 
 The goal of pviem is to …
