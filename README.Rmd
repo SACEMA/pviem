@@ -20,7 +20,7 @@ knitr::opts_chunk$set(
 [![Codecov test coverage](https://codecov.io/gh/SACEMA/pviem/graph/badge.svg)](https://app.codecov.io/gh/SACEMA/pviem)
 <!-- badges: end -->
 
-The goal of pviem is to ...
+The goal of pviem is to make it easy to estimate population immunity to poliovirus using diverse data sources such as routine immunization, live birth data, vaccine effectiveness, etc. It is also intended to be flexible enough to be used for diverse vaccination schedules. Although the package is currently focused on poliovirus, its modular structure makes it possible to be used for other vaccine-preventable diseases.
 
 ## Installation
 
@@ -33,25 +33,58 @@ pak::pak("SACEMA/pviem")
 
 ## Example
 
-This is a basic example which shows you how to solve a common problem:
+This is a basic example which shows you how to estimate population immunity based on simulated data provided in the package. For more details, please see the package [vignettes](https://sacema.github.io/pviem/).
 
 ```{r example}
 library(pviem)
-## basic example code
+library(dplyr)
+
+immunity_n <- compute_immunity_samples(
+  n_samples = 2,
+  ri_data = dummy_ri_data,
+  live_births = dummy_live_births,
+  birth_seasonality = dummy_birth_seasonality,
+  vs_info = prep_dummy_vs_info,
+  efficacy = prep_efficacy_default,
+  neighbors = get_neighbors(fakeland, "admin2_code"),
+  max_level = 3,
+  imputation_mode = "stochastic",
+  sample_mode = "uniform",
+  per_imm_type = TRUE,
+  quiet = TRUE,
+  seed = 42
+) %>%
+  summarize_immunity_samples() %>%
+  mutate(type = factor(type, levels = c("mucosal", "humoral")))
 ```
 
-What is special about using `README.Rmd` instead of just `README.md`? You can include R chunks like so:
+We can visualize the immunity estimates using a shapefile also provided in the package.
 
-```{r cars}
-summary(cars)
+```{r plot, message=FALSE, warning=FALSE}
+library(ggplot2)
+
+fakeland %>%
+  left_join(
+    immunity_n %>% filter(year == 2015),
+    by = c("admin2_code" = "dist_code")
+  ) %>%
+  ggplot() +
+  geom_sf(aes(fill = .mean)) +
+  facet_grid(type ~ serotype) +
+  scale_fill_gradient(
+    name = "Immunity",
+    low = "#fee5d9",
+    high = "#a50f15"
+  ) +
+  theme_minimal() +
+  theme(axis.title = element_blank(), axis.text = element_blank()) +
+  labs(
+    title = "Immunity estimates in Fakeland",
+    subtitle = "By serotype and immunity type for 2015 birth cohort"
+  )
 ```
 
-You'll still need to render `README.Rmd` regularly, to keep `README.md` up-to-date. `devtools::build_readme()` is handy for this.
+## Getting help
 
-You can also embed plots, for example:
+If you encounter a clear bug, please file an issue with a minimal reproducible example on [GitHub](https://github.com/SACEMA/pviem/issues). We strongly recommend using it for another vaccine-preventable disease and report any issues you encounter.
 
-```{r pressure, echo = FALSE}
-plot(pressure)
-```
-
-In that case, don't forget to commit and push the resulting figure files, so they display on GitHub and CRAN.
