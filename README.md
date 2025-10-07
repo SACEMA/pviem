@@ -39,14 +39,6 @@ details, please see the package
 ``` r
 library(pviem)
 library(dplyr)
-#> 
-#> Attaching package: 'dplyr'
-#> The following objects are masked from 'package:stats':
-#> 
-#>     filter, lag
-#> The following objects are masked from 'package:base':
-#> 
-#>     intersect, setdiff, setequal, union
 
 immunity_n <- compute_immunity_samples(
   n_samples = 2,

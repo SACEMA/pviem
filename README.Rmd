@@ -37,7 +37,7 @@ pak::pak("SACEMA/pviem")
 
 This is a basic example which shows you how to estimate population immunity based on simulated data provided in the package. For more details, please see the package [vignettes](https://sacema.github.io/pviem/).
 
-```{r example}
+```{r example, message=FALSE, warning=FALSE}
 library(pviem)
 library(dplyr)
 
