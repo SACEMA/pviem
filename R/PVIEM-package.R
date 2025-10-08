@@ -2,6 +2,12 @@
 "_PACKAGE"
 
 ## usethis namespace: start
+#' @importFrom data.table :=
+#' @importFrom data.table .BY
+#' @importFrom data.table .I
+#' @importFrom data.table .N
+#' @importFrom data.table .SD
+#' @importFrom data.table as.data.table
 #' @importFrom dplyr %>%
 #' @importFrom dplyr arrange
 #' @importFrom dplyr group_by

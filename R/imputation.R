@@ -81,36 +81,31 @@ impute_missing_doses <- function(
   }
   sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data)
 
-  ri_data %>%
-    left_join(
-      doses_ratio,
-      by = c("dist_code", "year"),
-      suffix = c("", "_ratio")
-    ) %>%
-    group_by(dist_code) %>%
-    arrange(year, .by_group = TRUE) %>%
-    group_modify(
-      ~ {
-        for (dose in names(sample_pair)) {
-          .x[dose] <- do.call(
-            sampler,
-            rlang::list2(
-              r = .x[[stringr::str_c(dose, "_ratio")]],
-              x = .x[[dose]],
-              den = .x[[sample_pair[[dose]]]],
-              imputation_mode = imputation_mode,
-              sample_mode = sample_mode,
-              bandwidth = bandwidth,
-              zero.rm = zero.rm,
-              !!!dot_args
-            )
-          )
-        }
-        .x
-      }
-    ) %>%
-    ungroup() %>%
-    select(-matches("_ratio"))
+  dose_cols <- names(sample_pair)
+  # Precompute all column references
+  col_refs <- lapply(dose_cols, \(dose) {
+    list(
+      dose = dose,
+      ratio = paste0("i.", dose),
+      den = sample_pair[[dose]]
+    )
+  })
+
+  as.data.table(ri_data)[as.data.table(doses_ratio), on = c("dist_code", "year")][,
+    (dose_cols) := lapply(col_refs, \(ref) {
+      sampler(
+        r = get(ref$ratio),
+        x = get(ref$dose),
+        den = get(ref$den),
+        imputation_mode = imputation_mode,
+        sample_mode = sample_mode,
+        bandwidth = bandwidth,
+        zero.rm = zero.rm,
+        ...
+      )
+    }),
+    by = dist_code
+  ][, (sapply(col_refs, \(ref) ref$ratio, USE.NAMES = F)) := NULL]
 }
 
 
@@ -187,10 +182,11 @@ compute_doses_ratio <- function(ri_data, live_births, sample_pair = NULL, dose_n
   sample_pair <- sample_pair %||%
     get_default_sample_pair(dose_names = dose_names, ri_data = ri_data)
 
-  ri_data %>%
-    left_join(live_births, by = c("dist_code", "year")) %>%
-    mutate(dplyr::across(
-      tidyr::all_of(names(sample_pair)),
-      ~ .x / get(sample_pair[[dplyr::cur_column()]])
-    ))
+  dose_cols <- names(sample_pair)
+
+  as.data.table(ri_data)[as.data.table(live_births), on = c("dist_code", "year")][,
+    (dose_cols) := lapply(dose_cols, \(dose_col) {
+      get(dose_col) / get(sample_pair[[dose_col]])
+    })
+  ]
 }

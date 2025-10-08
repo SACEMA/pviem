@@ -19,13 +19,13 @@ Imports:
     spdep,
     lifecycle,
     rlang,
-    methods
+    methods,
+    data.table
 Suggests:
     furrr,
     knitr,
     bookdown,
     ggplot2,
-    data.table,
     sf,
     patchwork,
     testthat (>= 3.0.0),

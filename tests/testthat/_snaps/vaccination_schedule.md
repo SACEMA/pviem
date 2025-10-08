@@ -4,7 +4,8 @@
       waldo::compare(vs_info %>% mutate(dose = paste0(vaccine, dose_num), age = age /
         c(52, 52, 12, 1)) %>% select(vaccine, dose, age), preprocess_vs_info(vs_info))
     Output
-      v No differences
+      `class(old)`: "tbl_df"     "tbl" "data.frame"
+      `class(new)`: "data.table"       "data.frame"
 
 ---
 

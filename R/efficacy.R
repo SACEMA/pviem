@@ -17,40 +17,34 @@ preprocess_efficacy <- function(efficacy, vs_info) {
 
   vax_patt <- vs_info$vaccine |> unique() |> paste(collapse = "|")
 
-  efficacy %>%
-    mutate(vaccine = stringr::str_extract(vaccine_type, vax_patt)) %>%
-    left_join(
-      vs_info %>%
-        group_by(vaccine) %>%
-        dplyr::tally(name = "n_doses") %>% # get the number of doses per vaccine / act like summarise()
-        ungroup(),
-      by = "vaccine"
-    ) %>%
-    group_by(vaccine, vaccine_type, serotype) %>%
-    arrange(dose_num, .by_group = TRUE) %>%
-    mutate(n_doses = ifelse(dplyr::n() == 1, n_doses, 1)) %>%
-    tidyr::uncount(n_doses) %>%
-    group_modify(
-      ~ {
-        if (grepl(patterns$dose_type$per_dose, .x$type[1], perl = TRUE, ignore.case = TRUE)) {
-          .x %>%
-            mutate(efficacy = compute_ndoses_efficacy(efficacy), dose_num = rank(efficacy) + min(dose_num) - 1)
-        } else {
-          .x
-        }
-      }
-    ) %>%
-    ungroup() %>%
-    tidyr::unite("dose", c("vaccine", "dose_num"), sep = "", remove = FALSE) %>%
-    mutate(
-      prefix = stringr::str_extract(serotype, "[A-Za-z]+"),
-      digits = stringr::str_extract(serotype, "\\d+"),
-      digits = stringr::str_split(digits, "")
-    ) %>%
-    tidyr::unnest(digits) %>%
-    tidyr::unite("serotype", c("prefix", "digits"), sep = "") %>%
-    select(vaccine, vaccine_type, serotype, dose, efficacy, from, to) %>%
-    arrange(vaccine, vaccine_type, serotype, dose)
+  as.data.table(efficacy)[,
+    vaccine := stringr::str_extract(vaccine_type, vax_patt)
+  ][
+    as.data.table(vs_info)[, .(n_doses = .N), by = 'vaccine'],
+    on = "vaccine"
+  ][
+    order(dose_num),
+    {
+      n <- ifelse(.N == 1, n_doses, 1)
+      temp_dt <- .SD[rep(seq_len(.N), n)]
+      temp_dt[,
+        efficacy := data.table::fifelse(
+          grepl(patterns$dose_type$per_dose, type, perl = TRUE, ignore.case = TRUE),
+          compute_ndoses_efficacy(efficacy),
+          efficacy
+        )
+      ]
+      temp_dt[, dose := paste0(vaccine, data.table::frank(efficacy) + min(dose_num) - 1)]
+      prefix <- stringr::str_extract(.BY[[1]], "[A-Za-z]+")
+      digits <- stringr::str_extract(.BY[[1]], "\\d+") |> strsplit("", perl = TRUE) |> unlist()
+      sero <- paste0(prefix, digits)
+      n = length(digits)
+      temp_dt[rep(seq_len(.N), n)][, sero := rep(paste0(prefix, digits), each = .N / n)]
+    },
+    by = .(serotype, vaccine, vaccine_type)
+  ][,
+    .(serotype = sero, vaccine, vaccine_type, dose, efficacy, from, to)
+  ] #[order(vaccine, vaccine_type, serotype, dose)]
 }
 
 
