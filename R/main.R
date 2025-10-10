@@ -46,7 +46,7 @@ compute_immunity_sample <- function(
   dd_assumption = "organised",
   vax_imm_type = NULL,
   rho = .5,
-  per_imm_type = FALSE,
+  per_imm_type = TRUE,
   quiet = TRUE
 ) {
   sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data)
@@ -98,7 +98,7 @@ compute_immunity_samples <- function(
   dd_assumption = "organised",
   vax_imm_type = NULL,
   rho = .5,
-  per_imm_type = FALSE,
+  per_imm_type = TRUE,
   quiet = TRUE,
   seed = TRUE
 ) {

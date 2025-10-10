@@ -125,7 +125,7 @@
 #' This parameter reflects assumptions about whether individuals who receive and respond to one vaccine are
 #' more or less likely to receive and respond to another vaccine that confers the same immunity type.
 #'
-#' @param per_imm_type `[logical(1)]` If TRUE, computes immunity per immunity type. If FALSE (default), computes
+#' @param per_imm_type `[logical(1)]` If TRUE (default), computes immunity per immunity type. If FALSE (default), computes
 #' per vaccine immunity.
 #' @param quiet `[logical(1)]` If TRUE (default), suppresses warnings during the redistribution process.
 #'

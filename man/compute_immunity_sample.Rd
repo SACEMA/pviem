@@ -27,7 +27,7 @@ compute_immunity_samples(
   dd_assumption = "organised",
   vax_imm_type = NULL,
   rho = 0.5,
-  per_imm_type = FALSE,
+  per_imm_type = TRUE,
   quiet = TRUE,
   seed = TRUE
 )
@@ -50,7 +50,7 @@ compute_immunity_sample(
   dd_assumption = "organised",
   vax_imm_type = NULL,
   rho = 0.5,
-  per_imm_type = FALSE,
+  per_imm_type = TRUE,
   quiet = TRUE
 )
 
@@ -218,7 +218,7 @@ If more than two vaccines contribute to the same immunity type, \code{rho} can b
 This parameter reflects assumptions about whether individuals who receive and respond to one vaccine are
 more or less likely to receive and respond to another vaccine that confers the same immunity type.}
 
-\item{per_imm_type}{\verb{[logical(1)]} If TRUE, computes immunity per immunity type. If FALSE (default), computes
+\item{per_imm_type}{\verb{[logical(1)]} If TRUE (default), computes immunity per immunity type. If FALSE (default), computes
 per vaccine immunity.}
 
 \item{quiet}{\verb{[logical(1)]} If TRUE (default), suppresses warnings during the redistribution process.}
