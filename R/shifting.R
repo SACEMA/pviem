@@ -18,22 +18,18 @@
 shift_doses <- function(ri_data, shift_prop, shift_mode = "full") {
   shift_mode <- match.arg(shift_mode, choices = .shift_mode_options)
 
-  dose_cols <- names(ri_data) %//% .non_dose_cols
-  ri_data %>%
-    # pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
-    pivot_longer(dplyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
-    left_join(shift_prop, by = c("dist_code", "dose")) %>%
-    group_by(dist_code, vaccine, dose) %>%
-    arrange(year, .by_group = TRUE) %>%
-    group_modify(
-      ~ {
-        .x %>%
-          mutate(doses = round(shift_dose(doses, prop, shift_mode = shift_mode)))
-      }
-    ) %>%
-    ungroup() %>%
-    select(dist_code, year, dose, doses, live_births) %>%
-    pivot_wider(names_from = dose, values_from = doses)
+  # dose_cols <- names(ri_data) %//% .non_dose_cols
+
+  melt(as.data.table(ri_data), id.vars = .non_dose_cols, variable.name = "dose", value.name = "doses")[
+    as.data.table(shift_prop),
+    on = c("dist_code", "dose")
+  ][
+    order(year),
+    doses := round(shift_dose(doses, prop, shift_mode = shift_mode)),
+    by = .(dist_code, vaccine, dose)
+  ][,
+    dcast(.SD, stats::as.formula(paste(paste(.non_dose_cols, collapse = "+"), "~ dose")), value.var = "doses")
+  ][, data.table::setcolorder(.SD, c(names(.SD) %//% 'live_births', 'live_births'))]
 }
 
 
@@ -114,38 +110,37 @@ compute_shift_prop <- function(
       dplyr::rename(births = birth_prop)
   }
   if (is.null(dist_codes) & is.null(birth_seasonality)) {
-    stop(abort_bad_arg(
+    abort_bad_arg(
       arg = "either dist_codes or birth_seasonality",
       must = "be provided"
-    ))
+    )
   }
 
   if (is.null(birth_seasonality)) {
     shift_props <- tidyr::expand_grid(dist_code = dist_codes, vs_info) %>%
-      dplyr::rename(prop = age)
+      dplyr::rename(prop = age) %>%
+      as.data.table()
   } else {
-    shift_props <- birth_seasonality %>%
-      group_by(dist_code) %>%
-      arrange(month, .by_group = TRUE) %>%
-      mutate(birth_prop = births / sum(births)) %>%
-      group_modify(
-        ~ {
-          props <- floor(vs_info$age) # Number of complete years
-          rr <- (vs_info$age - props) * 12 # Remaining months to shift
-          r <- floor(rr) # Complete months to shift
-          rr <- rr - r # Remaining fraction of month to shift
-          r <- 12 - r # Convert to month index (1 to 12)
-          for (i in seq_len(nrow(vs_info))) {
-            if (r[i] < 12) {
-              props[i] <- props[i] + sum(.x$birth_prop[(r[i] + 1):12]) + .x$birth_prop[r[i]] * rr[i]
-            }
-          }
-          vs_info %>%
-            mutate(prop = props)
-        }
-      ) %>%
-      ungroup()
+    props <- floor(vs_info$age) # Number of complete years
+    rr <- (vs_info$age - props) * 12 # Remaining months to shift
+    r <- floor(rr) # Complete months to shift
+    rr <- rr - r # Remaining fraction of month to shift
+    r <- 12 - r # Convert to month index (1 to 12)
+    idx <- which(r < 12)
+
+    shift_props <- as.data.table(birth_seasonality)[
+      order(month),
+      {
+        temp_props <- props
+        births <- births / sum(births)
+        temp_props[idx] <- temp_props[idx] +
+          sapply(idx, \(i) {
+            sum(births[(r[i] + 1):12]) + births[r[i]] * rr[i]
+          })
+        list(vaccine = vs_info$vaccine, dose = vs_info$dose, prop = temp_props)
+      },
+      by = dist_code,
+    ]
   }
-  shift_props %>%
-    select(dist_code, vaccine, dose, prop)
+  shift_props[, .(dist_code, vaccine, dose, prop)]
 }

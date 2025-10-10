@@ -24,7 +24,6 @@ impute_missing_doses <- function(
   ...
 ) {
   imputation_mode <- match.arg(imputation_mode, choices = .imputation_mode_options)
-  dot_args <- rlang::list2(...)
 
   # Handle sample_mode validation based on imputation_mode
   if (imputation_mode == "custom") {
@@ -186,7 +185,7 @@ compute_doses_ratio <- function(ri_data, live_births, sample_pair = NULL, dose_n
 
   as.data.table(ri_data)[as.data.table(live_births), on = c("dist_code", "year")][,
     (dose_cols) := lapply(dose_cols, \(dose_col) {
-      get(dose_col) / get(sample_pair[[dose_col]])
+      .SD[[dose_col]] / .SD[[sample_pair[[dose_col]]]]
     })
   ]
 }

@@ -49,18 +49,17 @@ compute_immunity_sample <- function(
   per_imm_type = FALSE,
   quiet = TRUE
 ) {
-  sample_pair <- sample_pair %||%
-    get_default_sample_pair(ri_data = ri_data)
+  sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data)
 
-  immunity_sample <- ri_data %>%
+  immunity_sample <- ri_data |>
     # boot_doses(doses_ratio, sample_pair, sample_mode) %>%
-    impute_missing_doses(doses_ratio, sample_pair, imputation_mode, sample_mode, bandwidth, zero.rm, ...) %>%
-    shift_doses(shift_prop, shift_mode) %>%
-    handle_extra_doses(neighbors, max_level, hed_assumption, quiet) %>%
+    impute_missing_doses(doses_ratio, sample_pair, imputation_mode, sample_mode, bandwidth, zero.rm, ...) |>
+    shift_doses(shift_prop, shift_mode) |>
+    handle_extra_doses(neighbors, max_level, hed_assumption, quiet) |>
     compute_immunity(efficacy, dd_assumption)
 
   if (per_imm_type) {
-    immunity_sample %>% compute_immunity_by_type(vax_imm_type, rho)
+    immunity_sample |> compute_immunity_by_type(vax_imm_type, rho)
   } else {
     immunity_sample
   }
@@ -105,7 +104,7 @@ compute_immunity_samples <- function(
 ) {
   if (lifecycle::is_present(birth_distro)) {
     lifecycle::deprecate_warn("0.0.0", "compute_shift_prop(birth_distro)", "compute_shift_prop(birth_seasonality)")
-    birth_seasonality <- birth_distro %>%
+    birth_seasonality <- birth_distro |>
       dplyr::rename(births = birth_prop)
   }
   imputation_mode = match.arg(imputation_mode, choices = .imputation_mode_options)
@@ -134,7 +133,7 @@ compute_immunity_samples <- function(
       packages = c("dplyr", "tidyr", "stringr"),
       seed = seed
     )
-    seq_len(n_samples) %>%
+    seq_len(n_samples) |>
       furrr::future_map(
         \(i) {
           compute_immunity_sample(
@@ -157,14 +156,13 @@ compute_immunity_samples <- function(
             rho = rho,
             per_imm_type = per_imm_type,
             quiet = quiet
-          ) %>%
-            mutate(sample = i, .before = "dist_code")
+          )[, sample := i]
         },
         .options = map_options
-      ) %>%
-      purrr::list_rbind()
+      ) |>
+      data.table::rbindlist()
   } else if (imputation_mode != 'deterministic') {
-    seq_len(n_samples) %>%
+    seq_len(n_samples) |>
       purrr::map(\(i) {
         compute_immunity_sample(
           ri_data = ri_data,
@@ -186,12 +184,11 @@ compute_immunity_samples <- function(
           rho = rho,
           per_imm_type = per_imm_type,
           quiet = quiet
-        ) %>%
-          mutate(sample = i, .before = "dist_code")
-      }) %>%
-      purrr::list_rbind()
+        )[, sample := i]
+      }) |>
+      data.table::rbindlist()
   } else {
-    .sample_mode_options[[imputation_mode]] %>%
+    .sample_mode_options[[imputation_mode]] |>
       purrr::map(\(sample_mode_det) {
         compute_immunity_sample(
           ri_data = ri_data,
@@ -213,10 +210,9 @@ compute_immunity_samples <- function(
           rho = rho,
           per_imm_type = per_imm_type,
           quiet = quiet
-        ) %>%
-          mutate(sample = sample_mode_det, .before = "dist_code")
-      }) %>%
-      purrr::list_rbind()
+        )[, sample := sample_mode_det]
+      }) |>
+      data.table::rbindlist()
   }
 }
 
@@ -229,19 +225,26 @@ compute_immunity_samples <- function(
 #' @export
 #'
 summarize_immunity_samples <- function(immunity_samples) {
-  immunity_samples %>%
-    dplyr::summarise(
-      .mean = mean(immunity_level),
-      .sd = stats::sd(immunity_level),
-      .median = stats::median(immunity_level),
-      lower = stats::quantile(immunity_level, 0.025),
-      upper = stats::quantile(immunity_level, 0.975),
-      n = n(),
-      .se = .sd / sqrt(n),
-      .ci95l = .mean - stats::qt(0.975, df = n - 1) * .se,
-      .ci95u = .mean + stats::qt(0.975, df = n - 1) * .se,
-      live_births = dplyr::first(live_births),
-      .by = c('dist_code', 'year', 'serotype', 'type')
-    ) %>%
-    select(-c(n, .se))
+  group_cols <- c(
+    c("dist_code", "year", "serotype"),
+    if ("type" %in% names(immunity_samples)) "type" else "vaccine"
+  )
+  immunity_samples[,
+    {
+      .mean = mean(immunity_level)
+      .sd = stats::sd(immunity_level)
+      .ci95 = stats::qt(0.975, df = .N - 1) * .sd / sqrt(.N)
+      list(
+        .mean = .mean,
+        .sd = .sd,
+        .median = stats::median(immunity_level),
+        .lower = stats::quantile(immunity_level, 0.025),
+        .upper = stats::quantile(immunity_level, 0.975),
+        .ci95l = .mean - .ci95,
+        .ci95u = .mean + .ci95,
+        live_births = live_births[1]
+      )
+    },
+    by = group_cols
+  ]
 }

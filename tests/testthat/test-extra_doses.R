@@ -123,7 +123,7 @@ test_that("handle_extra_doses works", {
         VaxA0 = c(400, 200, 290, 300, 210, 200),
         VaxB1 = c(400, 300, 350, 350, 250, 250)
       ) %>%
-      dplyr::arrange(year),
+      dplyr::arrange(dist_code, year),
     handle_extra_doses(
       ri_data = ri_data,
       neighbors = neighbors,
@@ -137,7 +137,7 @@ test_that("handle_extra_doses works", {
         VaxA0 = c(400, 200, 290, 300, 210, 200),
         VaxB1 = c(400, 300, 350, 350, 200, 250)
       ) %>%
-      dplyr::arrange(year),
+      dplyr::arrange(dist_code, year),
     handle_extra_doses(
       ri_data = ri_data,
       neighbors = neighbors,

@@ -152,26 +152,29 @@ test_that("compute_immunity_sample works", {
       quiet = TRUE
     )
   ))
-  expect_snapshot(compute_immunity_sample(
-    ri_data = ri_data,
-    doses_ratio = doses_ratio,
-    shift_prop = shift_prop,
-    efficacy = efficacy,
-    neighbors = neighbors,
-    max_level = 2,
-    sample_pair = sample_pair,
-    imputation_mode = "stochastic", # stochastic or "deterministic"
-    sample_mode = "gaussian",
-    bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-    zero.na = TRUE,
-    shift_mode = "full",
-    hed_assumption = "redistribute",
-    dd_assumption = "organised",
-    vax_imm_type = vax_imm_type,
-    rho = 0,
-    per_imm_type = FALSE,
-    quiet = TRUE
-  ))
+  expect_snapshot(
+    compute_immunity_sample(
+      ri_data = ri_data,
+      doses_ratio = doses_ratio,
+      shift_prop = shift_prop,
+      efficacy = efficacy,
+      neighbors = neighbors,
+      max_level = 2,
+      sample_pair = sample_pair,
+      imputation_mode = "stochastic", # stochastic or "deterministic"
+      sample_mode = "gaussian",
+      bandwidth = 1.0, # Only used if sample_mode is "gaussian"
+      zero.na = TRUE,
+      shift_mode = "full",
+      hed_assumption = "redistribute",
+      dd_assumption = "organised",
+      vax_imm_type = vax_imm_type,
+      rho = 0,
+      per_imm_type = FALSE,
+      quiet = TRUE
+    ) |>
+      dplyr::tibble()
+  )
 
   #--- Compute immunity multiple samples
   expect_warning(
@@ -223,7 +226,8 @@ test_that("compute_immunity_sample works", {
       per_imm_type = TRUE,
       quiet = TRUE,
       seed = 42
-    )
+    ) |>
+      dplyr::tibble()
   )
   expect_snapshot(
     compute_immunity_samples(
@@ -248,7 +252,8 @@ test_that("compute_immunity_sample works", {
       per_imm_type = TRUE,
       quiet = TRUE,
       seed = 42
-    )
+    ) |>
+      dplyr::tibble()
   )
   expect_snapshot(
     compute_immunity_samples(
@@ -273,7 +278,8 @@ test_that("compute_immunity_sample works", {
       per_imm_type = TRUE,
       quiet = TRUE,
       seed = 42
-    )
+    ) |>
+      dplyr::tibble()
   )
 
   #--- Summarize immunity samples
@@ -301,6 +307,7 @@ test_that("compute_immunity_sample works", {
       quiet = TRUE,
       seed = 42
     ) |>
-      summarize_immunity_samples()
+      summarize_immunity_samples() |>
+      dplyr::tibble()
   )
 })

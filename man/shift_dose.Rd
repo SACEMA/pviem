@@ -29,3 +29,4 @@ A vector of shifted doses.
 \description{
 Shift doses to match birth cohort based on the vaccination schedule
 }
+\keyword{internal}

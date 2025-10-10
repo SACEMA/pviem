@@ -45,33 +45,60 @@ test_that("immunity estimation (by vaccine or immunity type) works", {
       live_births = c(400, 450, 350, 400, 300, 400)
     )
   efficacy <- dplyr::tibble(
-    vaccine = rep(c("VaxA", "VaxB"), times = c(8, 6)),
-    vaccine_type = rep(c("VaxA-type1", "VaxA-type2", "VaxB-type1", "VaxB-type2"), times = c(4, 4, 4, 2)),
-    serotype = c(rep(c("Sero1", "Sero2"), times = 3, each = 2), rep("Sero2", 2)),
-    dose = c(rep(c("VaxA0", "VaxA1"), 4), rep(c("VaxB1", "VaxB2"), 3)),
-    efficacy = c(0.45, 0.7, 0.6, 0.84, 0.5, 0.75, 0.5, 0.75, 0.6, 0.9, 0.6, 0.9, 0.6, 0.8),
-    from = c(rep(NA, 4), rep(2016, 4), rep(NA, 6)),
-    to = c(rep(2015, 4), rep(NA, 10))
+    vaccine = rep(c("VaxA", "VaxB"), times = c(8, 9)),
+    vaccine_type = rep(
+      c("VaxA-type1", "VaxA-type2", "VaxB-type1", "VaxB-type2"),
+      times = c(4, 4, 6, 3)
+    ),
+    serotype = c(
+      rep(c("Sero1", "Sero2"), times = 2, each = 2),
+      rep(c("Sero1", "Sero2"), times = c(3, 6))
+    ),
+    dose = c(rep(c("VaxA0", "VaxA1"), 4), rep(c("VaxB1", "VaxB2", "VaxB3"), 3)),
+    efficacy = c(0.45, 0.7, 0.6, 0.84, 0.5, 0.75, 0.5, 0.75, 0.6, 0.9, .95, 0.6, 0.9, .95, 0.6, 0.8, .9),
+    from = c(rep(NA, 4), rep(2016, 4), rep(NA, 9)),
+    to = c(rep(2015, 4), rep(NA, 13))
   )
 
-  expect_snapshot(compute_immunity(ri_data, efficacy, dd_assumption = 'organised'))
-  expect_snapshot(compute_immunity(ri_data, efficacy, dd_assumption = 'random'))
+  expect_false(all(c(
+    compute_immunity(ri_data, efficacy, dd_assumption = 'organised') |> anyNA(),
+    compute_immunity(ri_data, efficacy, dd_assumption = 'random') |> anyNA()
+  )))
 
-  expect_snapshot(compute_immunity_by_type(
-    compute_immunity(ri_data, efficacy, dd_assumption = 'organised'),
-    vax_imm_type = list('VaxA' = c("mucosal", "humoral"), 'VaxB' = "humoral")
-  ))
-  expect_snapshot(compute_immunity_by_type(
-    compute_immunity(ri_data, efficacy, dd_assumption = 'random'),
-    vax_imm_type = list('VaxA' = c("mucosal", "humoral"), 'VaxB' = "humoral")
-  ))
+  expect_snapshot(
+    compute_immunity(ri_data, efficacy, dd_assumption = 'organised')[
+      order(dist_code, year, vaccine, serotype),
+    ] |>
+      dplyr::tibble()
+  )
+  expect_snapshot(
+    compute_immunity(ri_data, efficacy, dd_assumption = 'random')[
+      order(dist_code, year, vaccine, serotype),
+    ] |>
+      dplyr::tibble()
+  )
+
+  expect_snapshot(
+    compute_immunity_by_type(
+      compute_immunity(ri_data, efficacy, dd_assumption = 'organised'),
+      vax_imm_type = list('VaxA' = c("mucosal", "humoral"), 'VaxB' = "humoral")
+    )[order(dist_code, year, serotype), ] |>
+      dplyr::tibble()
+  )
+  expect_snapshot(
+    compute_immunity_by_type(
+      compute_immunity(ri_data, efficacy, dd_assumption = 'random'),
+      vax_imm_type = list('VaxA' = c("mucosal", "humoral"), 'VaxB' = "humoral")
+    )[order(dist_code, year, serotype), ] |>
+      dplyr::tibble()
+  )
   expect_snapshot(waldo::compare(
-    compute_immunity(ri_data, efficacy, dd_assumption = 'organised') %>%
-      select(c('dist_code', 'year', 'serotype', 'immunity_level')),
+    compute_immunity(ri_data, efficacy, dd_assumption = 'organised')[,
+      c('dist_code', 'year', 'serotype', 'immunity_level')
+    ],
     compute_immunity_by_type(
       compute_immunity(ri_data, efficacy, dd_assumption = 'organised'),
       vax_imm_type = list('VaxA' = "mucosal", 'VaxB' = "humoral")
-    ) %>%
-      select(c('dist_code', 'year', 'serotype', 'immunity_level'))
+    )[, c('dist_code', 'year', 'serotype', 'immunity_level')]
   ))
 })

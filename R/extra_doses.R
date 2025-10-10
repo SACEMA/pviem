@@ -54,33 +54,29 @@ handle_extra_doses <- function(
 
   dose_cols <- names(ri_data) %//% .non_dose_cols
   # dose_cols <- dose_cols[grep(patterns$dose_id, dose_cols, perl = TRUE)]
+  ri_data <- as.data.table(ri_data)
 
   if (hed_assumption == "redistribute") {
-    ri_data %>%
-      group_by(year) %>%
-      group_modify(
-        ~ {
-          for (dose in dose_cols) {
-            .x[dose] <- redistribute_extra_doses_year(
-              dist_codes = .x$dist_code,
-              focus_year = .y,
-              focus_dose = .x[dose], # Definitely a single [] to be able to retrieve the dose name
-              birth_cohort = .x$live_births,
-              neighbors = neighbors,
-              max_level = max_level,
-              quiet = quiet
-            )
-          }
-          .x
-        }
-      ) %>%
-      ungroup()
+    ri_data[,
+      (dose_cols) := lapply(dose_cols, \(dose) {
+        redistribute_extra_doses_year(
+          dist_codes = dist_code,
+          focus_year = .BY[[1]],
+          focus_dose = .SD[, dose, with = FALSE], # Too be able to retrieve the dose name
+          birth_cohort = live_births,
+          neighbors = neighbors,
+          max_level = max_level,
+          quiet = quiet
+        )
+      }),
+      by = .(year)
+    ]
   } else if (hed_assumption == "discard") {
-    ri_data %>%
-      mutate(dplyr::across(dplyr::all_of(dose_cols), ~ pmin(.x, live_births)))
+    ri_data[,
+      (dose_cols) := lapply(dose_cols, \(dose) pmin(get(dose), live_births))
+    ]
   } else if (hed_assumption == "scale") {
-    ri_data %>%
-      mutate(live_births = do.call(pmax, select(., dplyr::all_of(c(dose_cols, 'live_births')))))
+    ri_data[, live_births := do.call(pmax, .SD), .SDcols = c(dose_cols, 'live_births')]
   } else {
     abort_bad_arg(
       arg = 'hed_assumption',

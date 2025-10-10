@@ -52,6 +52,7 @@ validate_vs_info <- function(vs_info, preprocessed = FALSE) {
   req_cols_type <- .data_specs$vs_info |> with(if (preprocessed) type[req_cols] else type[raw_cols])
 
   abort_bad_arg_type(vs_info, 'data.frame', null.ok = FALSE)
+  vs_info <- as.data.table(vs_info)
   abort_bad_col_set(vs_info, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(vs_info, req_cols_type, df_name = df_name, .call = rlang::current_call())
   abort_duplicated_rows(vs_info, df_name = df_name, .call = rlang::current_call())
@@ -76,6 +77,7 @@ validate_efficacy <- function(efficacy, preprocessed = FALSE) {
   req_cols_type <- .data_specs$efficacy |> with(if (preprocessed) type[req_cols] else type[raw_cols])
 
   abort_bad_arg_type(efficacy, 'data.frame', null.ok = FALSE)
+  efficacy <- as.data.table(efficacy)
   abort_bad_col_set(efficacy, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(efficacy, req_cols_type, df_name = df_name, .call = rlang::current_call())
   abort_duplicated_rows(efficacy, df_name = df_name, .call = rlang::current_call())
@@ -108,6 +110,7 @@ validate_ri_data <- function(ri_data, vs_info) {
   df_name <- ri_data |> rlang::enexpr() |> rlang::as_label()
 
   abort_bad_arg_type(ri_data, 'data.frame', null.ok = FALSE)
+  ri_data <- as.data.table(ri_data)
   dose_cols <- names(ri_data) %n% vs_info$dose
   abort_empty_set(
     set = dose_cols,
@@ -136,6 +139,7 @@ validate_live_births <- function(live_births) {
   req_cols_type <- .data_specs$live_births |> with(type[req_cols])
 
   abort_bad_arg_type(live_births, 'data.frame', null.ok = FALSE)
+  live_births <- as.data.table(live_births)
   abort_bad_col_set(live_births, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(live_births, req_cols_type, df_name = df_name, .call = rlang::current_call())
   abort_duplicated_rows(live_births, df_name = df_name, .call = rlang::current_call())
@@ -153,6 +157,7 @@ validate_birth_seasonality <- function(birth_seasonality) {
   req_cols_type <- .data_specs$birth_seasonality |> with(type[req_cols])
 
   abort_bad_arg_type(birth_seasonality, 'data.frame', null.ok = FALSE)
+  birth_seasonality <- as.data.table(birth_seasonality)
   abort_bad_col_set(
     birth_seasonality,
     names(req_cols_type),
