@@ -70,13 +70,13 @@ handle_extra_doses <- function(
         )
       }),
       by = .(year)
-    ]
+    ][]
   } else if (hed_assumption == "discard") {
     ri_data[,
       (dose_cols) := lapply(dose_cols, \(dose) pmin(get(dose), live_births))
-    ]
+    ][]
   } else if (hed_assumption == "scale") {
-    ri_data[, live_births := do.call(pmax, .SD), .SDcols = c(dose_cols, 'live_births')]
+    ri_data[, live_births := do.call(pmax, .SD), .SDcols = c(dose_cols, 'live_births')][]
   } else {
     abort_bad_arg(
       arg = 'hed_assumption',

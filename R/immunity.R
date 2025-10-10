@@ -30,22 +30,6 @@ compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
   # vax_patt <- efficacy$vaccine |> unique() |> paste(collapse = "|")
 
   dose_cols <- names(ri_data) %//% .non_dose_cols
-  # ri_data %>%
-  #   # pivot_longer(matches(vax_patt, perl = TRUE), names_to = "dose", values_to = "doses") %>%
-  #   pivot_longer(dplyr::all_of(dose_cols), names_to = "dose", values_to = "doses") %>%
-  #   left_join(efficacy, by = "dose", relationship = 'many-to-many') %>%
-  #   dplyr::filter(!is.na(efficacy) & is_between(year, from, to)) %>%
-  #   mutate(
-  #     distributed_doses = distribute_doses(doses, live_births[1], dd_assumption) / live_births,
-  #     .by = c('dist_code', 'year', 'serotype', 'vaccine'),
-  #     .after = "doses"
-  #   ) %>%
-  #   dplyr::summarise(
-  #     immunity_level = sum(distributed_doses * efficacy),
-  #     zero_dose = 1 - sum(distributed_doses),
-  #     live_births = live_births[1],
-  #     .by = c('dist_code', 'year', 'serotype', 'vaccine')
-  #   )
 
   melt(as.data.table(ri_data), id.vars = .non_dose_cols, variable.name = "dose", value.name = "doses")[
     as.data.table(efficacy),
@@ -75,15 +59,6 @@ compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
 #'
 compute_immunity_by_type <- function(immunity_estimates, vax_imm_type = NULL, rho = .5) {
   vax_imm_type <- vax_imm_type %||% list(OPV = c("mucosal", "humoral"), IPV = "humoral")
-
-  # immunity_estimates %>%
-  #   mutate(type = vax_imm_type[vaccine]) %>%
-  #   tidyr::unnest(type) %>%
-  #   dplyr::summarise(
-  #     immunity_level = calculate_multi_immunity(immunity_level, rho_matrix = rho),
-  #     live_births = live_births[1],
-  #     .by = c('dist_code', 'year', 'serotype', 'type')
-  #   )
 
   immunity_estimates[, .(type = unlist(vax_imm_type[vaccine])), by = names(immunity_estimates)][,
     .(

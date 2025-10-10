@@ -104,7 +104,7 @@ impute_missing_doses <- function(
       )
     }),
     by = dist_code
-  ][, (sapply(col_refs, \(ref) ref$ratio, USE.NAMES = F)) := NULL]
+  ][, (sapply(col_refs, \(ref) ref$ratio, USE.NAMES = F)) := NULL][]
 }
 
 
@@ -187,5 +187,5 @@ compute_doses_ratio <- function(ri_data, live_births, sample_pair = NULL, dose_n
     (dose_cols) := lapply(dose_cols, \(dose_col) {
       .SD[[dose_col]] / .SD[[sample_pair[[dose_col]]]]
     })
-  ]
+  ][]
 }
