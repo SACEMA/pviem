@@ -141,7 +141,6 @@ abort_bad_col_type <- function(df, req_cols_type, df_name = NULL, .call = rlang:
     sapply(\(col) {
       must <- req_cols_type[[col]]
       not <- actual_types[[col]]
-      # if (!(not %in% must)) {
       if (!inherits(df[[col]], must)) {
         mcols <- c(mcols, list(must = must, not = not))
         must <- paste(must, collapse = "'/'")

@@ -103,6 +103,8 @@ test_that("redistribute_extra_doses_year works", {
 })
 
 test_that("handle_extra_doses works", {
+  withr::local_options(pviem.shuffle = FALSE)
+
   ri_data <- tidyr::expand_grid(dist_code = c("D0", "D1", "D2"), year = 2015:2016) %>%
     mutate(
       VaxA0 = c(500, 200, 250, 300, 150, 200),

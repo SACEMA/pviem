@@ -1,5 +1,6 @@
 test_that("compute_immunity_sample works", {
   withr::local_seed(42)
+  withr::local_options(pviem.shuffle = FALSE)
 
   dose_names <- c("VaxA0", "VaxA1", "VaxB1", "VaxB2")
   dcodes <- c('D0', 'D1', 'D2')

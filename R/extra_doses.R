@@ -57,6 +57,9 @@ handle_extra_doses <- function(
   ri_data <- as.data.table(ri_data)
 
   if (hed_assumption == "redistribute") {
+    if (getOption("pviem.shuffle", default = TRUE)) {
+      ri_data <- ri_data[sample(nrow(ri_data))]
+    }
     ri_data[,
       (dose_cols) := lapply(dose_cols, \(dose) {
         redistribute_extra_doses_year(
