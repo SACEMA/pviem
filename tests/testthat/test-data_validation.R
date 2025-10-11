@@ -211,6 +211,11 @@ test_that("birth seasonality data validation works", {
     regexp = "\\bmonth\\b.*\\bduplicated|duplicated\\b.*\\bmonth\\b",
     class = 'pviem_condition_fail_error'
   )
+  expect_error(
+    validate_birth_seasonality(birth_seasonality[-1, ]),
+    regexp = "\\bmonth\\b.*\\bduplicated|duplicated\\b.*\\bmonth\\b",
+    class = 'pviem_condition_fail_error'
+  )
 })
 
 test_that("sample pair validation works", {

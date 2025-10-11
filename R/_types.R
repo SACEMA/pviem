@@ -56,9 +56,9 @@
 #' Note that the imputation is done by district and vaccine dose.
 #'
 #' @param bandwidth `[numeric(1)]` Indicates the bandwidth to use when `sample_mode` is "gaussian". The value has to be chosen carefully.
-#' * Small bandwidth (0.5-1): Very local imputation
-#' * Medium bandwidth (1-2): Balanced imputation
-#' * Large bandwidth (2+): Approaches simple bootstrap (when `sample_mode` is 'uniform')
+#'  * Small bandwidth (0.5-1): Very local imputation
+#'  * Medium bandwidth (1-2): Balanced imputation
+#'  * Large bandwidth (2+): Approaches simple bootstrap (when `sample_mode` is 'uniform')
 #' @param zero.rm `[logical(1)]` If TRUE (default), zeros are removed when sampling during the imputation of missing doses.
 #' @param ... Additional arguments to the sampling function when `imputation_mode` is "custom".
 #' @param shift_mode `['full'|'partial']` A character string indicating the shift mode.
@@ -100,8 +100,8 @@
 #' distance (in levels of adjacency) to consider.
 #' @param vax_imm_type `[character(1) = vector]` Specifies which immunity types each vaccine confers. This should be a named
 #' list where:
-#' * **Keys**: Vaccine names (e.g., "OPV", "IPV"
-#' * **Values**: Character vectors of immunity types (e.g., `c("mucosal", "humoral")`)
+#'  * **Keys**: Vaccine names (e.g., "OPV", "IPV"
+#'  * **Values**: Character vectors of immunity types (e.g., `c("mucosal", "humoral")`)
 #'
 #' If you are working exclusively with OPV and IPV, you can omit this argument. The function defaults to:
 #' `list(OPV = c("mucosal", "humoral"), IPV = "humoral")`.
@@ -112,15 +112,15 @@
 #'
 #' @param rho `[numeric(1)|matrix]` Controls the correlation between different vaccines when calculating immunity
 #' at the population level. This parameter is crucial when multiple vaccines contribute to the same immunity type:
-#' * `rho = 0`: Assumes independence between vaccines (no correlation), meaning that taking one vaccine does not tell
-#' you anything about taking another.
-#' * `rho = 1`: Assumes perfect correlation (dependence), meaning that if a child receives one vaccine, they are
-#' guaranteed to receive the other.
-#' * `0 < rho < 1`: Assumes partial correlation, indicating some level of association between vaccine uptake.
+#'  * `rho = 0`: Assumes independence between vaccines (no correlation), meaning that taking one vaccine does not tell
+#'  you anything about taking another.
+#'  * `rho = 1`: Assumes perfect correlation (dependence), meaning that if a child receives one vaccine, they are
+#'  guaranteed to receive the other.
+#'  * `0 < rho < 1`: Assumes partial correlation, indicating some level of association between vaccine uptake.
 #'
 #' If more than two vaccines contribute to the same immunity type, `rho` can be:
-#' * a single value applied uniformly across all vaccine pairs, or
-#' * a correlation matrix specifying pairwise correlations between each vaccine.
+#'  * a single value applied uniformly across all vaccine pairs, or
+#'  * a correlation matrix specifying pairwise correlations between each vaccine.
 #'
 #' This parameter reflects assumptions about whether individuals who receive and respond to one vaccine are
 #' more or less likely to receive and respond to another vaccine that confers the same immunity type.

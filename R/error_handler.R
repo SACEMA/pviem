@@ -325,10 +325,7 @@ abort_out_of_range <- function(arg, lower, upper, arg_name = NULL, df_name = NUL
 #' @keywords internal
 #'
 abort_non_consecutive_years <- function(df, df_name, .call = rlang::caller_env()) {
-  check_year <- df %>%
-    dplyr::summarise(ok = is_consecutive(year), .by = 'dist_code') %>%
-    dplyr::filter(!ok) %>%
-    dplyr::pull(dist_code)
+  check_year <- df[, .(ok = is_consecutive(year)), by = 'dist_code'][ok == FALSE, dist_code]
 
   n = length(check_year)
   if (n > 0) {

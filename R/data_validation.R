@@ -176,14 +176,11 @@ validate_birth_seasonality <- function(birth_seasonality) {
     .call = rlang::current_call()
   )
 
-  dup_month <- birth_seasonality %>%
-    dplyr::summarise(
-      len = length(month),
-      ok = dplyr::if_else(len == 12, all(sort(month) == 1:12), F),
-      .by = 'dist_code'
-    ) %>%
-    dplyr::filter(!ok) %>%
-    dplyr::pull(dist_code)
+  dup_month <- birth_seasonality[,
+    .(ok = length(month) == 12 && all(sort(month) == 1:12)),
+    by = 'dist_code'
+  ][ok == FALSE, dist_code]
+
   n = length(dup_month)
   if (n > 0) {
     msg = ""
