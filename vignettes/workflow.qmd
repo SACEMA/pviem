@@ -872,7 +872,7 @@ shapefile %>%
   )
 ```
 
-## Dose redistribution {#sec-handling-extra-doses}
+## Handling extra-doses {#sec-handling-extra-doses}
 
 <!-- After shifting the doses, it might turn out that the number of doses administered in a given year is higher than - (i) the number of babies who received the dose before the current dose - (ii) or the number of live births. In a perfect life scenario, the number of doses administered in a given birth year should be less than or equal to the number of babies who received the dose before the current dose in the same birth year. However, this is not always the case due to different factors like death, migration, misreporting, etc. The redistribution process is designed to redistribute the extra doses under some assumptions. In the context of this study, three scenarios have been considered:
 
