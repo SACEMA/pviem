@@ -127,12 +127,7 @@ compute_immunity_samples <- function(
   dist_codes <- if (is.null(birth_seasonality)) unique(ri_data$dist_code)
   shift_prop <- compute_shift_prop(vs_info, dist_codes = dist_codes, birth_seasonality = birth_seasonality)
 
-  if (n_samples > 1 & imputation_mode != 'deterministic' & requireNamespace("furrr", quietly = TRUE)) {
-    map_options <- furrr::furrr_options(
-      globals = TRUE,
-      packages = c("dplyr", "tidyr", "stringr"),
-      seed = seed
-    )
+  if (n_samples > 1 && imputation_mode != 'deterministic' && requireNamespace("furrr", quietly = TRUE)) {
     seq_len(n_samples) |>
       furrr::future_map(
         \(i) {
@@ -158,7 +153,7 @@ compute_immunity_samples <- function(
             quiet = quiet
           )[, sample := i]
         },
-        .options = map_options
+        .options = furrr::furrr_options(globals = TRUE, seed = seed)
       ) |>
       data.table::rbindlist()
   } else if (imputation_mode != 'deterministic') {
