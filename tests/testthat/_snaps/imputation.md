@@ -105,7 +105,8 @@
     Code
       waldo::compare(dplyr::left_join(doses, live_births, by = c("dist_code", "year")),
       impute_missing_doses(doses, doses_ratio, sample_pair, imputation_mode = "custom",
-        sample_mode = function(r, na_idx, notnull_idx) mean(r[notnull_idx])))
+        sample_mode = function(r, na_idx, notnull_idx) mean(r[notnull_idx])),
+      max_diffs = Inf)
     Output
       `class(old)`: "data.frame"             
       `class(new)`: "data.table" "data.frame"
@@ -125,10 +126,12 @@
         old[8, ]    100    50
         old[9, ]      0     0
         old[10, ]   110    90
-      and 2 more ...
+      - old[11, ]    NA     0
+      + new[11, ]    78     0
+        old[12, ]    40    60
       
-      `old$dose1`: 50.0 60.0   NA 70.0   NA 0.0 90.0 100.0 0.0 110.0 and 2 more...
-      `new$dose1`: 50.0 60.0 65.0 70.0 49.0 0.0 90.0 100.0 0.0 110.0           ...
+      `old$dose1`: 50.0 60.0   NA 70.0   NA 0.0 90.0 100.0 0.0 110.0   NA 40.0
+      `new$dose1`: 50.0 60.0 65.0 70.0 49.0 0.0 90.0 100.0 0.0 110.0 78.0 40.0
       
       `old$dose2[1:7]`: 30.0 80.0 40.0   NA 50.0 60.0 70.0
       `new$dose2[1:7]`: 30.0 80.0 40.0 59.0 50.0 60.0 70.0
