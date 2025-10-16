@@ -1,68 +1,251 @@
-#' @keywords keyword internal
-#' Validate input data frames for required columns and types
-validate_data <- function(df, req_cols, df_name) {
-  abort_missing_cols(df, names(req_cols), df_name = df_name)
-  abort_bad_col_type(df, req_cols, df_name = df_name)
+#' Validate data required by the package
+#'
+#' @description
+#' * `validate_all_data()`: Validate all data required by the package.
+#' * `validate_vs_info()`: Validate vaccination schedule information data frame.
+#' * `validate_efficacy()`: Validate efficacy data frame.
+#' * `validate_ri_data()`: Validate routine immunization data frame.
+#' * `validate_live_births()`: Validate live births data frame.
+#' * `validate_birth_seasonality()`: Validate birth seasonality data frame.
+#' * `validate_sample_pair()`: Validate sample pair list.
+#' * `validate_vax_imm_type()`: Validate vaccine immunity type list.
+#'
+#' @inheritParams commonParams
+#' @inherit handlerParams
+#'
+#' @return Throws an error if the validation fails, with descriptive messages or returns invisibly 'TRUE'.
+#'
+#' @export
+#'
+validate_all_data <- function(
+  vs_info,
+  efficacy,
+  ri_data,
+  live_births,
+  birth_seasonality = NULL,
+  sample_pair = NULL,
+  vax_imm_type = NULL
+) {
+  validate_vs_info(vs_info, preprocessed = TRUE)
+  validate_efficacy(efficacy, preprocessed = TRUE)
+  validate_ri_data(ri_data, vs_info)
+  validate_live_births(live_births)
+  if (!is.null(birth_seasonality)) {
+    validate_birth_seasonality(birth_seasonality)
+  }
+  if (!is.null(sample_pair)) {
+    validate_sample_pair(sample_pair, ri_data)
+  }
+  if (!is.null(vax_imm_type)) {
+    validate_vax_imm_type(vax_imm_type, vs_info)
+  }
+
+  invisible(TRUE)
 }
 
-#' @keywords internal
-#' Validate vaccination schedule information data frame
+#' @rdname validate_all_data
+#'
+#' @export
+#'
 validate_vs_info <- function(vs_info, preprocessed = FALSE) {
-  df_name <- "vs_info"
-  req_cols <- if (preprocessed) {
-    list(
-      vaccine  = c('character', 'factor'),
-      dose     = c('character', 'factor'),
-      age      = c('numeric', 'integer')
-    )
-  } else {
-    list(
-      vaccine  = c('character', 'factor'),
-      dose_num = c('numeric', 'integer'),
-      age      = c('numeric', 'integer'),
-      age_unit = c('character', 'factor')
+  df_name <- vs_info |> rlang::enexpr() |> rlang::as_label()
+  req_cols_type <- .data_specs$vs_info |> with(if (preprocessed) type[req_cols] else type[raw_cols])
+
+  abort_bad_arg_type(vs_info, 'data.frame', null.ok = FALSE)
+  vs_info <- as.data.table(vs_info)
+  abort_bad_col_set(vs_info, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
+  abort_bad_col_type(vs_info, req_cols_type, df_name = df_name, .call = rlang::current_call())
+  abort_duplicated_rows(vs_info, df_name = df_name, .call = rlang::current_call())
+  if (!preprocessed) {
+    abort_bad_set(
+      vs_info$age_unit |> tolower(),
+      c("week", "month", "year"),
+      arg_name = "age_unit",
+      df_name = df_name,
+      .call = rlang::current_call()
     )
   }
-
-  validate_data(vs_info, req_cols, df_name = df_name)
-  abort_duplicated_rows(vs_info, df_name = df_name)
-  if (!preprocessed)
-    abort_bad_set(vs_info$age_unit |> tolower(), c("week", "month", "year"), arg_name = "age_unit")
+  invisible(TRUE)
 }
 
-#' @keywords internal
-#' Validate vaccination schedule information data frame
+#' @rdname validate_all_data
+#'
+#' @export
+#'
 validate_efficacy <- function(efficacy, preprocessed = FALSE) {
-  df_name <- "efficacy"
-  req_cols <- if (!preprocessed) {
-    list(
-      type     = c('character', 'factor'),
-      vaccine_type  = c('character', 'factor'),
-      serotype = c('character', 'factor'),
-      dose_num = c('numeric', 'integer'),
-      efficacy = c('numeric', 'integer'),
-      from     = c('numeric', 'integer'),
-      to       = c('numeric', 'integer')
-    )
-  } else {
-    list(
-      vaccine  = c('character', 'factor'),
-      vaccine_type  = c('character', 'factor'),
-      serotype = c('character', 'factor'),
-      dose     = c('character', 'factor'),
-      efficacy = c('numeric', 'integer'),
-      from     = c('numeric', 'integer'),
-      to       = c('numeric', 'integer')
-    )
-  }
+  df_name <- efficacy |> rlang::enexpr() |> rlang::as_label()
+  req_cols_type <- .data_specs$efficacy |> with(if (preprocessed) type[req_cols] else type[raw_cols])
 
-  validate_data(efficacy, req_cols, df_name = df_name)
-  abort_duplicated_rows(efficacy, df_name = df_name)
+  abort_bad_arg_type(efficacy, 'data.frame', null.ok = FALSE)
+  efficacy <- as.data.table(efficacy)
+  abort_bad_col_set(efficacy, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
+  abort_bad_col_type(efficacy, req_cols_type, df_name = df_name, .call = rlang::current_call())
+  abort_duplicated_rows(efficacy, df_name = df_name, .call = rlang::current_call())
   if (!preprocessed) {
     # patt <- paste0("^", patterns$dose_type, "$", collapse = "|")
     patt <- paste0(patterns$dose_type, collapse = "|")
-    must = paste('be either "per-dose" or "n-doses"; any non alphanumeric separator (e.g "-", "_", " ")',
-                 'between "per" and "dose" or "n" and "doses" is allowed')
-    abort_mismatch(efficacy$type, patt, must, arg_name = "type", df_name = df_name, ignore.case = TRUE)
+    must = paste(
+      'be either "per-dose" or "n-doses"; any non alphanumeric separator (e.g "-", "_", " ")',
+      'between "per" and "dose" or "n" and "doses" is allowed'
+    )
+    abort_mismatch(
+      efficacy$type,
+      patt,
+      must,
+      arg_name = "type",
+      df_name = df_name,
+      ignore.case = TRUE,
+      .call = rlang::current_call()
+    )
   }
+  invisible(TRUE)
+}
+
+#' @rdname validate_all_data
+#'
+#' @export
+#'
+validate_ri_data <- function(ri_data, vs_info) {
+  validate_vs_info(vs_info, preprocessed = TRUE)
+  df_name <- ri_data |> rlang::enexpr() |> rlang::as_label()
+
+  abort_bad_arg_type(ri_data, 'data.frame', null.ok = FALSE)
+  ri_data <- as.data.table(ri_data)
+  dose_cols <- names(ri_data) %n% vs_info$dose
+  abort_empty_set(
+    set = dose_cols,
+    arg_name = sprintf("dose columns in '%s' data", df_name),
+    must = "match at least one dose name in vs_info dose column",
+    na.rm = TRUE,
+    .call = rlang::current_call()
+  )
+  dose_cols <- c(dose_cols, if ('live_births' %in% names(ri_data)) 'live_births')
+  req_cols_type <- .data_specs$ri_data |> with(c(type[req_cols], type_fn(dose_cols)))
+
+  abort_bad_col_set(ri_data, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
+  abort_bad_col_type(ri_data, req_cols_type, df_name = df_name, .call = rlang::current_call())
+  abort_duplicated_rows(ri_data, df_name = df_name, .call = rlang::current_call())
+  abort_non_consecutive_years(ri_data, df_name = df_name, .call = rlang::current_call())
+
+  invisible(TRUE)
+}
+
+#' @rdname validate_all_data
+#'
+#' @export
+#'
+validate_live_births <- function(live_births) {
+  df_name <- live_births |> rlang::enexpr() |> rlang::as_label()
+  req_cols_type <- .data_specs$live_births |> with(type[req_cols])
+
+  abort_bad_arg_type(live_births, 'data.frame', null.ok = FALSE)
+  live_births <- as.data.table(live_births)
+  abort_bad_col_set(live_births, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
+  abort_bad_col_type(live_births, req_cols_type, df_name = df_name, .call = rlang::current_call())
+  abort_duplicated_rows(live_births, df_name = df_name, .call = rlang::current_call())
+  abort_non_consecutive_years(live_births, df_name = df_name, .call = rlang::current_call())
+
+  invisible(TRUE)
+}
+
+#' @rdname validate_all_data
+#'
+#' @export
+#'
+validate_birth_seasonality <- function(birth_seasonality) {
+  df_name <- birth_seasonality |> rlang::enexpr() |> rlang::as_label()
+  req_cols_type <- .data_specs$birth_seasonality |> with(type[req_cols])
+
+  abort_bad_arg_type(birth_seasonality, 'data.frame', null.ok = FALSE)
+  birth_seasonality <- as.data.table(birth_seasonality)
+  abort_bad_col_set(
+    birth_seasonality,
+    names(req_cols_type),
+    df_name = df_name,
+    is = 'both',
+    .call = rlang::current_call()
+  )
+  abort_bad_col_type(birth_seasonality, req_cols_type, df_name = df_name, .call = rlang::current_call())
+  abort_duplicated_rows(birth_seasonality, df_name = df_name, .call = rlang::current_call())
+  abort_out_of_range(
+    unique(birth_seasonality$month),
+    1,
+    12,
+    arg_name = 'month',
+    df_name = df_name,
+    .call = rlang::current_call()
+  )
+
+  dup_month <- birth_seasonality[,
+    .(ok = length(month) == 12 && all(sort(month) == 1:12)),
+    by = 'dist_code'
+  ][ok == FALSE, dist_code]
+
+  n = length(dup_month)
+  if (n > 0) {
+    msg = ""
+    sp <- c('', 'has')
+    if (n > 1) {
+      msg <- sprintf("%s' and '", paste(dup_month[-n], collapse = "', '"))
+      sp <- c('s', 'have')
+    }
+    msg <- c(
+      "Duplicated/missing month(s)",
+      sprintf(
+        "District%s '%s%s', %s duplicated and/or missing month(s) in %s data",
+        sp[1],
+        msg,
+        dup_month[n],
+        sp[2],
+        df_name
+      )
+    )
+    abort_on_condition_fail(FALSE, msg, .call = rlang::current_call())
+  }
+
+  invisible(TRUE)
+}
+
+#' @rdname validate_all_data
+#'
+#' @export
+#'
+validate_sample_pair <- function(sample_pair, ri_data) {
+  abort_bad_arg_type(sample_pair, 'list')
+  abort_bad_named_list(sample_pair, uniq_names = TRUE)
+  sp_names <- names(sample_pair)
+  unknown <- c(sp_names, unname(unlist(sample_pair))) %//% c((names(ri_data) %//% .non_dose_cols), 'live_births')
+  msg <- NULL
+  if (length(unknown) > 0) {
+    msg <- paste(
+      "sample_pair's name/value pairs should strictly be part of dose names in ri_data with the name 'live_births';",
+      sprintf("unknown: '%s'", paste(unknown, collapse = "', '"))
+    )
+    msg <- c("Bad sample pair", msg)
+  }
+  abort_on_condition_fail(is.null(msg), msg = msg, unknown = unknown)
+
+  invisible(TRUE)
+}
+
+#' @rdname validate_all_data
+#'
+#' @export
+#'
+validate_vax_imm_type <- function(vax_imm_type, vs_info) {
+  abort_bad_arg_type(vax_imm_type, 'list')
+  abort_bad_named_list(vax_imm_type, uniq_names = TRUE)
+  vit_names <- names(vax_imm_type)
+  unknown <- names(vax_imm_type) %//% (vs_info$vaccine)
+  msg <- NULL
+  if (length(unknown) > 0) {
+    msg <- paste(
+      "vax_imm_type's names should strictly be part of vaccine names in vs_info vaccine column;",
+      sprintf("unknown: '%s'", paste(unknown, collapse = "', '"))
+    )
+    msg <- c("Bad immunity type", msg)
+  }
+  abort_on_condition_fail(is.null(msg), msg = msg, unknown = unknown)
+
+  invisible(TRUE)
 }

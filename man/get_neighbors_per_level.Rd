@@ -7,12 +7,12 @@
 get_neighbors_per_level(district, l1_neighbors, level = Inf)
 }
 \arguments{
-\item{district}{A character string representing the district (district code) which neighbors to retrieve.}
+\item{district}{\verb{[character(1)]} A string representing the district (district code) which neighbors to retrieve.}
 
-\item{l1_neighbors}{A named list of the direct (level 1 neighbors) neighbors for each district.
+\item{l1_neighbors}{\verb{[character(1) = vector]} A named list of the direct (level 1 neighbors) neighbors for each district.
 The names of the list should be the district codes and the values should be vectors of neighboring district codes.}
 
-\item{level}{An integer representing the level to which to retrieve neighbors. Default is \code{Inf}
+\item{level}{\verb{[integer(1)]} An integer representing the level to which to retrieve neighbors. Default is \code{Inf}
 meaning to the maximum level. We have the same behavior as \code{Inf} when the specified level cannot be reached for
 the given district.}
 }

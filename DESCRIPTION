@@ -18,20 +18,22 @@ Imports:
     purrr,
     spdep,
     lifecycle,
-    rlang
+    rlang,
+    methods,
+    data.table
 Suggests:
     furrr,
     knitr,
     bookdown,
     ggplot2,
-    data.table,
     sf,
     patchwork,
     testthat (>= 3.0.0),
     waldo,
     withr,
     quarto,
-    rmarkdown
+    rmarkdown,
+    checkmate
 URL: https://github.com/SACEMA/pviem
 BugReports: https://github.com/SACEMA/pviem/issues
 Config/Needs/website: rmarkdown, quarto

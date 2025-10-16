@@ -1,138 +1,463 @@
-#' @keywords internal
+#' @param df `[data.frame(1)]` The data frame to validate.
+#' @param req_cols_type `[character(1) = vector]` Named list containing the data required columns as name and a
+#' character vector of the possible types for that column as value
+#' @param req_cols `[character]` Contains the data required column names.
+#' @param df_name `[character]` The data frame name to be printed in the error message for more clarity. Might be
+#' `NULL` meaning the validation is not on data.
+#' @param arg `[any(1)]` The argument to validate.
+#' @param arg_name `[character]` The argument name to be printed in the error message for more clarity. Might be `NULL`
+#' meaning the argument name will be retrieved from arg itself.
+#' @param preprocessed `[logical(1)]` TRUE means the data is preprocessed while FALSE means it isn't.
+#' @param .call The same as `call` arg in [rlang::abort()]
+#'
+#' @return Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
+#'
+#' @name handlerParams
+NULL
+
+
 #' Abort with a bad argument error
-abort_bad_arg <- function(arg, must, not = NULL) {
+#'
+#' @inherit handlerParams
+#' @param must `[character(1)]` Describes what the argument must be.
+#' @param not `[any(1)]` The actual value of the argument used to get the type of the argument.
+#'
+#' @keywords internal
+#'
+abort_bad_arg <- function(arg, must, not = NULL, .call = rlang::caller_env()) {
   msg <- sprintf("%s must %s", arg, must)
   if (!is.null(not)) {
-    not <- typeof(not)
+    not <- class(not)
     msg <- sprintf("%s; not %s.", msg, not)
   }
 
-  rlang::abort("error_bad_arg",
-        message = msg,
-        arg = arg,
-        must = must,
-        not = not
-  )
+  rlang::abort("pviem_bad_arg_error", message = msg, call = .call, arg = arg, must = must, not = not)
 }
 
+#' Abort with a bad argument error
+#'
+#' @inherit handlerParams
+#' @param must `[character]` Class names to check for inheritance with `inherits.`
+#' `arg` must inherit from any of the specified classes.
+#' @param null.ok `[logocal(1)]` Whether `arg` might be 'NULL' if  'TRUE' or not. Default to 'TRUE'
+#'
 #' @keywords internal
-#' Abort with a missing columns error
-abort_missing_cols <- function(df, req_cols, df_name = NULL) {
-  df_name <- df_name %||% ''
-  cols <- names(df)
-  missing_cols <- setdiff(req_cols, cols)
-  n <- length(missing_cols)
-  if (n > 0) {
-    sp <- c('', 'is')
-    msg <- ''
-    if (n > 1) {
-      msg <- paste(missing_cols[-n], collapse = "', '")
-      msg <- paste0(msg, ' and ')
-      sp <- c('s', 'are')
-    }
-    msg <- sprintf("column%s '%s%s' %s missing from the data frame '%s'", sp[1], msg, missing_cols[n], sp[2], df_name)
-
-    rlang::abort("error_missing_cols",
-                 message = msg,
-                 cols = cols,
-                 req_cols = req_cols,
-                 missing_cols = missing_cols,
-                 df_name = df_name
-    )
+#'
+abort_bad_arg_type <- function(arg, must, null.ok = TRUE, arg_name = NULL, .call = rlang::caller_env()) {
+  arg_name <- arg_name %||% (arg |> rlang::enexpr() |> rlang::as_label())
+  check_fn <- if (rlang::is_installed("checkmate")) {
+    checkmate::test_multi_class
   } else {
-    invisible(TRUE)
+    \(..., null.ok = TRUE) inherits(...) || null.ok && is.null(..1)
+  }
+  if (!check_fn(arg, must, null.ok = null.ok)) {
+    must <- paste0(unique(must), collapse = "'/'")
+    not <- paste0(class(arg), collapse = "'/'")
+    msg <- sprintf("%s must be of class '%s'; not '%s'", arg_name, must, not)
+
+    rlang::abort(
+      "pviem_bad_arg_type_error",
+      message = msg,
+      call = .call,
+      must = must,
+      not = not,
+      null.ok = null.ok,
+      arg_name = arg_name
+    )
   }
 }
 
-#' @keywords internal
 #' Abort with a bad column type error
-abort_bad_col_type <- function(df, req_cols, df_name) {
-  cols <- names(req_cols)
+#'
+#' @inherit handlerParams
+#' @param is `['missing'|'unknown'|'both']` Indicates whether to check for missing or unknown columns or both.
+#'
+#' @keywords internal
+#'
+abort_bad_col_set <- function(
+  df,
+  req_cols,
+  df_name = NULL,
+  is = c('missing', 'unknown', 'both'),
+  .call = rlang::caller_env()
+) {
+  df_name <- df_name %||% (df |> rlang::enexpr() |> rlang::as_label())
+  is <- match.arg(is)
+  is <- if (is != 'both') is else c('missing', 'unknown')
+  cols <- names(df)
+  bad_cols = is |>
+    sapply(\(is_) if (is_ == 'missing') req_cols %//% cols else cols %//% req_cols, simplify = F)
+
+  msg <- is |>
+    sapply(
+      \(is_) {
+        n <- length(bad_cols[[is_]])
+        if (n > 0) {
+          sp <- c('', 'is')
+          msg_ <- ''
+          if (n > 1) {
+            msg_ <- paste(bad_cols[[is_]][-n], collapse = "', '")
+            msg_ <- paste0(msg_, "' and '")
+            sp <- c('s', 'are')
+          }
+          msg_ <- sprintf("column%s '%s%s' %s %s", sp[1], msg_, bad_cols[[is_]][n], sp[2], is_)
+        }
+      }
+    ) |>
+    unlist()
+
+  if (!is.null(msg)) {
+    error_header <- stringr::str_to_sentence(paste(
+      paste(is, collapse = ' and/or '),
+      sprintf("column(s) in '%s' data frame", df_name)
+    ))
+    names(msg) <- rep('*', length(msg))
+    rlang::abort(
+      "pviem_bad_col_set_error",
+      message = c(error_header, msg),
+      call = .call,
+      df_cols = cols,
+      req_cols = req_cols,
+      bad_cols = bad_cols,
+      df_name = df_name
+    )
+  }
+  invisible(TRUE)
+}
+
+#' Abort with a bad column type error
+#'
+#' @inherit handlerParams
+#'
+#' @keywords internal
+#'
+abort_bad_col_type <- function(df, req_cols_type, df_name = NULL, .call = rlang::caller_env()) {
+  df_name <- df_name %||% (df |> rlang::enexpr() |> rlang::as_label())
+  cols <- names(req_cols_type)
   mcols = list()
-  actual_types <- df[cols] |> sapply(class)
-  msg <- sprintf("colum(s) type mismatch in '%s' data:\n", df_name)
-  mmsg <- cols |> sapply(\(col) {
-    must <- req_cols[[col]]
-    not <- actual_types[[col]]
-    if (!(not %in% must)) {
-      mcols <- c(mcols, list(must = must, not = not))
-      if (length(must) > 1)
-        must <- paste(must, collapse = " or ")
-      sprintf("- '%s' must be %s; not %s", col, must, not)
-    } else NULL
-  }) |> unlist() |> paste(collapse = "\n")
+  actual_types <- df[, cols, with = F] |> sapply(class)
+  msg <- sprintf("Colum(s) type mismatch in '%s' data:", df_name)
+  mmsg <- cols |>
+    sapply(\(col) {
+      must <- req_cols_type[[col]]
+      not <- actual_types[[col]]
+      if (!inherits(df[[col]], must)) {
+        mcols <- c(mcols, list(must = must, not = not))
+        must <- paste(must, collapse = "'/'")
+        not <- paste(not, collapse = "'/'")
+        sprintf("'%s' must be of type '%s'; not '%s'", col, must, not)
+      } else {
+        NULL
+      }
+    }) |>
+    unlist()
 
-  if (nchar(mmsg)) {
-    msg <- paste0(msg, mmsg)
-    rlang::abort("error_bad_col_type",
-                 message = msg,
-                 mismatch_cols = mcols,
-                 df_name = df_name
-    )
-  } else {
-    invisible(TRUE)
+  if (length(mmsg)) {
+    msg <- c(msg, stats::setNames(mmsg, rep("x", length(mmsg))))
+    rlang::abort("pviem_bad_col_type_error", message = msg, call = .call, mismatch_cols = mcols, df_name = df_name)
   }
+  invisible(TRUE)
 }
 
-#' @keywords internal
 #' Abort with a bad set error
-abort_bad_set <- function(arg, req_set, arg_name, df_name = NULL) {
+#'
+#' @inherit handlerParams
+#' @param req_set `[any]` Containes the required set of values.
+#'
+#' @keywords internal
+#'
+abort_bad_set <- function(arg, req_set, arg_name = NULL, df_name = NULL, .call = rlang::caller_env()) {
+  arg_name <- arg_name %||% (arg |> rlang::enexpr() |> rlang::as_label())
   arg_set <- unique(arg)
-  invalid_set <- setdiff(arg_set, req_set)
+  invalid_set <- arg_set %//% req_set
   if (length(invalid_set) > 0) {
-    msg <- sprintf("'%s' has invalid value(s): %s; must be in {%s} %s",
-                   arg_name,
-                   paste(invalid_set, collapse = ", "),
-                   paste(req_set, collapse = ", "),
-                   if (!is.null(df_name)) sprintf("in '%s' data", df_name) else "")
-    rlang::abort("error_bad_set",
-                 message = msg,
-                 req_set = req_set,
-                 invalid_set = invalid_set,
-                 arg_name = arg_name
+    msg <- sprintf(
+      "'%s' has invalid value(s): %s; must be in {%s} %s",
+      arg_name,
+      paste(invalid_set, collapse = ", "),
+      paste(req_set, collapse = ", "),
+      if (!is.null(df_name)) sprintf("in '%s' data", df_name) else ""
     )
-  } else {
-    invisible(TRUE)
+    rlang::abort(
+      "pviem_bad_set_error",
+      message = msg,
+      call = .call,
+      req_set = req_set,
+      invalid_set = invalid_set,
+      arg_name = arg_name
+    )
   }
+  invisible(TRUE)
 }
 
+#' Abort when a set is empty
+#'
+#' @inherit handlerParams
+#' @inheritParams abort_bad_arg
+#' @param set `[any]` The set to check.
+#' @param na.rm `[logical(1)]` 'TRUE' if NA should be considered as 'NULL' (empty).
+#'
 #' @keywords internal
+#'
+abort_empty_set <- function(set, arg_name, must = NULL, na.rm = TRUE, .call = rlang::caller_env()) {
+  if (length(set) == 0 || all(sapply(set, is.null, USE.NAMES = F) | na.rm & is.na(set))) {
+    must <- must %||% sprintf("not be empty nor all NULL%s", if (na.rm) ' and/or NA' else '')
+    msg <- c("Empty set", sprintf("%s must %s.", arg_name, must))
+    rlang::abort("pviem_empty_set_error", message = msg, call = .call, set = set)
+  }
+  invisible(TRUE)
+}
+
 #' Abort with a bad match
-abort_mismatch <- function(arg, patt, must, arg_name, df_name = NULL, ignore.case = FALSE) {
+#'
+#' @inherit handlerParams
+#' @param patt `[character(1)]` A regular expression pattern to match the argument against.
+#' @param must `[character(1)]` A string describing what the argument must be.
+#' @param ignore.case `[logical(1)]` Indicates whether to ignore case when matching the pattern.
+#'
+#' @keywords internal
+#'
+abort_mismatch <- function(
+  arg,
+  patt,
+  must,
+  arg_name = NULL,
+  df_name = NULL,
+  ignore.case = FALSE,
+  .call = rlang::caller_env()
+) {
+  arg_name <- arg_name %||% (arg |> rlang::enexpr() |> rlang::as_label())
   mismatch <- arg[!grepl(patt, unique(arg), perl = TRUE, ignore.case = ignore.case)]
   if (length(mismatch) > 0) {
-    msg <- sprintf("%s'%s' has invalid value(s): %s; must %s",
-                   if (!is.null(df_name)) sprintf("'%s' data: ", df_name) else "",
-                   arg_name,
-                   paste(mismatch, collapse = ", "),
-                   must)
-    rlang::abort("error_mismatch",
-                 message = msg,
-                 pattern = patt,
-                 mismatch = mismatch,
-                 arg_name = arg_name,
-                 df_name = df_name
+    msg <- sprintf(
+      "%s'%s' has invalid value(s): %s; must %s",
+      if (!is.null(df_name)) sprintf("'%s' data: ", df_name) else "",
+      arg_name,
+      paste(mismatch, collapse = ", "),
+      must
     )
-  } else {
-    invisible(TRUE)
+    rlang::abort(
+      "pviem_mismatch_error",
+      message = msg,
+      call = .call,
+      pattern = patt,
+      mismatch = mismatch,
+      arg_name = arg_name,
+      df_name = df_name
+    )
   }
+  invisible(TRUE)
 }
 
-#' @keywords internal
 #' Abort with a duplicated rows error
-abort_duplicated_rows <- function(df, df_name) {
+#'
+#' @inherit handlerParams
+#'
+#' @keywords internal
+#'
+abort_duplicated_rows <- function(df, df_name = NULL, .call = rlang::caller_env()) {
+  df_name <- df_name %||% (df |> rlang::enexpr() |> rlang::as_label())
   dup_rows <- df[duplicated(df), ]
   n <- nrow(dup_rows)
   if (n > 0) {
     row_nums <- rownames(dup_rows)
-    msg <- sprintf("%d duplicated row(s) found in '%s' data at row number(s): %s",
-                   n, df_name, paste(row_nums, collapse = ", "))
-    rlang::abort("error_duplicated_rows",
-                 message = msg,
-                 dup_rows = dup_rows,
-                 df_name = df_name
+    msg <- sprintf(
+      "%d duplicated row(s) found in '%s' data at row number(s): %s",
+      n,
+      df_name,
+      paste(row_nums, collapse = ", ")
     )
-  } else {
-    invisible(TRUE)
+    rlang::abort("pviem_duplicated_rows_error", message = msg, call = .call, dup_rows = dup_rows, df_name = df_name)
   }
+  invisible(TRUE)
+}
+
+#' Abort if a condition is FALSE
+#'
+#' @inherit handlerParams
+#' @param condition `[logical(1)]` If FALSE will trigger the error.
+#' @param msg `[character(1)]` A string containing the error message to display if the condition is FALSE.
+#'
+#' @keywords internal
+#'
+abort_on_condition_fail <- function(condition, msg, .call = rlang::caller_env(), ...) {
+  if (!condition) {
+    rlang::abort("pviem_condition_fail_error", message = msg, call = .call, condition = condition, ...)
+  }
+  invisible(TRUE)
+}
+
+#' Abort if an argument is out of a specified range
+#'
+#' @inherit handlerParams
+#' @param lower `[numeric(1)]` The lower bound of the range.
+#' @param upper `[numeric(1)]` The upper bound of the range.
+#'
+#' @keywords internal
+#'
+abort_out_of_range <- function(arg, lower, upper, arg_name = NULL, df_name = NULL, .call = rlang::caller_env()) {
+  arg_name <- arg_name %||% (arg |> rlang::enexpr() |> rlang::as_label())
+  if (any(arg < lower | arg > upper)) {
+    msg <- sprintf(
+      "'%s' should have value(s) between %g and %g %s",
+      arg_name,
+      lower,
+      upper,
+      if (!is.null(df_name)) sprintf("in '%s' data", df_name) else ""
+    )
+    rlang::abort(
+      "pviem_out_of_range_error",
+      message = msg,
+      call = .call,
+      lower = lower,
+      upper = upper,
+      arg_name = arg_name
+    )
+  }
+  invisible(TRUE)
+}
+
+#' Abort if years in a data frame are not consecutive by dist_code
+#'
+#' @inherit handlerParams
+#'
+#' @keywords internal
+#'
+abort_non_consecutive_years <- function(df, df_name, .call = rlang::caller_env()) {
+  check_year <- df[, .(ok = is_consecutive(year)), by = 'dist_code'][ok == FALSE, dist_code]
+
+  n = length(check_year)
+  if (n > 0) {
+    msg = ""
+    sp <- c('', 'has')
+    if (n > 1) {
+      msg <- sprintf("%s' and '", paste(check_year[-n], collapse = "', '"))
+      sp <- c('s', 'have')
+    }
+    msg <- c(
+      "Non-consective year(s)",
+      sprintf(
+        "District%s '%s%s', %s non-consecutive and/or dupplicated year(s) in %s data",
+        sp[1],
+        msg,
+        sp[2],
+        check_year[n],
+        df_name
+      )
+    )
+    rlang::abort("pviem_non_consecutive_years_error", message = msg, call = .call, df_name = df_name)
+  }
+  invisible(TRUE)
+}
+
+#' Abort if a function doesn't have a specific signature
+#'
+#' @inherit handlerParams
+#' @param fun `[function(1)]` - The function to validate
+#' @param required_args `[character]` - The function's required argument names
+#'
+#' @param test_cases `[test_case]` - A list of objects created with `create_test_case()`.
+#'
+#' @keywords internal
+#'
+abort_bad_function_signature <- function(
+  fun,
+  required_args,
+  test_cases = NULL,
+  no_extra_args = FALSE,
+  .call = rlang::caller_env()
+) {
+  # Check if `fun` is actually a function
+  if (!is.function(fun)) {
+    abort_bad_arg(arg = "fun", must = "be a function", not = fun, .call = call)
+  }
+
+  # Extract the formal arguments of the user-provided function
+  fun_args <- methods::formalArgs(fun)
+  msg <- NULL
+
+  # Check if the required arguments are present
+  missing_args <- required_args %//% fun_args
+  if (length(missing_args)) {
+    msg <- sprintf(
+      "The provided function must contain the following arguments: '%s'; missing: '%s'.",
+      paste(required_args, collapse = "', '"),
+      paste(missing_args, collapse = "', '")
+    )
+  } else if (no_extra_args && length(fun_args) > length(required_args) && !"..." %in% fun_args) {
+    # Check if there are extra arguments
+    extra_args <- fun_args %//% required_args
+    msg <- sprintf(
+      "The provided function has extra arguments ('%s') which will be ignored. Consider using '...' to capture them gracefully.",
+      paste(extra_args, collapse = "', '")
+    )
+  } else if (!is.null(test_cases)) {
+    # Validate the function against each test case
+    if (all(sapply(test_cases, class) == 'test_case')) {
+      for (test_case in test_cases) {
+        test_desc <- sprintf("Validation failed (%s)", test_case$description %||% '')
+
+        # Execute the user's function with this test case's data
+        test_result <- tryCatch(
+          do.call(fun, test_case$input_data),
+          error = function(e) {
+            msg <- sprintf("%s: Function execution error: %s", test_desc, e$message)
+          }
+        )
+
+        # Evaluate the output checks
+        if (is.null(msg)) {
+          for (check_expr in test_case$checks) {
+            if (!eval(check_expr, envir = c(test_case$input_data, list(output = test_result)))) {
+              msg <- sprintf("%s: Check failed for expression: %s", test_desc, deparse(check_expr))
+              break
+            }
+          }
+        }
+        if (!is.null(msg)) break
+      }
+    } else {
+      # Validate that test_cases is a list of 'test_case' objects (SAFEGUARD FOR DEV)
+      abort_bad_arg(arg = "test_cases", must = "be a list of 'test_case' objects", not = test_cases, .call = call)
+    }
+  }
+  if (!is.null(msg)) {
+    rlang::abort(
+      "pviem_bad_function_signature_error",
+      message = c("Bad function signature", msg),
+      call = .call,
+      fun_args = fun_args,
+      required_args = required_args,
+      missing_args = missing_args,
+      test_cases = test_cases,
+      no_extra_args = no_extra_args
+    )
+  }
+
+  invisible(TRUE)
+}
+
+#' Abort if a list is unnamed or patially named
+#'
+#' @inherit handlerParams
+#'
+#' @keywords internal
+#'
+abort_bad_named_list <- function(arg, uniq_names = FALSE, arg_name = NULL, .call = rlang::caller_env()) {
+  arg_name <- arg_name %||% (arg |> rlang::enexpr() |> rlang::as_label())
+
+  list_names <- names(arg)
+  is_named_list <- length(arg) == sum(list_names != "", na.rm = TRUE)
+  uniq_names <- uniq_names && length(unique(list_names)) < length(list_names)
+  msg <- NULL
+  if (!is_named_list || uniq_names) {
+    msg <- sprintf("%s must be a fully named list", arg_name)
+    if (uniq_names) {
+      msg <- paste(msg, "with the names being unique")
+    }
+    msg <- c("Bad named list", msg)
+    rlang::abort("pviem_bad_named_list_error", message = msg, call = .call, arg_name = arg_name)
+  }
+
+  invisible(TRUE)
 }

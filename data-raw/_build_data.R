@@ -1,5 +1,5 @@
 source('data-raw/fakeland.R')
-source('data-raw/dummy_births.R')
-source('data-raw/dummy_ri.R')
-source('data-raw/dummy_vs.R')
+source('data-raw/dummy_birth_data.R')
+source('data-raw/dummy_ri_data.R')
+source('data-raw/dummy_vs_info.R')
 source('data-raw/efficacy_default.R')

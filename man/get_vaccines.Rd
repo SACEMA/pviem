@@ -7,9 +7,9 @@
 get_vaccines(dose_names, with_doses = FALSE)
 }
 \arguments{
-\item{dose_names}{A character vector of dose names.}
+\item{dose_names}{\verb{[character]} Dose names.}
 
-\item{with_doses}{Logical; if TRUE, returns a named list where each name is a vaccine and the corresponding value
+\item{with_doses}{\verb{[logical(1)]} If TRUE, returns a named list where each name is a vaccine and the corresponding value
 is a vector of dose ids for that vaccine. If FALSE (default), returns a vector of unique vaccine names.}
 }
 \value{

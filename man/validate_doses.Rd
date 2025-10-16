@@ -7,9 +7,9 @@
 validate_doses(dose_names, stopif_invalid = TRUE)
 }
 \arguments{
-\item{dose_names}{A character vector of dose names.}
+\item{dose_names}{\verb{[character]} Dose names.}
 
-\item{stopif_invalid}{Logical; if TRUE (default), stops execution with an error if any dose id is invalid.}
+\item{stopif_invalid}{\verb{[logical(1)]} If TRUE (default), stops execution with an error if any dose id is invalid.}
 }
 \value{
 Logical; TRUE if all dose ids are valid, FALSE otherwise.

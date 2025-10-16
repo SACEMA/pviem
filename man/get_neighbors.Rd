@@ -7,11 +7,11 @@
 get_neighbors(shapefile, dcolname, level = Inf)
 }
 \arguments{
-\item{shapefile}{A shapefile object containing district geometries as a \code{sf} object.}
+\item{shapefile}{\verb{[st::sf(1)]} A shapefile object containing district geometries as a \code{sf} object.}
 
-\item{dcolname}{A character string representing the column name for districts code in the shapefile.}
+\item{dcolname}{\verb{[character(1)]} The column name for districts code in the shapefile.}
 
-\item{level}{An integer representing the level to which to retrieve neighbors. Default is \code{Inf}
+\item{level}{\verb{[integer(1)]} An integer representing the level to which to retrieve neighbors. Default is \code{Inf}
 meaning to the maximum level. We have the same behavior as \code{Inf} when the specified level cannot be reached for
 the given district.}
 }

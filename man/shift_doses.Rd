@@ -4,36 +4,41 @@
 \alias{shift_doses}
 \title{Shift doses to match birth cohort}
 \usage{
-shift_doses(doses_data, shift_prop, shift_mode = "full")
+shift_doses(ri_data, shift_prop, shift_mode = "full")
 }
 \arguments{
-\item{doses_data}{A data frame containing Routine immunization data doses as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
-\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
+\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
+Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
+functions, this data:
 \itemize{
 \item should contain 'live_births' column and
 \item shouldn't contain any missing values.
 }}
 
-\item{shift_prop}{A data frame containing the shift proportions for each vaccine and dose in each district as the return value of
-\code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
+\item{shift_prop}{\verb{[data.frame(1)]} Data frame containing the shift proportions for each vaccine and dose in each
+district as the return value of \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
 
-\item{shift_mode}{A character string indicating the shift mode.
+\item{shift_mode}{\verb{['full'|'partial']} A character string indicating the shift mode.
 \itemize{
-\item "full" (default): Shift doses using the full proportion. This means that if the proportion is 0.5, half of the doses
+\item \code{'full'} (default): Shift doses using the full proportion. This means that if the proportion is 0.5, half of the doses
 in a given year will be shifted to the previous year. However, if the proportion is 1.25, quarter of the doses
 in a given year will be shifted to the year before the previous year.
-\item "partial": Shift doses using the integer part of the proportion. This means that if the proportion is 0.5,
+\item \code{'partial'}: Shift doses using the integer part of the proportion. This means that if the proportion is 0.5,
 nothing happens. In the other hand, if the proportion is 1.25, the number of doses in a given year will be
 moved to the previous year. So the difference with the "full" mode is that nothing/everything is shifted.
 }}
 }
 \value{
-A data frame containing the shifted doses. The columns are the same as the input \code{doses_data}.
+A data frame containing the shifted doses. The columns are the same as the input \code{ri_data}.
 }
 \description{
 Shift doses based on the vaccination schedule to match the birth cohort.
 }
 \note{
-Ideally, 'doses_data' should be the output of \code{\link[=impute_missing_doses]{impute_missing_doses()}}. However, if there is no
+Ideally, 'ri_data' should be the output of \code{\link[=impute_missing_doses]{impute_missing_doses()}}. However, if there is no
 missing value, it is unnecessary but make sure it contains 'live_births' column.
+}
+\seealso{
+\code{\link[=compute_shift_prop]{compute_shift_prop()}}, \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}},
+\code{\link[=validate_ri_data]{validate_ri_data()}}
 }

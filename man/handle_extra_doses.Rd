@@ -5,55 +5,54 @@
 \title{Handle extra doses}
 \usage{
 handle_extra_doses(
-  doses_data,
-  neighbors,
-  max_level,
-  hed_pair_ref = "birth",
+  ri_data,
+  neighbors = NULL,
+  max_level = 1,
   hed_assumption = "redistribute",
   quiet = TRUE
 )
 }
 \arguments{
-\item{doses_data}{A data frame containing Routine immunization data doses as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
-\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
+\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
+Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
+functions, this data:
 \itemize{
 \item should contain 'live_births' column and
 \item shouldn't contain any missing values.
 }}
 
-\item{neighbors}{A list specifying neighbors of each district by level as the return value of \code{\link[=get_neighbors]{get_neighbors()}}.}
+\item{neighbors}{\verb{[character(1) = [character(1)]]} Named list specifying neighbors of each district by level as the
+return value of \code{\link[=get_neighbors]{get_neighbors()}}.}
 
-\item{max_level}{The maximum neighborhood level to consider when redistributing doses.}
+\item{max_level}{\verb{[numeric(1)]} Controls how far extra doses can be redistributed, specifying the maximum neighbor
+distance (in levels of adjacency) to consider.}
 
-\item{hed_pair_ref}{A character specifying the reference (dose and/or live births) to be used to compute the extra doses.
-If "birth" (default), the reference is the live births for all doses. However, if "previous", the reference is the previous dose
-for each dose except for the first dose which does not have a previous dose. Its reference is the live births.}
-
-\item{hed_assumption}{A string indicating the assumption to use to deal with extra doses. Options are:
+\item{hed_assumption}{\verb{['redistribute'|'discard'|'scale']} Indicates the assumption to use to deal with extra doses.
+Options are:
 \itemize{
-\item "redistribute" (default): Extra doses are redistributed proportionally to neighboring districts.
-\item "discard": Extra doses are discarded if they exceed the reference dose.
-\item "scale": The number of live births is increased to match the number of available doses, assuming that the reported doses are accurate and
-live birth data may be underestimated.
+\item \code{'redistribute'} (default): Extra doses are redistributed proportionally (based on the numberof unvaccinated children)
+to neighboring districts
+\item \code{'discard'}: Extra doses are discarded if they exceed the reference dose.
+\item \code{'scale'}: The number of live births is increased to match the number of available doses, assuming that the reported
+doses are accurate and live birth data may be underestimated.
 }}
 
-\item{quiet}{Logical; if TRUE (default), suppresses warnings during the redistribution process.}
+\item{quiet}{\verb{[logical(1)]} If TRUE (default), suppresses warnings during the redistribution process.}
 }
 \value{
-A data frame with extra doses handled. The columns are the same as the input \code{doses_data}.
+A data frame with extra doses handled. The columns are the same as the input \code{ri_data}.
 }
 \description{
 Manage extra doses across all years and districts based on surplus doses.
 }
 \details{
-For each year and each specified dose, it computes the extra-doses as \code{extra_doses = focus_dose - previous_dose}.
-\code{previous_dose} is either the live births or the previous dose depending on the \code{hed_pair_ref} argument.
+For each year and each specified dose, it computes the extra-doses as \code{extra_doses = focus_dose - birth_cohort} with
+\code{birth_cohort}, a numeric vector representing the number of babies born in a specific year (birth cohort) and district.
 
 The function handles extra doses based on the specified \code{hed_assumption}:
 \itemize{
 \item For \code{hed_assumption = "redistribute"}, this function redistributes extra doses based to neighboring districts. To do that,
 extra doses are distributed to neighboring districts level by level:
-}
 \itemize{
 \item Districts with surplus doses first attempt to allocate them to their immediate (first-level) neighbors.
 \item If a neighbor cannot receive the full allocated share (e.g., the number of babies is insufficient), the maximum
@@ -69,11 +68,13 @@ For each year and each vaccine dose, the redistribution process continues until 
 }
 
 This approach assumes the extra doses are due to migration of babies from neighboring districts.
-\itemize{
 \item For \code{hed_assumption = "discard"}, this function discards extra doses that exceed for each district and year. This
 assumes that the reported doses are accurate and live birth data may be overestimated.
 \item For \code{hed_assumption = "scale"}, this function scales the number of live births to match the maximum number of doses
 across all vaccine doses for each district and year. This assumes that the reported doses are accurate and live birth
 data may be underestimated.
 }
+}
+\seealso{
+\code{\link[=shift_doses]{shift_doses()}}, \code{\link[=compute_immunity]{compute_immunity()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=get_neighbors]{get_neighbors()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}
 }

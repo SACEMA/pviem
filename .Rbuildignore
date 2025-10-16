@@ -11,3 +11,7 @@
 ^Meta$
 ^README\.Rmd$
 ^air\.toml$
+^\.github$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$

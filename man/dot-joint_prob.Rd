@@ -7,11 +7,11 @@
 .joint_prob(p_a, p_b, rho)
 }
 \arguments{
-\item{p_a}{Numeric. Probability of event A.}
+\item{p_a}{\verb{[numeric]} Probability of event A.}
 
-\item{p_b}{Numeric. Probability of event B.}
+\item{p_b}{\verb{[numeric]} Probability of event B.}
 
-\item{rho}{Numeric. Correlation coefficient between A and B (-1 <= rho <= 1).}
+\item{rho}{\verb{[numeric]} Correlation coefficient between A and B (-1 <= rho <= 1).}
 }
 \value{
 Numeric. The joint probability P(A ∩ B).

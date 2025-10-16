@@ -10,11 +10,16 @@ make_fake_country <- function(n_admin2 = 40, n_admin1 = 6, seed = 123) {
 
   # 1. Define fake country border (in projected space)
   border <- st_polygon(list(matrix(
-    c(0, 0, 200000, 50000, 400000, 80000, 600000, 80000, 800000, 50000, 1000000, 0,
-      900000, 400000, 800000, 400000, 800000, 500000, 600000, 800000,
-      300000, 700000, 100000, 500000, 0, 0) - 300000,
-    ncol = 2, byrow = TRUE
-  ))) %>% st_sfc(crs = 3857)
+    c(
+      c(0, 0, 200000, 50000, 400000, 80000, 600000, 80000, 800000),
+      c(50000, 1000000, 0, 900000, 400000, 800000, 400000, 800000, 500000),
+      c(600000, 800000, 300000, 700000, 100000, 500000, 0, 0)
+    ) -
+      300000,
+    ncol = 2,
+    byrow = TRUE
+  ))) %>%
+    st_sfc(crs = 3857)
 
   # 2. Sample points and build Voronoi polygons for admin-2
   pts <- st_sample(border, size = n_admin2)
@@ -38,7 +43,7 @@ make_fake_country <- function(n_admin2 = 40, n_admin1 = 6, seed = 123) {
   )
 
   # 3. Assign back to admin2 data
-  admin2_sf <- admin2_sf %>%
+  admin2_sf %>%
     left_join(membership_df, by = "admin2_id") %>%
     arrange(admin1_letter, admin2_id) %>%
     group_by(admin1_letter) %>%
@@ -49,9 +54,7 @@ make_fake_country <- function(n_admin2 = 40, n_admin1 = 6, seed = 123) {
     ungroup() %>%
     mutate(country = "Fakeland") %>%
     select(country, admin1_code, admin1_name, admin2_code, admin2_name, geometry) %>%
-    st_transform(4326)  # back to geographic for export
-
-  admin2_sf
+    st_transform(4326) # back to geographic for export
 }
 
 #------ Generate and save fake country shapefile

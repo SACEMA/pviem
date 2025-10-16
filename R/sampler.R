@@ -3,10 +3,11 @@
 #' Fill missing values in a vector `x` based on the ratio `r` and the denominator `den`.
 #'
 #' @inheritParams commonParams
-#' @param r A vector of ratios. It might contains `NA` as it is supposed to be computed as ` r = x / den`. However, it
-#'  should contains at least one non-null value.
-#' @param x A vector with missing values to be filled (dose count).
-#' @param den A vector of denominators such that `x = r * den`. It is supposed to be the denominator used to compute the` r`.
+#' @param r `[numeric]` A vector of ratios. It might contains `NA` as it is supposed to be computed as ` r = x / den`.
+#' However, it should contains at least one non-null value.
+#' @param x `[numeric]` A vector with missing values to be filled (dose count).
+#' @param den `[numeric]` A vector of denominators such that `x = r * den`. It is supposed to be the denominator used
+#' to compute the` r`.
 #'
 #' @return A vector `x` with missing values filled.
 #'
@@ -36,23 +37,40 @@ sampler <- function(r, x, den, imputation_mode, sample_mode, bandwidth = 1.0, ze
       stop("No valid ratio to sample from")
     }
 
-    # Handle custom mode separately
-    if (imputation_mode == "custom") {
-      r_sampled <- custom_sampler(r, na_idx, notnull_idx, fun = sample_mode, ...)
-    } else {
-      # Handle standard modes with switch
+    # Standard stochastic imputation modes
+    if (imputation_mode == "stochastic") {
       r_sampled <- switch(
         sample_mode,
-        # Standard stochastic modes
         uniform = sample(r[notnull_idx], length(na_idx), replace = TRUE),
         position = positional_sampler(r, na_idx, notnull_idx, bandwidth, method = "position"),
         gaussian = positional_sampler(r, na_idx, notnull_idx, bandwidth, method = "gaussian"),
-        # Standard deterministic modes
+        abort_bad_arg(
+          arg = "For 'imputation_mode = stochastic', sample_mode",
+          must = sprintf("be one of '%s'", paste(.sample_mode_options['stochastic'], collapse = "', '"))
+        )
+      )
+    } else if (imputation_mode == "deterministic") {
+      # Standard deterministic imputation modes
+      r_sampled <- switch(
+        sample_mode,
         mean = mean(r[notnull_idx]),
         min = min(r[notnull_idx]),
         max = max(r[notnull_idx]),
         median = stats::median(r[notnull_idx]),
-        stop("Unknown sampling mode: ", imputation_mode)
+        abort_bad_arg(
+          arg = "For imputation_mode = 'deterministic', sample_mode",
+          must = sprintf("be one of '%s'", paste(.sample_mode_options['deterministic'], collapse = "', '"))
+        )
+      )
+    } else if (imputation_mode == "custom") {
+      # Handle custom imputation mode
+      # r_sampled <- custom_sampler(r, na_idx, notnull_idx, fun = sample_mode, ...)
+      r_sampled <- sample_mode(r = r, na_idx = na_idx, notnull_idx = notnull_idx, ...)
+    } else {
+      # Handle unknown mode
+      abort_bad_arg(
+        arg = "imputation_mode",
+        must = sprintf("be one of '%s'", paste(.imputation_mode_options, collapse = "', '"))
       )
     }
 
@@ -67,9 +85,9 @@ sampler <- function(r, x, den, imputation_mode, sample_mode, bandwidth = 1.0, ze
 #' Fill missing values in a vector `r` based on the non-null values and their positions.
 #'
 #' @inheritParams sampler
-#' @param na_idx A vector of indices of missing values in `r`.
-#' @param notnull_idx A vector of indices of non-null (exclude 0) values in `r`.
-#' @param method A character string representing the sampling method. It can be either "position" or "gaussian".
+#' @param na_idx `[numeric]` A vector of indices of missing values in `r`.
+#' @param notnull_idx `[numeric]` A vector of indices of non-null (exclude 0) values in `r`.
+#' @param method `['position'|'gaussian']` The sampling method.
 #'
 #' @return A vector of length equal to the number of missing values in `r` with sampled values.
 #'
@@ -95,7 +113,7 @@ positional_sampler <- function(r, na_idx, notnull_idx, bandwidth = 1.0, method =
 #' Fill missing values in a vector `r` based on the non-null values using a custom function.
 #'
 #' @inherit positional_sampler
-#' @param fun A function that takes as first three arguments `r` (ratios vector), `na_idx` (missing values index vector),
+#' @param fun `[function(1)]` A function that takes as first three arguments `r` (ratios vector), `na_idx` (missing values index vector),
 #' and `notnull_idx` (non null values index vector) respectively and returns a vector of only sampled values.
 #'
 #' @keywords internal
@@ -106,11 +124,17 @@ custom_sampler <- function(r, na_idx, notnull_idx, fun, ...) {
   # if (!is.function(fun)) stop("fun must be a function")
 
   # Apply function and return result
-  r_sampled <- fun(r, na_idx, notnull_idx, ...)
+  r_sampled <- fun(r = r, na_idx = na_idx, notnull_idx = notnull_idx, ...)
 
   # Quick output validation
   if (length(r_sampled) != 1 && length(r_sampled) != length(na_idx)) {
-    stop("sample_mode function must return single value or vector of same length as input for 'custom' imputation_mode")
+    abort_bad_arg(
+      arg = "For imputation_mode = 'custom', sample_mode function",
+      must = sprintf(
+        "return single value or vector of length, the number of missing values which is %d",
+        length(na_idx)
+      )
+    )
   }
 
   r_sampled

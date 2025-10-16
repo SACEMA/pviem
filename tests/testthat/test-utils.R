@@ -8,9 +8,9 @@ test_that("get_default_sample_pair works", {
   )
   expected <- list(dose1 = 'live_births', dose2 = 'live_births')
 
-  expect_error(get_default_sample_pair(), class = 'error_bad_arg')
+  expect_error(get_default_sample_pair(), class = 'pviem_bad_arg_error')
   expect_warning(
-    get_default_sample_pair(doses_data = doses),
+    get_default_sample_pair(ri_data = doses),
     class = "warn_sample_pair"
   )
   expect_equal(
@@ -19,6 +19,51 @@ test_that("get_default_sample_pair works", {
   )
   expect_equal(
     get_default_sample_pair(dose_names = c('dose1', 'dose2')),
-    get_default_sample_pair(doses_data = doses) |> suppressWarnings()
+    get_default_sample_pair(ri_data = doses) |> suppressWarnings()
+  )
+})
+
+test_that("operators work", {
+  expect_equal(
+    c(1, 2, 3) %u% c(2, 3, 4),
+    c(1, 2, 3, 4)
+  )
+  expect_equal(
+    # Same for the others
+    c(1, 1, 2, 3) %u% c(2, 3, 4),
+    c(1, 2, 3) %u% c(2, 3, 4)
+  )
+  expect_equal(
+    c(1, 2, 3) %n% c(2, 3, 4),
+    c(2, 3)
+  )
+  expect_equal(
+    c(1, 2, 3) %//% c(2, 3, 4),
+    1
+  )
+})
+
+test_that("is_between works", {
+  expect_true(
+    c(1, 2, 3, 2, 5) |> is_between(1, 5) |> all()
+  )
+  expect_false(
+    c(1, 2, 3, 2, 5) |> is_between(6, 10) |> all()
+  )
+  expect_equal(
+    c(8, 1, 2, 3, 0, 4, 7) |> is_between(4, 10) |> which(),
+    c(1, 6, 7)
+  )
+})
+
+test_that("is_consecutive works", {
+  expect_true(
+    c(1, 2, 3, 4, 5) |> is_consecutive()
+  )
+  expect_false(
+    c(1, 2, 3, 2, 5) |> is_consecutive()
+  )
+  expect_false(
+    c(1, 1, 2, 3, 4) |> is_consecutive()
   )
 })

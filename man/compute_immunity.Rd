@@ -2,37 +2,108 @@
 % Please edit documentation in R/immunity.R
 \name{compute_immunity}
 \alias{compute_immunity}
+\alias{compute_immunity_by_type}
 \title{Estimate immunity}
 \usage{
-compute_immunity(doses_data, efficacy, dd_assumption = "organised")
+compute_immunity(ri_data, efficacy, dd_assumption = "organised")
+
+compute_immunity_by_type(immunity_estimates, vax_imm_type = NULL, rho = 0.5)
 }
 \arguments{
-\item{doses_data}{A data frame containing Routine immunization data doses as defined in \link{dummy_ri}. Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}},
-\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}} functions, this data:
+\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
+Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
+functions, this data:
 \itemize{
 \item should contain 'live_births' column and
 \item shouldn't contain any missing values.
 }}
 
-\item{efficacy}{A data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
+\item{efficacy}{\verb{[data.frame(1)]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
-\item{dd_assumption}{A string indicating how to handle vaccine extra-doses based on the specification in \code{dose_pair}.
-Options are:
+\item{dd_assumption}{\verb{['organised'|'random']} Indicates assumptions about dose receipt patterns when computing immunity.
 \itemize{
-\item "organised" (default): TO BE DETAILED
-\item "random": TO BE DETAILED
+\item \code{'organised'} (default): Ideally, the number of children receiving the \emph{n}th dose of a vaccine in a given district-year
+should not exceed those who received the *(n-1)*th dose (or the birth cohort size for first doses). However,
+real-world data often violates this logical constraint due to migration, mortality, or reporting inconsistencies.
+}
+
+The \code{'organised'} assumption enforces sequential consistency in dose receipt. The algorithm works as follows:
+\enumerate{
+\item For each district-year, identify the dose with the smallest count across the vaccine series (doses 1 through \emph{n})
+\item This minimum count represents the number of children who received \strong{all} \emph{n} doses
+\item Remove this dose count from the list an substract \emph{n}-doses count from each of the remaining count
+\item The minimum count from the new list represents the number of children who received \emph{n-1} doses
+\item Repeat this process iteratively for \emph{n-2}, \emph{n-3}, down to 0 dose.
+}
+
+This process ensures no child is counted as receiving dose \emph{k} without having received all preceding doses. The resulting
+dose-specific populations are then combined with dose-specific efficacy estimates to calculate immunity levels by district,
+year, serotype, and vaccine.
+\itemize{
+\item \code{'random'}: Represents a bounding case with extreme assumptions: dose numbers are recorded based solely on the child's
+age, independent of vaccination history. Under this scenario, receiving doses at older ages is uncorrelated with
+receiving doses at younger ages.
 }}
+
+\item{immunity_estimates}{\verb{[data.frame(1)]} Data frame containing computed immunity estimates by vaccine.}
+
+\item{vax_imm_type}{\verb{[character(1) = vector]} Specifies which immunity types each vaccine confers. This should be a named
+list where:
+\itemize{
+\item \strong{Keys}: Vaccine names (e.g., "OPV", "IPV"
+\item \strong{Values}: Character vectors of immunity types (e.g., \code{c("mucosal", "humoral")})
+}
+
+If you are working exclusively with OPV and IPV, you can omit this argument. The function defaults to:
+\code{list(OPV = c("mucosal", "humoral"), IPV = "humoral")}.
+
+The function accommodates any number of immunity types and vaccine combinations, provided that (1) the immunity types are
+specified in \code{vax_imm_type}, and (2) the corresponding vaccine doses appear in both your routine immunization and
+efficacy estimates data.}
+
+\item{rho}{\verb{[numeric(1)|matrix]} Controls the correlation between different vaccines when calculating immunity
+at the population level. This parameter is crucial when multiple vaccines contribute to the same immunity type:
+\itemize{
+\item \code{rho = 0}: Assumes independence between vaccines (no correlation), meaning that taking one vaccine does not tell
+you anything about taking another.
+\item \code{rho = 1}: Assumes perfect correlation (dependence), meaning that if a child receives one vaccine, they are
+guaranteed to receive the other.
+\item \verb{0 < rho < 1}: Assumes partial correlation, indicating some level of association between vaccine uptake.
+}
+
+If more than two vaccines contribute to the same immunity type, \code{rho} can be:
+\itemize{
+\item a single value applied uniformly across all vaccine pairs, or
+\item a correlation matrix specifying pairwise correlations between each vaccine.
+}
+
+This parameter reflects assumptions about whether individuals who receive and respond to one vaccine are
+more or less likely to receive and respond to another vaccine that confers the same immunity type.}
 }
 \value{
-A data frame containing computed immunity estimates by district, year, serotype and vaccine.
+\itemize{
+\item \code{compute_immunity()}: A data frame containing computed immunity estimates by district, year, serotype and vaccine.
 The columns are: \code{dist_code}, \code{year}, \code{serotype}, \code{vaccine}, \code{immunity_level}, \code{zero_dose} and \code{live_births}.
 \code{immunity_level} is the proportion of individuals who get immunity from a given vaccine while \code{zero_dose} is the
 proportion of individuals who did not receive any dose of a given  vaccine in a birth cohort.
+\item \code{compute_immunity_by_type()}: A data frame containing computed immunity estimates by district, year, serotype and
+immunity type. The columns are the same as in \code{compute_immunity()} with the addition of \code{type} column which is the
+immunity type and \code{vaccine} column is removed. Here \code{immunity_level} is the proportion of individuals who get
+immunity of a given type.
+}
 }
 \description{
-Compute immunity based on redistributed doses and vaccine efficacy.
+\itemize{
+\item \code{compute_immunity()}: Compute immunity based on handled extra-doses routine immunization data and
+dose-specific vaccine efficacy.
+\item \code{compute_immunity_by_type()}: Compute immunity by immunity type based on computed immunity by
+\code{compute_immunity()} and immunity type conferred by each vaccine.
+}
 }
 \note{
-Ideally, 'doses_data' should be the output of \code{\link[=handle_extra_doses]{handle_extra_doses()}} to make sure that no dose count exceed the
+Ideally, \code{ri_data} should be the output of \code{\link[=handle_extra_doses]{handle_extra_doses()}} to make sure that no dose count exceed the
 birth cohort.
+}
+\seealso{
+\code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}
 }
