@@ -1,4 +1,3 @@
-<!-- # pviem (development version) -->
 # pviem 0.1.0
 
 ## Major Features
