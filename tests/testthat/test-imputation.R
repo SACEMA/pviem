@@ -28,6 +28,7 @@ test_that("Doses ratio calculation works", {
 
 test_that("Bootstrapping doses works", {
   withr::local_seed(123)
+
   dcodes <- paste0("D", 1:3)
   doses <- data.frame(
     dist_code = rep(dcodes, each = 4),
@@ -119,7 +120,8 @@ test_that("Bootstrapping doses works", {
       sample_pair,
       imputation_mode = "custom",
       sample_mode = \(r, na_idx, notnull_idx) mean(r[notnull_idx])
-    )
+    ),
+    max_diffs = Inf
   ))
   expect_false(
     impute_missing_doses(
