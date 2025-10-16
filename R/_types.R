@@ -12,9 +12,6 @@
 #' @param efficacy `[data.frame(1)]` Data frame containing vaccine efficacy as the return value of [preprocess_efficacy()].
 #' @param live_births `[data.frame(1)]` Data frame containing the number of babies born in a given district in a given year
 #' as defined in [dummy_live_births] data.
-#' @param birth_distro `[data.frame(1)]` `r lifecycle::badge("deprecated")`  Data frame containing the distribution of births
-#' across the 12 months of a year for each district as defined in [dummy_birth_distro] data. If `NULL`, a uniform distribution
-#' is assumed, meaning that the live births are uniformly distributed across the 12 months.
 #' @param birth_seasonality `[data.frame(1)]` Data frame containing the distribution of births across the 12 months of a year
 #' for each district as defined in [dummy_birth_seasonality] data. If `NULL`, a uniform distribution is assumed, meaning that
 #' the live births are uniformly distributed across the 12 months.

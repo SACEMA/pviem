@@ -107,59 +107,6 @@ impute_missing_doses <- function(
   ][, (sapply(col_refs, \(ref) ref$ratio, USE.NAMES = F)) := NULL][]
 }
 
-
-#' Bootstrap doses
-#' `r lifecycle::badge("deprecated")`
-#'
-#' @description
-#' Compute bootstrapped doses based on the ratios in `doses_ratio` and the doses count in `ri_data` with respect to the pair of doses
-#' in `sample_pair`.
-#'
-#' This function is deprecated and will be removed in a future version. Please use [impute_missing_doses()] instead.
-#'
-#'
-#' @inheritParams commonParams
-#' @inherit compute_doses_ratio
-#' @param sample_mode `[character(1)]` The same as in [impute_missing_doses()] when `imputation_mode = "stochastic"`.
-#' But here, only "uniform" is supported.
-#'
-#' @return A data frame containing the bootstrapped doses. The columns are the same as in `doses_ratio`.
-#'
-#' @seealso [compute_doses_ratio()], [impute_missing_doses()]
-#'
-#' @export
-#'
-boot_doses <- function(
-  ri_data,
-  doses_ratio,
-  sample_pair,
-  sample_mode = "uniform"
-) {
-  lifecycle::deprecate_warn(
-    "0.0.0",
-    "boot_doses()",
-    "impute_missing_doses()",
-    always = T
-  )
-
-  sample_mode <- match.arg(sample_mode, choices = c("uniform", "normal"))
-  if (sample_mode != "uniform") {
-    stop(
-      "Currently, only 'uniform' sample_mode is supported in boot_doses(). Please use impute_missing_doses() instead."
-    )
-  }
-
-  impute_missing_doses(
-    ri_data,
-    doses_ratio,
-    sample_pair,
-    imputation_mode = "stochastic",
-    sample_mode = sample_mode,
-    zero.rm = TRUE
-  )
-}
-
-
 #' Compute bootstrap samples
 #'
 #' Calculate the ratios to be used for bootstrapping using the pair of doses in the `sample_pair` argument.

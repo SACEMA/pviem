@@ -188,14 +188,4 @@ test_that("Bootstrapping doses works", {
     regexp = "\\bbandwidth\\b.*\\btoo small\\b",
     class = 'pviem_small_bandwidth_warn'
   )
-
-  # Deprecated function
-  expect_warning(
-    boot_doses(doses, doses_ratio, sample_pair, sample_mode = "uniform"),
-    regexp = "deprecated"
-  )
-  expect_error(
-    boot_doses(doses, doses_ratio, sample_pair, sample_mode = "normal") |> suppressWarnings(),
-    regexp = "only 'uniform' sample_mode is supported"
-  )
 })

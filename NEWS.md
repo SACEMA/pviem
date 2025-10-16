@@ -1,36 +1,110 @@
-# pviem (development version)
+<!-- # pviem (development version) -->
+# pviem 0.1.0
 
-## New features
+## Major Features
 
-* `summarize_immunity_samples()` is the immunity estimates samples aggregation function.
-* `compute_immunity_by_type()` is the immunity estimation by immunity type function.
-* `impute_missing_doses()` is the new missing doses imputation function that replaces `boot_doses()` with additional imputation options grouped into 'stochastic', 'deterministic' and 'custom'. See its documentation for more details.
-* `validate_*()` is a data validation function where `*` is the data it's designed to validate. This helps to enhance the data consistency with the package requirements.
+This first public release provides a comprehensive pipeline for polio immunity estimation from routine immunization data.
 
-## Minor improvements and bug fixes
+### Core Immunity Estimation Pipeline
 
-* All package functions now use `data.table` syntax instead of tidyverse for better performance.
-* Vignette rewritten in quarto version and updated to reflect new changes.
-* `sample_pair` arg is now optional everywhere it's used. When not provided or `NULL`, default value is computed using `get_default_sample_pair()` with doses data column names combined with dose column entries from vaccination schedule information when possible to accurately retrieve the dose names.
-* Issue making `cumpute_immunity_samples()` producing the same output for all samples fixed.
-* Unit tests added to ensure consistency when making chages.
+The package implements a complete workflow for immunity estimation:
 
-## Lifecycle changes
+- **Missing Data Handling**: `impute_missing_doses()` with multiple imputation strategies ('stochastic', 'deterministic', 'custom') using `sample_mode` for sampling behavior
+- **Dose Timing Adjustment**: `shift_doses()` aligns dose counts with birth cohorts using shift proportions from `compute_shift_prop()`
+- **Data Consistency Enforcement**: `handle_extra_doses()` manages logical inconsistencies in dose counts
+- **Immunity Calculation**:
+  - `compute_immunity()` estimates immunity by vaccine
+  - `compute_immunity_by_type()` aggregates across vaccines by immunity type
+- **Uncertainty Quantification**:
+  - `compute_immunity_samples()` generates multiple estimation samples
+  - `summarize_immunity_samples()` provides summary statistics
 
-### Breaking changes
+### Comprehensive Data Validation Framework
 
-* `preprocess_vs()` is renamed `preprocess_vs_info()` for more clarity
-* `hed_pair_ref` arg completely removed from all functions using it as its 'previous' is less realistic.
-* `shift_prop_df` arg in `shift_doses()`, `compute_immunity_sample()` and `compute_immunity_samples()` functions is renamed to `shift_prop` and the `compute_shift_prop()` returned data's 'shift_prop' column renamed 'prop' to avoid confusion with the data frame itself.
-* Routine Immunuzation data argument normalized to `ri_data` across all related functions.
+Complete data validation system with `validate_*()` functions:
 
-### Deprecated
+- **Core Data Types:**
+	- `validate_ri_data()` - Routine immunization data
+	- `validate_vs_info()` - Vaccination schedule information
+	- `validate_live_births()` - Birth count data
+	- `validate_birth_seasonality()` - Monthly birth distributions
+- **Parameter Validation:**
+	- `validate_sample_pair()` - Dose pairs for imputation
+	- `validate_vax_imm_type()` - Vaccine immunity type mappings
+- **Complete Workflow Validation:**
+	- `validate_all_data()` - Validates all inputs and parameters together
 
-* `boot_doses()` function is now deprecated and replaced by `impute_missing_doses()`.
-* `birth_distro` argument in `compute_shift_prop()` and `compute_immunity_samples()` is deprecated in favor of `birth_seasonality` which might provide either birth proportion or count.
+### Flexible Modeling Assumptions
 
-# pviem 0.0.0
+Key parameters allow users to specify different methodological assumptions:
 
-* Vigniette created to show the package fuctionality
-* Added basic functionality
-* Initial package setup
+- **Data Imputation:**
+	- `imputation_mode`: Strategies for handling missing dose data ('stochastic', 'deterministic', 'custom')
+	- `sample_mode`: Sampling behavior within each imputation mode
+- **Dose Management:**
+	- `hed_assumption`: Approaches for handling extra doses ('redistribute', 'discard', 'scale')
+	- `dd_assumption`: Dose receipt patterns ('organised', 'random')
+- **Immunity Modeling:**
+	- `vax_imm_type` & `rho`: Vaccine immunity types and correlation structures
+
+## New Functions
+
+### Main Pipeline Functions
+
+- `impute_missing_doses()` - Flexible missing dose imputation with multiple modes and sampling options
+- `shift_doses()` - Aligns dose counts with birth cohorts based on vaccination schedules
+- `handle_extra_doses()` - Ensures dose count consistency
+- `compute_immunity()` - Estimates immunity levels by vaccine
+- `compute_immunity_by_type()` - Aggregates immunity by type (mucosal/humoral)
+- `compute_immunity_sample()` - Single pipeline execution
+- `compute_immunity_samples()` - Multiple sample generation
+- `summarize_immunity_samples()` - Results aggregation
+
+### Supporting Functions
+
+- `compute_doses_ratio()` - Calculates ratios for imputation
+- `compute_shift_prop()` - Computes dose shifting proportions for birth cohort alignment
+- `get_default_sample_pair()` - Determines default dose pairs
+- `get_neighbors()` - Defines district adjacency for redistribution
+- `preprocess_efficacy()` - Prepares vaccine efficacy data
+- `preprocess_vs_info()` - Processes vaccination schedule information
+
+### Data Validation Suite
+
+- `validate_ri_data()`, `validate_vs_info()`, `validate_live_births()`, `validate_birth_seasonality()`
+- `validate_sample_pair()`, `validate_vax_imm_type()`
+- `validate_all_data()` - Comprehensive validation of entire workflow inputs
+
+## Data Resources
+
+- **Example Datasets:**
+	- `dummy_ri_data` - Example routine immunization data
+	- `dummy_vs_info` - Vaccination schedule information
+	- `dummy_live_births` - Birth count data
+	- `dummy_birth_seasonality` - Monthly birth distributions
+	- `fakeland` - Complete fake country dataset for demonstration
+- **Default Efficacy Estimates:**
+	- `efficacy_default` - Default vaccine efficacy estimates for when country-specific data is unavailable
+- **Preprocessed Data:**
+	- `prep_dummy_vs_info` - Preprocessed vaccination schedule
+	- `prep_efficacy_default` - Preprocessed default efficacy data
+
+## Technical Implementation
+
+- **Performance**: All core functions use `data.table` for efficient data manipulation
+- **Documentation**: Comprehensive vignettes demonstrating complete workflows
+- **Testing**: Full test coverage ensuring method consistency
+- **User Experience**: Sensible defaults with flexible parameterization
+- **Data Integrity**: Robust validation system ensures input data quality
+
+## Key Methodological Features
+
+- **Birth Cohort Alignment**: Dose shifting ensures children receiving specific doses are properly assigned to their birth cohorts
+- **Flexible Imputation**: Multiple strategies for handling missing data with customizable sampling
+- **Uncertainty Propagation**: Full quantification of uncertainty through multiple sampling approaches
+- **Real-world Adaptability**: Handles common data issues like extra doses and missing values
+- **Beyond Polio**: Framework designed for adaptability to other vaccine-preventable diseases
+
+## Notes for Users
+
+This initial release (0.1.0) provides a stable foundation for polio immunity estimation. The API is well-tested but may evolve based on user feedback. Please report any issues at the package repository whether you use it for polio or other vaccine-preventable diseases.

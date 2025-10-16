@@ -72,11 +72,7 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
       compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)
     )
   })
-  #--- Deprecated argument
-  expect_warning(
-    compute_shift_prop(vs_info, birth_distro = birth_seasonality %>% dplyr::rename(birth_prop = births)),
-    "deprecated"
-  )
+  #--- Error when neither dist_codes nor birth_seasonality is provided
   expect_error(
     compute_shift_prop(vs_info),
     regexp = "\\bbirth_seasonality\\b.*\\bdist_codes|dist_codes\\b.*\\bbirth_seasonality\\b",

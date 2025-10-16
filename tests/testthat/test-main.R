@@ -178,32 +178,6 @@ test_that("compute_immunity_sample works", {
   )
 
   #--- Compute immunity multiple samples
-  expect_warning(
-    compute_immunity_samples(
-      n_samples = 2,
-      ri_data = ri_data,
-      live_births = live_births,
-      birth_distro = birth_seasonality |> dplyr::rename(birth_prop = births),
-      vs_info = vs_info,
-      efficacy = efficacy,
-      neighbors = neighbors,
-      max_level = 2,
-      sample_pair = sample_pair,
-      imputation_mode = "stochastic", # stochastic or "deterministic"
-      sample_mode = "position",
-      bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-      zero.na = TRUE,
-      shift_mode = "full",
-      hed_assumption = "redistribute",
-      dd_assumption = "organised",
-      vax_imm_type = vax_imm_type,
-      rho = 0,
-      per_imm_type = TRUE,
-      quiet = TRUE,
-      seed = 42
-    ),
-    regexp = 'deprecated'
-  )
   expect_snapshot(
     compute_immunity_samples(
       n_samples = 2,

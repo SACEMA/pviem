@@ -52,7 +52,6 @@ compute_immunity_sample <- function(
   sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data)
 
   immunity_sample <- ri_data |>
-    # boot_doses(doses_ratio, sample_pair, sample_mode) %>%
     impute_missing_doses(doses_ratio, sample_pair, imputation_mode, sample_mode, bandwidth, zero.rm, ...) |>
     shift_doses(shift_prop, shift_mode) |>
     handle_extra_doses(neighbors, max_level, hed_assumption, quiet) |>
@@ -81,7 +80,6 @@ compute_immunity_samples <- function(
   n_samples = 1,
   ri_data,
   live_births,
-  birth_distro = deprecated(),
   birth_seasonality = NULL,
   vs_info,
   efficacy,
@@ -102,11 +100,6 @@ compute_immunity_samples <- function(
   quiet = TRUE,
   seed = TRUE
 ) {
-  if (lifecycle::is_present(birth_distro)) {
-    lifecycle::deprecate_warn("0.0.0", "compute_shift_prop(birth_distro)", "compute_shift_prop(birth_seasonality)")
-    birth_seasonality <- birth_distro |>
-      dplyr::rename(births = birth_prop)
-  }
   imputation_mode = match.arg(imputation_mode, choices = .imputation_mode_options)
 
   # Data validation
