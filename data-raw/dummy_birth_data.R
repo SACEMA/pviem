@@ -45,29 +45,6 @@ make_dummy_birth_seasonality <- function(births, seed = 42) {
     ungroup()
 }
 
-make_dummy_birth_distro <- function(shapefile, seed = 42) {
-  # Deprecated: use make_dummy_birth_distro() instead
-  set.seed(seed)
-
-  dist_codes <- shapefile$admin2_code %>% unique()
-
-  birth_distro <- dist_codes %>%
-    purrr::map(
-      \(dist_code) {
-        tibble(
-          dist_code = dist_code,
-          month = 1:12,
-          birth_prop = runif(12, 0, 1)
-        ) %>%
-          # mutate(birth_prop = birth_prop / sum(birth_prop)) # Normalize to sum to 1
-          mutate(birth_prop = softmax(birth_prop))
-      } # Normalize to sum to 1
-    ) %>%
-    purrr::list_rbind()
-
-  birth_distro
-}
-
 # # Generate and save dummy birth data
 # load_dummy_data("fakeland")
 dummy_live_births <- make_dummy_births(
@@ -76,12 +53,9 @@ dummy_live_births <- make_dummy_births(
   birth_range = c(3000, 5000),
 )
 dummy_birth_seasonality <- make_dummy_birth_seasonality(dummy_live_births)
-dummy_birth_distro <- make_dummy_birth_distro(fakeland)
 
 write.csv(dummy_live_births, "data-raw/dummy_live_births.csv", row.names = FALSE)
 write.csv(dummy_birth_seasonality, "data-raw/dummy_birth_seasonality.csv", row.names = FALSE)
-write.csv(dummy_birth_distro, "data-raw/dummy_birth_distro.csv", row.names = FALSE)
 
 usethis::use_data(dummy_live_births, overwrite = TRUE, compress = "xz")
 usethis::use_data(dummy_birth_seasonality, overwrite = TRUE, compress = "xz")
-usethis::use_data(dummy_birth_distro, overwrite = TRUE, compress = "xz")

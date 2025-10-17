@@ -101,14 +101,8 @@ shift_dose <- function(doses, prop, shift_mode = 'full') {
 compute_shift_prop <- function(
   vs_info,
   dist_codes = NULL,
-  birth_distro = deprecated(),
   birth_seasonality = NULL
 ) {
-  if (lifecycle::is_present(birth_distro)) {
-    lifecycle::deprecate_warn("0.0.0", "compute_shift_prop(birth_distro)", "compute_shift_prop(birth_seasonality)")
-    birth_seasonality <- birth_distro %>%
-      dplyr::rename(births = birth_prop)
-  }
   if (is.null(dist_codes) & is.null(birth_seasonality)) {
     abort_bad_arg(
       arg = "either dist_codes or birth_seasonality",

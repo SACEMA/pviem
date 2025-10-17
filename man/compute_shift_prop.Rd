@@ -4,22 +4,13 @@
 \alias{compute_shift_prop}
 \title{Calculate shift proportions}
 \usage{
-compute_shift_prop(
-  vs_info,
-  dist_codes = NULL,
-  birth_distro = deprecated(),
-  birth_seasonality = NULL
-)
+compute_shift_prop(vs_info, dist_codes = NULL, birth_seasonality = NULL)
 }
 \arguments{
 \item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value
 of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 
 \item{dist_codes}{\verb{[character]} District codes.}
-
-\item{birth_distro}{\verb{[data.frame(1)]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}  Data frame containing the distribution of births
-across the 12 months of a year for each district as defined in \link{dummy_birth_distro} data. If \code{NULL}, a uniform distribution
-is assumed, meaning that the live births are uniformly distributed across the 12 months.}
 
 \item{birth_seasonality}{\verb{[data.frame(1)]} Data frame containing the distribution of births across the 12 months of a year
 for each district as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that

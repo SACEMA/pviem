@@ -10,7 +10,6 @@ compute_immunity_samples(
   n_samples = 1,
   ri_data,
   live_births,
-  birth_distro = deprecated(),
   birth_seasonality = NULL,
   vs_info,
   efficacy,
@@ -69,10 +68,6 @@ functions, this data:
 
 \item{live_births}{\verb{[data.frame(1)]} Data frame containing the number of babies born in a given district in a given year
 as defined in \link{dummy_live_births} data.}
-
-\item{birth_distro}{\verb{[data.frame(1)]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}  Data frame containing the distribution of births
-across the 12 months of a year for each district as defined in \link{dummy_birth_distro} data. If \code{NULL}, a uniform distribution
-is assumed, meaning that the live births are uniformly distributed across the 12 months.}
 
 \item{birth_seasonality}{\verb{[data.frame(1)]} Data frame containing the distribution of births across the 12 months of a year
 for each district as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that
