@@ -21,7 +21,8 @@ preprocess_efficacy <- function(efficacy, vs_info) {
     vaccine := stringr::str_extract(vaccine_type, vax_patt)
   ][
     as.data.table(vs_info)[, .(n_doses = .N), by = 'vaccine'],
-    on = "vaccine"
+    on = "vaccine",
+    nomatch = 0L
   ][
     order(dose_num),
     {
