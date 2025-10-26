@@ -43,6 +43,63 @@ The purpose of this document is to guide users through the basic usage of the **
 
 Whether you are new to the package or seeking to refine your analytical approach, this guide will walk you through essential functions, expected input formats, and practical workflows.
 
+:::{.callout-important}
+## Important requirements
+
+To ensure the package functions run smoothly, please make sure the following conditions are met:
+
+- **Vaccine type:**
+  Vaccine type names must follow the pattern `<prefix><vaccine><suffix>`, where:
+  - `<vaccine>` is the **core vaccine name** (e.g., `OPV` or `IPV` for Polio),
+  - `<prefix>` and `<suffix>` are **optional**, may contain any non-whitespace characters, and are used to distinguish vaccine versions (e.g., `tOPV`, `mOPV1`, etc.).
+  The vaccine name itself (e.g., `IPV`) is also a valid vaccine type when it refers both to the core vaccine and a specific type.
+
+- **Dose names:**
+  Must follow the pattern `<vaccine><dose_num>`, where `<vaccine>` is the vaccine name (e.g., `OPV` or `IPV` for Polio) and `<dose_num>` is a **one-digit integer**.
+  - Valid examples: `OPV1`, `IPV3`
+  - Invalid examples: `OPV01`, `OPV10`
+  This rule assumes that dose numbers rarely exceed 9, and leading zeros are unnecessary.
+  *Note:* If the vaccine name ends with a number (e.g., `VAX1`), then `VAX11` is a valid dose name.
+
+- **Dose numbering:**
+  Dose numbers must always be **one-digit integers**.
+
+- **Routine immunization data:**
+  For each vaccine:
+  1. Dose columns present in the data must appear in the vaccination schedule.
+  2. Doses must be consecutive, starting from the first dose listed in the vaccination schedule.
+  It is **not required** that all doses from the schedule be present, but the above rules must hold.
+
+- **Efficacy data:**
+  Each vaccine must have efficacy values for consecutive doses, starting from the first dose in the vaccination schedule.
+  You may include efficacy data for **more doses** than in the vaccination schedule.
+
+- **Time coverage:**
+  If dose data for different vaccines do not cover the same time range, you should explicitly fill missing years with zeros **after merging them**.
+  Otherwise, the package will automatically impute the missing values.
+
+- **Data consistency:**
+  All related datasets must have consistent column inputs.
+
+- **No duplicates:**
+  Duplicated rows are **not allowed**.
+
+- **Birth seasonality:**
+  If provided, it must contain **12 months** of birth counts or proportions (one per month), assuming consistent seasonal patterns across years.
+
+- **Data validation:**
+  Use the package’s validation functions to ensure your datasets are properly formatted.
+  - `compute_immunity_samples()` automatically validates all input data.
+  - Other immunity pipeline functions **do not** validate inputs for performance reasons.
+  - Use `validate_all_data()` to run full validation and cross-checks (note that it expects preprocessed vaccination schedule and efficacy data).
+
+- **Documentation:**
+  Carefully read each function’s documentation before use.
+
+Once your data meet these requirements, the entire workflow should run seamlessly.
+:::
+
+
 ## Installation {#sec-installation}
 
 Before beginning, ensure the package is installed and loaded:

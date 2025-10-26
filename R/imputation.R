@@ -130,7 +130,7 @@ compute_doses_ratio <- function(ri_data, live_births, sample_pair = NULL, dose_n
 
   dose_cols <- names(sample_pair)
 
-  as.data.table(ri_data)[as.data.table(live_births), on = c("dist_code", "year")][,
+  as.data.table(ri_data)[as.data.table(live_births), on = c("dist_code", "year"), nomatch = 0L][,
     (dose_cols) := lapply(dose_cols, \(dose_col) {
       .SD[[dose_col]] / .SD[[sample_pair[[dose_col]]]]
     })

@@ -1,11 +1,3 @@
-#' Some patterns
-#' @keywords internal
-patterns <- list(
-  dose_num = "\\d",
-  dose_id = "^\\w+\\d$",
-  dose_type = list(per_dose = "per[\\s\\W_]*dose", n_doses = "n[\\s\\W_]*doses")
-)
-
 # get_patterns <- \(pattern, start = TRUE, end = TRUE) {
 #   patterns |> vapply(\(x) paste0(if (start) "^", x, if (end) "$"), character(1))
 # }
@@ -71,50 +63,6 @@ is_consecutive <- function(x) {
   setdiff(a, b)
 }
 
-#' Validate dose names
-#'
-#' @inheritParams commonParams
-#' @param stopif_invalid `[logical(1)]` If TRUE (default), stops execution with an error if any dose id is invalid.
-#'
-#' @return Logical; TRUE if all dose ids are valid, FALSE otherwise.
-#'
-#' @keywords internal
-#'
-validate_doses <- function(dose_names, stopif_invalid = TRUE) {
-  is_valid <- grepl(patterns$dose_id, dose_names) |> all()
-  if (!is_valid & stopif_invalid) {
-    stop("Invalid dose id. Dose id should be in the format <vaccine><dose number>.")
-  }
-  is_valid
-}
-
-#' Get vaccines from doses names
-#'
-#' @inheritParams validate_doses
-#' @param with_doses `[logical(1)]` If TRUE, returns a named list where each name is a vaccine and the corresponding value
-#' is a vector of dose ids for that vaccine. If FALSE (default), returns a vector of unique vaccine names.
-#'
-#' @return A vector of unique vaccine names or a named list of dose ids for each vaccine.
-#'
-#' @keywords internal
-#'
-get_vaccines <- function(dose_names, with_doses = FALSE) {
-  validate_doses(dose_names)
-  vaccines <- sub(
-    paste0("(.*)", patterns$dose_num, "$"),
-    "\\1",
-    dose_names,
-    perl = TRUE
-  ) |>
-    unique()
-  if (with_doses) {
-    sapply(vaccines, \(v) dose_names[grep(v, dose_names, perl = TRUE)], simplify = FALSE)
-  } else {
-    vaccines
-  }
-}
-
-
 #' Get the default sample pair for bootstrapping
 #'
 #' Get the default sample pair for bootstrapping doses.
@@ -148,6 +96,69 @@ get_default_sample_pair <- function(dose_names = NULL, ri_data = NULL) {
   rep("live_births", length(dose_names)) |>
     as.list() |>
     stats::setNames(dose_names)
+}
+
+#' Get a pattern by name
+#'
+#' @param name `[character(1)]` The name of the pattern to retrieve.
+#' @param which `[character(1)]` The specific component to retrieve (e.g., "base", "regex", "description", "alias").
+#' @param ... Additional arguments passed to the `[get_pattern()]`.
+#' @param exact `[logical(1)]` If TRUE, returns an exact match wrapped between `^` and `$`.
+#'
+#' @return The requested pattern.
+#'
+#' @keywords internal
+#'
+get_pattern <- function(name, which = NULL, ..., exact = FALSE) {
+  patt <- .patterns[[name]]
+  if (is.null(which)) {
+    if (is.function(patt$regex)) {
+      patt$regex <- patt$regex(...)
+      patt$description <- patt$description(...)
+    }
+  } else {
+    if (which != 'base' && is.function(patt[[which]])) {
+      patt <- patt[[which]](...)
+    } else {
+      patt <- patt[[which]]
+    }
+  }
+  if (exact) {
+    if (is.null(which)) {
+      patt$regex <- sprintf("^(%s)$", patt$regex)
+    } else if (which == 'regex') {
+      patt <- sprintf("^(%s)$", patt)
+    }
+  }
+  patt
+}
+
+#' Create a pattern from a vector
+#'
+#' @param vec `[character]` A vector of strings to create a pattern from.
+#' @param exact `[logical(1)]` If TRUE, returns an exact match pattern.
+#'
+#' @return A character string representing the pattern.
+#'
+#' @keywords internal
+#'
+make_pattern <- function(vec, exact = FALSE) {
+  sprintf(if (exact) "^(%s)$" else "%s", paste(unique(vec), collapse = "|"))
+}
+
+#' Check if a value matches a pattern
+#'
+#' @param value `[character]` The value to check.
+#' @param patt `[character]` The pattern to match against.
+#' @param na.rm `[logical(1)]` If TRUE, removes NA values before checking.
+#' @param ignore.case `[logical(1)]` If TRUE, ignores case when matching.
+#'
+#' @return `[logical(1)]` TRUE if the value matches the pattern, FALSE otherwise.
+#'
+#' @keywords internal
+#'
+check_pattern <- function(value, patt, na.rm = FALSE, ignore.case = FALSE) {
+  all(na.rm & is.na(value) | grepl(patt, value, perl = TRUE, ignore.case = ignore.case))
 }
 
 

@@ -22,52 +22,134 @@
 .data_specs = list(
   vs_info = list(
     type = list(
-      vaccine = c('character', 'factor'),
-      dose = c('character', 'factor'),
-      dose_num = c('numeric', 'integer'),
-      age = c('numeric', 'integer'),
-      age_unit = c('character', 'factor')
+      vaccine = list(class = 'vaccine'),
+      dose = list(class = 'dose', args = 'vaccine'),
+      dose_num = list(class = 'dose_num'),
+      age = list(class = 'numeric'),
+      age_unit = list(class = 'age_unit')
     ),
     req_cols = c('vaccine', 'dose', 'age'),
     raw_cols = c('vaccine', 'dose_num', 'age', 'age_unit')
   ),
   efficacy = list(
     type = list(
-      vaccine = c('character', 'factor'),
-      vaccine_type = c('character', 'factor'),
-      serotype = c('character', 'factor'),
-      type = c('character', 'factor'),
-      dose = c('character', 'factor'),
-      dose_num = c('numeric', 'integer'),
-      efficacy = c('numeric', 'integer'),
-      from = c('numeric', 'integer'),
-      to = c('numeric', 'integer')
+      vaccine = list(class = 'vaccine'),
+      vaccine_type = list(class = 'vaccine_type', args = TRUE), # Means would be provided through the function
+      serotype = list(class = 'serotype'),
+      type = list(class = 'efficacy_type'),
+      dose = list(class = 'dose', args = TRUE),
+      dose_num = list(class = 'dose_num'),
+      efficacy = list(class = 'unit_interval'),
+      from = list(class = 'integer', allow.na = TRUE),
+      to = list(class = 'integer', allow.na = TRUE)
     ),
     req_cols = c('vaccine', 'vaccine_type', 'serotype', 'dose', 'efficacy', 'from', 'to'),
     raw_cols = c('vaccine_type', 'serotype', 'type', 'dose_num', 'efficacy', 'from', 'to')
   ),
   ri_data = list(
     type = list(
-      dist_code = c('character', 'factor'),
-      year = c('numeric', 'integer')
+      dist_code = list(class = 'character'),
+      year = list(class = 'integer')
     ),
-    type_fn = \(dose_cols) dose_cols |> sapply(\(col) c('numeric', 'integer'), simplify = FALSE),
+    type_fn = \(dose_cols) dose_cols |> sapply(\(col) list(class = 'numeric', allow.na = TRUE), simplify = FALSE),
     req_cols = c('dist_code', 'year')
   ),
   live_births = list(
     type = list(
-      dist_code = c('character', 'factor'),
-      year = c('numeric', 'integer'),
-      live_births = c('numeric', 'integer')
+      dist_code = list(class = 'character'),
+      year = list(class = 'integer'),
+      live_births = list(class = 'numeric')
     ),
     req_cols = c('dist_code', 'year', 'live_births')
   ),
   birth_seasonality = list(
     type = list(
-      dist_code = c('character', 'factor'),
-      month = c('numeric', 'integer'),
-      births = c('numeric', 'integer')
+      dist_code = list(class = 'character'),
+      month = list(class = 'integer'),
+      births = list(class = 'numeric')
     ),
     req_cols = c('dist_code', 'month', 'births')
+  )
+)
+
+.efficacy_type_patt <- list(per_dose = "per[\\s\\W_]*dose", n_doses = "n[\\s\\W_]*doses")
+# split_patt <- "[^a-zA-Z0-9.]+"
+#----------
+.patterns <- list(
+  numeric = list(
+    base = c("numeric", "integer"),
+    regex = "\\d+\\.?\\d*",
+    description = "numeric"
+  ),
+  integer = list(
+    base = c("integer", "numeric"),
+    regex = "\\d+\\.?0*",
+    description = "integer"
+  ),
+  unit_interval = list(
+    base = "numeric",
+    regex = "0*(0(\\.\\d+)?|1(\\.0+)?)",
+    description = "numeric value between 0 and 1"
+  ),
+  character = list(
+    base = c("character", "factor"),
+    regex = ".+",
+    description = "character"
+  ),
+  serotype = list(
+    base = c("character", "factor"),
+    regex = "^\\S+$",
+    description = "character with no whitespace"
+  ),
+  vaccine = list(
+    base = c("character", "factor"),
+    regex = "^\\S+$",
+    description = "character with no whitespace",
+    alias = \(vaccine) sprintf("%s", paste(unique(vaccine), collapse = "|"))
+  ),
+  vaccine_type = list(
+    base = c("character", "factor"),
+    regex = \(vaccine) sprintf("^\\S*(?:%s)\\S*$", paste(unique(vaccine), collapse = "|")),
+    description = \(vaccine) {
+      sprintf(
+        paste(
+          "character matching <prefix><vaccine><suffix> with <vaccine>, one of [%s].",
+          "<prefix> and <suffix> can be empty or any valid string without whitespace.",
+          "i.e. tOPV and mOPV1 are valid OPV vaccine types while IPV is a valid IPV vaccine type."
+        ),
+        paste(unique(vaccine), collapse = ", ")
+      )
+    }
+  ),
+  dose_num = list(
+    base = c("integer", "numeric"),
+    regex = "\\d",
+    description = "integer",
+    alias = "\\d$"
+  ),
+  dose = list(
+    base = c("character", "factor"),
+    regex = \(vaccine) sprintf("(%s)\\d", paste(unique(vaccine), collapse = "|")),
+    description = \(vaccine) {
+      sprintf(
+        paste(
+          "character matching <vaccine><dose_num> with <vaccine>, one of [%s].",
+          "<dose_num> is a positive one digit integer indicating the dose number."
+        ),
+        paste(unique(vaccine), collapse = ", ")
+      )
+    }
+  ),
+  age_unit = list(
+    base = c("character", "factor"),
+    regex = "week|month|year",
+    description = "either week, month, or year",
+    ignore.case = TRUE
+  ),
+  efficacy_type = list(
+    base = c("character", "factor"),
+    regex = paste(.efficacy_type_patt, collapse = "|"),
+    description = "either n-doses or per-dose; the dash (-) may be any non-word character (e.g., space, _, ~). It's case insensitive.",
+    ignore.case = TRUE
   )
 )

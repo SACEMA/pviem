@@ -22,7 +22,8 @@ shift_doses <- function(ri_data, shift_prop, shift_mode = "full") {
 
   melt(as.data.table(ri_data), id.vars = .non_dose_cols, variable.name = "dose", value.name = "doses")[
     as.data.table(shift_prop),
-    on = c("dist_code", "dose")
+    on = c("dist_code", "dose"),
+    nomatch = 0L
   ][
     order(year),
     doses := round(shift_dose(doses, prop, shift_mode = shift_mode)),
