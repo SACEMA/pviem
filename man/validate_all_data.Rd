@@ -23,7 +23,7 @@ validate_all_data(
 
 validate_vs_info(vs_info, preprocessed = FALSE)
 
-validate_efficacy(efficacy, preprocessed = FALSE)
+validate_efficacy(efficacy, vs_info, preprocessed = FALSE)
 
 validate_ri_data(ri_data, vs_info)
 

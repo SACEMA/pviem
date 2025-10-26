@@ -113,7 +113,6 @@ compute_immunity_samples <- function(
     vax_imm_type = vax_imm_type
   )
 
-  # dose_names <- names(ri_data) |> stringr::str_subset(patterns$dose_id)
   dose_names <- unique(vs_info$dose) %n% names(ri_data)
   sample_pair <- sample_pair %||% get_default_sample_pair(dose_names = dose_names)
   doses_ratio <- compute_doses_ratio(ri_data, live_births, sample_pair)

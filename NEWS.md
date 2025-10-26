@@ -1,5 +1,15 @@
 # pviem (development version)
 
+## Bug Fixes
+
+* **Corrected join logic for `data.table` operations.** (Fixes #8) The package now uses `inner join` where appropriate to prevent the accidental introduction of `NA` values. This corrects an issue where `left join` was used incorrectly in some areas, leading to inaccurate data integration.
+
+## Improvements
+
+* **Improved data validation.** All validation tests have been updated to reflect new, stricter data validation rules. The error messages for validation failures, particularly those related to the complex structure of efficacy data, are now more informative and user-friendly.
+* All internal tests have been updated to align with the new data validation standards.
+* The package's overall stability and robustness have been enhanced through these changes.
+
 # pviem 0.1.0
 
 ## Major Features

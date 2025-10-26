@@ -8,6 +8,7 @@ abort_bad_col_type(
   df,
   req_cols_type,
   df_name = NULL,
+  ...,
   .call = rlang::caller_env()
 )
 }
@@ -19,6 +20,8 @@ character vector of the possible types for that column as value}
 
 \item{df_name}{\verb{[character]} The data frame name to be printed in the error message for more clarity. Might be
 \code{NULL} meaning the validation is not on data.}
+
+\item{...}{An optional vector of vaccine names to be passed to \code{get_pattern()}.}
 
 \item{.call}{The same as \code{call} arg in \code{\link[rlang:abort]{rlang::abort()}}}
 }

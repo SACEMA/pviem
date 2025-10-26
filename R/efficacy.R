@@ -12,10 +12,10 @@
 #' @export
 #'
 preprocess_efficacy <- function(efficacy, vs_info) {
-  validate_vs_info(vs_info, preprocessed = TRUE)
-  validate_efficacy(efficacy, preprocessed = FALSE)
+  validate_efficacy(efficacy, vs_info, preprocessed = FALSE)
 
-  vax_patt <- vs_info$vaccine |> unique() |> paste(collapse = "|")
+  # vax_patt <- vs_info$vaccine |> unique() |> paste(collapse = "|")
+  vax_patt <- make_pattern(vs_info$vaccine)
 
   as.data.table(efficacy)[,
     vaccine := stringr::str_extract(vaccine_type, vax_patt)
@@ -30,7 +30,7 @@ preprocess_efficacy <- function(efficacy, vs_info) {
       temp_dt <- .SD[rep(seq_len(.N), n)]
       temp_dt[,
         efficacy := data.table::fifelse(
-          grepl(patterns$dose_type$per_dose, type, perl = TRUE, ignore.case = TRUE),
+          grepl(.efficacy_type_patt$per_dose, type, perl = TRUE, ignore.case = TRUE),
           compute_ndoses_efficacy(efficacy),
           efficacy
         )
@@ -75,10 +75,10 @@ compute_ndoses_efficacy = function(efficacy, n_doses = NULL) {
   n_eff <- length(efficacy)
   n_doses <- if (is.null(n_doses)) n_eff else n_doses
   if (n_eff > 1 & n_eff != n_doses) {
-    stop(abort_bad_arg(
+    abort_bad_arg(
       arg = sprintf("n_doses=%d", n_doses),
       must = sprintf("be equal to #efficacy=%d when #efficacy > 1", n_eff)
-    ))
+    )
   }
   efficacy = if (n_eff == 1) rep(efficacy, n_doses) else efficacy
   efficacy = 1 - cumprod(1 - efficacy)

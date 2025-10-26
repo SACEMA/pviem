@@ -53,7 +53,6 @@ handle_extra_doses <- function(
   # hed_assumption <- match.arg(hed_assumption, choices = .hed_assumption_options)
 
   dose_cols <- names(ri_data) %//% .non_dose_cols
-  # dose_cols <- dose_cols[grep(patterns$dose_id, dose_cols, perl = TRUE)]
   ri_data <- as.data.table(ri_data)
 
   if (hed_assumption == "redistribute") {

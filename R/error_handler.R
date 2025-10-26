@@ -39,7 +39,7 @@ abort_bad_arg <- function(arg, must, not = NULL, .call = rlang::caller_env()) {
 #' @inherit handlerParams
 #' @param must `[character]` Class names to check for inheritance with `inherits.`
 #' `arg` must inherit from any of the specified classes.
-#' @param null.ok `[logocal(1)]` Whether `arg` might be 'NULL' if  'TRUE' or not. Default to 'TRUE'
+#' @param null.ok `[logical(1)]` Whether `arg` might be 'NULL' if  'TRUE' or not. Default to 'TRUE'
 #'
 #' @keywords internal
 #'
@@ -57,7 +57,7 @@ abort_bad_arg_type <- function(arg, must, null.ok = TRUE, arg_name = NULL, .call
 
     rlang::abort(
       "pviem_bad_arg_type_error",
-      message = msg,
+      message = c("Bad argument type:", msg),
       call = .call,
       must = must,
       not = not,
@@ -128,34 +128,50 @@ abort_bad_col_set <- function(
 #' Abort with a bad column type error
 #'
 #' @inherit handlerParams
+#' @param ... An optional vector of vaccine names to be passed to `get_pattern()`.
 #'
 #' @keywords internal
 #'
-abort_bad_col_type <- function(df, req_cols_type, df_name = NULL, .call = rlang::caller_env()) {
+abort_bad_col_type <- function(df, req_cols_type, df_name = NULL, ..., .call = rlang::caller_env()) {
   df_name <- df_name %||% (df |> rlang::enexpr() |> rlang::as_label())
   cols <- names(req_cols_type)
   mcols = list()
   actual_types <- df[, cols, with = F] |> sapply(class)
-  msg <- sprintf("Colum(s) type mismatch in '%s' data:", df_name)
+  msg <- sprintf("Bad column type(s) in '%s' data:", df_name)
   mmsg <- cols |>
     sapply(\(col) {
       must <- req_cols_type[[col]]
-      not <- actual_types[[col]]
-      if (!inherits(df[[col]], must)) {
-        mcols <- c(mcols, list(must = must, not = not))
-        must <- paste(must, collapse = "'/'")
-        not <- paste(not, collapse = "'/'")
-        sprintf("'%s' must be of type '%s'; not '%s'", col, must, not)
+      patt <- if (is.null(must$args)) {
+        get_pattern(must$class, exact = TRUE)
       } else {
-        NULL
+        vaccine <- if (isTRUE(must$args)) rlang::list2(...)$vaccine else df[[must$args]]
+        get_pattern(must$class, vaccine = vaccine, exact = TRUE)
+      }
+      not <- actual_types[[col]]
+      if (!inherits(df[[col]], patt$base)) {
+        mcols <- c(mcols, rlang::set_names(list(list(must = must$class, not = not)), col))
+        must_ <- paste(patt$base, collapse = "'/'")
+        not <- paste(not, collapse = "'/'")
+        sprintf("'%s' must be of type '%s'; not '%s'.", col, must_, not)
+      } else if (
+        !check_pattern(
+          df[[col]],
+          patt$regex,
+          na.rm = must$allow.na %||% FALSE,
+          ignore.case = patt$ignore.case %||% FALSE
+        )
+      ) {
+        mcols <- c(mcols, rlang::set_names(list(list(must = must$class)), col))
+        sprintf("'%s' must be %s.", col, patt$description)
       }
     }) |>
     unlist()
 
   if (length(mmsg)) {
-    msg <- c(msg, stats::setNames(mmsg, rep("x", length(mmsg))))
+    msg <- c(msg, rlang::set_names(mmsg, "*"))
     rlang::abort("pviem_bad_col_type_error", message = msg, call = .call, mismatch_cols = mcols, df_name = df_name)
   }
+
   invisible(TRUE)
 }
 
@@ -227,7 +243,8 @@ abort_mismatch <- function(
   .call = rlang::caller_env()
 ) {
   arg_name <- arg_name %||% (arg |> rlang::enexpr() |> rlang::as_label())
-  mismatch <- arg[!grepl(patt, unique(arg), perl = TRUE, ignore.case = ignore.case)]
+  arg <- unique(arg)
+  mismatch <- arg[!grepl(patt, arg, perl = TRUE, ignore.case = ignore.case)]
   if (length(mismatch) > 0) {
     msg <- sprintf(
       "%s'%s' has invalid value(s): %s; must %s",
@@ -238,7 +255,7 @@ abort_mismatch <- function(
     )
     rlang::abort(
       "pviem_mismatch_error",
-      message = msg,
+      message = c("Pattern mismatch:", msg),
       call = .call,
       pattern = patt,
       mismatch = mismatch,

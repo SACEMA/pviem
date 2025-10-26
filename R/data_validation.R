@@ -27,7 +27,7 @@ validate_all_data <- function(
   vax_imm_type = NULL
 ) {
   validate_vs_info(vs_info, preprocessed = TRUE)
-  validate_efficacy(efficacy, preprocessed = TRUE)
+  validate_efficacy(efficacy, vs_info, preprocessed = TRUE)
   validate_ri_data(ri_data, vs_info)
   validate_live_births(live_births)
   if (!is.null(birth_seasonality)) {
@@ -40,6 +40,53 @@ validate_all_data <- function(
     validate_vax_imm_type(vax_imm_type, vs_info)
   }
 
+  # dist_code consistency checks
+  ri_lb <- as.data.table(live_births)[as.data.table(ri_data), on = .(dist_code, year), nomatch = 0L]
+  ri_bs <- if (!is.null(birth_seasonality)) {
+    ri_data$dist_code %n% birth_seasonality$dist_code
+  }
+  n_ri <- nrow(ri_data)
+  l_ri <- length(unique(ri_data$dist_code))
+  n_ri_lb <- nrow(ri_lb)
+  l_ri_bs <- if (!is.null(ri_bs)) length(ri_bs) else l_ri
+  msg <- character()
+  if (n_ri_lb == 0L || l_ri_bs == 0L) {
+    if (n_ri_lb == 0L) {
+      msg <- "'ri_data' must have at least some matching dist_code and year with 'live_births'"
+    }
+    if (l_ri_bs == 0L) {
+      msg <- c(msg, "'ri_data' must have at least some matching dist_code with 'birth_seasonality'")
+    }
+
+    abort_on_condition_fail(
+      condition = FALSE,
+      msg = c("Complete data mismatch:", rlang::set_names(msg, '*')),
+      .call = rlang::current_call()
+    )
+  } else if (n_ri_lb < n_ri || l_ri_bs < l_ri) {
+    if (n_ri_lb < n_ri) {
+      msg <- sprintf(
+        "%d rows will be lost due to mismatches of some dist_code and year in 'ri_data' with 'live_births'",
+        n_ri - n_ri_lb
+      )
+    }
+    if (l_ri_bs < l_ri) {
+      msg <- c(
+        msg,
+        sprintf(
+          "%d dist_code are not present both in 'ri_data' and 'birth_seasonality'",
+          l_ri - l_ri_bs
+        )
+      )
+    }
+
+    rlang::warn(
+      "pviem_data_partial_match_warn",
+      message = c("Data partial match warning:", rlang::set_names(msg, '*')),
+      call = rlang::current_call()
+    )
+  }
+
   invisible(TRUE)
 }
 
@@ -48,23 +95,96 @@ validate_all_data <- function(
 #' @export
 #'
 validate_vs_info <- function(vs_info, preprocessed = FALSE) {
-  df_name <- vs_info |> rlang::enexpr() |> rlang::as_label()
+  df_name <- 'vs_info' #|> rlang::enexpr() |> rlang::as_label()
   req_cols_type <- .data_specs$vs_info |> with(if (preprocessed) type[req_cols] else type[raw_cols])
 
-  abort_bad_arg_type(vs_info, 'data.frame', null.ok = FALSE)
+  abort_bad_arg_type(vs_info, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   vs_info <- as.data.table(vs_info)
   abort_bad_col_set(vs_info, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(vs_info, req_cols_type, df_name = df_name, .call = rlang::current_call())
   abort_duplicated_rows(vs_info, df_name = df_name, .call = rlang::current_call())
-  if (!preprocessed) {
-    abort_bad_set(
-      vs_info$age_unit |> tolower(),
-      c("week", "month", "year"),
-      arg_name = "age_unit",
-      df_name = df_name,
-      .call = rlang::current_call()
+
+  # Consistency check -- This is also done for efficacy data
+  check_vs_ok <- vs_info[
+    order(if (preprocessed) dose else dose_num),
+    {
+      check_dose <- "OK"
+      check_age <- "OK"
+
+      if (preprocessed) {
+        dose_num_patt <- get_pattern("dose_num", which = 'alias')
+        dose_num <- dose |> stringr::str_extract(dose_num_patt) |> as.numeric()
+      } else {
+        age_unit <- age_unit |> tolower()
+        age <- data.table::fcase(
+          age_unit == "week" , age / 52 , age_unit == "month" , age / 12 ,
+          default = age
+        )
+      }
+
+      first_idx = dose_num[1]
+      if (!(first_idx %in% 0:1)) {
+        check_dose <- "IFD"
+      } else if (any(dose_num != (seq_len(.N) + first_idx - 1))) {
+        check_dose <- "NCD"
+      }
+
+      if (is.unsorted(age)) {
+        check_age <- "UOA"
+      }
+
+      list(dose = check_dose, age = check_age)
+    },
+    by = "vaccine"
+  ]
+
+  cols_to_check <- c("dose", "age")
+  check_vs_ok <- check_vs_ok[
+    rowSums(check_vs_ok[, .SD, .SDcols = cols_to_check] != "OK", na.rm = TRUE) > 0
+  ]
+
+  n <- nrow(check_vs_ok)
+  legend <- NULL
+  if (n > 0) {
+    legends <- c(
+      "OK" = "All checks passed",
+      "IFD" = "Inconsistent first dose number - First dose number should match the first dose number in the vaccination schedule ('vs_info')",
+      "NCD" = "Non-consecutive doses - Dose numbers should be consecutive",
+      "UOA" = "Unordered age values - Age values must be in the same order as the dose numbers"
     )
+    legend <- Filter(
+      \(name) {
+        check_vs_ok[,
+          any(sapply(.SD, \(x) any(x == name))),
+          .SDcols = cols_to_check
+        ]
+      },
+      names(legends)
+    )
+    legend <- paste(legend, '->', legends[legend]) |> rlang::set_names("*")
+    if (!preprocessed) {
+      data.table::setnames(check_vs_ok, "dose", "dose_num")
+    }
   }
+  abort_on_condition_fail(
+    n == 0,
+    c(
+      "Invalid vaccination schedule checks",
+      "Some checks have failed. See the table below for details:",
+      "#--------------#",
+      utils::capture.output(as.data.frame(check_vs_ok)),
+      "#--------------#",
+      # "",
+      "The meaning of the check codes are given in the legend below:",
+      "#--------------#",
+      "# Legend",
+      "#--------",
+      legend,
+      "#--------------#"
+    ),
+    .call = rlang::current_call()
+  )
+
   invisible(TRUE)
 }
 
@@ -72,32 +192,141 @@ validate_vs_info <- function(vs_info, preprocessed = FALSE) {
 #'
 #' @export
 #'
-validate_efficacy <- function(efficacy, preprocessed = FALSE) {
-  df_name <- efficacy |> rlang::enexpr() |> rlang::as_label()
+validate_efficacy <- function(efficacy, vs_info, preprocessed = FALSE) {
+  is_vs_prep <- !('dose_num' %in% names(vs_info))
+  validate_vs_info(vs_info, preprocessed = is_vs_prep)
+
+  df_name <- 'efficacy' #|> rlang::enexpr() |> rlang::as_label()
   req_cols_type <- .data_specs$efficacy |> with(if (preprocessed) type[req_cols] else type[raw_cols])
 
-  abort_bad_arg_type(efficacy, 'data.frame', null.ok = FALSE)
+  abort_bad_arg_type(efficacy, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   efficacy <- as.data.table(efficacy)
   abort_bad_col_set(efficacy, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
-  abort_bad_col_type(efficacy, req_cols_type, df_name = df_name, .call = rlang::current_call())
+  abort_bad_col_type(
+    efficacy,
+    req_cols_type,
+    df_name = df_name,
+    vaccine = vs_info$vaccine,
+    .call = rlang::current_call()
+  )
   abort_duplicated_rows(efficacy, df_name = df_name, .call = rlang::current_call())
+
+  #  Consistency check -- This is also done for vs_info data
   if (!preprocessed) {
-    # patt <- paste0("^", patterns$dose_type, "$", collapse = "|")
-    patt <- paste0(patterns$dose_type, collapse = "|")
-    must = paste(
-      'be either "per-dose" or "n-doses"; any non alphanumeric separator (e.g "-", "_", " ")',
-      'between "per" and "dose" or "n" and "doses" is allowed'
-    )
-    abort_mismatch(
-      efficacy$type,
-      patt,
-      must,
-      arg_name = "type",
-      df_name = df_name,
-      ignore.case = TRUE,
-      .call = rlang::current_call()
-    )
+    efficacy[,
+      type := data.table::fifelse(
+        grepl(.efficacy_type_patt$n_doses, type, perl = TRUE, ignore.case = TRUE),
+        'n-doses',
+        'per-dose'
+      )
+    ]
   }
+  dose_num_patt <- get_pattern("dose_num", which = 'alias')
+  vax_first_idx <- as.data.table(vs_info)[,
+    .(first_idx = min(if (is_vs_prep) as.numeric(stringr::str_extract(dose, dose_num_patt)) else dose_num)),
+    by = "vaccine"
+  ]
+
+  check_eff_ok <- efficacy[
+    order(if (preprocessed) dose else dose_num),
+    {
+      check_dose <- "OK"
+      check_eff <- "OK"
+      check_range <- "OK"
+      check_type <- "OK"
+
+      first_idx <- vax_first_idx[sapply(vaccine, \(vax) grepl(vax, vaccine_type)), first_idx]
+      if (preprocessed) {
+        dose_num <- dose |> stringr::str_extract(dose_num_patt) |> as.numeric()
+      } else {
+        if (length(unique(type)) > 1) {
+          check_type <- "IET"
+        }
+        vaccine <- NA_character_
+      }
+      if (dose_num[1] != first_idx) {
+        check_dose <- "IFD"
+      } else if (any(dose_num != (seq_len(.N) + first_idx - 1))) {
+        check_dose <- "NCD"
+      }
+
+      is_n_doses <- preprocessed || type[1] == "n-doses"
+      if (is_n_doses && is.unsorted(efficacy)) {
+        check_eff <- "UOE"
+      }
+
+      from <- unique(from)
+      to <- unique(to)
+      if (length(from) > 1 || length(to) > 1) {
+        check_range <- "ITR"
+      } else if (!any(is.na(c(from, to))) && from > to) {
+        check_range <- "NVR"
+      }
+
+      list(
+        vaccine = vaccine[1],
+        type = check_type,
+        dose = check_dose,
+        efficacy = check_eff,
+        range = check_range
+      )
+    },
+    by = c("serotype", "vaccine_type")
+  ]
+
+  cols_to_check <- c("type", "dose", "efficacy", "range")
+  check_eff_ok <- check_eff_ok[
+    rowSums(check_eff_ok[, .SD, .SDcols = cols_to_check] != "OK", na.rm = TRUE) > 0
+  ]
+
+  n <- nrow(check_eff_ok)
+  legend <- NULL
+  if (n > 0) {
+    legends <- c(
+      "OK" = "All checks passed",
+      "IET" = "Inconsistent efficacy type - All efficacy types ('type') should be the same for a given vaccine type and serotype",
+      "IFD" = "Inconsistent first dose number - First dose number should match the first dose number in the vaccination schedule ('vs_info')",
+      "NCD" = "Non-consecutive doses - Dose numbers should be consecutive",
+      "UOE" = "Unordered efficacy values - Efficacy values must be in the same order as the dose numbers",
+      "ITR" = "Inconsistent time range - Time range must be the same for all doses for a given vaccine type and serotype",
+      "NVR" = "Invalid time range - The start time ('from') must be less than or equal to the end time ('to')"
+    )
+    legend <- Filter(
+      \(name) {
+        check_eff_ok[,
+          any(sapply(.SD, \(x) any(x == name))),
+          .SDcols = cols_to_check
+        ]
+      },
+      names(legends)
+    )
+    legend <- paste(legend, '->', legends[legend]) |> rlang::set_names("*")
+    if (preprocessed) {
+      check_eff_ok[, type := NULL]
+    } else {
+      check_eff_ok[, vaccine := NULL]
+      data.table::setnames(check_eff_ok, "dose", "dose_num")
+    }
+  }
+  abort_on_condition_fail(
+    n == 0,
+    c(
+      "Invalid efficacy checks",
+      "Some checks have failed. See the table below for details:",
+      "#--------------#",
+      utils::capture.output(as.data.frame(check_eff_ok)),
+      "#--------------#",
+      # "",
+      "The meaning of the check codes are given in the legend below:",
+      "#--------------#",
+      "# Legend",
+      "#--------",
+      legend,
+      "#--------------#"
+    ),
+    .call = rlang::current_call()
+  )
+
   invisible(TRUE)
 }
 
@@ -107,18 +336,77 @@ validate_efficacy <- function(efficacy, preprocessed = FALSE) {
 #'
 validate_ri_data <- function(ri_data, vs_info) {
   validate_vs_info(vs_info, preprocessed = TRUE)
-  df_name <- ri_data |> rlang::enexpr() |> rlang::as_label()
+  df_name <- 'ri_data' #|> rlang::enexpr() |> rlang::as_label()
 
-  abort_bad_arg_type(ri_data, 'data.frame', null.ok = FALSE)
+  abort_bad_arg_type(ri_data, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   ri_data <- as.data.table(ri_data)
-  dose_cols <- names(ri_data) %n% vs_info$dose
-  abort_empty_set(
-    set = dose_cols,
-    arg_name = sprintf("dose columns in '%s' data", df_name),
-    must = "match at least one dose name in vs_info dose column",
-    na.rm = TRUE,
+
+  # Dose column names consistency check
+  dose_num_patt <- get_pattern("dose_num", which = 'alias')
+  dose_cols <- Filter(\(colname) grepl(dose_num_patt, colname), names(ri_data))
+  check_dose_cols <- {
+    invalid_dcols <- dose_cols %//% vs_info$dose
+    msg <- character()
+    if (length(invalid_dcols) > 0) {
+      msg <- sprintf(
+        paste(
+          "All dose columns must appear in the vaccination schedule ('vs_info') dose column.",
+          "Dose columns in '%s' not found in 'vs_info' are: '%s'.",
+          "Note that all column names ending with a digit are considered dose columns."
+        ),
+        df_name,
+        paste(invalid_dcols, collapse = "', '")
+      )
+    } else {
+      dose_patt <- get_pattern("dose", which = 'regex', vaccine = vs_info$vaccine, exact = TRUE)
+      vax_patt <- get_pattern("vaccine", which = 'alias', vaccine = vs_info$vaccine)
+
+      vax_first_idx <- as.data.table(vs_info)[,
+        .(first_idx = min(as.numeric(stringr::str_extract(dose, dose_num_patt)))),
+        by = "vaccine"
+      ]
+      unmatched <- dose_cols[!grepl(dose_patt, dose_cols)]
+      if (length(unmatched) > 0) {
+        msg <-
+          sprintf(
+            paste(
+              "Dose column name(s) ['%s'] do(es)n't match the format <vaccine><dose_num> with <vaccine>",
+              "being one of [%s] and <dose_num>, a positive one digit integer representing the dose number"
+            ),
+            paste(vs_info$vaccine, collapse = "', '")
+          )
+      } else {
+        consecutive <- stringr::str_extract(dose_cols, vax_patt) |>
+          unique() |>
+          sapply(\(vax) {
+            vax_doses <- Filter(\(x) grepl(vax, x), dose_cols) |>
+              stringr::str_extract(dose_num_patt) |>
+              as.numeric() |>
+              sort()
+            all(vax_doses == seq_along(vax_doses) + vax_first_idx[vaccine == vax, first_idx] - 1)
+          }) %>%
+          Filter(\(x) !x, .)
+
+        if (length(consecutive) > 0) {
+          msg <- sprintf(
+            paste(
+              "Dose column name(s) ['%s'] do(es)n't match the expected format. For each vaccine dose column,",
+              "you should use consecutive dose numbers starting from the first dose as stated in the vaccination schedule."
+            ),
+            paste(names(consecutive), collapse = "', '")
+          )
+        }
+      }
+    }
+    msg
+  }
+
+  abort_on_condition_fail(
+    length(check_dose_cols) == 0,
+    c("Invalid dose columns in 'ri_data'", msg),
     .call = rlang::current_call()
   )
+
   dose_cols <- c(dose_cols, if ('live_births' %in% names(ri_data)) 'live_births')
   req_cols_type <- .data_specs$ri_data |> with(c(type[req_cols], type_fn(dose_cols)))
 
@@ -135,10 +423,10 @@ validate_ri_data <- function(ri_data, vs_info) {
 #' @export
 #'
 validate_live_births <- function(live_births) {
-  df_name <- live_births |> rlang::enexpr() |> rlang::as_label()
+  df_name <- 'live_births' #|> rlang::enexpr() |> rlang::as_label()
   req_cols_type <- .data_specs$live_births |> with(type[req_cols])
 
-  abort_bad_arg_type(live_births, 'data.frame', null.ok = FALSE)
+  abort_bad_arg_type(live_births, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   live_births <- as.data.table(live_births)
   abort_bad_col_set(live_births, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(live_births, req_cols_type, df_name = df_name, .call = rlang::current_call())
@@ -153,10 +441,10 @@ validate_live_births <- function(live_births) {
 #' @export
 #'
 validate_birth_seasonality <- function(birth_seasonality) {
-  df_name <- birth_seasonality |> rlang::enexpr() |> rlang::as_label()
+  df_name <- 'birth_seasonality' #|> rlang::enexpr() |> rlang::as_label()
   req_cols_type <- .data_specs$birth_seasonality |> with(type[req_cols])
 
-  abort_bad_arg_type(birth_seasonality, 'data.frame', null.ok = FALSE)
+  abort_bad_arg_type(birth_seasonality, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   birth_seasonality <- as.data.table(birth_seasonality)
   abort_bad_col_set(
     birth_seasonality,
@@ -211,8 +499,8 @@ validate_birth_seasonality <- function(birth_seasonality) {
 #' @export
 #'
 validate_sample_pair <- function(sample_pair, ri_data) {
-  abort_bad_arg_type(sample_pair, 'list')
-  abort_bad_named_list(sample_pair, uniq_names = TRUE)
+  abort_bad_arg_type(sample_pair, 'list', .call = rlang::current_call())
+  abort_bad_named_list(sample_pair, uniq_names = TRUE, .call = rlang::current_call())
   sp_names <- names(sample_pair)
   unknown <- c(sp_names, unname(unlist(sample_pair))) %//% c((names(ri_data) %//% .non_dose_cols), 'live_births')
   msg <- NULL
@@ -223,7 +511,7 @@ validate_sample_pair <- function(sample_pair, ri_data) {
     )
     msg <- c("Bad sample pair", msg)
   }
-  abort_on_condition_fail(is.null(msg), msg = msg, unknown = unknown)
+  abort_on_condition_fail(is.null(msg), msg = msg, unknown = unknown, .call = rlang::current_call())
 
   invisible(TRUE)
 }
@@ -233,8 +521,8 @@ validate_sample_pair <- function(sample_pair, ri_data) {
 #' @export
 #'
 validate_vax_imm_type <- function(vax_imm_type, vs_info) {
-  abort_bad_arg_type(vax_imm_type, 'list')
-  abort_bad_named_list(vax_imm_type, uniq_names = TRUE)
+  abort_bad_arg_type(vax_imm_type, 'list', .call = rlang::current_call())
+  abort_bad_named_list(vax_imm_type, uniq_names = TRUE, .call = rlang::current_call())
   vit_names <- names(vax_imm_type)
   unknown <- names(vax_imm_type) %//% (vs_info$vaccine)
   msg <- NULL
@@ -245,7 +533,7 @@ validate_vax_imm_type <- function(vax_imm_type, vs_info) {
     )
     msg <- c("Bad immunity type", msg)
   }
-  abort_on_condition_fail(is.null(msg), msg = msg, unknown = unknown)
+  abort_on_condition_fail(is.null(msg), msg = msg, unknown = unknown, .call = rlang::current_call())
 
   invisible(TRUE)
 }

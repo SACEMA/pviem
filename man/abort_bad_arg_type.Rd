@@ -18,7 +18,7 @@ abort_bad_arg_type(
 \item{must}{\verb{[character]} Class names to check for inheritance with \code{inherits.}
 \code{arg} must inherit from any of the specified classes.}
 
-\item{null.ok}{\verb{[logocal(1)]} Whether \code{arg} might be 'NULL' if  'TRUE' or not. Default to 'TRUE'}
+\item{null.ok}{\verb{[logical(1)]} Whether \code{arg} might be 'NULL' if  'TRUE' or not. Default to 'TRUE'}
 
 \item{arg_name}{\verb{[character]} The argument name to be printed in the error message for more clarity. Might be \code{NULL}
 meaning the argument name will be retrieved from arg itself.}
