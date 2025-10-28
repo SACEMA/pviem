@@ -1,4 +1,4 @@
-# pviem (development version)
+# pviem 0.1.2
 
 ## Bug Fixes
 - Fixed numeric validation that incorrectly rejected scientific notation and large numbers
