@@ -29,13 +29,18 @@
 sampler <- function(r, x, den, imputation_mode, sample_mode, bandwidth = 1.0, zero.rm = TRUE, ...) {
   na_idx <- which(is.na(x))
   if (length(na_idx)) {
-    if (anyNA(den[na_idx])) {
-      stop("Cannot impute missing values when the denominator is also missing")
-    } # TODO: Handle this case
+    abort_on_condition_fail(
+      condition = !anyNA(den[na_idx]),
+      msg = "Cannot impute missing values when both the numerator and denominator are missing."
+    ) # TODO: Handle this case (#11)
     notnull_idx <- which(is.finite(r) & (!zero.rm | r != 0))
-    if (!length(notnull_idx)) {
-      stop("No valid ratio to sample from")
-    }
+    abort_on_condition_fail(
+      condition = length(notnull_idx) > 0,
+      msg = paste(
+        "No valid ratio to sample from. Check if you have at least one non-NA value",
+        "in each district across the years for both the numerator and denominator."
+      )
+    )
 
     # Standard stochastic imputation modes
     if (imputation_mode == "stochastic") {

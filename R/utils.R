@@ -2,26 +2,6 @@
 #   patterns |> vapply(\(x) paste0(if (start) "^", x, if (end) "$"), character(1))
 # }
 
-#' Check weither `x` is between `from` and `to`
-#'
-#' @param x `[numeric]` A numeric vector
-#' @param from `[numeric]` Interval lower bound
-#' @param to `[numeric]` Interval upper bound
-#'
-#' @return Logical vector; TRUE where the `x` is between `from` and `to` and FALSE otherwise.
-#'
-#' @note
-#' `NA` in `from` and `to` means `-Inf` and and `Inf` respectively
-#'
-#' @keywords internal
-#'
-is_between <- function(x, from, to) {
-  # from[is.na(from)] <- -Inf
-  # to[is.na(to)] <- Inf
-  # (x >= from) & (x <= to)
-  ((x >= from) | is.na(from)) & ((x <= to) | is.na(to))
-}
-
 #' Check if a vector (of integer) contains consecutive values
 #'
 #' @param x `[numeric]` A numeric vector

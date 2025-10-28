@@ -72,6 +72,7 @@
   )
 )
 
+# Data type checks specifications
 .efficacy_type_patt <- list(per_dose = "per[\\s\\W_]*dose", n_doses = "n[\\s\\W_]*doses")
 # split_patt <- "[^a-zA-Z0-9.]+"
 #----------

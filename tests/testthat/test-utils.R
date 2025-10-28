@@ -43,19 +43,6 @@ test_that("operators work", {
   )
 })
 
-test_that("is_between works", {
-  expect_true(
-    c(1, 2, 3, 2, 5) |> is_between(1, 5) |> all()
-  )
-  expect_false(
-    c(1, 2, 3, 2, 5) |> is_between(6, 10) |> all()
-  )
-  expect_equal(
-    c(8, 1, 2, 3, 0, 4, 7) |> is_between(4, 10) |> which(),
-    c(1, 6, 7)
-  )
-})
-
 test_that("is_consecutive works", {
   expect_true(
     c(1, 2, 3, 4, 5) |> is_consecutive()

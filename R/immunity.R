@@ -36,7 +36,7 @@ compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
     on = "dose",
     allow.cartesian = TRUE,
     nomatch = 0L
-  ][!is.na(efficacy) & is_between(year, from, to), ][
+  ][!is.na(efficacy) & data.table::between(year, from, to), ][
     order(dose),
     {
       distributed_doses = distribute_doses(doses, live_births[1], dd_assumption) / live_births
