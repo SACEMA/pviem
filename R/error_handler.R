@@ -34,6 +34,22 @@ abort_bad_arg <- function(arg, must, not = NULL, .call = rlang::caller_env()) {
   rlang::abort("pviem_bad_arg_error", message = msg, call = .call, arg = arg, must = must, not = not)
 }
 
+#' Abort with an empty data error
+#'
+#' @inherit handlerParams
+#'
+#' @keywords internal
+#'
+abort_empty_data <- function(df, df_name, .call = rlang::caller_env()) {
+  if (nrow(df) == 0) {
+    rlang::abort(
+      "pviem_empty_data_error",
+      message = c("Empty data:", sprintf("'%s' data must not be empty", df_name)),
+      call = .call
+    )
+  }
+}
+
 #' Abort with a bad argument error
 #'
 #' @inherit handlerParams
@@ -135,11 +151,13 @@ abort_bad_col_set <- function(
 abort_bad_col_type <- function(df, req_cols_type, df_name = NULL, ..., .call = rlang::caller_env()) {
   df_name <- df_name %||% (df |> rlang::enexpr() |> rlang::as_label())
   cols <- names(req_cols_type)
-  mcols = list()
-  actual_types <- df[, cols, with = F] |> sapply(class)
+  mcols = list() # m for mismatch
+  mtypes <- NULL
+  # actual_types <- df[, cols, with = F] |> sapply(class)
   msg <- sprintf("Bad column type(s) in '%s' data:", df_name)
   mmsg <- cols |>
     sapply(\(col) {
+      msg_ <- sprintf("'%s' column", col)
       must <- req_cols_type[[col]]
       patt <- if (is.null(must$args)) {
         get_pattern(must$class, exact = TRUE)
@@ -147,29 +165,33 @@ abort_bad_col_type <- function(df, req_cols_type, df_name = NULL, ..., .call = r
         vaccine <- if (isTRUE(must$args)) rlang::list2(...)$vaccine else df[[must$args]]
         get_pattern(must$class, vaccine = vaccine, exact = TRUE)
       }
-      not <- actual_types[[col]]
-      if (!inherits(df[[col]], patt$base)) {
-        mcols <- c(mcols, rlang::set_names(list(list(must = must$class, not = not)), col))
-        must_ <- paste(patt$base, collapse = "'/'")
-        not <- paste(not, collapse = "'/'")
-        sprintf("'%s' must be of type '%s'; not '%s'.", col, must_, not)
-      } else if (
-        !check_pattern(
-          df[[col]],
-          patt$regex,
-          na.rm = must$allow.na %||% FALSE,
-          ignore.case = patt$ignore.case %||% FALSE
-        )
-      ) {
-        mcols <- c(mcols, rlang::set_names(list(list(must = must$class)), col))
-        sprintf("'%s' must be %s.", col, patt$description)
+
+      check <- check_type(
+        df[[col]],
+        type = patt$base,
+        check_fn = patt$check_fn,
+        patt = if (is.null(patt$check_fn)) patt$regex,
+        description = patt$description,
+        allow.na = must$allow.na,
+        ignore.case = must$ignore.case %||% patt$ignore.case
+      )
+      if (is.character(check)) {
+        mcols <- c(mcols, col)
+        mtypes <- c(mtypes, must$class)
+        sprintf("%s %s", msg_, check)
       }
     }) |>
     unlist()
 
   if (length(mmsg)) {
     msg <- c(msg, rlang::set_names(mmsg, "*"))
-    rlang::abort("pviem_bad_col_type_error", message = msg, call = .call, mismatch_cols = mcols, df_name = df_name)
+    rlang::abort(
+      "pviem_bad_col_type_error",
+      message = msg,
+      call = .call,
+      mismatch_cols = rlang::set_names(mcols, mtypes),
+      df_name = df_name
+    )
   }
 
   invisible(TRUE)

@@ -98,6 +98,80 @@ get_default_sample_pair <- function(dose_names = NULL, ri_data = NULL) {
     stats::setNames(dose_names)
 }
 
+#' Check the type and properties of a variable
+#'
+#' @param x `[any]` The variable to check.
+#' @param type `[character]` The expected type of the variable.
+#' @param patt `[character(1)]` A regular expression pattern to match against.
+#' @param check_fn `[function(1)]` A custom function to check the variable.
+#' @param description `[character(1)]` A description of the checks being performed when using `patt` or `check_fn`.
+#' @param nullable `[logical(1)]` A logical value indicating whether the variable can be NULL.
+#' @param can_be_empty `[logical(1)]` A logical value indicating whether the variable can be empty.
+#' @param allow.na `[logical(1)]` A logical value indicating whether NA values are allowed. When all is NA,
+#' the variable is considered valid if `allow.na` is TRUE.
+#' @param ignore.case `[logical(1)]` A logical value indicating whether to ignore case when matching when using `patt`.
+#'
+#' @return `[logical(1)|character(1)]` TRUE if the variable passes all checks, an error message otherwise.
+#'
+#' @keywords internal
+#'
+check_type <- function(
+  x,
+  type,
+  patt = NULL,
+  check_fn = NULL,
+  description = NULL,
+  nullable = FALSE,
+  can_be_empty = FALSE,
+  allow.na = FALSE,
+  ignore.case = FALSE
+) {
+  msg <- NULL
+  if (is.null(x)) {
+    if (!isTRUE(nullable)) {
+      msg <- "not be NULL"
+    }
+  } else {
+    n <- length(x)
+    skip_type_check <- FALSE
+    msg <- if (n == 0) {
+      if (!isTRUE(can_be_empty)) {
+        "not be empty"
+      }
+    } else if (all(is.na(x))) {
+      # to deal with logical type assignment
+      skip_type_check <- TRUE
+      "not contain NA"
+    }
+    if (!skip_type_check) {
+      if (!inherits(x, type)) {
+        must <- paste(type, collapse = "'/'")
+        not <- paste(class(x), collapse = "'/'")
+        msg <- c(msg, sprintf("be of type '%s'; not '%s'", must, not))
+      } else if (n > 0) {
+        msg <- if (!isTRUE(allow.na) && anyNA(x)) "not contain NA" # Updated
+        x <- x[!is.na(x)]
+        if (
+          # length(x) > 0 &&
+          is.function(check_fn) &&
+            !isTRUE(check_fn(x)) || # Check function first
+            !is.null(patt) &&
+              !all(grepl(patt, x, perl = TRUE, ignore.case = isTRUE(ignore.case)))
+        ) {
+          msg <- c(msg, description)
+        }
+      }
+    }
+  }
+
+  if (!is.null(msg)) {
+    sprintf("must %s.", paste0(msg, collapse = " and should ")) # To be adjusted for more than 2 msg
+  } else {
+    TRUE
+  }
+}
+
+
 #' Get a pattern by name
 #'
 #' @param name `[character(1)]` The name of the pattern to retrieve.
@@ -123,10 +197,12 @@ get_pattern <- function(name, which = NULL, ..., exact = FALSE) {
       patt <- patt[[which]]
     }
   }
-  if (exact) {
+  if (isTRUE(exact)) {
     if (is.null(which)) {
-      patt$regex <- sprintf("^(%s)$", patt$regex)
-    } else if (which == 'regex') {
+      if (!is.null(patt$regex)) {
+        patt$regex <- sprintf("^(%s)$", patt$regex)
+      }
+    } else if (which == 'regex' && !is.null(patt)) {
       patt <- sprintf("^(%s)$", patt)
     }
   }
@@ -143,22 +219,24 @@ get_pattern <- function(name, which = NULL, ..., exact = FALSE) {
 #' @keywords internal
 #'
 make_pattern <- function(vec, exact = FALSE) {
-  sprintf(if (exact) "^(%s)$" else "%s", paste(unique(vec), collapse = "|"))
+  if (!is.null(vec)) {
+    sprintf(if (isTRUE(exact)) "^(%s)$" else "%s", paste(unique(vec), collapse = "|"))
+  }
 }
 
 #' Check if a value matches a pattern
 #'
 #' @param value `[character]` The value to check.
 #' @param patt `[character]` The pattern to match against.
-#' @param na.rm `[logical(1)]` If TRUE, removes NA values before checking.
+#' @param allow.na `[logical(1)]` If TRUE, removes NA values before checking.
 #' @param ignore.case `[logical(1)]` If TRUE, ignores case when matching.
 #'
 #' @return `[logical(1)]` TRUE if the value matches the pattern, FALSE otherwise.
 #'
 #' @keywords internal
 #'
-check_pattern <- function(value, patt, na.rm = FALSE, ignore.case = FALSE) {
-  all(na.rm & is.na(value) | grepl(patt, value, perl = TRUE, ignore.case = ignore.case))
+check_pattern <- function(value, patt, allow.na = FALSE, ignore.case = FALSE) {
+  all(isTRUE(allow.na) & is.na(value) | grepl(patt, value, perl = TRUE, ignore.case = ignore.case))
 }
 
 
