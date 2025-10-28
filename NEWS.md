@@ -1,5 +1,15 @@
 # pviem (development version)
 
+## Bug Fixes
+- Fixed numeric validation that incorrectly rejected scientific notation and large numbers
+- Improved integer validation to accept double values with zero decimal part (e.g., 5.0, 10.00)
+- Enhanced unit interval checking to properly handle boundary values (0 and 1)
+
+## Internal Changes
+- Replaced regex-based type validation with functional approach
+- Added `check_type()` function for unified validation logic
+- Expanded test coverage for numeric edge cases and validation scenarios
+
 # pviem 0.1.1
 
 ## Bug Fixes
