@@ -48,8 +48,16 @@ test_that("Sampler works", {
     sampler(r, x, den, imputation_mode = imp_mode, sample_mode = sp_mode, bandwidth = bw, zero.rm = z.rm, ...)
   }
 
-  expect_error(sampler_test(r1, den1, "stochastic", "uniform"), "denominator is also missing")
-  expect_error(sampler_test(r2, den2, "stochastic", "uniform"), "No valid ratio")
+  expect_error(
+    sampler_test(r1, den1, "stochastic", "uniform"),
+    regexp = "numerator and denominator are missing",
+    class = "pviem_condition_fail_error"
+  )
+  expect_error(
+    sampler_test(r2, den2, "stochastic", "uniform"),
+    regexp = "No valid ratio",
+    class = "pviem_condition_fail_error"
+  )
   expect_no_failure(sampler_test(r2, den2, "stochastic", "uniform", z.rm = FALSE))
   # expect_equal(sampler_test(r2, den2, "stochastic", "uniform", z.rm=FALSE)[na_idx], rep(0, length(na_idx)))
   expect_equal(sampler_test(r, den, "stochastic", "uniform")[notnull_idx], x[notnull_idx])

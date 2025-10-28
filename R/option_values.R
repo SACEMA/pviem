@@ -72,39 +72,40 @@
   )
 )
 
+# Data type checks specifications
 .efficacy_type_patt <- list(per_dose = "per[\\s\\W_]*dose", n_doses = "n[\\s\\W_]*doses")
 # split_patt <- "[^a-zA-Z0-9.]+"
 #----------
 .patterns <- list(
   numeric = list(
     base = c("numeric", "integer"),
-    regex = "\\d+\\.?\\d*",
-    description = "numeric"
+    description = "be numeric"
   ),
   integer = list(
     base = c("integer", "numeric"),
-    regex = "\\d+\\.?0*",
-    description = "integer"
+    # regex = "\\d+\\.?0*",
+    check_fn = \(x) is.integer(x) || all(floor(x) == x),
+    description = "be integer"
   ),
   unit_interval = list(
-    base = "numeric",
-    regex = "0*(0(\\.\\d+)?|1(\\.0+)?)",
-    description = "numeric value between 0 and 1"
+    base = c("numeric", "integer"),
+    # regex = "0*(0(\\.\\d+)?|1(\\.0+)?)",
+    check_fn = \(x) all(data.table::between(x, 0, 1)),
+    description = "be numeric value between 0 and 1"
   ),
   character = list(
     base = c("character", "factor"),
-    regex = ".+",
-    description = "character"
+    description = "be character"
   ),
   serotype = list(
     base = c("character", "factor"),
     regex = "^\\S+$",
-    description = "character with no whitespace"
+    description = "be character with no whitespace"
   ),
   vaccine = list(
     base = c("character", "factor"),
     regex = "^\\S+$",
-    description = "character with no whitespace",
+    description = "be character with no whitespace",
     alias = \(vaccine) sprintf("%s", paste(unique(vaccine), collapse = "|"))
   ),
   vaccine_type = list(
@@ -113,9 +114,9 @@
     description = \(vaccine) {
       sprintf(
         paste(
-          "character matching <prefix><vaccine><suffix> with <vaccine>, one of [%s].",
+          "match <prefix><vaccine><suffix> pattern with <vaccine>, one of [%s].",
           "<prefix> and <suffix> can be empty or any valid string without whitespace.",
-          "i.e. tOPV and mOPV1 are valid OPV vaccine types while IPV is a valid IPV vaccine type."
+          "i.e. tOPV and mOPV1 are valid OPV vaccine types while IPV is a valid IPV vaccine type"
         ),
         paste(unique(vaccine), collapse = ", ")
       )
@@ -124,7 +125,7 @@
   dose_num = list(
     base = c("integer", "numeric"),
     regex = "\\d",
-    description = "integer",
+    description = "be integer",
     alias = "\\d$"
   ),
   dose = list(
@@ -133,8 +134,8 @@
     description = \(vaccine) {
       sprintf(
         paste(
-          "character matching <vaccine><dose_num> with <vaccine>, one of [%s].",
-          "<dose_num> is a positive one digit integer indicating the dose number."
+          "match <vaccine><dose_num> pattern with <vaccine>, one of [%s].",
+          "<dose_num> is a positive one digit integer indicating the dose number"
         ),
         paste(unique(vaccine), collapse = ", ")
       )
@@ -143,13 +144,16 @@
   age_unit = list(
     base = c("character", "factor"),
     regex = "week|month|year",
-    description = "either week, month, or year",
+    description = "be either week, month, or year. It's case insensitive",
     ignore.case = TRUE
   ),
   efficacy_type = list(
     base = c("character", "factor"),
     regex = paste(.efficacy_type_patt, collapse = "|"),
-    description = "either n-doses or per-dose; the dash (-) may be any non-word character (e.g., space, _, ~). It's case insensitive.",
+    description = paste(
+      "be either n-doses or per-dose; the dash (-) may be any non-word character",
+      "(e.g., space, _, ~). It's case insensitive"
+    ),
     ignore.case = TRUE
   )
 )

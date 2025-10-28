@@ -19,6 +19,11 @@ test_that("vaccination schedule validation works", {
     class = 'pviem_bad_arg_type_error'
   )
   expect_error(
+    validate_vs_info(data.frame(), preprocessed = FALSE),
+    regexp = "\\bEmpty data\\b.*\\bvs_info\\b.*\\bmust not be empty\\b",
+    class = 'pviem_empty_data_error'
+  )
+  expect_error(
     # Missing dose column which is not present in non-preprocessed data
     validate_vs_info(vs_info, preprocessed = TRUE),
     regexp = "\\bdose\\b.*\\bmissing\\b",
@@ -27,6 +32,18 @@ test_that("vaccination schedule validation works", {
   expect_error(
     # dose_num should be integer
     validate_vs_info(vs_info |> mutate(dose_num = as.character(dose_num))),
+    regexp = "\\bBad column type\\b.*\\bdose_num\\b.*\\binteger\\b",
+    class = 'pviem_bad_col_type_error'
+  )
+  expect_error(
+    # NAs not allowed
+    validate_vs_info(vs_info |> mutate(dose_num = c(NA, 1, 1, 2))),
+    regexp = "\\bBad column type\\b.*\\bdose_num\\b.*\\bmust not contain NA\\b",
+    class = 'pviem_bad_col_type_error'
+  )
+  expect_error(
+    # dose_num should be integer (No decimals allowed)
+    validate_vs_info(vs_info |> mutate(dose_num = c(0, 1.2, 1, 2))),
     regexp = "\\bBad column type\\b.*\\bdose_num\\b.*\\binteger\\b",
     class = 'pviem_bad_col_type_error'
   )
@@ -40,9 +57,9 @@ test_that("vaccination schedule validation works", {
     class = 'pviem_bad_col_type_error'
   )
   expect_error(
-    # age_unit should be one of "week", "month", "year"
-    validate_vs_info(vs_info |> mutate(age_unit = c("week", "week", "month", "years"))),
-    regexp = "\\bBad column type\\b.*\\bage_unit\\b.*\\byear\\b",
+    # age_unit should be one of "week", "month", "year" (not years) and no NA
+    validate_vs_info(vs_info |> mutate(age_unit = c(NA, "week", "month", "years"))),
+    regexp = "\\bBad column type\\b.*\\bage_unit\\b.*\\bmust not contain NA\\b.*\\byear\\b",
     class = 'pviem_bad_col_type_error'
   )
   expect_error(
@@ -142,6 +159,11 @@ test_that("efficacy estimates validation works", {
     validate_efficacy(names(efficacy), vs_info, preprocessed = FALSE),
     regexp = "\\bclass|type\\b.*\\bdata.frame\\b",
     class = 'pviem_bad_arg_type_error'
+  )
+  expect_error(
+    validate_efficacy(data.frame(), vs_info, preprocessed = FALSE),
+    regexp = "\\bEmpty data\\b.*\\befficacy\\b.*\\bmust not be empty\\b",
+    class = 'pviem_empty_data_error'
   )
   expect_error(
     validate_efficacy(efficacy, vs_info, preprocessed = TRUE),
@@ -273,6 +295,11 @@ test_that("routine immunization data validation works", {
     class = 'pviem_bad_arg_type_error'
   )
   expect_error(
+    validate_ri_data(data.frame(), vs_info),
+    regexp = "\\bEmpty data\\b.*\\bri_data\\b.*\\bmust not be empty\\b",
+    class = 'pviem_empty_data_error'
+  )
+  expect_error(
     validate_ri_data(ri_data |> dplyr::rename_with(~ stringr::str_remove(., 'Vax')), vs_info),
     regexp = "\\bAll dose columns\\b.*\\bvs_info\\b",
     class = 'pviem_condition_fail_error'
@@ -339,6 +366,11 @@ test_that("live births data validation works", {
     class = 'pviem_bad_arg_type_error'
   )
   expect_error(
+    validate_live_births(data.frame()),
+    regexp = "\\bEmpty data\\b.*\\blive_births\\b.*\\bmust not be empty\\b",
+    class = 'pviem_empty_data_error'
+  )
+  expect_error(
     validate_live_births(live_births |> dplyr::rename(distcode = dist_code)),
     regexp = "\\bdist_code\\b.*\\bmissing\\b",
     class = 'pviem_bad_col_set_error'
@@ -373,6 +405,11 @@ test_that("birth seasonality data validation works", {
     validate_birth_seasonality(names(birth_seasonality)),
     regexp = "\\bclass|type\\b.*\\bdata.frame\\b",
     class = 'pviem_bad_arg_type_error'
+  )
+  expect_error(
+    validate_birth_seasonality(data.frame()),
+    regexp = "\\bEmpty data\\b.*\\bbirth_seasonality\\b.*\\bmust not be empty\\b",
+    class = 'pviem_empty_data_error'
   )
   expect_error(
     validate_birth_seasonality(birth_seasonality |> dplyr::rename(distcode = dist_code)),

@@ -4,14 +4,14 @@
 \alias{check_pattern}
 \title{Check if a value matches a pattern}
 \usage{
-check_pattern(value, patt, na.rm = FALSE, ignore.case = FALSE)
+check_pattern(value, patt, allow.na = FALSE, ignore.case = FALSE)
 }
 \arguments{
 \item{value}{\verb{[character]} The value to check.}
 
 \item{patt}{\verb{[character]} The pattern to match against.}
 
-\item{na.rm}{\verb{[logical(1)]} If TRUE, removes NA values before checking.}
+\item{allow.na}{\verb{[logical(1)]} If TRUE, removes NA values before checking.}
 
 \item{ignore.case}{\verb{[logical(1)]} If TRUE, ignores case when matching.}
 }
