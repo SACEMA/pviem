@@ -126,7 +126,7 @@ validate_vs_info <- function(vs_info, preprocessed = FALSE) {
       first_idx = dose_num[1]
       if (!(first_idx %in% 0:1)) {
         check_dose <- "IFD"
-      } else if (any(dose_num != (seq_len(.N) + first_idx - 1))) {
+      } else if (!is_consecutive(dose_num)) {
         check_dose <- "NCD"
       }
 
@@ -248,7 +248,7 @@ validate_efficacy <- function(efficacy, vs_info, preprocessed = FALSE) {
       }
       if (dose_num[1] != first_idx) {
         check_dose <- "IFD"
-      } else if (any(dose_num != (seq_len(.N) + first_idx - 1))) {
+      } else if (!is_consecutive(dose_num)) {
         check_dose <- "NCD"
       }
 
