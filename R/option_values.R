@@ -1,3 +1,5 @@
+# @include type_check.R
+
 # Mostly used values and options
 ## Missing doses imputation
 .imputation_mode_options <- c("stochastic", "deterministic", "custom")
@@ -157,3 +159,83 @@
     ignore.case = TRUE
   )
 )
+
+# #----------
+# .patternss <- list(
+#   numeric = Type(base = "numeric"),
+#   integer = Type(base = "numeric", checker = \(x) if (rlang::is_integerish(x)) TRUE else "be integer"),
+#   unit_interval = Type(
+#     base = "numeric",
+#     checker = \(x, ...) if (all(data.table::between(x, 0, 1))) TRUE else "be numeric value between 0 and 1"
+#   ),
+#   character = Type(base = c("character", "factor")),
+#   serotype = Type(
+#     base = c("character", "factor"),
+#     regex = "^\\S+$",
+#     description = "be character with no whitespace"
+#   ),
+#   vaccine = Type(
+#     base = c("character", "factor"),
+#     regex = "^\\S+$",
+#     description = "be character with no whitespace" #,
+#     # alias = \(vaccine) sprintf("%s", paste(unique(vaccine), collapse = "|"))
+#   ),
+#   vaccine_type = Type(
+#     base = c("character", "factor"),
+#     checker = \(x, vaccine, ...) {
+#       vax <- unique(vaccine)
+#       patt <- sprintf("^\\S*(?:%s)\\S*$", paste(vax, collapse = "|"))
+#       if (check_pattern(x, patt)) {
+#         TRUE
+#       } else {
+#         sprintf(
+#           paste(
+#             "match <prefix><vaccine><suffix> pattern with <vaccine>, one of [%s].",
+#             "<prefix> and <suffix> can be empty or any valid string without whitespace.",
+#             "i.e. tOPV and mOPV1 are valid OPV vaccine types while IPV is a valid IPV vaccine type"
+#           ),
+#           paste(vax, collapse = ", ")
+#         )
+#       }
+#     }
+#   ),
+#   dose_num = Type(
+#     base = "numeric",
+#     checker = \(x, ...) if (rlang::is_integerish(x)) TRUE else "be integer",
+#     # regex = "\\d",
+#     alias = "\\d$"
+#   ),
+#   dose = Type(
+#     base = c("character", "factor"),
+#     checker = \(x, vaccine, exact = FALSE, ...) {
+#       vax <- unique(vaccine)
+#       patt <- sprintf("(%s)\\d", paste(vax, collapse = "|"))
+#       if (check_pattern(x, patt, exact = exact)) {
+#         TRUE
+#       } else {
+#         sprintf(
+#           paste(
+#             "match <vaccine><dose_num> pattern with <vaccine>, one of [%s].",
+#             "<dose_num> is a positive one digit integer indicating the dose number"
+#           ),
+#           paste(vax, collapse = ", ")
+#         )
+#       }
+#     }
+#   ),
+#   age_unit = Type(
+#     base = c("character", "factor"),
+#     regex = "week|month|year",
+#     description = "be either week, month, or year. It's case insensitive",
+#     ignore.case = TRUE
+#   ),
+#   efficacy_type = Type(
+#     base = c("character", "factor"),
+#     regex = make_pattern(.efficacy_type_patt),
+#     description = paste(
+#       "be either n-doses or per-dose; the dash (-) may be any non-word character",
+#       "(e.g., space, _, ~). It's case insensitive"
+#     ),
+#     ignore.case = TRUE
+#   )
+# )

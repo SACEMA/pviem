@@ -1,4 +1,5 @@
 .onLoad <- function(libname, pkgname) {
+  S7::methods_register()
   utils::globalVariables(
     c(
       c(".", "year", "age", "dist_code", "dose", "dose_num", "doses", "n_doses", "live_births", "vaccine"),

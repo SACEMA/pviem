@@ -4,10 +4,10 @@
 \alias{check_pattern}
 \title{Check if a value matches a pattern}
 \usage{
-check_pattern(value, patt, allow.na = FALSE, ignore.case = FALSE)
+check_pattern(x, patt, exact = FALSE, allow.na = FALSE, ignore.case = FALSE)
 }
 \arguments{
-\item{value}{\verb{[character]} The value to check.}
+\item{x}{\verb{[character]} The value to check.}
 
 \item{patt}{\verb{[character]} The pattern to match against.}
 

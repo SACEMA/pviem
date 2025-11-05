@@ -20,7 +20,8 @@ Imports:
     lifecycle,
     rlang,
     methods,
-    data.table
+    data.table,
+    S7
 Suggests:
     furrr,
     knitr,

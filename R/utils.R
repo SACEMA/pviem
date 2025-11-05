@@ -206,7 +206,7 @@ make_pattern <- function(vec, exact = FALSE) {
 
 #' Check if a value matches a pattern
 #'
-#' @param value `[character]` The value to check.
+#' @param x `[character]` The value to check.
 #' @param patt `[character]` The pattern to match against.
 #' @param allow.na `[logical(1)]` If TRUE, removes NA values before checking.
 #' @param ignore.case `[logical(1)]` If TRUE, ignores case when matching.
@@ -215,8 +215,14 @@ make_pattern <- function(vec, exact = FALSE) {
 #'
 #' @keywords internal
 #'
-check_pattern <- function(value, patt, allow.na = FALSE, ignore.case = FALSE) {
-  all(isTRUE(allow.na) & is.na(value) | grepl(patt, value, perl = TRUE, ignore.case = ignore.case))
+check_pattern <- function(x, patt, exact = FALSE, allow.na = FALSE, ignore.case = FALSE) {
+  if (isTRUE(exact)) {
+    patt <- sprintf("^(%s)$", patt)
+  }
+  if (isTRUE(allow.na)) {
+    x <- x[!is.na(x)]
+  }
+  all(grepl(patt, x, perl = TRUE, ignore.case = isTRUE(ignore.case)))
 }
 
 

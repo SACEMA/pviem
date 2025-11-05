@@ -1550,6 +1550,33 @@ shapefile %>%
   )
 ```
 
+```{r}
+#| label: selected-districts-immunity-estimates
+
+color_sch <- c(mucosal = color_scheme[['known']], humoral = color_scheme[['high']])
+
+immunity_n[
+  dist_code %in%
+    c('A01', 'B01', 'C01', 'D01') &
+    serotype == serotype_ex,
+] |>
+  ggplot(aes(x = year, y = .mean, ymin = .ci95l, ymax = .ci95u, color = type, fill = type)) +
+  geom_line() +
+  geom_point() +
+  geom_ribbon(alpha = 0.5, color = NA) +
+  facet_wrap(~dist_code, scales = "free_y") +
+  scale_color_manual(values = color_sch, guide = "none") +
+  scale_fill_manual(values = color_sch, guide = "none") +
+  theme_minimal() +
+  labs(
+    title = sprintf("%s immunity estimates in some districts in Fakeland", serotype_ex),
+    subtitle = "Mean and 95% CI per district and birth cohort",
+    x = "Birth year",
+    y = "Immunity" #,
+    # color = "Immunity type",
+    # fill = "Immunity type"
+  )
+```
 
 <!-- # Future potential improvements {#sec-future-improvements}
 
