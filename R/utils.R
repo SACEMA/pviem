@@ -67,11 +67,11 @@ get_default_sample_pair <- function(dose_names = NULL, ri_data = NULL) {
         "will be used to retrieve the dose names of the different vaccine to get the default sample pair",
         "(see documentation about sample_pair for more details). So make sure that in your doses",
         "data you only have dose columns (i.e OPV0, IPV1) and all/any subset of the following columns:",
-        paste(.non_dose_cols, collapse = ', ')
+        paste(pviem_env$NON_DOSE_COLS, collapse = ', ')
       ),
       'warn_sample_pair'
     )
-    dose_names <- names(ri_data) %//% .non_dose_cols
+    dose_names <- names(ri_data) %//% pviem_env$NON_DOSE_COLS
   }
   rep("live_births", length(dose_names)) |>
     as.list() |>
@@ -164,7 +164,7 @@ check_type <- function(
 #' @keywords internal
 #'
 get_pattern <- function(name, which = NULL, ..., exact = FALSE) {
-  patt <- .patterns[[name]]
+  patt <- pviem_env$PATTERNS[[name]]
   if (is.null(which)) {
     if (is.function(patt$regex)) {
       patt$regex <- patt$regex(...)

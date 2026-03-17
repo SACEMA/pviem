@@ -30,7 +30,7 @@ preprocess_efficacy <- function(efficacy, vs_info) {
       temp_dt <- .SD[rep(seq_len(.N), n)]
       temp_dt[,
         efficacy := data.table::fifelse(
-          grepl(.efficacy_type_patt$per_dose, type, perl = TRUE, ignore.case = TRUE),
+          grepl(pviem_env$EFFICACY_TYPE_PATT$per_dose, type, perl = TRUE, ignore.case = TRUE),
           compute_ndoses_efficacy(efficacy),
           efficacy
         )

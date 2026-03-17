@@ -100,7 +100,7 @@ compute_immunity_samples <- function(
   quiet = TRUE,
   seed = TRUE
 ) {
-  imputation_mode = match.arg(imputation_mode, choices = .imputation_mode_options)
+  imputation_mode = match.arg(imputation_mode, choices = pviem_env$IMPUTATION_MODES)
 
   # Data validation
   validate_all_data(
@@ -175,7 +175,7 @@ compute_immunity_samples <- function(
       }) |>
       data.table::rbindlist()
   } else {
-    .sample_mode_options[[imputation_mode]] |>
+    pviem_env$SAMPLE_MODES[[imputation_mode]] |>
       purrr::map(\(sample_mode_det) {
         compute_immunity_sample(
           ri_data = ri_data,

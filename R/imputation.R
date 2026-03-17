@@ -23,7 +23,7 @@ impute_missing_doses <- function(
   zero.rm = TRUE,
   ...
 ) {
-  imputation_mode <- match.arg(imputation_mode, choices = .imputation_mode_options)
+  imputation_mode <- match.arg(imputation_mode, choices = pviem_env$IMPUTATION_MODES)
 
   # Handle sample_mode validation based on imputation_mode
   if (imputation_mode == "custom") {
@@ -61,7 +61,7 @@ impute_missing_doses <- function(
       no_extra_args = FALSE
     )
   } else {
-    sample_mode <- match.arg(sample_mode, choices = .sample_mode_options[[imputation_mode]])
+    sample_mode <- match.arg(sample_mode, choices = pviem_env$SAMPLE_MODES[[imputation_mode]])
 
     if (sample_mode == "gaussian") {
       if (bandwidth <= 0) {

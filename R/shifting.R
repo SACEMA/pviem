@@ -16,11 +16,11 @@
 #' @export
 #'
 shift_doses <- function(ri_data, shift_prop, shift_mode = "full") {
-  shift_mode <- match.arg(shift_mode, choices = .shift_mode_options)
+  shift_mode <- match.arg(shift_mode, choices = pviem_env$SHIFT_MODES)
 
-  # dose_cols <- names(ri_data) %//% .non_dose_cols
+  # dose_cols <- names(ri_data) %//% pviem_env$NON_DOSE_COLS
 
-  melt(as.data.table(ri_data), id.vars = .non_dose_cols, variable.name = "dose", value.name = "doses")[
+  melt(as.data.table(ri_data), id.vars = pviem_env$NON_DOSE_COLS, variable.name = "dose", value.name = "doses")[
     as.data.table(shift_prop),
     on = c("dist_code", "dose"),
     nomatch = 0L
@@ -29,7 +29,7 @@ shift_doses <- function(ri_data, shift_prop, shift_mode = "full") {
     doses := round(shift_dose(doses, prop, shift_mode = shift_mode)),
     by = .(dist_code, vaccine, dose)
   ][,
-    dcast(.SD, stats::as.formula(paste(paste(.non_dose_cols, collapse = "+"), "~ dose")), value.var = "doses")
+    dcast(.SD, stats::as.formula(paste(paste(pviem_env$NON_DOSE_COLS, collapse = "+"), "~ dose")), value.var = "doses")
   ][, data.table::setcolorder(.SD, c(names(.SD) %//% 'live_births', 'live_births'))]
 }
 

@@ -96,7 +96,7 @@ validate_all_data <- function(
 #'
 validate_vs_info <- function(vs_info, preprocessed = FALSE) {
   df_name <- 'vs_info' #|> rlang::enexpr() |> rlang::as_label()
-  req_cols_type <- .data_specs$vs_info |> with(if (preprocessed) type[req_cols] else type[raw_cols])
+  req_cols_type <- pviem_env$DATA_SPECS$vs_info |> with(if (preprocessed) type[req_cols] else type[raw_cols])
 
   abort_bad_arg_type(vs_info, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(vs_info, df_name = df_name, .call = rlang::current_call())
@@ -198,7 +198,7 @@ validate_efficacy <- function(efficacy, vs_info, preprocessed = FALSE) {
   validate_vs_info(vs_info, preprocessed = is_vs_prep)
 
   df_name <- 'efficacy' #|> rlang::enexpr() |> rlang::as_label()
-  req_cols_type <- .data_specs$efficacy |> with(if (preprocessed) type[req_cols] else type[raw_cols])
+  req_cols_type <- pviem_env$DATA_SPECS$efficacy |> with(if (preprocessed) type[req_cols] else type[raw_cols])
 
   abort_bad_arg_type(efficacy, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(efficacy, df_name = df_name, .call = rlang::current_call())
@@ -217,7 +217,7 @@ validate_efficacy <- function(efficacy, vs_info, preprocessed = FALSE) {
   if (!preprocessed) {
     efficacy[,
       type := data.table::fifelse(
-        grepl(.efficacy_type_patt$n_doses, type, perl = TRUE, ignore.case = TRUE),
+        grepl(pviem_env$EFFICACY_TYPE_PATT$n_doses, type, perl = TRUE, ignore.case = TRUE),
         'n-doses',
         'per-dose'
       )
@@ -411,7 +411,7 @@ validate_ri_data <- function(ri_data, vs_info) {
   )
 
   dose_cols <- c(dose_cols, if ('live_births' %in% names(ri_data)) 'live_births')
-  req_cols_type <- .data_specs$ri_data |> with(c(type[req_cols], type_fn(dose_cols)))
+  req_cols_type <- pviem_env$DATA_SPECS$ri_data |> with(c(type[req_cols], type_fn(dose_cols)))
 
   abort_bad_col_set(ri_data, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(ri_data, req_cols_type, df_name = df_name, .call = rlang::current_call())
@@ -427,7 +427,7 @@ validate_ri_data <- function(ri_data, vs_info) {
 #'
 validate_live_births <- function(live_births) {
   df_name <- 'live_births' #|> rlang::enexpr() |> rlang::as_label()
-  req_cols_type <- .data_specs$live_births |> with(type[req_cols])
+  req_cols_type <- pviem_env$DATA_SPECS$live_births |> with(type[req_cols])
 
   abort_bad_arg_type(live_births, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(live_births, df_name = df_name, .call = rlang::current_call())
@@ -446,7 +446,7 @@ validate_live_births <- function(live_births) {
 #'
 validate_birth_seasonality <- function(birth_seasonality) {
   df_name <- 'birth_seasonality' #|> rlang::enexpr() |> rlang::as_label()
-  req_cols_type <- .data_specs$birth_seasonality |> with(type[req_cols])
+  req_cols_type <- pviem_env$DATA_SPECS$birth_seasonality |> with(type[req_cols])
 
   abort_bad_arg_type(birth_seasonality, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(birth_seasonality, df_name = df_name, .call = rlang::current_call())
@@ -507,7 +507,8 @@ validate_sample_pair <- function(sample_pair, ri_data) {
   abort_bad_arg_type(sample_pair, 'list', .call = rlang::current_call())
   abort_bad_named_list(sample_pair, uniq_names = TRUE, .call = rlang::current_call())
   sp_names <- names(sample_pair)
-  unknown <- c(sp_names, unname(unlist(sample_pair))) %//% c((names(ri_data) %//% .non_dose_cols), 'live_births')
+  unknown <- c(sp_names, unname(unlist(sample_pair))) %//%
+    c((names(ri_data) %//% pviem_env$NON_DOSE_COLS), 'live_births')
   msg <- NULL
   if (length(unknown) > 0) {
     msg <- paste(

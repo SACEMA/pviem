@@ -7,4 +7,14 @@
       c(".median", "upper", ".se", "lower", ".ci95l", ".ci95u", "ok", "len", "first_idx")
     )
   )
+
+  # Initialize configuration
+  pviem_env$column_map <- pviem_env$DEFAULT_COLUMN_MAP
+  # Lock the environment to prevent accidental modifications to configuration variables
+  lockEnvironment(pviem_env, bindings = TRUE)
+
+  # Optional startup message
+  packageStartupMessage("pviem loaded. Use setup_pviem() to configure column mappings.")
+
+  invisible()
 }

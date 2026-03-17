@@ -29,9 +29,9 @@
 compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
   # vax_patt <- efficacy$vaccine |> unique() |> paste(collapse = "|")
 
-  dose_cols <- names(ri_data) %//% .non_dose_cols
+  dose_cols <- names(ri_data) %//% pviem_env$NON_DOSE_COLS
 
-  melt(as.data.table(ri_data), id.vars = .non_dose_cols, variable.name = "dose", value.name = "doses")[
+  melt(as.data.table(ri_data), id.vars = pviem_env$NON_DOSE_COLS, variable.name = "dose", value.name = "doses")[
     as.data.table(efficacy),
     on = "dose",
     allow.cartesian = TRUE,
@@ -107,7 +107,7 @@ compute_immunity_by_type <- function(immunity_estimates, vax_imm_type = NULL, rh
 #' @keywords internal
 #'
 distribute_doses <- function(doses, pop_size = NULL, dd_assumption = "organised") {
-  dd_assumption <- match.arg(dd_assumption, choices = .dd_assumption_options)
+  dd_assumption <- match.arg(dd_assumption, choices = pviem_env$DD_ASSUMPTIONS)
 
   # Should I clip doses? For now NO as this is an internal function and I always give the right input
   n_doses <- length(doses)

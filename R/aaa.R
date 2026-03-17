@@ -1,25 +1,37 @@
-# Mostly used values and options
+# Constants and environments that other files need
+
+## Create package environment at load time
+pviem_env <- new.env(parent = emptyenv())
+
+## Default column mappings
+pviem_env$DEFAULT_COLUMN_MAP <- list(
+  admin = "dist_code",
+  year = "year",
+  month = "month",
+  birth = "live_births"
+)
+
 ## Missing doses imputation
-.imputation_mode_options <- c("stochastic", "deterministic", "custom")
-.sample_mode_options <- list(
+pviem_env$IMPUTATION_MODES <- c("stochastic", "deterministic", "custom")
+pviem_env$SAMPLE_MODES <- list(
   "stochastic" = c("uniform", "position", "gaussian"),
   "deterministic" = c("mean", "min", "max"),
   "custom" = NULL
 )
 
 ## Dose shifting
-.shift_mode_options = c("full", "partial")
+pviem_env$SHIFT_MODES <- c("full", "partial")
 
 ## Extra-doses handling
-.hed_assumption_options = c("redistribute", "discard", "scale")
+pviem_env$HED_ASSUMPTIONS <- c("redistribute", "discard", "scale")
 
 ## Doses distribution
-.dd_assumption_options = c("organised", "random")
+pviem_env$DD_ASSUMPTIONS <- c("organised", "random")
 
-.non_dose_cols <- c('dist_code', 'year', 'live_births')
+pviem_env$NON_DOSE_COLS <- c('dist_code', 'year', 'live_births')
 
 # Data specifications
-.data_specs = list(
+pviem_env$DATA_SPECS <- list(
   vs_info = list(
     type = list(
       vaccine = list(class = 'vaccine'),
@@ -73,10 +85,10 @@
 )
 
 # Data type checks specifications
-.efficacy_type_patt <- list(per_dose = "per[\\s\\W_]*dose", n_doses = "n[\\s\\W_]*doses")
+pviem_env$EFFICACY_TYPE_PATT <- list(per_dose = "per[\\s\\W_]*dose", n_doses = "n[\\s\\W_]*doses")
 # split_patt <- "[^a-zA-Z0-9.]+"
 #----------
-.patterns <- list(
+pviem_env$PATTERNS <- list(
   numeric = list(
     base = c("numeric", "integer"),
     description = "be numeric"
@@ -149,7 +161,7 @@
   ),
   efficacy_type = list(
     base = c("character", "factor"),
-    regex = paste(.efficacy_type_patt, collapse = "|"),
+    regex = paste(pviem_env$EFFICACY_TYPE_PATT, collapse = "|"),
     description = paste(
       "be either n-doses or per-dose; the dash (-) may be any non-word character",
       "(e.g., space, _, ~). It's case insensitive"

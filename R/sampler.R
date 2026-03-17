@@ -51,7 +51,7 @@ sampler <- function(r, x, den, imputation_mode, sample_mode, bandwidth = 1.0, ze
         gaussian = positional_sampler(r, na_idx, notnull_idx, bandwidth, method = "gaussian"),
         abort_bad_arg(
           arg = "For 'imputation_mode = stochastic', sample_mode",
-          must = sprintf("be one of '%s'", paste(.sample_mode_options['stochastic'], collapse = "', '"))
+          must = sprintf("be one of '%s'", paste(pviem_env$SAMPLE_MODES['stochastic'], collapse = "', '"))
         )
       )
     } else if (imputation_mode == "deterministic") {
@@ -64,7 +64,7 @@ sampler <- function(r, x, den, imputation_mode, sample_mode, bandwidth = 1.0, ze
         median = stats::median(r[notnull_idx]),
         abort_bad_arg(
           arg = "For imputation_mode = 'deterministic', sample_mode",
-          must = sprintf("be one of '%s'", paste(.sample_mode_options['deterministic'], collapse = "', '"))
+          must = sprintf("be one of '%s'", paste(pviem_env$SAMPLE_MODES['deterministic'], collapse = "', '"))
         )
       )
     } else if (imputation_mode == "custom") {
@@ -75,7 +75,7 @@ sampler <- function(r, x, den, imputation_mode, sample_mode, bandwidth = 1.0, ze
       # Handle unknown mode
       abort_bad_arg(
         arg = "imputation_mode",
-        must = sprintf("be one of '%s'", paste(.imputation_mode_options, collapse = "', '"))
+        must = sprintf("be one of '%s'", paste(pviem_env$IMPUTATION_MODES, collapse = "', '"))
       )
     }
 

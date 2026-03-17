@@ -50,9 +50,9 @@ handle_extra_doses <- function(
       not = neighbors
     )
   }
-  # hed_assumption <- match.arg(hed_assumption, choices = .hed_assumption_options)
+  # hed_assumption <- match.arg(hed_assumption, choices = pviem_env$HED_ASSUMPTIONS)
 
-  dose_cols <- names(ri_data) %//% .non_dose_cols
+  dose_cols <- names(ri_data) %//% pviem_env$NON_DOSE_COLS
   ri_data <- as.data.table(ri_data)
 
   if (hed_assumption == "redistribute") {
@@ -84,7 +84,7 @@ handle_extra_doses <- function(
       arg = 'hed_assumption',
       must = sprintf(
         "be one of '%s'; not '%s'",
-        paste(.hed_assumption_options, collapse = "', '"),
+        paste(pviem_env$HED_ASSUMPTIONS, collapse = "', '"),
         hed_assumption
       )
     )
