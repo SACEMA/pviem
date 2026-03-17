@@ -58,7 +58,7 @@ test_that("Sampler works", {
     regexp = "No valid ratio",
     class = "pviem_condition_fail_error"
   )
-  expect_no_failure(sampler_test(r2, den2, "stochastic", "uniform", z.rm = FALSE))
+  expect_no_error(sampler_test(r2, den2, "stochastic", "uniform", z.rm = FALSE))
   # expect_equal(sampler_test(r2, den2, "stochastic", "uniform", z.rm=FALSE)[na_idx], rep(0, length(na_idx)))
   expect_equal(sampler_test(r, den, "stochastic", "uniform")[notnull_idx], x[notnull_idx])
   expect_equal(

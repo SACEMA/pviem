@@ -109,8 +109,8 @@ Before beginning, ensure the package is installed and loaded:
 
 # Install the package if necessary using one of the following options
 # install.packages("pviem")  # From CRAN (Not yet available on CRAN)
-# devtools::install_github("SACEMA/pviem", build_vignettes = TRUE) # From GitHub
-# remotes::install_github("SACEMA/pviem", build_vignettes = TRUE)  # From GitHub
+# devtools::install_github("SACEMA/pviem", dependencies = TRUE, build_vignettes = TRUE) # From GitHub
+# remotes::install_github("SACEMA/pviem", dependencies = TRUE, build_vignettes = TRUE)  # From GitHub
 library(pviem)
 ```
 

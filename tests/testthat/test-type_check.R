@@ -1,10 +1,10 @@
 test_that("Type definition works", {
-  expect_no_failure(Type(base = "character"))
+  expect_no_error(Type(base = "character"))
   expect_error(Type(), regexp = 'base is required')
-  expect_no_failure(Type(base = "character", regex = "^[0-9]+$", description = "numbers"))
+  expect_no_error(Type(base = "character", regex = "^[0-9]+$", description = "numbers"))
   expect_error(Type(base = "character", regex = "^[0-9]+$"), regexp = 'description is required')
-  expect_no_failure(Type(base = "character", checker = \(x) TRUE, description = "iid"))
-  expect_no_failure(Type(base = "character", checker = \(x) TRUE))
+  expect_no_error(Type(base = "character", checker = \(x) TRUE, description = "iid"))
+  expect_no_error(Type(base = "character", checker = \(x) TRUE))
 })
 
 test_that("Type validation works", {
