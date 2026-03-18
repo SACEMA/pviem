@@ -97,19 +97,23 @@ validate_column_map <- function(map) {
         sprintf(
           "All column mappings except '%s' must not be NULL.",
           paste(nullable_cols, collapse = "', '")
-        )
+        ),
+        class = 'pviem_bad_arg_error'
       )
     }
     map_non_null <- map[!sapply(map, is.null)]
     if (!all(sapply(map_non_null, is.character))) {
-      rlang::abort("All column mapping must be character strings")
+      rlang::abort("All column mapping must be character strings", class = 'pviem_bad_arg_error')
     }
     if (length(map$admin) < 1) {
-      rlang::abort("'admin' must be at least one column name")
+      rlang::abort("'admin' must be at least one column name", class = 'pviem_bad_arg_error')
     }
     map_len <- sapply(map_non_null[setdiff(names(map_non_null), "admin")], length)
     if ((any(map_len != 1))) {
-      rlang::abort("All column names except 'admin' must be a single character string or NULL")
+      rlang::abort(
+        "All column names except 'admin' must be a single character string or NULL",
+        class = 'pviem_bad_arg_error'
+      )
     }
   }
   invisible(TRUE)
