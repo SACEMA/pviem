@@ -24,60 +24,8 @@ pviem_env$HED_ASSUMPTIONS <- c("redistribute", "discard", "scale")
 ## Doses distribution
 pviem_env$DD_ASSUMPTIONS <- c("organised", "random")
 
-
 # Data specifications
-pviem_env$DATA_SPECS <- list(
-  vs_info = list(
-    type = list(
-      vaccine = list(class = 'vaccine'),
-      dose = list(class = 'dose', args = 'vaccine'),
-      dose_num = list(class = 'dose_num'),
-      age = list(class = 'numeric'),
-      age_unit = list(class = 'age_unit')
-    ),
-    req_cols = c('vaccine', 'dose', 'age'),
-    raw_cols = c('vaccine', 'dose_num', 'age', 'age_unit')
-  ),
-  efficacy = list(
-    type = list(
-      vaccine = list(class = 'vaccine'),
-      vaccine_type = list(class = 'vaccine_type', args = TRUE), # Means would be provided through the function
-      serotype = list(class = 'serotype'),
-      type = list(class = 'efficacy_type'),
-      dose = list(class = 'dose', args = TRUE),
-      dose_num = list(class = 'dose_num'),
-      efficacy = list(class = 'unit_interval'),
-      from = list(class = 'integer', allow.na = TRUE),
-      to = list(class = 'integer', allow.na = TRUE)
-    ),
-    req_cols = c('vaccine', 'vaccine_type', 'serotype', 'dose', 'efficacy', 'from', 'to'),
-    raw_cols = c('vaccine_type', 'serotype', 'type', 'dose_num', 'efficacy', 'from', 'to')
-  ),
-  ri_data = list(
-    type = list(
-      dist_code = list(class = 'character'),
-      year = list(class = 'integer')
-    ),
-    type_fn = \(dose_cols) dose_cols |> sapply(\(col) list(class = 'numeric', allow.na = TRUE), simplify = FALSE),
-    req_cols = c('dist_code', 'year')
-  ),
-  live_births = list(
-    type = list(
-      dist_code = list(class = 'character'),
-      year = list(class = 'integer'),
-      live_births = list(class = 'numeric')
-    ),
-    req_cols = c('dist_code', 'year', 'live_births')
-  ),
-  birth_seasonality = list(
-    type = list(
-      dist_code = list(class = 'character'),
-      month = list(class = 'integer'),
-      births = list(class = 'numeric')
-    ),
-    req_cols = c('dist_code', 'month', 'births')
-  )
-)
+pviem_env$DATA_SPECS <- list() # To be generated based on column mappings through get_data_specs() in setup_pviem()
 
 # Data type checks specifications
 pviem_env$EFFICACY_TYPE_PATT <- list(per_dose = "per[\\s\\W_]*dose", n_doses = "n[\\s\\W_]*doses")
@@ -167,3 +115,158 @@ pviem_env$PATTERNS <- list(
 
 # Lock the environment and its bindings to prevent accidental modifications to configuration variables
 lockEnvironment(pviem_env, bindings = TRUE)
+
+# Setup functions for column mappings and data specifications
+
+#' @title Configure column mappings
+#' @description Configure column mappings for the data. This allows users to specify which
+#' columns in their data correspond to the expected roles (e.g., year, month, live births).
+#'
+#' @param admin `[character]` Column(s) identifying administrative units (default "dist_code").
+#' If multiple columns are provided, they  should be provided in order from the highest to the
+#' lowest administrative level (e.g., c("admin0", "admin1", "admin2")). The combination of these
+#' columns will be used to identify unique administrative units.
+#' @param year `[character(1)]` Name of the year column (default "year")
+#' @param month `[character(1)]` Name of the month column (default NULL)
+#' @param birth `[character(1)]` Name of live births column (default "live_births")
+#'
+#' @return A named list of the column mappings that were set (invisible) keeping the unspecified
+#' mappings as their default values. When no arguments are provided, all mappings are set to their
+#' default values.
+#'
+#' @export
+setup_pviem <- function(admin = "dist_code", year = "year", month = NULL, birth = "live_births") {
+  # Unlock the environment to allow modifications  for (arg in c("col_map", "DATA_SPECS"))
+  bindings <- c("col_map", "DATA_SPECS")
+  for (arg in bindings) {
+    unlockBinding(arg, pviem_env)
+  }
+  col_map <- list(
+    admin = admin,
+    year = year,
+    month = month,
+    birth = birth
+  )
+  # Validate
+  validate_column_map(col_map)
+  # Update the environment with the new mappings
+  time_ <- unlist(col_map[c("year", "month")]) |> unname()
+  id_cols <- c(col_map$admin, time_)
+  ndc <- unlist(col_map) |> unname()
+  pviem_env$col_map <- c(
+    col_map,
+    list(
+      time = time_,
+      id_cols = id_cols,
+      non_dose_cols = ndc,
+      month_alt = 'month', # for birth seasonality for backward compatibility
+      birth_alt = 'births' # for birth seasonality for backward compatibility
+    )
+  )
+  pviem_env$DATA_SPECS <- get_data_specs()
+  # Re-lock the bindings to prevent further modifications
+  for (arg in bindings) {
+    lockBinding(arg, pviem_env)
+  }
+
+  invisible(pviem_env$col_map)
+}
+
+#' @title Validation column mapping
+#' @description Validate the column mapping provided to `setup_pviem()`.
+#' @param map `[list]` A list of column mappings to validate.
+#' @return TRUE if the mapping is valid, an error message otherwise.
+#'
+#' @keywords internal
+validate_column_map <- function(map) {
+  if (!rlang::is_empty(map)) {
+    nullable_cols <- "month"
+    if (any(map[setdiff(names(map), nullable_cols)] |> sapply(is.null))) {
+      rlang::abort(
+        sprintf(
+          "All column mappings except '%s' must not be NULL.",
+          paste(nullable_cols, collapse = "', '")
+        ),
+        class = 'pviem_bad_arg_error'
+      )
+    }
+    map_non_null <- map[!sapply(map, is.null)]
+    if (!all(sapply(map_non_null, is.character))) {
+      rlang::abort("All column mapping must be character strings", class = 'pviem_bad_arg_error')
+    }
+    if (length(map$admin) < 1) {
+      rlang::abort("'admin' must be at least one column name", class = 'pviem_bad_arg_error')
+    }
+    map_len <- sapply(map_non_null[setdiff(names(map_non_null), "admin")], length)
+    if ((any(map_len != 1))) {
+      rlang::abort(
+        "All column names except 'admin' must be a single character string or NULL",
+        class = 'pviem_bad_arg_error'
+      )
+    }
+  }
+  invisible(TRUE)
+}
+
+#' @title Get data specifications based on column mappings
+#' @description Generate data specifications for different data types based on the current column mappings.
+#' This function uses the column mappings to create a list of data specifications for various data types.
+#' @param col_map `[list]` Column mappings, typically from `pviem_env$col_map`.
+#' @return A list of data specifications for different data types, including variable types, required columns,
+#' and raw columns.
+#'
+#' @keywords internal
+get_data_specs <- function(col_map = pviem_env$col_map) {
+  col_map |>
+    with({
+      cm_types <- c(
+        sapply(admin, \(col) list(class = 'character'), simplify = FALSE),
+        sapply(c(time, month_alt), \(col) list(class = 'integer'), simplify = FALSE),
+        sapply(c(birth, birth_alt), \(col) list(class = 'numeric'), simplify = FALSE)
+      )
+      list(
+        vs_info = list(
+          type = list(
+            vaccine = list(class = 'vaccine'),
+            dose = list(class = 'dose', args = 'vaccine'),
+            dose_num = list(class = 'dose_num'),
+            age = list(class = 'numeric'),
+            age_unit = list(class = 'age_unit')
+          ),
+          req_cols = c('vaccine', 'dose', 'age'),
+          raw_cols = c('vaccine', 'dose_num', 'age', 'age_unit')
+        ),
+        efficacy = list(
+          type = list(
+            vaccine = list(class = 'vaccine'),
+            vaccine_type = list(class = 'vaccine_type', args = TRUE), # Means would be provided through the function
+            serotype = list(class = 'serotype'),
+            type = list(class = 'efficacy_type'),
+            dose = list(class = 'dose', args = TRUE),
+            dose_num = list(class = 'dose_num'),
+            efficacy = list(class = 'unit_interval'),
+            from = list(class = 'integer', allow.na = TRUE),
+            to = list(class = 'integer', allow.na = TRUE)
+          ),
+          req_cols = c('vaccine', 'vaccine_type', 'serotype', 'dose', 'efficacy', 'from', 'to'),
+          raw_cols = c('vaccine_type', 'serotype', 'type', 'dose_num', 'efficacy', 'from', 'to')
+        ),
+        ri_data = list(
+          type = cm_types[id_cols],
+          type_fn = \(dose_cols) dose_cols |> sapply(\(col) list(class = 'numeric', allow.na = TRUE), simplify = FALSE),
+          req_cols = id_cols
+        ),
+        live_births = list(
+          type = cm_types[non_dose_cols],
+          req_cols = non_dose_cols
+        ),
+        birth_seasonality = list(
+          # TODO Need to normalize month and birth columns to match the other data specs
+          # type = cm_types[c(admin, month, birth)],
+          # req_cols = c(admin, month, birth)
+          type = cm_types[c(admin, month_alt, birth_alt)],
+          req_cols = c(admin, month_alt, birth_alt)
+        )
+      )
+    })
+}
