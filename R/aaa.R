@@ -3,13 +3,9 @@
 ## Create package environment at load time
 pviem_env <- new.env(parent = emptyenv())
 
-## Default column mappings
-pviem_env$DEFAULT_COLUMN_MAP <- list(
-  admin = "dist_code",
-  year = "year",
-  month = "month",
-  birth = "live_births"
-)
+## Column mappings (to be set by users through setup_pviem() on package load)
+pviem_env$col_map <- list()
+# pviem_env$NON_DOSE_COLS <- NULL
 
 ## Missing doses imputation
 pviem_env$IMPUTATION_MODES <- c("stochastic", "deterministic", "custom")
@@ -28,7 +24,6 @@ pviem_env$HED_ASSUMPTIONS <- c("redistribute", "discard", "scale")
 ## Doses distribution
 pviem_env$DD_ASSUMPTIONS <- c("organised", "random")
 
-pviem_env$NON_DOSE_COLS <- c('dist_code', 'year', 'live_births')
 
 # Data specifications
 pviem_env$DATA_SPECS <- list(
@@ -169,3 +164,6 @@ pviem_env$PATTERNS <- list(
     ignore.case = TRUE
   )
 )
+
+# Lock the environment and its bindings to prevent accidental modifications to configuration variables
+lockEnvironment(pviem_env, bindings = TRUE)

@@ -1,7 +1,3 @@
-# get_patterns <- \(pattern, start = TRUE, end = TRUE) {
-#   patterns |> vapply(\(x) paste0(if (start) "^", x, if (end) "$"), character(1))
-# }
-
 #' Check if a vector (of integer) contains consecutive values
 #'
 #' @param x `[numeric]` A numeric vector
@@ -43,6 +39,82 @@ is_consecutive <- function(x) {
   setdiff(a, b)
 }
 
+#' @title Configure column mappings
+#' @description Configure column mappings for the data. This allows users to specify which
+#' columns in their data correspond to the expected roles (e.g., year, month, live births).
+#'
+#' @param admin `[character]` Column(s) identifying administrative units (default "dist_code").
+#' If multiple columns are provided, they  should be provided in order from the highest to the
+#' lowest administrative level (e.g., c("admin0", "admin1", "admin2")). The combination of these
+#' columns will be used to identify unique administrative units.
+#' @param year `[character(1)]` Name of the year column (default "year")
+#' @param month `[character(1)]` Name of the month column (default NULL)
+#' @param birth `[character(1)]` Name of live births column (default "live_births")
+#'
+#' @return A named list of the column mappings that were set (invisible) keeping the unspecified
+#' mappings as their default values. When no arguments are provided, all mappings are set to their
+#' default values.
+#'
+#' @export
+setup_pviem <- function(admin = "dist_code", year = "year", month = NULL, birth = "live_births") {
+  unlockBinding("col_map", pviem_env)
+  col_map <- list(
+    admin = admin,
+    year = year,
+    month = month,
+    birth = birth
+  )
+  # Validate
+  validate_column_map(col_map)
+  # Update the environment with the new mappings
+  time_ <- unlist(col_map[c("year", "month")]) |> unname()
+  id_cols <- c(col_map$admin, time_)
+  ndc <- unlist(col_map) |> unname()
+  pviem_env$col_map <- c(
+    col_map,
+    list(
+      time = time_,
+      id_cols = id_cols,
+      non_dose_cols = ndc
+    )
+  )
+  # Re-lock the environment to prevent accidental modifications
+  lockBinding("col_map", pviem_env)
+
+  invisible(pviem_env$col_map)
+}
+
+#' @title Validation column mapping
+#' @description Validate the column mapping provided to `setup_pviem()`.
+#' @param map `[list]` A list of column mappings to validate.
+#' @return TRUE if the mapping is valid, an error message otherwise.
+#' @keywords internal
+validate_column_map <- function(map) {
+  if (!rlang::is_empty(map)) {
+    nullable_cols <- "month"
+    if (any(map[setdiff(names(map), nullable_cols)] |> sapply(is.null))) {
+      rlang::abort(
+        sprintf(
+          "All column mappings except '%s' must not be NULL.",
+          paste(nullable_cols, collapse = "', '")
+        )
+      )
+    }
+    map_non_null <- map[!sapply(map, is.null)]
+    if (!all(sapply(map_non_null, is.character))) {
+      rlang::abort("All column mapping must be character strings")
+    }
+    if (length(map$admin) < 1) {
+      rlang::abort("'admin' must be at least one column name")
+    }
+    map_len <- sapply(map_non_null[setdiff(names(map_non_null), "admin")], length)
+    if ((any(map_len != 1))) {
+      rlang::abort("All column names except 'admin' must be a single character string or NULL")
+    }
+  }
+  invisible(TRUE)
+}
+
 #' Get the default sample pair for bootstrapping
 #'
 #' Get the default sample pair for bootstrapping doses.
@@ -67,11 +139,11 @@ get_default_sample_pair <- function(dose_names = NULL, ri_data = NULL) {
         "will be used to retrieve the dose names of the different vaccine to get the default sample pair",
         "(see documentation about sample_pair for more details). So make sure that in your doses",
         "data you only have dose columns (i.e OPV0, IPV1) and all/any subset of the following columns:",
-        paste(pviem_env$NON_DOSE_COLS, collapse = ', ')
+        paste(pviem_env$col_map$non_dose_cols, collapse = ', ')
       ),
       'warn_sample_pair'
     )
-    dose_names <- names(ri_data) %//% pviem_env$NON_DOSE_COLS
+    dose_names <- names(ri_data) %//% pviem_env$col_map$non_dose_cols
   }
   rep("live_births", length(dose_names)) |>
     as.list() |>

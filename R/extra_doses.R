@@ -52,7 +52,7 @@ handle_extra_doses <- function(
   }
   # hed_assumption <- match.arg(hed_assumption, choices = pviem_env$HED_ASSUMPTIONS)
 
-  dose_cols <- names(ri_data) %//% pviem_env$NON_DOSE_COLS
+  dose_cols <- names(ri_data) %//% pviem_env$col_map$non_dose_cols
   ri_data <- as.data.table(ri_data)
 
   if (hed_assumption == "redistribute") {

@@ -508,7 +508,7 @@ validate_sample_pair <- function(sample_pair, ri_data) {
   abort_bad_named_list(sample_pair, uniq_names = TRUE, .call = rlang::current_call())
   sp_names <- names(sample_pair)
   unknown <- c(sp_names, unname(unlist(sample_pair))) %//%
-    c((names(ri_data) %//% pviem_env$NON_DOSE_COLS), 'live_births')
+    c(names(ri_data) %//% pviem_env$col_map$id_cols, 'live_births') # Add back birth column
   msg <- NULL
   if (length(unknown) > 0) {
     msg <- paste(
