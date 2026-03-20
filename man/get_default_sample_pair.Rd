@@ -9,7 +9,7 @@ get_default_sample_pair(dose_names = NULL, ri_data = NULL)
 \arguments{
 \item{dose_names}{\verb{[character]} Dose names.}
 
-\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
+\item{ri_data}{\verb{[data.frame]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
 Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
 functions, this data:
 \itemize{

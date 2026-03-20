@@ -39,6 +39,43 @@ is_consecutive <- function(x) {
   setdiff(a, b)
 }
 
+#' @title Truncate vector
+#' @description Truncate a vector to a specified number of elements for concise printing.
+#' @param x `[vector]` A vector to be truncated.
+#' @param n `[numeric(1)]` The maximum number of elements to display before truncation (default is 5).
+#' @return `[character(1)]` A string representation of the truncated vector.
+#'
+#' @keywords internal
+.truncate <- function(x, n = 5) {
+  paste(if (length(x) > n) c(x[1:n], "...") else x, collapse = ", ")
+}
+
+#' @title Join admin columns
+#' @description Join admin columns to create a unique identifier.
+#' @param dt `[data.table]` A data.table containing the administrative columns.
+#' @param admin_cols `[character]` A vector of column names to join (default is `pviem_env$col_map$admin`).
+#' @param sep `[character(1)]` A separator to use when joining the columns (default is `pviem_env$ADMIN_SEP`).
+#' @param .unique `[logical(1)]` If TRUE, only unique combinations of the admin columns will be joined
+#' (default is FALSE).
+#' @return A character vector representing the unique identifier for each row.
+#'
+#' @keywords internal
+.join_admin_cols <- function(
+  dt,
+  admin_cols = pviem_env$col_map$admin,
+  sep = pviem_env$ADMIN_SEP,
+  .unique = FALSE
+) {
+  if (length(admin_cols) > 1) {
+    as.data.table(dt)[,
+      do.call(paste, c(if (.unique) unique(.SD) else .SD, sep = sep)),
+      .SDcols = admin_cols
+    ]
+  } else {
+    dt[[admin_cols]]
+  }
+}
+
 #' Get the default sample pair for bootstrapping
 #'
 #' Get the default sample pair for bootstrapping doses.

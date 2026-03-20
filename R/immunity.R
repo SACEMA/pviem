@@ -36,7 +36,7 @@ compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
     on = "dose",
     allow.cartesian = TRUE,
     nomatch = 0L
-  ][!is.na(efficacy) & data.table::between(year, from, to), ][
+  ][!is.na(efficacy) & data.table::between(get(pviem_env$col_map$year), from, to), ][
     order(dose),
     {
       distributed_doses = distribute_doses(doses, live_births[1], dd_assumption) / live_births
@@ -46,14 +46,14 @@ compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
         live_births = live_births[1]
       )
     },
-    by = .(dist_code, year, serotype, vaccine)
+    by = c(pviem_env$col_map$id_cols, "serotype", "vaccine")
   ]
 }
 
 
 #' @rdname compute_immunity
 #'
-#' @param immunity_estimates `[data.frame(1)]` Data frame containing computed immunity estimates by vaccine.
+#' @param immunity_estimates `[data.frame]` Data frame containing computed immunity estimates by vaccine.
 #'
 #' @export
 #'
@@ -65,7 +65,7 @@ compute_immunity_by_type <- function(immunity_estimates, vax_imm_type = NULL, rh
       immunity_level = calculate_multi_immunity(immunity_level, rho_matrix = rho),
       live_births = live_births[1]
     ),
-    by = .(dist_code, year, serotype, type)
+    by = c(pviem_env$col_map$id_cols, "serotype", "type")
   ]
 }
 

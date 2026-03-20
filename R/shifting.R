@@ -1,33 +1,82 @@
 #' Shift doses to match birth cohort
 #'
-#' Shift doses based on the vaccination schedule to match the birth cohort.
+#' @description
+#' * `shift_doses()`: Shift doses based on the vaccination schedule to match the birth cohort.
+#' * `compute_shift_prop()`: Calculate shift proportions based on the vaccination schedule and the
+#' birth distribution to accommodate the birth cohort.
 #'
 #' @inheritParams commonParams
 #'
-#' @return A data frame containing the shifted doses. The columns are the same as the input `ri_data`.
+#' @return
+#' * `shift_doses()[data.frame]`: A data frame containing the shifted doses. The columns are the same as the input `ri_data`.
+#' * `compute_shift_prop()[data.frame]`: A data frame containing the shift proportions for each vaccine and dose in each
+#' district. The columns are:
+#'     * Admin columns oa month column: All administrative columns as defined in `admin` in [setup_pviem()]
+#'       if `monthly` is set to `FALSE` slse month column as defined in `month` in [setup_pviem()].
+#'     * `vaccine`: Type character representing the vaccine name.
+#'     * `dose`: Type character representing for each vaccine, the dose identifier (e.g., "OPV1", "IPV2").
+#'     * `prop`: Type numeric representing the proportion of the dose to be shifted to accommodate the birth cohort.
+#'
+#' @details
+#' The `shift_doses()` function shifts doses to match the birth cohort based on the vaccination schedule.
+#' The shift is performed according to the specified `shift_mode` which can be either "full" or "partial".
+#'
+#' When `monthly` is set to `TRUE` in [setup_pviem()], the shift proportion is calculated based on the age at which the dose is given and the birth distribution. For instance, if a dose is given at 6 months of age, the shift proportion will be 0.5 (6 months / 12 months) and then half of the babies who has received that dose are more likely to be born in the second half of the previous year. That's why this half of the doses is shifted to the previous year.
+#'
+#' The `compute_shift_prop()` function calculates the shift proportions based on the vaccination schedule
+#' and the birth distribution. The shift proportion is calculated based on the age and the birth distribution.
+#' When the birth is uniformly distributed across the 12 months of a year, `prop` is the proportion of that
+#' age in a year. For instance, if a dose is given at 6 months of age, the shift proportion will be 0.5
+#' (6 months / 12 months) and then half of the babies who has received that dose are more likely to be
+#' born in the second half of the previous year. That's why this half of the doses is shifted to the
+#' previous year.
 #'
 #' @note
-#' Ideally, 'ri_data' should be the output of [impute_missing_doses()]. However, if there is no
+#' Ideally, `ri_data` should be the output of [impute_missing_doses()]. However, if there is no
 #' missing value, it is unnecessary but make sure it contains 'live_births' column.
 #'
-#' @seealso [compute_shift_prop()], [impute_missing_doses()], [handle_extra_doses()], [compute_immunity_sample()],
-#' [validate_ri_data()]
+#' @seealso [impute_missing_doses()], [handle_extra_doses()], [compute_immunity_sample()], [validate_ri_data()]
 #'
 #' @export
 #'
-shift_doses <- function(ri_data, shift_prop, shift_mode = "full") {
+shift_doses <- function(
+  ri_data,
+  shift_prop = NULL,
+  shift_mode = "full",
+  vs_info = NULL,
+  birth_seasonality = NULL
+) {
   shift_mode <- match.arg(shift_mode, choices = pviem_env$SHIFT_MODES)
 
   # dose_cols <- names(ri_data) %//% pviem_env$col_map$non_dose_cols
+  if (rlang::is_empty(shift_prop) && rlang::is_empty(vs_info)) {
+    abort_bad_arg(arg = "either 'shift_prop' or 'vs_info'", must = "be provided")
+  }
+  shift_prop <- if (rlang::is_empty(shift_prop)) {
+    compute_shift_prop(vs_info, admin_info = ri_data, birth_seasonality = birth_seasonality)
+  } else {
+    as.data.table(shift_prop)
+  }
 
-  melt(as.data.table(ri_data), id.vars = pviem_env$col_map$non_dose_cols, variable.name = "dose", value.name = "doses")[
-    as.data.table(shift_prop),
-    on = c("dist_code", "dose"),
+  merge_cols <- if (pviem_env$col_map$monthly) {
+    pviem_env$col_map$month
+  } else {
+    pviem_env$col_map$admin
+  } #! This because of shift_prop
+
+  out <- melt(
+    as.data.table(ri_data),
+    id.vars = pviem_env$col_map$non_dose_cols,
+    variable.name = "dose",
+    value.name = "doses"
+  )[
+    shift_prop,
+    on = c(merge_cols, "dose"), # need to be changed
     nomatch = 0L
-  ][
-    order(year),
+  ]
+  data.table::setorderv(out, pviem_env$col_map$time)[,
     doses := round(shift_dose(doses, prop, shift_mode = shift_mode)),
-    by = .(dist_code, vaccine, dose)
+    by = c(pviem_env$col_map$admin, "vaccine", "dose")
   ][,
     dcast(
       .SD,
@@ -35,6 +84,75 @@ shift_doses <- function(ri_data, shift_prop, shift_mode = "full") {
       value.var = "doses"
     )
   ][, data.table::setcolorder(.SD, c(names(.SD) %//% 'live_births', 'live_births'))]
+}
+
+
+#' @inheritParams commonParams
+#' @rdname shift_doses
+#' @param dist_codes `[character]` `r lifecycle::badge("deprecated")` Optional character vector of district codes.
+#' This argument is deprecated. Please use the `admin_info` argument instead.
+#' @param admin_info `[data.frame]` Optional data frame containing the administrative information of the districts.
+#' It can be any data containing the administrative information of the districts (e.g., `ri_data`, `live_births`
+#' or `birth_seasonality`). Required when `birth_seasonality` is not provided and `monthly` is set to `FALSE` in
+#' [setup_pviem()].
+#'
+#' @export
+#'
+compute_shift_prop <- function(
+  vs_info,
+  dist_codes = lifecycle::deprecated(),
+  admin_info = NULL,
+  birth_seasonality = NULL
+) {
+  if (lifecycle::is_present(dist_codes) && is.null(birth_seasonality) && !pviem_env$col_map$monthly) {
+    lifecycle::deprecate_warn(
+      when = "0.2.0", # The version the argument was deprecated
+      what = "compute_shift_prop(dist_codes)", # What is deprecated
+      details = "Please use the `admin_info` argument instead." # Guidance
+    )
+  }
+  if (is.null(admin_info) && is.null(birth_seasonality)) {
+    abort_bad_arg(
+      arg = "either 'admin_info' or 'birth_seasonality'",
+      must = "be provided"
+    )
+  }
+
+  match_col <- pviem_env$col_map$admin
+  if (pviem_env$col_map$monthly) {
+    vs_info <- as.data.table(vs_info)[, age := age * pviem_env$col_map$time_step]
+    shift_props <- data.table::data.table(month = 1:12)[, (vs_info), by = "month"][,
+      data.table::setnames(.SD, c("month", "age"), c(pviem_env$col_map$month, "prop"))
+    ]
+    match_col <- pviem_env$col_map$month
+  } else if (is.null(birth_seasonality)) {
+    shift_props <- as.data.table(admin_info)[,
+      (vs_info),
+      by = c(pviem_env$col_map$admin)
+    ][, data.table::setnames(.SD, "age", "prop")]
+  } else {
+    ny <- floor(vs_info$age) # Number of complete years
+    rym <- (vs_info$age - ny) * 12 # Remaining year in months to shift
+    nm <- floor(rym) # Number of complete months to shift
+    rm <- rym - nm # Remaining fraction of month to shift
+    idx <- which(nm > 0)
+
+    shift_props <- as.data.table(birth_seasonality)[
+      order(-get(pviem_env$col_map$month)), # Order by month in descending order to calculate suffix sums correctly
+      {
+        b_norm <- births / sum(births)
+        # Pre-calculate suffix sums for all 12 months at once
+        suffix_sums <- c(cumsum(b_norm[-.N]), 0)
+        # Calculate the remaining fraction of the year to shift
+        ry <- b_norm[nm + 1] * rm
+        ry[idx] <- ry[idx] + suffix_sums[nm[idx]]
+
+        c(vs_info[, c("vaccine", "dose")], list(prop = ny + ry))
+      },
+      by = c(pviem_env$col_map$admin),
+    ]
+  }
+  shift_props[, c(match_col, "vaccine", "dose", "prop"), with = FALSE]
 }
 
 
@@ -53,93 +171,33 @@ shift_doses <- function(ri_data, shift_prop, shift_mode = "full") {
 #' @keywords internal
 #'
 shift_dose <- function(doses, prop, shift_mode = 'full') {
-  n <- length(doses)
-  result <- numeric(n)
-  is_full_mode <- shift_mode == 'full'
-
-  int_parts <- floor(prop)
-  frac_parts <- if (is_full_mode) prop - int_parts else rep(0, n)
-
-  for (i in seq_len(n)) {
-    targ_pos <- i - int_parts[i]
-
-    if (targ_pos >= 1) {
-      if (is_full_mode) {
-        result[targ_pos] <- result[targ_pos] + doses[i] * (1 - frac_parts[i])
-        if (targ_pos > 1) {
-          result[targ_pos - 1] <- result[targ_pos - 1] + doses[i] * frac_parts[i]
-        }
-      } else {
-        result[targ_pos] <- result[targ_pos] + doses[i]
-      }
-    }
-  }
-  result
-}
-
-
-#' Calculate shift proportions
-#'
-#' Compute the proportions of doses to be shifted based on the vaccination schedule and the birth distribution
-#' to accommodate the birth cohort.
-#'
-#' @inheritParams commonParams
-#'
-#' @return A data frame containing the shift proportions for each vaccine and dose in each district. The columns are:
-#' - `dist_code`: Type character representing each district unique identifier (code).
-#' - `vaccine`: Type character representing the vaccine name.
-#' - `dose`: Type character representing for each vaccine, the dose identifier (e.g., "OPV1", "IPV2").
-#' - `prop`: Type numeric representing the proportion of the dose to be shifted to accommodate the birth cohort.
-#'
-#' The shift proportion is calculated based on the age and the birth distribution. When the birth is uniformly
-#' distributed across the 12 months of a year, `prop` is the proportion of that age in a year. For instance,
-#' if a dose is given at 6 months of age, the shift proportion will be 0.5 (6 months / 12 months) and then half of the
-#' babies who has received that dose are more likely to be born in the second half of the previous year. That's why this
-#' half of the doses is shifted to the previous year.
-#'
-#' @note
-#' The districts unique identifier parameter (`dist_codes`) is required when `birth_seasonality` is not provided in order to compute
-#' the uniform birth distribution across the 12 months of a year for each district.
-#'
-#' @export
-#'
-compute_shift_prop <- function(
-  vs_info,
-  dist_codes = NULL,
-  birth_seasonality = NULL
-) {
-  if (is.null(dist_codes) & is.null(birth_seasonality)) {
-    abort_bad_arg(
-      arg = "either dist_codes or birth_seasonality",
-      must = "be provided"
+  if (!shift_mode %in% pviem_env$SHIFT_MODES) {
+    rlang::abort(
+      sprintf(
+        "Invalid shift mode: '%s'. Valid options are: '%s'.",
+        shift_mode,
+        paste(pviem_env$SHIFT_MODES, collapse = "', '")
+      ),
+      class = "pviem_invalid_shift_mode"
     )
   }
 
-  if (is.null(birth_seasonality)) {
-    shift_props <- tidyr::expand_grid(dist_code = dist_codes, vs_info) %>%
-      dplyr::rename(prop = age) %>%
-      as.data.table()
-  } else {
-    props <- floor(vs_info$age) # Number of complete years
-    rr <- (vs_info$age - props) * 12 # Remaining months to shift
-    r <- floor(rr) # Complete months to shift
-    rr <- rr - r # Remaining fraction of month to shift
-    r <- 12 - r # Convert to month index (1 to 12)
-    idx <- which(r < 12)
+  n <- length(doses)
+  res <- numeric(n)
+  p = prop[1]
+  z <- floor(p)
+  r <- p - z
 
-    shift_props <- as.data.table(birth_seasonality)[
-      order(month),
-      {
-        temp_props <- props
-        births <- births / sum(births)
-        temp_props[idx] <- temp_props[idx] +
-          sapply(idx, \(i) {
-            sum(births[(r[i] + 1):12]) + births[r[i]] * rr[i]
-          })
-        list(vaccine = vs_info$vaccine, dose = vs_info$dose, prop = temp_props)
-      },
-      by = dist_code,
-    ]
+  if (z >= n) {
+    rlang::abort(
+      sprintf("The shift proportion is too large (%.2f) for the number of time (%d).", p, n),
+      class = "pviem_shift_prop_too_large"
+    )
   }
-  shift_props[, .(dist_code, vaccine, dose, prop)]
+
+  res[1:(n - z)] <- doses[(z + 1):n]
+  if (shift_mode == 'full' && r > 0) {
+    res <- res * (1 - r) + c(res[-1], 0) * r
+  }
+  res
 }

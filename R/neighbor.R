@@ -4,19 +4,52 @@
 #'
 #' @inherit get_neighbors_per_level
 #' @param shapefile `[st::sf(1)]` A shapefile object containing district geometries as a `sf` object.
-#' @param dcolname `[character(1)]` The column name for districts code in the shapefile.
+#' @param dcolname `[character(1)]` `r lifecycle::badge("deprecated")`. This argument is deprecated.
+#' Please use the `admin_cols` argument instead.
+#' @param admin_cols `[character]` A character vector of column names in the shapefile to be used for
+#' identifying the administrative units. The number of columns should be the same as the number of
+#' administrative columns defined `admin` in [setup_pviem()] and in the same order. For example,
+#' if the administrative columns defined in [setup_pviem()] are `admin1` and `admin2`, then `admin_cols`
+#' should be a character vector of length 2 containing the column names in the shapefile that correspond
+#' to `admin1` and `admin2` respectively.
 #'
-#' @return A list named by the district codes where the corresponding value is a list of vectors of district codes
-#' representing the neighbors for the district up to the specified/maximum level.
+#' @return A list named by the district codes where the corresponding value is a list of vectors of
+#' district codes representing the neighbors for the district up to the specified/maximum level.
 #'
 #' @details
-#' The function retrieves the direct neighbors for each district in the `shapefile` object and then recursively retrieves
-#' the subsequent level neighbors recursively up to the specified/maximum level.
+#' The function retrieves the direct neighbors for each administrative unit in the `shapefile`
+#' object and then retrieves the subsequent level neighbors recursively up to the
+#' specified/maximum level.
 #'
 #' @export
 #'
-get_neighbors <- function(shapefile, dcolname, level = Inf) {
-  districts <- shapefile[[dcolname]]
+get_neighbors <- function(
+  shapefile,
+  dcolname = lifecycle::deprecated(),
+  admin_cols = dcolname,
+  level = Inf
+) {
+  if (lifecycle::is_present(dcolname)) {
+    lifecycle::deprecate_warn(
+      when = "0.2.0", # The version the argument was deprecated
+      what = "get_neighbors(dcolname)", # What is deprecated
+      details = "Please use the `admin_cols` argument instead." # Guidance
+    )
+  }
+  if (length(admin_cols) != length(pviem_env$col_map$admin)) {
+    abort_bad_arg(
+      arg = "'admin_cols'",
+      must = sprintf(
+        "have the same length as the number of administrative columns defined in 'admin'
+        in setup_pviem() which is %d; not %d.",
+        length(pviem_env$col_map$admin),
+        length(admin_cols)
+      )
+    )
+  }
+  shapefile <- shapefile |>
+    mutate(admin_id__ = .join_admin_cols(shapefile, admin_cols = admin_cols))
+  districts <- shapefile[["admin_id__"]]
 
   neighbors <- shapefile |>
     spdep::poly2nb() |>

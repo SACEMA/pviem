@@ -16,7 +16,7 @@ impute_missing_doses(
 )
 }
 \arguments{
-\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
+\item{ri_data}{\verb{[data.frame]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
 Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
 functions, this data:
 \itemize{
@@ -24,7 +24,7 @@ functions, this data:
 \item shouldn't contain any missing values.
 }}
 
-\item{doses_ratio}{\verb{[data.frame(1)]} Data frame containing the ratios for the missing doese imputation. The columns are
+\item{doses_ratio}{\verb{[data.frame]} Data frame containing the ratios for the missing doese imputation. The columns are
 the same as in \code{ri_data} with the addition of \code{live_births} column. It is typically the output of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}.}
 
 \item{sample_pair}{\verb{[character(1) = character(1)]} Named list where each name is a dose we would like to impute

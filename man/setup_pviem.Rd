@@ -7,8 +7,9 @@
 setup_pviem(
   admin = "dist_code",
   year = "year",
-  month = NULL,
-  birth = "live_births"
+  month = "month",
+  birth = "live_births",
+  monthly = FALSE
 )
 }
 \arguments{
@@ -19,9 +20,11 @@ columns will be used to identify unique administrative units.}
 
 \item{year}{\verb{[character(1)]} Name of the year column (default "year")}
 
-\item{month}{\verb{[character(1)]} Name of the month column (default NULL)}
+\item{month}{\verb{[character(1)]} Name of the month column (default "month").}
 
 \item{birth}{\verb{[character(1)]} Name of live births column (default "live_births")}
+
+\item{monthly}{\verb{[logical(1)]} Whether the data is monthly (TRUE) or yearly (FALSE) (default FALSE).}
 }
 \value{
 A named list of the column mappings that were set (invisible) keeping the unspecified
@@ -31,4 +34,21 @@ default values.
 \description{
 Configure column mappings for the data. This allows users to specify which
 columns in their data correspond to the expected roles (e.g., year, month, live births).
+}
+\note{
+All the column mappings provided through this function are stored in the package environment
+and used by other functions to retrieve the relevant columns from the data. This allows for
+flexibility in the structure of the input data (\code{ri_data}, \code{live_births} and \code{birth_seasonality}),
+as users can specify which columns correspond  to the expected roles. Therefore, it is important
+to ensure that the column names provided in the mappings match those in the input data.
+
+Note that when \code{monthly} is set to TRUE:
+\itemize{
+\item The \code{month} column will be required in \code{ri_data} and \code{live_births} data.
+\item \code{birth_seasonality} data will not be used, so no need to provide it.
+}
+
+IMPORTANT: This function should be called at the beginning of the analysis to ensure that all
+other functions work correctly with the provided data. The setup will persist for the duration
+of the R session, so it only needs to be called once unless you want to change it during the session.
 }

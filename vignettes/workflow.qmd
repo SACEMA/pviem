@@ -823,6 +823,7 @@ For detailed documentation, run `?compute_shift_prop`.
 #| label: doses-proportion-to-shift-calculation
 
 shift_prop <- compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)
+shift_prop_ <- compute_shift_prop(vs_info, admin_info = live_births)
 shift_prop
 ```
 

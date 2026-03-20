@@ -2,12 +2,26 @@
 % Please edit documentation in R/shifting.R
 \name{shift_doses}
 \alias{shift_doses}
+\alias{compute_shift_prop}
 \title{Shift doses to match birth cohort}
 \usage{
-shift_doses(ri_data, shift_prop, shift_mode = "full")
+shift_doses(
+  ri_data,
+  shift_prop = NULL,
+  shift_mode = "full",
+  vs_info = NULL,
+  birth_seasonality = NULL
+)
+
+compute_shift_prop(
+  vs_info,
+  dist_codes = lifecycle::deprecated(),
+  admin_info = NULL,
+  birth_seasonality = NULL
+)
 }
 \arguments{
-\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
+\item{ri_data}{\verb{[data.frame]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
 Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
 functions, this data:
 \itemize{
@@ -15,7 +29,7 @@ functions, this data:
 \item shouldn't contain any missing values.
 }}
 
-\item{shift_prop}{\verb{[data.frame(1)]} Data frame containing the shift proportions for each vaccine and dose in each
+\item{shift_prop}{\verb{[data.frame]} Data frame containing the shift proportions for each vaccine and dose in each
 district as the return value of \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
 
 \item{shift_mode}{\verb{['full'|'partial']} A character string indicating the shift mode.
@@ -27,18 +41,61 @@ in a given year will be shifted to the year before the previous year.
 nothing happens. In the other hand, if the proportion is 1.25, the number of doses in a given year will be
 moved to the previous year. So the difference with the "full" mode is that nothing/everything is shifted.
 }}
+
+\item{vs_info}{\verb{[data.frame]} Data frame containing the vaccination schedule information as the return value
+of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
+
+\item{birth_seasonality}{\verb{[data.frame]} Data frame containing the distribution of births across the 12 months of a year
+for each district as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that
+the live births are uniformly distributed across the 12 months.}
+
+\item{dist_codes}{\verb{[character]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Optional character vector of district codes.
+This argument is deprecated. Please use the \code{admin_info} argument instead.}
+
+\item{admin_info}{\verb{[data.frame]} Optional data frame containing the administrative information of the districts.
+It can be any data containing the administrative information of the districts (e.g., \code{ri_data}, \code{live_births}
+or \code{birth_seasonality}). Required when \code{birth_seasonality} is not provided and \code{monthly} is set to \code{FALSE} in
+\code{\link[=setup_pviem]{setup_pviem()}}.}
 }
 \value{
-A data frame containing the shifted doses. The columns are the same as the input \code{ri_data}.
+\itemize{
+\item \code{shift_doses()[data.frame]}: A data frame containing the shifted doses. The columns are the same as the input \code{ri_data}.
+\item \code{compute_shift_prop()[data.frame]}: A data frame containing the shift proportions for each vaccine and dose in each
+district. The columns are:
+\itemize{
+\item Admin columns oa month column: All administrative columns as defined in \code{admin} in \code{\link[=setup_pviem]{setup_pviem()}}
+if \code{monthly} is set to \code{FALSE} slse month column as defined in \code{month} in \code{\link[=setup_pviem]{setup_pviem()}}.
+\item \code{vaccine}: Type character representing the vaccine name.
+\item \code{dose}: Type character representing for each vaccine, the dose identifier (e.g., "OPV1", "IPV2").
+\item \code{prop}: Type numeric representing the proportion of the dose to be shifted to accommodate the birth cohort.
+}
+}
 }
 \description{
-Shift doses based on the vaccination schedule to match the birth cohort.
+\itemize{
+\item \code{shift_doses()}: Shift doses based on the vaccination schedule to match the birth cohort.
+\item \code{compute_shift_prop()}: Calculate shift proportions based on the vaccination schedule and the
+birth distribution to accommodate the birth cohort.
+}
+}
+\details{
+The \code{shift_doses()} function shifts doses to match the birth cohort based on the vaccination schedule.
+The shift is performed according to the specified \code{shift_mode} which can be either "full" or "partial".
+
+When \code{monthly} is set to \code{TRUE} in \code{\link[=setup_pviem]{setup_pviem()}}, the shift proportion is calculated based on the age at which the dose is given and the birth distribution. For instance, if a dose is given at 6 months of age, the shift proportion will be 0.5 (6 months / 12 months) and then half of the babies who has received that dose are more likely to be born in the second half of the previous year. That's why this half of the doses is shifted to the previous year.
+
+The \code{compute_shift_prop()} function calculates the shift proportions based on the vaccination schedule
+and the birth distribution. The shift proportion is calculated based on the age and the birth distribution.
+When the birth is uniformly distributed across the 12 months of a year, \code{prop} is the proportion of that
+age in a year. For instance, if a dose is given at 6 months of age, the shift proportion will be 0.5
+(6 months / 12 months) and then half of the babies who has received that dose are more likely to be
+born in the second half of the previous year. That's why this half of the doses is shifted to the
+previous year.
 }
 \note{
-Ideally, 'ri_data' should be the output of \code{\link[=impute_missing_doses]{impute_missing_doses()}}. However, if there is no
+Ideally, \code{ri_data} should be the output of \code{\link[=impute_missing_doses]{impute_missing_doses()}}. However, if there is no
 missing value, it is unnecessary but make sure it contains 'live_births' column.
 }
 \seealso{
-\code{\link[=compute_shift_prop]{compute_shift_prop()}}, \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}},
-\code{\link[=validate_ri_data]{validate_ri_data()}}
+\code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}
 }

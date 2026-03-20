@@ -53,12 +53,12 @@ compute_immunity_sample(
   quiet = TRUE
 )
 
-summarize_immunity_samples(immunity_samples)
+summarize_immunity_samples(immunity_samples, by_admin = NULL, by_time = NULL)
 }
 \arguments{
 \item{n_samples}{\verb{[numeric(1)]} The number of samples to compute. The default is 1. This argument is only used in 'stochastic' imputation mode.}
 
-\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
+\item{ri_data}{\verb{[data.frame]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
 Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
 functions, this data:
 \itemize{
@@ -66,17 +66,17 @@ functions, this data:
 \item shouldn't contain any missing values.
 }}
 
-\item{live_births}{\verb{[data.frame(1)]} Data frame containing the number of babies born in a given district in a given year
+\item{live_births}{\verb{[data.frame]} Data frame containing the number of babies born in a given district in a given year
 as defined in \link{dummy_live_births} data.}
 
-\item{birth_seasonality}{\verb{[data.frame(1)]} Data frame containing the distribution of births across the 12 months of a year
+\item{birth_seasonality}{\verb{[data.frame]} Data frame containing the distribution of births across the 12 months of a year
 for each district as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that
 the live births are uniformly distributed across the 12 months.}
 
-\item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value
+\item{vs_info}{\verb{[data.frame]} Data frame containing the vaccination schedule information as the return value
 of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 
-\item{efficacy}{\verb{[data.frame(1)]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
+\item{efficacy}{\verb{[data.frame]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
 \item{neighbors}{\verb{[character(1) = [character(1)]]} Named list specifying neighbors of each district by level as the
 return value of \code{\link[=get_neighbors]{get_neighbors()}}.}
@@ -220,14 +220,22 @@ per vaccine immunity.}
 
 \item{seed}{\verb{[numeric(1)]} A seed for reproducibility as described in \code{\link[furrr:furrr_options]{furrr::furrr_options()}}.}
 
-\item{doses_ratio}{\verb{[data.frame(1)]} Data frame containing the ratios for the missing doese imputation. The columns are
+\item{doses_ratio}{\verb{[data.frame]} Data frame containing the ratios for the missing doese imputation. The columns are
 the same as in \code{ri_data} with the addition of \code{live_births} column. It is typically the output of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}.}
 
-\item{shift_prop}{\verb{[data.frame(1)]} Data frame containing the shift proportions for each vaccine and dose in each
+\item{shift_prop}{\verb{[data.frame]} Data frame containing the shift proportions for each vaccine and dose in each
 district as the return value of \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
 
-\item{immunity_samples}{\verb{[data.frame(1)]} A data frame containing immunity estimates samples as the return
+\item{immunity_samples}{\verb{[data.frame]} A data frame containing immunity estimates samples as the return
 value of \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}.}
+
+\item{by_admin}{\verb{[character]} Optional character vector of administrative columns to group by when
+summarizing immunity samples. When provided, it must be a subset of the administrative columns defined
+in \code{\link[=setup_pviem]{setup_pviem()}}. By default, it groups by all administrative columns defined in \code{\link[=setup_pviem]{setup_pviem()}}.}
+
+\item{by_time}{\verb{[character]} Optional character vector of time columns to group by whensummarizing
+immunity samples. When provided, it must be a subset of year and month (if monthly data) columns defined
+in \code{\link[=setup_pviem]{setup_pviem()}}. By default, it groups by all time columns defined in \code{\link[=setup_pviem]{setup_pviem()}}.}
 }
 \value{
 \itemize{
@@ -258,6 +266,10 @@ by computing summary statistics including mean, median, quantiles, standard devi
 \note{
 When \code{furrr} package is installed and \code{plan(multisession)} or friends is set, the \code{compute_immunity_samples()} will compute
 the samples in parallel. This makes the computation faster.
+
+Both \code{by_admin} and \code{by_time} arguments can be used together to specify the grouping variables for
+summarizing immunity samples. If neither is provided, the function will summarize by all administrative
+and time columns defined in \code{\link[=setup_pviem]{setup_pviem()}}.
 }
 \seealso{
 \code{\link[=compute_immunity]{compute_immunity()}}, \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=shift_doses]{shift_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}},

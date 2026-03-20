@@ -326,8 +326,8 @@ test_that("routine immunization data validation works", {
   )
   expect_error(
     validate_ri_data(ri_data |> mutate(year = dplyr::if_else(dist_code == 'D1', 2015, year)), vs_info),
-    regexp = "\\byear\\b.*\\bconsecutive\\b",
-    class = 'pviem_non_consecutive_years_error'
+    regexp = "\\btime\\b.*\\bnon-consecutive\\b|\\bnon-consecutive\\b.*\\btime\\b",
+    class = 'pviem_non_consecutive_time_error'
   )
   expect_error(
     validate_ri_data(ri_data |> dplyr::rename(VaxA01 = VaxA0), vs_info),
@@ -387,8 +387,8 @@ test_that("live births data validation works", {
   )
   expect_error(
     validate_live_births(live_births |> mutate(year = dplyr::if_else(dist_code == 'D1', 2015, year))),
-    regexp = "\\byear\\b.*\\bconsecutive\\b",
-    class = 'pviem_non_consecutive_years_error'
+    regexp = "\\btime\\b.*\\bnon-consecutive\\b|\\bnon-consecutive\\b.*\\btime\\b",
+    class = 'pviem_non_consecutive_time_error'
   )
 })
 
@@ -437,12 +437,12 @@ test_that("birth seasonality data validation works", {
     validate_birth_seasonality(
       birth_seasonality |> mutate(month = dplyr::if_else(dist_code %in% c('D1', 'D2') & month == 2, 1, month))
     ),
-    regexp = "\\bmonth\\b.*\\bduplicated|duplicated\\b.*\\bmonth\\b",
+    regexp = "\\bmonth\\b.*\\bduplicated\\b|\\bduplicated\\b.*\\bmonth\\b",
     class = 'pviem_condition_fail_error'
   )
   expect_error(
     validate_birth_seasonality(birth_seasonality[-1, ]),
-    regexp = "\\bmonth\\b.*\\bduplicated|duplicated\\b.*\\bmonth\\b",
+    regexp = "\\bmonth\\b.*\\bduplicated\\b|\\bduplicated\\b.*\\bmonth\\b",
     class = 'pviem_condition_fail_error'
   )
 })

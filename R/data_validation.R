@@ -40,22 +40,31 @@ validate_all_data <- function(
     validate_vax_imm_type(vax_imm_type, vs_info)
   }
 
-  # dist_code consistency checks
-  ri_lb <- as.data.table(live_births)[as.data.table(ri_data), on = .(dist_code, year), nomatch = 0L]
+  ri_admin_id <- .join_admin_cols(ri_data)
+  # admin units consistency checks
+  ri_lb <- as.data.table(live_births)[
+    as.data.table(ri_data),
+    on = pviem_env$col_map$id_cols,
+    nomatch = 0L
+  ]
   ri_bs <- if (!is.null(birth_seasonality)) {
-    ri_data$dist_code %n% birth_seasonality$dist_code
+    ri_admin_id %n% .join_admin_cols(birth_seasonality)
   }
   n_ri <- nrow(ri_data)
-  l_ri <- length(unique(ri_data$dist_code))
+  l_ri <- length(unique(ri_admin_id))
   n_ri_lb <- nrow(ri_lb)
   l_ri_bs <- if (!is.null(ri_bs)) length(ri_bs) else l_ri
   msg <- character()
   if (n_ri_lb == 0L || l_ri_bs == 0L) {
     if (n_ri_lb == 0L) {
-      msg <- "'ri_data' must have at least some matching dist_code and year with 'live_births'"
+      msg <- "'ri_data' must have at least some matching admin units and
+      time points with 'live_births'"
     }
     if (l_ri_bs == 0L) {
-      msg <- c(msg, "'ri_data' must have at least some matching dist_code with 'birth_seasonality'")
+      msg <- c(
+        msg,
+        "'ri_data' must have at least some matching admin units with 'birth_seasonality'"
+      )
     }
 
     abort_on_condition_fail(
@@ -66,7 +75,7 @@ validate_all_data <- function(
   } else if (n_ri_lb < n_ri || l_ri_bs < l_ri) {
     if (n_ri_lb < n_ri) {
       msg <- sprintf(
-        "%d rows will be lost due to mismatches of some dist_code and year in 'ri_data' with 'live_births'",
+        "%d rows will be lost due to mismatches of some admin units and time points in 'ri_data' with 'live_births'",
         n_ri - n_ri_lb
       )
     }
@@ -74,7 +83,7 @@ validate_all_data <- function(
       msg <- c(
         msg,
         sprintf(
-          "%d dist_code are not present both in 'ri_data' and 'birth_seasonality'",
+          "%d admin units are not present both in 'ri_data' and 'birth_seasonality'",
           l_ri - l_ri_bs
         )
       )
@@ -416,7 +425,7 @@ validate_ri_data <- function(ri_data, vs_info) {
   abort_bad_col_set(ri_data, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(ri_data, req_cols_type, df_name = df_name, .call = rlang::current_call())
   abort_duplicated_rows(ri_data, df_name = df_name, .call = rlang::current_call())
-  abort_non_consecutive_years(ri_data, df_name = df_name, .call = rlang::current_call())
+  abort_non_consecutive_time(ri_data, df_name = df_name, .call = rlang::current_call())
 
   invisible(TRUE)
 }
@@ -435,7 +444,7 @@ validate_live_births <- function(live_births) {
   abort_bad_col_set(live_births, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(live_births, req_cols_type, df_name = df_name, .call = rlang::current_call())
   abort_duplicated_rows(live_births, df_name = df_name, .call = rlang::current_call())
-  abort_non_consecutive_years(live_births, df_name = df_name, .call = rlang::current_call())
+  abort_non_consecutive_time(live_births, df_name = df_name, .call = rlang::current_call())
 
   invisible(TRUE)
 }
@@ -469,31 +478,28 @@ validate_birth_seasonality <- function(birth_seasonality) {
     .call = rlang::current_call()
   )
 
-  dup_month <- birth_seasonality[,
-    .(ok = length(month) == 12 && all(sort(month) == 1:12)),
-    by = 'dist_code'
-  ][ok == FALSE, dist_code]
+  admin_dup_month <- birth_seasonality[
+    order(get(pviem_env$col_map$month)),
+    .(ok = .N == 12 && all(get(pviem_env$col_map$month) == 1:12)),
+    by = c(pviem_env$col_map$admin)
+  ][ok == FALSE, .join_admin_cols(.SD, sep = pviem_env$JOIN_SEP, .unique = TRUE)]
 
-  n = length(dup_month)
+  n = length(admin_dup_month)
   if (n > 0) {
-    msg = ""
-    sp <- c('', 'has')
-    if (n > 1) {
-      msg <- sprintf("%s' and '", paste(dup_month[-n], collapse = "', '"))
-      sp <- c('s', 'have')
-    }
-    msg <- c(
+    sp <- if (n == 1) c('', 'has') else c('s', 'have')
+    msg <<- c(
       "Duplicated/missing month(s)",
       sprintf(
-        "District%s '%s%s', %s duplicated and/or missing month(s) in %s data",
+        "%d admin unit%s (%s) %s non-consecutive and/or duplicated month ('%s' column) in '%s' data",
+        n,
         sp[1],
-        msg,
-        dup_month[n],
+        .truncate(admin_dup_month, n = 5),
         sp[2],
+        pviem_env$col_map$month,
         df_name
       )
     )
-    abort_on_condition_fail(FALSE, msg, .call = rlang::current_call())
+    abort_on_condition_fail(FALSE, msg, admin = admin_dup_month, .call = rlang::current_call())
   }
 
   invisible(TRUE)

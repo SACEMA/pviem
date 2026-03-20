@@ -5,7 +5,9 @@ pviem_env <- new.env(parent = emptyenv())
 
 ## Column mappings (to be set by users through setup_pviem() on package load)
 pviem_env$col_map <- list()
-# pviem_env$NON_DOSE_COLS <- NULL
+
+pviem_env$ADMIN_SEP <- "__"
+pviem_env$JOIN_SEP <- "__"
 
 ## Missing doses imputation
 pviem_env$IMPUTATION_MODES <- c("stochastic", "deterministic", "custom")
@@ -127,15 +129,37 @@ lockEnvironment(pviem_env, bindings = TRUE)
 #' lowest administrative level (e.g., c("admin0", "admin1", "admin2")). The combination of these
 #' columns will be used to identify unique administrative units.
 #' @param year `[character(1)]` Name of the year column (default "year")
-#' @param month `[character(1)]` Name of the month column (default NULL)
+#' @param month `[character(1)]` Name of the month column (default "month").
 #' @param birth `[character(1)]` Name of live births column (default "live_births")
+#' @param monthly `[logical(1)]` Whether the data is monthly (TRUE) or yearly (FALSE) (default FALSE).
 #'
 #' @return A named list of the column mappings that were set (invisible) keeping the unspecified
 #' mappings as their default values. When no arguments are provided, all mappings are set to their
 #' default values.
 #'
+#' @note
+#' All the column mappings provided through this function are stored in the package environment
+#' and used by other functions to retrieve the relevant columns from the data. This allows for
+#' flexibility in the structure of the input data (`ri_data`, `live_births` and `birth_seasonality`),
+#' as users can specify which columns correspond  to the expected roles. Therefore, it is important
+#' to ensure that the column names provided in the mappings match those in the input data.
+#'
+#' Note that when `monthly` is set to TRUE:
+#' - The `month` column will be required in `ri_data` and `live_births` data.
+#' - `birth_seasonality` data will not be used, so no need to provide it.
+#'
+#' IMPORTANT: This function should be called at the beginning of the analysis to ensure that all
+#' other functions work correctly with the provided data. The setup will persist for the duration
+#' of the R session, so it only needs to be called once unless you want to change it during the session.
+#'
 #' @export
-setup_pviem <- function(admin = "dist_code", year = "year", month = NULL, birth = "live_births") {
+setup_pviem <- function(
+  admin = "dist_code",
+  year = "year",
+  month = 'month',
+  birth = "live_births",
+  monthly = FALSE
+) {
   # Unlock the environment to allow modifications  for (arg in c("col_map", "DATA_SPECS"))
   bindings <- c("col_map", "DATA_SPECS")
   for (arg in bindings) {
@@ -145,22 +169,22 @@ setup_pviem <- function(admin = "dist_code", year = "year", month = NULL, birth 
     admin = admin,
     year = year,
     month = month,
-    birth = birth
+    birth = birth,
+    monthly = monthly
   )
   # Validate
   validate_column_map(col_map)
   # Update the environment with the new mappings
-  time_ <- unlist(col_map[c("year", "month")]) |> unname()
+  time_ <- unlist(col_map[c("year", if (monthly) "month" else NULL)]) |> unname()
   id_cols <- c(col_map$admin, time_)
-  ndc <- unlist(col_map) |> unname()
+  ndc <- c(id_cols, col_map$birth)
   pviem_env$col_map <- c(
     col_map,
     list(
       time = time_,
       id_cols = id_cols,
       non_dose_cols = ndc,
-      month_alt = 'month', # for birth seasonality for backward compatibility
-      birth_alt = 'births' # for birth seasonality for backward compatibility
+      time_step = if (monthly) 12 else 1
     )
   )
   pviem_env$DATA_SPECS <- get_data_specs()
@@ -180,27 +204,19 @@ setup_pviem <- function(admin = "dist_code", year = "year", month = NULL, birth 
 #' @keywords internal
 validate_column_map <- function(map) {
   if (!rlang::is_empty(map)) {
-    nullable_cols <- "month"
-    if (any(map[setdiff(names(map), nullable_cols)] |> sapply(is.null))) {
+    if (any(map |> sapply(rlang::is_empty))) {
       rlang::abort(
-        sprintf(
-          "All column mappings except '%s' must not be NULL.",
-          paste(nullable_cols, collapse = "', '")
-        ),
+        "None of the column mappings can be empty or NULL.",
         class = 'pviem_bad_arg_error'
       )
-    }
-    map_non_null <- map[!sapply(map, is.null)]
-    if (!all(sapply(map_non_null, is.character))) {
-      rlang::abort("All column mapping must be character strings", class = 'pviem_bad_arg_error')
     }
     if (length(map$admin) < 1) {
       rlang::abort("'admin' must be at least one column name", class = 'pviem_bad_arg_error')
     }
-    map_len <- sapply(map_non_null[setdiff(names(map_non_null), "admin")], length)
+    map_len <- sapply(map[setdiff(names(map), "admin")], length)
     if ((any(map_len != 1))) {
       rlang::abort(
-        "All column names except 'admin' must be a single character string or NULL",
+        "All column names except 'admin' must be a single character string",
         class = 'pviem_bad_arg_error'
       )
     }
@@ -221,8 +237,8 @@ get_data_specs <- function(col_map = pviem_env$col_map) {
     with({
       cm_types <- c(
         sapply(admin, \(col) list(class = 'character'), simplify = FALSE),
-        sapply(c(time, month_alt), \(col) list(class = 'integer'), simplify = FALSE),
-        sapply(c(birth, birth_alt), \(col) list(class = 'numeric'), simplify = FALSE)
+        sapply(c(time, month) |> unique(), \(col) list(class = 'integer'), simplify = FALSE),
+        sapply(birth, \(col) list(class = 'numeric'), simplify = FALSE)
       )
       list(
         vs_info = list(
@@ -264,9 +280,14 @@ get_data_specs <- function(col_map = pviem_env$col_map) {
           # TODO Need to normalize month and birth columns to match the other data specs
           # type = cm_types[c(admin, month, birth)],
           # req_cols = c(admin, month, birth)
-          type = cm_types[c(admin, month_alt, birth_alt)],
-          req_cols = c(admin, month_alt, birth_alt)
+          type = c(cm_types[c(admin, month)], list(births = list(class = 'numeric'))),
+          req_cols = c(admin, month, 'births')
         )
       )
     })
 }
+
+# shift_props <- as.data.table(admin_info)[,
+#   vs_info,
+#   by = c(pviem_env$col_map$admin)
+# ][, setnames(.SD, "age", "prop")]

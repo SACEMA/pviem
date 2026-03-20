@@ -15,7 +15,7 @@ redistribute_extra_doses_year(
 )
 }
 \arguments{
-\item{dist_codes}{\verb{[character]} District codes.}
+\item{dist_codes}{\verb{[character]} Character vector of district codes.}
 
 \item{focus_year}{\verb{[numeric(1)]} The year of interest.}
 

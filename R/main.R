@@ -116,8 +116,7 @@ compute_immunity_samples <- function(
   dose_names <- unique(vs_info$dose) %n% names(ri_data)
   sample_pair <- sample_pair %||% get_default_sample_pair(dose_names = dose_names)
   doses_ratio <- compute_doses_ratio(ri_data, live_births, sample_pair)
-  dist_codes <- if (is.null(birth_seasonality)) unique(ri_data$dist_code)
-  shift_prop <- compute_shift_prop(vs_info, dist_codes = dist_codes, birth_seasonality = birth_seasonality)
+  shift_prop <- compute_shift_prop(vs_info, admin_info = ri_data, birth_seasonality = birth_seasonality)
 
   if (n_samples > 1 && imputation_mode != 'deterministic' && requireNamespace("furrr", quietly = TRUE)) {
     seq_len(n_samples) |>
@@ -206,14 +205,46 @@ compute_immunity_samples <- function(
 
 #' @rdname compute_immunity_sample
 #'
-#' @param immunity_samples `[data.frame(1)]` A data frame containing immunity estimates samples as the return
+#' @param immunity_samples `[data.frame]` A data frame containing immunity estimates samples as the return
 #' value of [compute_immunity_samples()].
+#' @param by_admin `[character]` Optional character vector of administrative columns to group by when
+#' summarizing immunity samples. When provided, it must be a subset of the administrative columns defined
+#' in [setup_pviem()]. By default, it groups by all administrative columns defined in [setup_pviem()].
+#' @param by_time `[character]` Optional character vector of time columns to group by whensummarizing
+#' immunity samples. When provided, it must be a subset of year and month (if monthly data) columns defined
+#' in [setup_pviem()]. By default, it groups by all time columns defined in [setup_pviem()].
+#'
+#' @note
+#' Both `by_admin` and `by_time` arguments can be used together to specify the grouping variables for
+#' summarizing immunity samples. If neither is provided, the function will summarize by all administrative
+#' and time columns defined in [setup_pviem()].
 #'
 #' @export
 #'
-summarize_immunity_samples <- function(immunity_samples) {
+summarize_immunity_samples <- function(immunity_samples, by_admin = NULL, by_time = NULL) {
+  if (!rlang::is_empty(by_admin) && !all(by_admin %in% pviem_env$col_map$admin)) {
+    abort_bad_arg(
+      arg = "'by_admin'",
+      must = sprintf(
+        "be a subset of '%s'",
+        paste(pviem_env$col_map$admin, collapse = "', '")
+      )
+    )
+  }
+  if (!rlang::is_empty(by_time) && !all(by_time %in% pviem_env$col_map$time)) {
+    abort_bad_arg(
+      arg = "'by_time'",
+      must = sprintf(
+        "be a subset of '%s'",
+        paste(pviem_env$col_map$time, collapse = "', '")
+      )
+    )
+  }
+
   group_cols <- c(
-    c("dist_code", "year", "serotype"),
+    by_admin %||% pviem_env$col_map$admin,
+    by_time %||% pviem_env$col_map$time,
+    "serotype",
     if ("type" %in% names(immunity_samples)) "type" else "vaccine"
   )
   immunity_samples[,

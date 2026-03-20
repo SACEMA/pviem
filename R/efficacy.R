@@ -3,7 +3,7 @@
 #' Transforms the vaccine efficacy data to ensure that all vaccine efficacy values are n-doses efficacy.
 #'
 #' @inheritParams commonParams
-#' @param efficacy `[data.frame(1)]` A data frame containing vaccine efficacy data as defined in [efficacy_default] data frame.
+#' @param efficacy `[data.frame]` A data frame containing vaccine efficacy data as defined in [efficacy_default] data frame.
 #'
 #' @return A data frame of n-doses efficacy data as defined in [prep_efficacy_default] data.
 #'

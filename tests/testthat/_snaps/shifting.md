@@ -1,7 +1,7 @@
 # dose shifting proportion computation works (compute_shift_prop)
 
     Code
-      waldo::compare(expected, compute_shift_prop(vs_info, dist_codes = dcodes))
+      waldo::compare(expected, compute_shift_prop(vs_info, admin_info = doses))
     Output
       `class(old)`: "tbl_df"     "tbl" "data.frame"
       `class(new)`: "data.table"       "data.frame"
@@ -9,7 +9,8 @@
 ---
 
     Code
-      waldo::compare(expected, compute_shift_prop(vs_info, birth_seasonality = birth_seasonality))
+      waldo::compare(expected, compute_shift_prop(vs_info, birth_seasonality = birth_seasonality),
+      tolerance = 1e-06)
     Output
       `class(old)`: "tbl_df"     "tbl" "data.frame"
       `class(new)`: "data.table"       "data.frame"
@@ -22,6 +23,29 @@
         birth_seasonality = birth_seasonality))
     Output
       v No differences
+
+---
+
+    Code
+      waldo::compare(colnames(compute_shift_prop(vs_info, admin_info = doses)), {
+        setup_pviem(monthly = TRUE)
+        colnames(compute_shift_prop(vs_info, admin_info = doses))
+      })
+    Output
+      `old`: "dist_code" "vaccine" "dose" "prop"
+      `new`: "month"     "vaccine" "dose" "prop"
+
+---
+
+    Code
+      waldo::compare(expected %>% dplyr::filter(dist_code == "D1") %>% mutate(prop = dplyr::if_else(
+        dose == "VaxB2", 1 + birth_seasonality$births[12] / sum(birth_seasonality$
+          births[1:12]) * 0.05 * 12, prop)), compute_shift_prop(vs_info %>% mutate(
+        age = dplyr::if_else(dose == "VaxB2", 1.05, age)), birth_seasonality = birth_seasonality %>%
+        dplyr::filter(dist_code == "D1")), tolerance = 1e-06)
+    Output
+      `class(old)`: "tbl_df"     "tbl" "data.frame"
+      `class(new)`: "data.table"       "data.frame"
 
 # doses shifting computation works (shift_doses)
 
@@ -44,4 +68,13 @@
       
       `attr(old, 'sorted')` is absent
       `attr(new, 'sorted')` is a character vector ('dist_code', 'year', 'live_births')
+
+---
+
+    Code
+      waldo::compare(shift_doses(doses, shift_prop = compute_shift_prop(vs_info,
+        birth_seasonality = birth_seasonality)), shift_doses(doses, vs_info = vs_info,
+        birth_seasonality = birth_seasonality), tolerance = 1e-06)
+    Output
+      v No differences
 

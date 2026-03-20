@@ -10,7 +10,7 @@ compute_immunity(ri_data, efficacy, dd_assumption = "organised")
 compute_immunity_by_type(immunity_estimates, vax_imm_type = NULL, rho = 0.5)
 }
 \arguments{
-\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
+\item{ri_data}{\verb{[data.frame]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
 Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
 functions, this data:
 \itemize{
@@ -18,7 +18,7 @@ functions, this data:
 \item shouldn't contain any missing values.
 }}
 
-\item{efficacy}{\verb{[data.frame(1)]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
+\item{efficacy}{\verb{[data.frame]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
 \item{dd_assumption}{\verb{['organised'|'random']} Indicates assumptions about dose receipt patterns when computing immunity.
 \itemize{
@@ -45,7 +45,7 @@ age, independent of vaccination history. Under this scenario, receiving doses at
 receiving doses at younger ages.
 }}
 
-\item{immunity_estimates}{\verb{[data.frame(1)]} Data frame containing computed immunity estimates by vaccine.}
+\item{immunity_estimates}{\verb{[data.frame]} Data frame containing computed immunity estimates by vaccine.}
 
 \item{vax_imm_type}{\verb{[character(1) = vector]} Specifies which immunity types each vaccine confers. This should be a named
 list where:

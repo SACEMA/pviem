@@ -36,12 +36,12 @@ validate_sample_pair(sample_pair, ri_data)
 validate_vax_imm_type(vax_imm_type, vs_info)
 }
 \arguments{
-\item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value
+\item{vs_info}{\verb{[data.frame]} Data frame containing the vaccination schedule information as the return value
 of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 
-\item{efficacy}{\verb{[data.frame(1)]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
+\item{efficacy}{\verb{[data.frame]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
-\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
+\item{ri_data}{\verb{[data.frame]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
 Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
 functions, this data:
 \itemize{
@@ -49,10 +49,10 @@ functions, this data:
 \item shouldn't contain any missing values.
 }}
 
-\item{live_births}{\verb{[data.frame(1)]} Data frame containing the number of babies born in a given district in a given year
+\item{live_births}{\verb{[data.frame]} Data frame containing the number of babies born in a given district in a given year
 as defined in \link{dummy_live_births} data.}
 
-\item{birth_seasonality}{\verb{[data.frame(1)]} Data frame containing the distribution of births across the 12 months of a year
+\item{birth_seasonality}{\verb{[data.frame]} Data frame containing the distribution of births across the 12 months of a year
 for each district as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that
 the live births are uniformly distributed across the 12 months.}
 

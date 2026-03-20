@@ -1,13 +1,22 @@
 # pviem (development version)
 
+- It is now possible to do the computation monthly or yearly based on the `monthly` setting from `setup_pviem()` and at various administrative levels.
+- `shift_doses()` now can take `vs_info` and `birth_seasonality` arguments directly. So no need to compute shift proportions separately.
+- Update unit testing to account for the new changes
+- Added `setup_pviem()` function for initial configuration and adjusting the code to give users more control over the data column names and more
+- Fix #14: Incorrect shift proportion calculation for doses with fractional ages < 1 month
+- `dist_codes` argument is deprecated in favor of `admin_info` in `compute_shift_prop()`
+
 # pviem 0.1.2
 
 ## Bug Fixes
+
 - Fixed numeric validation that incorrectly rejected scientific notation and large numbers
 - Improved integer validation to accept double values with zero decimal part (e.g., 5.0, 10.00)
 - Enhanced unit interval checking to properly handle boundary values (0 and 1)
 
 ## Internal Changes
+
 - Replaced regex-based type validation with functional approach
 - Added `check_type()` function for unified validation logic
 - Expanded test coverage for numeric edge cases and validation scenarios
@@ -16,13 +25,13 @@
 
 ## Bug Fixes
 
-* **Corrected join logic for `data.table` operations.** (Fixes #8) The package now uses `inner join` where appropriate to prevent the accidental introduction of `NA` values. This corrects an issue where `left join` was used incorrectly in some areas, leading to inaccurate data integration.
+- **Corrected join logic for `data.table` operations.** (Fixes #8) The package now uses `inner join` where appropriate to prevent the accidental introduction of `NA` values. This corrects an issue where `left join` was used incorrectly in some areas, leading to inaccurate data integration.
 
 ## Improvements
 
-* **Improved data validation.** All validation tests have been updated to reflect new, stricter data validation rules. The error messages for validation failures, particularly those related to the complex structure of efficacy data, are now more informative and user-friendly.
-* All internal tests have been updated to align with the new data validation standards.
-* The package's overall stability and robustness have been enhanced through these changes.
+- **Improved data validation.** All validation tests have been updated to reflect new, stricter data validation rules. The error messages for validation failures, particularly those related to the complex structure of efficacy data, are now more informative and user-friendly.
+- All internal tests have been updated to align with the new data validation standards.
+- The package's overall stability and robustness have been enhanced through these changes.
 
 # pviem 0.1.0
 
@@ -49,28 +58,28 @@ The package implements a complete workflow for immunity estimation:
 Complete data validation system with `validate_*()` functions:
 
 - **Core Data Types:**
-	- `validate_ri_data()` - Routine immunization data
-	- `validate_vs_info()` - Vaccination schedule information
-	- `validate_live_births()` - Birth count data
-	- `validate_birth_seasonality()` - Monthly birth distributions
+  - `validate_ri_data()` - Routine immunization data
+  - `validate_vs_info()` - Vaccination schedule information
+  - `validate_live_births()` - Birth count data
+  - `validate_birth_seasonality()` - Monthly birth distributions
 - **Parameter Validation:**
-	- `validate_sample_pair()` - Dose pairs for imputation
-	- `validate_vax_imm_type()` - Vaccine immunity type mappings
+  - `validate_sample_pair()` - Dose pairs for imputation
+  - `validate_vax_imm_type()` - Vaccine immunity type mappings
 - **Complete Workflow Validation:**
-	- `validate_all_data()` - Validates all inputs and parameters together
+  - `validate_all_data()` - Validates all inputs and parameters together
 
 ### Flexible Modeling Assumptions
 
 Key parameters allow users to specify different methodological assumptions:
 
 - **Data Imputation:**
-	- `imputation_mode`: Strategies for handling missing dose data ('stochastic', 'deterministic', 'custom')
-	- `sample_mode`: Sampling behavior within each imputation mode
+  - `imputation_mode`: Strategies for handling missing dose data ('stochastic', 'deterministic', 'custom')
+  - `sample_mode`: Sampling behavior within each imputation mode
 - **Dose Management:**
-	- `hed_assumption`: Approaches for handling extra doses ('redistribute', 'discard', 'scale')
-	- `dd_assumption`: Dose receipt patterns ('organised', 'random')
+  - `hed_assumption`: Approaches for handling extra doses ('redistribute', 'discard', 'scale')
+  - `dd_assumption`: Dose receipt patterns ('organised', 'random')
 - **Immunity Modeling:**
-	- `vax_imm_type` & `rho`: Vaccine immunity types and correlation structures
+  - `vax_imm_type` & `rho`: Vaccine immunity types and correlation structures
 
 ## New Functions
 
@@ -103,16 +112,16 @@ Key parameters allow users to specify different methodological assumptions:
 ## Data Resources
 
 - **Example Datasets:**
-	- `dummy_ri_data` - Example routine immunization data
-	- `dummy_vs_info` - Vaccination schedule information
-	- `dummy_live_births` - Birth count data
-	- `dummy_birth_seasonality` - Monthly birth distributions
-	- `fakeland` - Complete fake country dataset for demonstration
+  - `dummy_ri_data` - Example routine immunization data
+  - `dummy_vs_info` - Vaccination schedule information
+  - `dummy_live_births` - Birth count data
+  - `dummy_birth_seasonality` - Monthly birth distributions
+  - `fakeland` - Complete fake country dataset for demonstration
 - **Default Efficacy Estimates:**
-	- `efficacy_default` - Default vaccine efficacy estimates for when country-specific data is unavailable
+  - `efficacy_default` - Default vaccine efficacy estimates for when country-specific data is unavailable
 - **Preprocessed Data:**
-	- `prep_dummy_vs_info` - Preprocessed vaccination schedule
-	- `prep_efficacy_default` - Preprocessed default efficacy data
+  - `prep_dummy_vs_info` - Preprocessed vaccination schedule
+  - `prep_efficacy_default` - Preprocessed default efficacy data
 
 ## Technical Implementation
 

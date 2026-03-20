@@ -1,4 +1,4 @@
-#' @param df `[data.frame(1)]` The data frame to validate.
+#' @param df `[data.table]` The data frame to validate. Should be a data.table object
 #' @param req_cols_type `[character(1) = vector]` Named list containing the data required columns as name and a
 #' character vector of the possible types for that column as value
 #' @param req_cols `[character]` Contains the data required column names.
@@ -356,35 +356,52 @@ abort_out_of_range <- function(arg, lower, upper, arg_name = NULL, df_name = NUL
   invisible(TRUE)
 }
 
-#' Abort if years in a data frame are not consecutive by dist_code
+#' Abort if time in a data frame are not consecutive by admin unit
 #'
 #' @inherit handlerParams
 #'
 #' @keywords internal
 #'
-abort_non_consecutive_years <- function(df, df_name, .call = rlang::caller_env()) {
-  check_year <- df[, .(ok = is_consecutive(year)), by = 'dist_code'][ok == FALSE, dist_code]
+abort_non_consecutive_time <- function(df, df_name, .call = rlang::caller_env()) {
+  msg <- "Non-consective time"
+  # Check if each time column is consecutive by admin unit
+  check_time <- sapply(
+    pviem_env$col_map$time,
+    function(time_col) {
+      df[,
+        .(ok = is_consecutive(.SD[[time_col]])),
+        .SDcols = time_col,
+        by = c(pviem_env$col_map$admin, setdiff(pviem_env$col_map$time, time_col))
+      ][ok == FALSE, .join_admin_cols(.SD, sep = pviem_env$JOIN_SEP, .unique = TRUE)]
+    },
+    simplify = FALSE,
+    USE.NAMES = TRUE
+  )
+  check_time <- Filter(\(x) length(x) > 0, check_time)
 
-  n = length(check_year)
+  n = length(check_time)
   if (n > 0) {
-    msg = ""
-    sp <- c('', 'has')
-    if (n > 1) {
-      msg <- sprintf("%s' and '", paste(check_year[-n], collapse = "', '"))
-      sp <- c('s', 'have')
-    }
-    msg <- c(
-      "Non-consective year(s)",
+    msg <- sapply(names(check_time), \(time_col) {
+      admin_not_ok <- check_time[[time_col]]
+      k <- length(admin_not_ok)
+      sp <- if (k == 1) c('', 'has') else c('s', 'have')
       sprintf(
-        "District%s '%s%s', %s non-consecutive and/or dupplicated year(s) in %s data",
+        "%d admin unit%s (%s) %s non-consecutive and/or duplicated time (%s) in %s data",
+        k,
         sp[1],
-        msg,
+        .truncate(admin_not_ok, n = 5),
         sp[2],
-        check_year[n],
+        time_col,
         df_name
       )
+    })
+    rlang::abort(
+      "pviem_non_consecutive_time_error",
+      message = msg,
+      admin = check_time,
+      df_name = df_name,
+      call = .call
     )
-    rlang::abort("pviem_non_consecutive_years_error", message = msg, call = .call, df_name = df_name)
   }
   invisible(TRUE)
 }

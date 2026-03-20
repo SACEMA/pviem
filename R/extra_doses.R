@@ -62,7 +62,7 @@ handle_extra_doses <- function(
     ri_data[,
       (dose_cols) := lapply(dose_cols, \(dose) {
         redistribute_extra_doses_year(
-          dist_codes = dist_code,
+          dist_codes = .join_admin_cols(.SD),
           focus_year = .BY[[1]],
           focus_dose = .SD[, dose, with = FALSE], # Too be able to retrieve the dose name
           birth_cohort = live_births,
@@ -71,7 +71,7 @@ handle_extra_doses <- function(
           quiet = quiet
         )
       }),
-      by = .(year)
+      by = c(pviem_env$col_map$time)
     ][]
   } else if (hed_assumption == "discard") {
     ri_data[,

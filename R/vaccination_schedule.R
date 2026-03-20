@@ -1,10 +1,13 @@
 #' Preprocess vaccination schedule
 #'
-#' Transform the vaccination schedule data frame to a format suitable for further processing.
+#' Transform the vaccination schedule data frame to a format suitable for further processing
+#' and convert the age to years.
 #'
-#' @param vs_info `[data.frame(1)]` A data frame containing the vaccination schedule information as defined in the [dummy_vs_info] data
+#' @param vs_info `[data.frame]` A data frame containing the vaccination schedule information
+#' as defined in the [dummy_vs_info] data
 #'
-#' @return A data frame with preprocessed vaccination schedule as defined in [prep_dummy_vs_info] data.
+#' @return `[data.frame]` A data frame with preprocessed vaccination schedule as defined in
+#' [prep_dummy_vs_info] data.
 #'
 #' @seealso [preprocess_efficacy()]
 #'
@@ -15,6 +18,10 @@ preprocess_vs_info <- function(vs_info) {
   as.data.table(vs_info)[, age_unit := tolower(age_unit)][, .(
     vaccine,
     dose = paste0(vaccine, dose_num),
-    age = data.table::fcase(age_unit == "week", age / 52, age_unit == "month", age / 12, default = age)
+    age = data.table::fcase(
+      age_unit == "week"  , age / 52 ,
+      age_unit == "month" , age / 12 ,
+      default = age
+    )
   )]
 }

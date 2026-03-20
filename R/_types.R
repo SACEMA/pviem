@@ -1,21 +1,21 @@
-#' @param dist_codes `[character]` District codes.
+#' @param dist_codes `[character]` Character vector of district codes.
 #' @param dose_names `[character]` Dose names.
-#' @param ri_data `[data.frame(1)]` Data frame containing Routine immunization data as defined in [dummy_ri_data].
+#' @param ri_data `[data.frame]` Data frame containing Routine immunization data as defined in [dummy_ri_data].
 #' Except for [impute_missing_doses()], [compute_doses_ratio()], [compute_immunity_sample()] and [compute_immunity_samples()]
 #' functions, this data:
 #'  * should contain 'live_births' column and
 #'  * shouldn't contain any missing values.
-#' @param doses_ratio `[data.frame(1)]` Data frame containing the ratios for the missing doese imputation. The columns are
+#' @param doses_ratio `[data.frame]` Data frame containing the ratios for the missing doese imputation. The columns are
 #' the same as in `ri_data` with the addition of `live_births` column. It is typically the output of [compute_doses_ratio()].
-#' @param vs_info `[data.frame(1)]` Data frame containing the vaccination schedule information as the return value
+#' @param vs_info `[data.frame]` Data frame containing the vaccination schedule information as the return value
 #' of [preprocess_vs_info()].
-#' @param efficacy `[data.frame(1)]` Data frame containing vaccine efficacy as the return value of [preprocess_efficacy()].
-#' @param live_births `[data.frame(1)]` Data frame containing the number of babies born in a given district in a given year
+#' @param efficacy `[data.frame]` Data frame containing vaccine efficacy as the return value of [preprocess_efficacy()].
+#' @param live_births `[data.frame]` Data frame containing the number of babies born in a given district in a given year
 #' as defined in [dummy_live_births] data.
-#' @param birth_seasonality `[data.frame(1)]` Data frame containing the distribution of births across the 12 months of a year
+#' @param birth_seasonality `[data.frame]` Data frame containing the distribution of births across the 12 months of a year
 #' for each district as defined in [dummy_birth_seasonality] data. If `NULL`, a uniform distribution is assumed, meaning that
 #' the live births are uniformly distributed across the 12 months.
-#' @param shift_prop `[data.frame(1)]` Data frame containing the shift proportions for each vaccine and dose in each
+#' @param shift_prop `[data.frame]` Data frame containing the shift proportions for each vaccine and dose in each
 #' district as the return value of [compute_shift_prop()].
 #' @param neighbors `[character(1) = [character(1)]]` Named list specifying neighbors of each district by level as the
 #' return value of [get_neighbors()].
