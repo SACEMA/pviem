@@ -21,7 +21,6 @@ impute_missing_doses <- function(
   sample_mode = NULL,
   bandwidth = 1.0,
   zero.rm = TRUE,
-  in_place = FALSE,
   ...
 ) {
   imputation_mode <- match.arg(imputation_mode, choices = pviem_env$IMPUTATION_MODES)
@@ -117,7 +116,7 @@ impute_missing_doses <- function(
 #' @inheritParams commonParams
 #'
 #' @return A data frame containing the ratios for bootstrapping. The columns are the same as in `ri_data` with the addition
-#'  of `live_births` column.
+#'  of the `birth` column defined in [setup_pviem()].
 #'
 #' @note
 #'  By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and the dose number concatenated

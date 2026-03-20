@@ -125,8 +125,6 @@
 #' @param per_imm_type `[logical(1)]` If TRUE (default), computes immunity per immunity type. If FALSE (default), computes
 #' per vaccine immunity.
 #' @param quiet `[logical(1)]` If TRUE (default), suppresses warnings during the redistribution process.
-#' @param in_place `[logical(1)]` If TRUE, modifies the `ri_data` input data in place if it is a data.table object.
-#' If FALSE (default) or `ri_data` is not a data.table object, modifies its copy.
 #'
 #' @name commonParams
 NULL

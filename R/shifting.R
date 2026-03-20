@@ -8,11 +8,12 @@
 #' @inheritParams commonParams
 #'
 #' @return
-#' * `shift_doses()[data.frame]`: A data frame containing the shifted doses. The columns are the same as the input `ri_data`.
-#' * `compute_shift_prop()[data.frame]`: A data frame containing the shift proportions for each vaccine and dose in each
-#' district. The columns are:
-#'     * Admin columns oa month column: All administrative columns as defined in `admin` in [setup_pviem()]
-#'       if `monthly` is set to `FALSE` slse month column as defined in `month` in [setup_pviem()].
+#' * `shift_doses()[data.frame]`: A data frame containing the shifted doses. The columns are the same
+#' as the input `ri_data`.
+#' * `compute_shift_prop()[data.frame]`: A data frame containing the shift proportions for each vaccine
+#' and dose in each administrative unit. The columns are:
+#'     * Admin columns or month column: All administrative columns as defined in `admin` in [setup_pviem()]
+#'       if `monthly` is set to `FALSE` else month column as defined in `month` in [setup_pviem()].
 #'     * `vaccine`: Type character representing the vaccine name.
 #'     * `dose`: Type character representing for each vaccine, the dose identifier (e.g., "OPV1", "IPV2").
 #'     * `prop`: Type numeric representing the proportion of the dose to be shifted to accommodate the birth cohort.
@@ -21,19 +22,26 @@
 #' The `shift_doses()` function shifts doses to match the birth cohort based on the vaccination schedule.
 #' The shift is performed according to the specified `shift_mode` which can be either "full" or "partial".
 #'
-#' When `monthly` is set to `TRUE` in [setup_pviem()], the shift proportion is calculated based on the age at which the dose is given and the birth distribution. For instance, if a dose is given at 6 months of age, the shift proportion will be 0.5 (6 months / 12 months) and then half of the babies who has received that dose are more likely to be born in the second half of the previous year. That's why this half of the doses is shifted to the previous year.
+#' When `monthly` is set to `TRUE` in [setup_pviem()], `compute_shift_prop()` calculates the shift proportions
+#' for each month-dose-vaccine combination by converting the age at which the dose is given in month. So the
+#' size of the output will be 12 (months) * number of doses * number of vaccines.
 #'
-#' The `compute_shift_prop()` function calculates the shift proportions based on the vaccination schedule
-#' and the birth distribution. The shift proportion is calculated based on the age and the birth distribution.
-#' When the birth is uniformly distributed across the 12 months of a year, `prop` is the proportion of that
-#' age in a year. For instance, if a dose is given at 6 months of age, the shift proportion will be 0.5
-#' (6 months / 12 months) and then half of the babies who has received that dose are more likely to be
-#' born in the second half of the previous year. That's why this half of the doses is shifted to the
-#' previous year.
+#' When `monthly` is set to `FALSE`, it calculates the shift proportions for each admin-dose-vaccine combination
+#' by converting the age at which the dose is given in year. So the size of the output will be number of admin
+#' units * number of doses * number of vaccines. if `birth_seasonality` is also provided, it is used to adjust
+#' the calculation, othewise, the birth is assumed to be uniformly distributed across the 12 months of a year
+#' for all admin units.
+#'
+#' @note
+#' The shift proportion refers to the proportion of the dose to be shifted to accommodate the birth cohort.
+#' For instance, if a dose is given at 6 months of age, the shift proportion when the data is yearly
+#' (`monthly = FALSE`) will be 0.5 (6 months / 12 months) if we assume a uniform birth distribution
+#' (`birth_seasonality = NULL`). That means half of the children who have received that dose in a specific year
+#' are more likely to be born in the previous year. That's why this half of the doses is shifted to the previous year.
 #'
 #' @note
 #' Ideally, `ri_data` should be the output of [impute_missing_doses()]. However, if there is no
-#' missing value, it is unnecessary but make sure it contains 'live_births' column.
+#' missing value, it is unnecessary but make sure it contains birth column as specified in [setup_pviem()].
 #'
 #' @seealso [impute_missing_doses()], [handle_extra_doses()], [compute_immunity_sample()], [validate_ri_data()]
 #'
@@ -74,16 +82,17 @@ shift_doses <- function(
     on = c(merge_cols, "dose"), # need to be changed
     nomatch = 0L
   ]
-  data.table::setorderv(out, pviem_env$col_map$time)[,
+  data.table::setorderv(out, pviem_env$col_map$time)
+  out <- out[,
     doses := round(shift_dose(doses, prop, shift_mode = shift_mode)),
     by = c(pviem_env$col_map$admin, "vaccine", "dose")
-  ][,
-    dcast(
-      .SD,
-      stats::as.formula(paste(paste(pviem_env$col_map$non_dose_cols, collapse = "+"), "~ dose")),
-      value.var = "doses"
-    )
-  ][, data.table::setcolorder(.SD, c(names(.SD) %//% 'live_births', 'live_births'))]
+  ][, dcast(
+    .SD,
+    stats::as.formula(paste(paste(pviem_env$col_map$non_dose_cols, collapse = "+"), "~ dose")),
+    value.var = "doses"
+  )]
+  data.table::setcolorder(out, pviem_env$col_map$birth, after = ncol(out))
+  out
 }
 
 

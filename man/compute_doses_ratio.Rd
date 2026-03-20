@@ -31,7 +31,7 @@ imputation. The reference dose may represent live births or any other dose.}
 }
 \value{
 A data frame containing the ratios for bootstrapping. The columns are the same as in \code{ri_data} with the addition
-of \code{live_births} column.
+of the \code{birth} column defined in \code{\link[=setup_pviem]{setup_pviem()}}.
 }
 \description{
 Calculate the ratios to be used for bootstrapping using the pair of doses in the \code{sample_pair} argument.

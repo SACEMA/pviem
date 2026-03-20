@@ -3,6 +3,8 @@
 #' Manage extra doses across all years and districts based on surplus doses.
 #'
 #' @inheritParams commonParams
+#' @param in_place `[logical(1)]` If TRUE, modifies the `ri_data` input data in place if it is a data.table object.
+#' If FALSE (default), modifies its copy.
 #'
 #' @return A data frame with extra doses handled. The columns are the same as the input `ri_data`.
 #'
@@ -66,20 +68,21 @@ handle_extra_doses <- function(
           dist_codes = .join_admin_cols(.SD),
           focus_year = .BY[[1]],
           focus_dose = .SD[, dose, with = FALSE], # Too be able to retrieve the dose name
-          birth_cohort = live_births,
+          birth_cohort = .SD[[pviem_env$col_map$birth]],
           neighbors = neighbors,
           max_level = max_level,
           quiet = quiet
         )
       }),
       by = c(pviem_env$col_map$time)
-    ][]
+    ] #[]
   } else if (hed_assumption == "discard") {
     ri_data[,
-      (dose_cols) := lapply(dose_cols, \(dose) pmin(get(dose), live_births))
-    ][]
+      (dose_cols) := lapply(dose_cols, \(dose) pmin(.SD[[dose]], .SD[[pviem_env$col_map$birth]])),
+      .SDcols = c(dose_cols, pviem_env$col_map$birth)
+    ] #[]
   } else if (hed_assumption == "scale") {
-    ri_data[, live_births := do.call(pmax, .SD), .SDcols = c(dose_cols, 'live_births')][]
+    ri_data[, (pviem_env$col_map$birth) := do.call(pmax, .SD), .SDcols = c(dose_cols, pviem_env$col_map$birth)] #[]
   } else {
     abort_bad_arg(
       arg = 'hed_assumption',
@@ -90,6 +93,7 @@ handle_extra_doses <- function(
       )
     )
   }
+  ri_data
 }
 
 

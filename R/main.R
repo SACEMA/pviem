@@ -245,24 +245,26 @@ summarize_immunity_samples <- function(immunity_samples, by_admin = NULL, by_tim
     by_admin %||% pviem_env$col_map$admin,
     by_time %||% pviem_env$col_map$time,
     "serotype",
-    if ("type" %in% names(immunity_samples)) "type" else "vaccine"
+    names(immunity_samples) %n% c("type", "vaccine"),
+    pviem_env$col_map$birth
   )
-  immunity_samples[,
+  immun <- immunity_samples[,
     {
       .mean = mean(immunity_level)
       .sd = stats::sd(immunity_level)
       .ci95 = stats::qt(0.975, df = .N - 1) * .sd / sqrt(.N)
-      list(
+      .(
         .mean = .mean,
         .sd = .sd,
         .median = stats::median(immunity_level),
         .lower = stats::quantile(immunity_level, 0.025),
         .upper = stats::quantile(immunity_level, 0.975),
         .ci95l = .mean - .ci95,
-        .ci95u = .mean + .ci95,
-        live_births = live_births[1]
+        .ci95u = .mean + .ci95
       )
     },
     by = group_cols
   ]
+  data.table::setcolorder(immun, pviem_env$col_map$birth, after = ncol(immun))
+  immun
 }

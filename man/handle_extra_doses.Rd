@@ -41,7 +41,7 @@ doses are accurate and live birth data may be underestimated.
 \item{quiet}{\verb{[logical(1)]} If TRUE (default), suppresses warnings during the redistribution process.}
 
 \item{in_place}{\verb{[logical(1)]} If TRUE, modifies the \code{ri_data} input data in place if it is a data.table object.
-If FALSE (default) or \code{ri_data} is not a data.table object, modifies its copy.}
+If FALSE (default), modifies its copy.}
 }
 \value{
 A data frame with extra doses handled. The columns are the same as the input \code{ri_data}.

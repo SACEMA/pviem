@@ -33,7 +33,7 @@ compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
   ri_data <- to_dt(ri_data)
   efficacy <- to_dt(efficacy)
 
-  melt(ri_data, id.vars = pviem_env$col_map$non_dose_cols, variable.name = "dose", value.name = "doses")[
+  out <- melt(ri_data, id.vars = pviem_env$col_map$non_dose_cols, variable.name = "dose", value.name = "doses")[
     efficacy,
     on = "dose",
     allow.cartesian = TRUE,
@@ -41,34 +41,45 @@ compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
   ][!is.na(efficacy) & data.table::between(get(pviem_env$col_map$year), from, to), ][
     order(dose),
     {
-      distributed_doses = distribute_doses(doses, live_births[1], dd_assumption) / live_births
-      list(
+      distributed_doses =
+        distribute_doses(doses, .BY[[length(.BY)]], dd_assumption) / .BY[[length(.BY)]] # .BY[[length(.BY)]] = birth cohort
+      .(
         immunity_level = sum(distributed_doses * efficacy),
-        zero_dose = 1 - sum(distributed_doses),
-        live_births = live_births[1]
+        zero_dose = 1 - sum(distributed_doses)
       )
     },
-    by = c(pviem_env$col_map$id_cols, "serotype", "vaccine")
+    by = c(pviem_env$col_map$id_cols, "serotype", "vaccine", pviem_env$col_map$birth)
   ]
+  data.table::setcolorder(out, pviem_env$col_map$birth, after = ncol(out))
+  out
 }
 
 
 #' @rdname compute_immunity
 #'
-#' @param immunity_estimates `[data.frame]` Data frame containing computed immunity estimates by vaccine.
+#' @param immunity_estimates `[data.table]` Data frame containing computed immunity estimates by vaccine.
 #'
 #' @export
 #'
 compute_immunity_by_type <- function(immunity_estimates, vax_imm_type = NULL, rho = .5) {
   vax_imm_type <- vax_imm_type %||% list(OPV = c("mucosal", "humoral"), IPV = "humoral")
 
-  immunity_estimates[, .(type = unlist(vax_imm_type[vaccine])), by = names(immunity_estimates)][,
-    .(
-      immunity_level = calculate_multi_immunity(immunity_level, rho_matrix = rho),
-      live_births = live_births[1]
-    ),
-    by = c(pviem_env$col_map$id_cols, "serotype", "type")
+  type_map <- immunity_estimates[, .(type = unlist(vax_imm_type[vaccine])), by = vaccine]
+  immun <- immunity_estimates[type_map, on = "vaccine", allow.cartesian = TRUE][,
+    .(immunity_level = calculate_multi_immunity(immunity_level, rho_matrix = rho)),
+    by = c(pviem_env$col_map$non_dose_cols, "serotype", "type")
   ]
+  data.table::setcolorder(immun, pviem_env$col_map$birth, after = ncol(immun))
+  immun
+
+  # immunity_estimates[type_map, on = "vaccine", allow.cartesian = TRUE][,
+  #   c(
+  #     list(immunity_level = calculate_multi_immunity(immunity_level, rho_matrix = rho)),
+  #     .SD[1]
+  #   ),
+  #   .SDcols = pviem_env$col_map$birth,
+  #   by = c(pviem_env$col_map$id_cols, "serotype", "type")
+  # ]
 }
 
 

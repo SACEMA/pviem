@@ -59,12 +59,13 @@ or \code{birth_seasonality}). Required when \code{birth_seasonality} is not prov
 }
 \value{
 \itemize{
-\item \code{shift_doses()[data.frame]}: A data frame containing the shifted doses. The columns are the same as the input \code{ri_data}.
-\item \code{compute_shift_prop()[data.frame]}: A data frame containing the shift proportions for each vaccine and dose in each
-district. The columns are:
+\item \code{shift_doses()[data.frame]}: A data frame containing the shifted doses. The columns are the same
+as the input \code{ri_data}.
+\item \code{compute_shift_prop()[data.frame]}: A data frame containing the shift proportions for each vaccine
+and dose in each administrative unit. The columns are:
 \itemize{
-\item Admin columns oa month column: All administrative columns as defined in \code{admin} in \code{\link[=setup_pviem]{setup_pviem()}}
-if \code{monthly} is set to \code{FALSE} slse month column as defined in \code{month} in \code{\link[=setup_pviem]{setup_pviem()}}.
+\item Admin columns or month column: All administrative columns as defined in \code{admin} in \code{\link[=setup_pviem]{setup_pviem()}}
+if \code{monthly} is set to \code{FALSE} else month column as defined in \code{month} in \code{\link[=setup_pviem]{setup_pviem()}}.
 \item \code{vaccine}: Type character representing the vaccine name.
 \item \code{dose}: Type character representing for each vaccine, the dose identifier (e.g., "OPV1", "IPV2").
 \item \code{prop}: Type numeric representing the proportion of the dose to be shifted to accommodate the birth cohort.
@@ -82,19 +83,25 @@ birth distribution to accommodate the birth cohort.
 The \code{shift_doses()} function shifts doses to match the birth cohort based on the vaccination schedule.
 The shift is performed according to the specified \code{shift_mode} which can be either "full" or "partial".
 
-When \code{monthly} is set to \code{TRUE} in \code{\link[=setup_pviem]{setup_pviem()}}, the shift proportion is calculated based on the age at which the dose is given and the birth distribution. For instance, if a dose is given at 6 months of age, the shift proportion will be 0.5 (6 months / 12 months) and then half of the babies who has received that dose are more likely to be born in the second half of the previous year. That's why this half of the doses is shifted to the previous year.
+When \code{monthly} is set to \code{TRUE} in \code{\link[=setup_pviem]{setup_pviem()}}, \code{compute_shift_prop()} calculates the shift proportions
+for each month-dose-vaccine combination by converting the age at which the dose is given in month. So the
+size of the output will be 12 (months) * number of doses * number of vaccines.
 
-The \code{compute_shift_prop()} function calculates the shift proportions based on the vaccination schedule
-and the birth distribution. The shift proportion is calculated based on the age and the birth distribution.
-When the birth is uniformly distributed across the 12 months of a year, \code{prop} is the proportion of that
-age in a year. For instance, if a dose is given at 6 months of age, the shift proportion will be 0.5
-(6 months / 12 months) and then half of the babies who has received that dose are more likely to be
-born in the second half of the previous year. That's why this half of the doses is shifted to the
-previous year.
+When \code{monthly} is set to \code{FALSE}, it calculates the shift proportions for each admin-dose-vaccine combination
+by converting the age at which the dose is given in year. So the size of the output will be number of admin
+units * number of doses * number of vaccines. if \code{birth_seasonality} is also provided, it is used to adjust
+the calculation, othewise, the birth is assumed to be uniformly distributed across the 12 months of a year
+for all admin units.
 }
 \note{
+The shift proportion refers to the proportion of the dose to be shifted to accommodate the birth cohort.
+For instance, if a dose is given at 6 months of age, the shift proportion when the data is yearly
+(\code{monthly = FALSE}) will be 0.5 (6 months / 12 months) if we assume a uniform birth distribution
+(\code{birth_seasonality = NULL}). That means half of the children who have received that dose in a specific year
+are more likely to be born in the previous year. That's why this half of the doses is shifted to the previous year.
+
 Ideally, \code{ri_data} should be the output of \code{\link[=impute_missing_doses]{impute_missing_doses()}}. However, if there is no
-missing value, it is unnecessary but make sure it contains 'live_births' column.
+missing value, it is unnecessary but make sure it contains birth column as specified in \code{\link[=setup_pviem]{setup_pviem()}}.
 }
 \seealso{
 \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}

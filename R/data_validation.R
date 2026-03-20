@@ -424,7 +424,7 @@ validate_ri_data <- function(ri_data, vs_info) {
     .call = rlang::current_call()
   )
 
-  dose_cols <- c(dose_cols, if ('live_births' %in% names(ri_data)) 'live_births')
+  dose_cols <- c(dose_cols, pviem_env$col_map$birth %n% names(ri_data))
   req_cols_type <- pviem_env$DATA_SPECS$ri_data |> with(c(type[req_cols], type_fn(dose_cols)))
 
   abort_bad_col_set(ri_data, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
@@ -523,12 +523,14 @@ validate_sample_pair <- function(sample_pair, ri_data) {
   abort_bad_named_list(sample_pair, uniq_names = TRUE, .call = rlang::current_call())
   sp_names <- names(sample_pair)
   unknown <- c(sp_names, unname(unlist(sample_pair))) %//%
-    c(names(ri_data) %//% pviem_env$col_map$id_cols, 'live_births') # Add back birth column
+    c(names(ri_data) %//% pviem_env$col_map$id_cols, pviem_env$col_map$birth) # Add back birth column
   msg <- NULL
   if (length(unknown) > 0) {
-    msg <- paste(
-      "sample_pair's name/value pairs should strictly be part of dose names in ri_data with the name 'live_births';",
-      sprintf("unknown: '%s'", paste(unknown, collapse = "', '"))
+    msg <- sprintf(
+      "sample_pair's name/value pairs should strictly be part of dose names in ri_data with the name '%s';
+      unknown: '%s'",
+      pviem_env$col_map$birth,
+      paste(unknown, collapse = "', '")
     )
     msg <- c("Bad sample pair", msg)
   }

@@ -131,9 +131,14 @@ get_default_sample_pair <- function(dose_names = NULL, ri_data = NULL) {
     )
     dose_names <- names(ri_data) %//% pviem_env$col_map$non_dose_cols
   }
-  rep("live_births", length(dose_names)) |>
-    as.list() |>
-    stats::setNames(dose_names)
+  # rep(pviem_env$col_map$birth, length(dose_names)) |>
+  #   as.list() |>
+  #   stats::setNames(dose_names)
+  # Faster than the above code
+  sample_pair <- vector("list", length(dose_names))
+  sample_pair[] <- list(pviem_env$col_map$birth)
+  names(sample_pair) <- dose_names
+  sample_pair
 }
 
 #' Check the type and properties of a variable

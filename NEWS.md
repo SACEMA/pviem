@@ -1,6 +1,7 @@
 # pviem (development version)
 
-- Performance improvements by avoiding unnecessary data.table conversions
+- Admin, time and birth columns are now configurable through `setup_pviem()`
+- Performance improvements by avoiding unnecessary data.table conversions, computations and using some `data.table` optimizations features
 - It is now possible to do the computation monthly or yearly based on the `monthly` setting from `setup_pviem()` and at various administrative levels.
 - `shift_doses()` now can take `vs_info` and `birth_seasonality` arguments directly. So no need to compute shift proportions separately.
 - Update unit testing to account for the new changes

@@ -45,7 +45,7 @@ age, independent of vaccination history. Under this scenario, receiving doses at
 receiving doses at younger ages.
 }}
 
-\item{immunity_estimates}{\verb{[data.frame]} Data frame containing computed immunity estimates by vaccine.}
+\item{immunity_estimates}{\verb{[data.table]} Data frame containing computed immunity estimates by vaccine.}
 
 \item{vax_imm_type}{\verb{[character(1) = vector]} Specifies which immunity types each vaccine confers. This should be a named
 list where:
