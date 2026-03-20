@@ -41,7 +41,8 @@ handle_extra_doses <- function(
   neighbors = NULL,
   max_level = 1,
   hed_assumption = "redistribute",
-  quiet = TRUE
+  quiet = TRUE,
+  in_place = FALSE
 ) {
   if (hed_assumption == "redistribute" & !is.list(neighbors)) {
     abort_bad_arg(
@@ -53,7 +54,7 @@ handle_extra_doses <- function(
   # hed_assumption <- match.arg(hed_assumption, choices = pviem_env$HED_ASSUMPTIONS)
 
   dose_cols <- names(ri_data) %//% pviem_env$col_map$non_dose_cols
-  ri_data <- as.data.table(ri_data)
+  ri_data <- to_dt(ri_data, copy = !in_place, in_place = in_place)
 
   if (hed_assumption == "redistribute") {
     if (getOption("pviem.shuffle", default = TRUE)) {

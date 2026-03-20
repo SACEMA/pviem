@@ -286,8 +286,3 @@ get_data_specs <- function(col_map = pviem_env$col_map) {
       )
     })
 }
-
-# shift_props <- as.data.table(admin_info)[,
-#   vs_info,
-#   by = c(pviem_env$col_map$admin)
-# ][, setnames(.SD, "age", "prop")]

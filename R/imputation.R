@@ -21,6 +21,7 @@ impute_missing_doses <- function(
   sample_mode = NULL,
   bandwidth = 1.0,
   zero.rm = TRUE,
+  in_place = FALSE,
   ...
 ) {
   imputation_mode <- match.arg(imputation_mode, choices = pviem_env$IMPUTATION_MODES)
@@ -90,8 +91,9 @@ impute_missing_doses <- function(
     )
   })
 
-  as.data.table(ri_data)[as.data.table(doses_ratio), on = pviem_env$col_map$id_cols][
-    do.call(order, mget(pviem_env$col_map$time)),
+  out <- to_dt(ri_data)[to_dt(doses_ratio), on = pviem_env$col_map$id_cols]
+  data.table::setorderv(out, pviem_env$col_map$time)
+  out[,
     (dose_cols) := lapply(col_refs, \(ref) {
       sampler(
         r = get(ref$ratio),
@@ -131,7 +133,7 @@ compute_doses_ratio <- function(ri_data, live_births, sample_pair = NULL, dose_n
 
   dose_cols <- names(sample_pair)
 
-  as.data.table(ri_data)[as.data.table(live_births), on = pviem_env$col_map$id_cols, nomatch = 0L][,
+  to_dt(ri_data)[to_dt(live_births), on = pviem_env$col_map$id_cols, nomatch = 0L][,
     (dose_cols) := lapply(dose_cols, \(dose_col) {
       .SD[[dose_col]] / .SD[[sample_pair[[dose_col]]]]
     })

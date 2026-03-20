@@ -50,6 +50,31 @@ is_consecutive <- function(x) {
   paste(if (length(x) > n) c(x[1:n], "...") else x, collapse = ", ")
 }
 
+#' @title Convert data frame to data.table
+#' @description Convert a data frame to a data.table in place or by creating a copy.
+#' @param df `[data.frame]` A data frame to be converted.
+#' @param copy `[logical(1)]` If TRUE, forces creating a copy of the data frame as a data.table
+#' even if the input is already a data.table (default is FALSE).
+#' @param in_place `[logical(1)]` If TRUE, convert the data frame to a data.table in place if
+#' `copy` is FALSE;
+#' @return `[data.table]` A data.table representation of the input data frame.
+#'
+#' @details
+#' A data.table copy is created if `copy` is TRUE or if `in_place` is FALSE and the input is not
+#' already a data.table. If `in_place` is TRUE but the input is not a data.table, it converts it
+#' to a data.table in place. In any these cases, the original data.table is returned as it is.
+#'
+#' @keywords internal
+to_dt <- function(df, copy = FALSE, in_place = FALSE) {
+  if (copy || !(in_place || data.table::is.data.table(df))) {
+    as.data.table(df)
+  } else if (in_place) {
+    data.table::setDT(df)
+  } else {
+    df
+  }
+}
+
 #' @title Join admin columns
 #' @description Join admin columns to create a unique identifier.
 #' @param dt `[data.table]` A data.table containing the administrative columns.
@@ -67,7 +92,7 @@ is_consecutive <- function(x) {
   .unique = FALSE
 ) {
   if (length(admin_cols) > 1) {
-    as.data.table(dt)[,
+    to_dt(dt)[,
       do.call(paste, c(if (.unique) unique(.SD) else .SD, sep = sep)),
       .SDcols = admin_cols
     ]

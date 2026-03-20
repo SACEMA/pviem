@@ -16,17 +16,20 @@ preprocess_efficacy <- function(efficacy, vs_info) {
 
   # vax_patt <- vs_info$vaccine |> unique() |> paste(collapse = "|")
   vax_patt <- make_pattern(vs_info$vaccine)
+  #! Convert vs_info to data.table if not already
+  vs_info <- to_dt(vs_info)
+  efficacy <- to_dt(efficacy, copy = TRUE)
 
-  as.data.table(efficacy)[,
+  efficacy[,
     vaccine := stringr::str_extract(vaccine_type, vax_patt)
   ][
-    as.data.table(vs_info)[, .(n_doses = .N), by = 'vaccine'],
+    vs_info[, .(n_doses = .N), by = 'vaccine'],
     on = "vaccine",
     nomatch = 0L
   ][
     order(dose_num),
     {
-      n <- ifelse(.N == 1, n_doses, 1)
+      n <- data.table::fifelse(.N == 1, n_doses[1], 1)
       temp_dt <- .SD[rep(seq_len(.N), n)]
       temp_dt[,
         efficacy := data.table::fifelse(

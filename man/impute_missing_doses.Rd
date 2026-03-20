@@ -12,6 +12,7 @@ impute_missing_doses(
   sample_mode = NULL,
   bandwidth = 1,
   zero.rm = TRUE,
+  in_place = FALSE,
   ...
 )
 }
@@ -75,6 +76,9 @@ Note that the imputation is done by district and vaccine dose.}
 }}
 
 \item{zero.rm}{\verb{[logical(1)]} If TRUE (default), zeros are removed when sampling during the imputation of missing doses.}
+
+\item{in_place}{\verb{[logical(1)]} If TRUE, modifies the \code{ri_data} input data in place if it is a data.table object.
+If FALSE (default) or \code{ri_data} is not a data.table object, modifies its copy.}
 
 \item{...}{Additional arguments to the sampling function when \code{imputation_mode} is "custom".}
 }

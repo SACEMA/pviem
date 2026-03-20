@@ -40,10 +40,14 @@ validate_all_data <- function(
     validate_vax_imm_type(vax_imm_type, vs_info)
   }
 
+  #! Convert ri_data and live_births to data.table if not already
+  ri_data <- to_dt(ri_data)
+  live_births <- to_dt(live_births)
+  # Get admin id for ri_data
   ri_admin_id <- .join_admin_cols(ri_data)
-  # admin units consistency checks
-  ri_lb <- as.data.table(live_births)[
-    as.data.table(ri_data),
+  # Admin units consistency checks
+  ri_lb <- live_births[
+    ri_data,
     on = pviem_env$col_map$id_cols,
     nomatch = 0L
   ]
@@ -109,11 +113,12 @@ validate_vs_info <- function(vs_info, preprocessed = FALSE) {
 
   abort_bad_arg_type(vs_info, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(vs_info, df_name = df_name, .call = rlang::current_call())
-  vs_info <- as.data.table(vs_info)
   abort_bad_col_set(vs_info, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(vs_info, req_cols_type, df_name = df_name, .call = rlang::current_call())
   abort_duplicated_rows(vs_info, df_name = df_name, .call = rlang::current_call())
 
+  #! Convert vs_info to data.table if not already
+  vs_info <- to_dt(vs_info)
   # Consistency check -- This is also done for efficacy data
   check_vs_ok <- vs_info[
     order(if (preprocessed) dose else dose_num),
@@ -211,7 +216,6 @@ validate_efficacy <- function(efficacy, vs_info, preprocessed = FALSE) {
 
   abort_bad_arg_type(efficacy, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(efficacy, df_name = df_name, .call = rlang::current_call())
-  efficacy <- as.data.table(efficacy)
   abort_bad_col_set(efficacy, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(
     efficacy,
@@ -222,6 +226,8 @@ validate_efficacy <- function(efficacy, vs_info, preprocessed = FALSE) {
   )
   abort_duplicated_rows(efficacy, df_name = df_name, .call = rlang::current_call())
 
+  #! Convert efficacy to data.table if not already or make a copy to avoid modifying the original data frame
+  efficacy <- to_dt(efficacy, copy = TRUE)
   #  Consistency check -- This is also done for vs_info data
   if (!preprocessed) {
     efficacy[,
@@ -233,7 +239,7 @@ validate_efficacy <- function(efficacy, vs_info, preprocessed = FALSE) {
     ]
   }
   dose_num_patt <- get_pattern("dose_num", which = 'alias')
-  vax_first_idx <- as.data.table(vs_info)[,
+  vax_first_idx <- to_dt(vs_info)[,
     .(first_idx = min(if (is_vs_prep) as.numeric(stringr::str_extract(dose, dose_num_patt)) else dose_num)),
     by = "vaccine"
   ]
@@ -351,7 +357,6 @@ validate_ri_data <- function(ri_data, vs_info) {
 
   abort_bad_arg_type(ri_data, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(ri_data, df_name = df_name, .call = rlang::current_call())
-  ri_data <- as.data.table(ri_data)
 
   # Dose column names consistency check
   dose_num_patt <- get_pattern("dose_num", which = 'alias')
@@ -373,7 +378,7 @@ validate_ri_data <- function(ri_data, vs_info) {
       dose_patt <- get_pattern("dose", which = 'regex', vaccine = vs_info$vaccine, exact = TRUE)
       vax_patt <- get_pattern("vaccine", which = 'alias', vaccine = vs_info$vaccine)
 
-      vax_first_idx <- as.data.table(vs_info)[,
+      vax_first_idx <- to_dt(vs_info)[,
         .(first_idx = min(as.numeric(stringr::str_extract(dose, dose_num_patt)))),
         by = "vaccine"
       ]
@@ -425,7 +430,7 @@ validate_ri_data <- function(ri_data, vs_info) {
   abort_bad_col_set(ri_data, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(ri_data, req_cols_type, df_name = df_name, .call = rlang::current_call())
   abort_duplicated_rows(ri_data, df_name = df_name, .call = rlang::current_call())
-  abort_non_consecutive_time(ri_data, df_name = df_name, .call = rlang::current_call())
+  abort_non_consecutive_time(to_dt(ri_data), df_name = df_name, .call = rlang::current_call())
 
   invisible(TRUE)
 }
@@ -440,11 +445,10 @@ validate_live_births <- function(live_births) {
 
   abort_bad_arg_type(live_births, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(live_births, df_name = df_name, .call = rlang::current_call())
-  live_births <- as.data.table(live_births)
   abort_bad_col_set(live_births, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(live_births, req_cols_type, df_name = df_name, .call = rlang::current_call())
   abort_duplicated_rows(live_births, df_name = df_name, .call = rlang::current_call())
-  abort_non_consecutive_time(live_births, df_name = df_name, .call = rlang::current_call())
+  abort_non_consecutive_time(to_dt(live_births), df_name = df_name, .call = rlang::current_call())
 
   invisible(TRUE)
 }
@@ -459,7 +463,6 @@ validate_birth_seasonality <- function(birth_seasonality) {
 
   abort_bad_arg_type(birth_seasonality, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(birth_seasonality, df_name = df_name, .call = rlang::current_call())
-  birth_seasonality <- as.data.table(birth_seasonality)
   abort_bad_col_set(
     birth_seasonality,
     names(req_cols_type),
@@ -478,8 +481,14 @@ validate_birth_seasonality <- function(birth_seasonality) {
     .call = rlang::current_call()
   )
 
-  admin_dup_month <- birth_seasonality[
-    order(get(pviem_env$col_map$month)),
+  #! Convert birth_seasonality to data.table if not already or make a copy
+  #! to avoid modifying the original data frame (e.g., setorderv)
+  birth_seasonality <- to_dt(birth_seasonality, copy = TRUE)
+  # Check for duplicated or missing months for each admin unit
+  #? if monthly is FALSE because shift_prop is computed based on month column in this case
+  #* This is to make sure the month column is in the correct order for the next check
+  data.table::setorderv(birth_seasonality, pviem_env$col_map$month)
+  admin_dup_month <- birth_seasonality[,
     .(ok = .N == 12 && all(get(pviem_env$col_map$month) == 1:12)),
     by = c(pviem_env$col_map$admin)
   ][ok == FALSE, .join_admin_cols(.SD, sep = pviem_env$JOIN_SEP, .unique = TRUE)]
@@ -487,7 +496,7 @@ validate_birth_seasonality <- function(birth_seasonality) {
   n = length(admin_dup_month)
   if (n > 0) {
     sp <- if (n == 1) c('', 'has') else c('s', 'have')
-    msg <<- c(
+    msg <- c(
       "Duplicated/missing month(s)",
       sprintf(
         "%d admin unit%s (%s) %s non-consecutive and/or duplicated month ('%s' column) in '%s' data",

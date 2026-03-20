@@ -113,7 +113,9 @@ test_that("Bootstrapping doses works", {
     ))
   ))
   expect_snapshot(waldo::compare(
-    doses |> dplyr::left_join(live_births, by = c('dist_code', 'year')),
+    doses |>
+      left_join(live_births, by = pviem_env$col_map$id_cols) |>
+      arrange(!!dplyr::sym(pviem_env$col_map$time)),
     impute_missing_doses(
       doses,
       doses_ratio,

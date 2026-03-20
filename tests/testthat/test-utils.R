@@ -43,6 +43,28 @@ test_that("operators work", {
   )
 })
 
+test_that("to_dt works", {
+  df <- data.frame(
+    a = 1:3,
+    b = c("x", "y", "z")
+  )
+  dt <- as.data.table(df)
+
+  expect_invisible(to_dt(data.table::copy(df), in_place = TRUE))
+
+  expect_snapshot(waldo::compare(df, to_dt(df)))
+  expect_snapshot(waldo::compare(dt, to_dt(df)))
+  expect_snapshot(waldo::compare(dt, to_dt(dt)))
+  expect_snapshot(waldo::compare(to_dt(df), to_dt(dt)))
+
+  expect_snapshot(
+    waldo::compare(df, to_dt(data.table::copy(df), in_place = TRUE)) # in place
+  )
+  expect_snapshot(
+    waldo::compare(df, to_dt(df, copy = TRUE, in_place = TRUE)) # copy
+  )
+})
+
 test_that("is_consecutive works", {
   expect_true(
     c(1, 2, 3, 4, 5) |> is_consecutive()

@@ -52,10 +52,10 @@ shift_doses <- function(
   if (rlang::is_empty(shift_prop) && rlang::is_empty(vs_info)) {
     abort_bad_arg(arg = "either 'shift_prop' or 'vs_info'", must = "be provided")
   }
-  shift_prop <- if (rlang::is_empty(shift_prop)) {
-    compute_shift_prop(vs_info, admin_info = ri_data, birth_seasonality = birth_seasonality)
+  if (rlang::is_empty(shift_prop)) {
+    shift_prop <- compute_shift_prop(vs_info, admin_info = ri_data, birth_seasonality = birth_seasonality)
   } else {
-    as.data.table(shift_prop)
+    shift_prop <- to_dt(shift_prop)
   }
 
   merge_cols <- if (pviem_env$col_map$monthly) {
@@ -65,7 +65,7 @@ shift_doses <- function(
   } #! This because of shift_prop
 
   out <- melt(
-    as.data.table(ri_data),
+    to_dt(ri_data),
     id.vars = pviem_env$col_map$non_dose_cols,
     variable.name = "dose",
     value.name = "doses"
@@ -118,27 +118,32 @@ compute_shift_prop <- function(
     )
   }
 
-  match_col <- pviem_env$col_map$admin
+  common_cols <- c("vaccine", "dose", "prop")
   if (pviem_env$col_map$monthly) {
-    vs_info <- as.data.table(vs_info)[, age := age * pviem_env$col_map$time_step]
-    shift_props <- data.table::data.table(month = 1:12)[, (vs_info), by = "month"][,
+    # month col + common cols
+    data.table::data.table(month = 1:12)[,
+      to_dt(vs_info, copy = TRUE)[, age := age * pviem_env$col_map$time_step],
+      by = "month"
+    ][,
       data.table::setnames(.SD, c("month", "age"), c(pviem_env$col_map$month, "prop"))
-    ]
-    match_col <- pviem_env$col_map$month
+    ][, c(pviem_env$col_map$month, common_cols), with = FALSE]
   } else if (is.null(birth_seasonality)) {
-    shift_props <- as.data.table(admin_info)[,
-      (vs_info),
-      by = c(pviem_env$col_map$admin)
-    ][, data.table::setnames(.SD, "age", "prop")]
+    # admin cols + common cols
+    to_dt(admin_info)[, (vs_info), by = c(pviem_env$col_map$admin)][,
+      data.table::setnames(.SD, "age", "prop")
+    ][, c(pviem_env$col_map$admin, common_cols), with = FALSE]
   } else {
+    # admin cols + common cols
     ny <- floor(vs_info$age) # Number of complete years
     rym <- (vs_info$age - ny) * 12 # Remaining year in months to shift
     nm <- floor(rym) # Number of complete months to shift
     rm <- rym - nm # Remaining fraction of month to shift
     idx <- which(nm > 0)
 
-    shift_props <- as.data.table(birth_seasonality)[
-      order(-get(pviem_env$col_map$month)), # Order by month in descending order to calculate suffix sums correctly
+    birth_seasonality <- to_dt(birth_seasonality, copy = TRUE) # copy because of setorderv
+    # Order by month in descending order to calculate suffix sums correctly
+    data.table::setorderv(birth_seasonality, pviem_env$col_map$month, order = -1L)
+    birth_seasonality[,
       {
         b_norm <- births / sum(births)
         # Pre-calculate suffix sums for all 12 months at once
@@ -150,9 +155,9 @@ compute_shift_prop <- function(
         c(vs_info[, c("vaccine", "dose")], list(prop = ny + ry))
       },
       by = c(pviem_env$col_map$admin),
-    ]
+    ][, c(pviem_env$col_map$admin, common_cols), with = FALSE]
   }
-  shift_props[, c(match_col, "vaccine", "dose", "prop"), with = FALSE]
+  # shift_props[, c(match_col, "vaccine", "dose", "prop"), with = FALSE]
 }
 
 

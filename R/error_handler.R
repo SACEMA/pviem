@@ -151,7 +151,7 @@ abort_bad_col_set <- function(
 abort_bad_col_type <- function(df, req_cols_type, df_name = NULL, ..., .call = rlang::caller_env()) {
   df_name <- df_name %||% (df |> rlang::enexpr() |> rlang::as_label())
   cols <- names(req_cols_type)
-  mcols = list() # m for mismatch
+  mcols <- list() # m for mismatch
   mtypes <- NULL
   # actual_types <- df[, cols, with = F] |> sapply(class)
   msg <- sprintf("Bad column type(s) in '%s' data:", df_name)

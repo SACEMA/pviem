@@ -54,7 +54,7 @@ compute_immunity_sample <- function(
   immunity_sample <- ri_data |>
     impute_missing_doses(doses_ratio, sample_pair, imputation_mode, sample_mode, bandwidth, zero.rm, ...) |>
     shift_doses(shift_prop, shift_mode) |>
-    handle_extra_doses(neighbors, max_level, hed_assumption, quiet) |>
+    handle_extra_doses(neighbors, max_level, hed_assumption, quiet, in_place = TRUE) |>
     compute_immunity(efficacy, dd_assumption)
 
   if (per_imm_type) {

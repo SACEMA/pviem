@@ -30,9 +30,11 @@ compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
   # vax_patt <- efficacy$vaccine |> unique() |> paste(collapse = "|")
 
   dose_cols <- names(ri_data) %//% pviem_env$col_map$non_dose_cols
+  ri_data <- to_dt(ri_data)
+  efficacy <- to_dt(efficacy)
 
-  melt(as.data.table(ri_data), id.vars = pviem_env$col_map$non_dose_cols, variable.name = "dose", value.name = "doses")[
-    as.data.table(efficacy),
+  melt(ri_data, id.vars = pviem_env$col_map$non_dose_cols, variable.name = "dose", value.name = "doses")[
+    efficacy,
     on = "dose",
     allow.cartesian = TRUE,
     nomatch = 0L

@@ -15,7 +15,7 @@
 #'
 preprocess_vs_info <- function(vs_info) {
   validate_vs_info(vs_info, preprocessed = FALSE)
-  as.data.table(vs_info)[, age_unit := tolower(age_unit)][, .(
+  to_dt(vs_info, copy = TRUE)[, age_unit := tolower(age_unit)][, .(
     vaccine,
     dose = paste0(vaccine, dose_num),
     age = data.table::fcase(
