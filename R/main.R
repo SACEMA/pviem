@@ -124,6 +124,7 @@ compute_immunity_samples <- function(
   }
 
   # Data validation
+  # TODO: Need to be removed after the birth column is only included in ri_data
   if (use_lb) {
     validate_all_data(
       vs_info = vs_info,

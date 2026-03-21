@@ -92,6 +92,7 @@ impute_missing_doses <- function(
 
   out <- to_dt(ri_data)[to_dt(doses_ratio), on = pviem_env$col_map$id_cols]
   if (pviem_env$col_map$birth %in% names(ri_data) && pviem_env$col_map$birth %in% names(doses_ratio)) {
+    # TODO: Need to be removed after the birth column is only included in ri_data
     data.table::set(out, j = paste0("i.", pviem_env$col_map$birth), value = NULL)
   }
   data.table::setorderv(out, pviem_env$col_map$time)
@@ -166,6 +167,7 @@ compute_doses_ratio <- function(ri_data, live_births = lifecycle::deprecated(), 
         SIMPLIFY = FALSE
       )
     ),
+    # TODO: Need to remove the birth column completely after it is only included in ri_data
     .SDcols = pviem_env$col_map$non_dose_cols
   ]
   data.table::setcolorder(out, pviem_env$col_map$birth, after = ncol(out))

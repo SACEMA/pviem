@@ -1,5 +1,6 @@
 # pviem (development version)
 
+- `compute_doses_ratio()` only output now the ratio about doses defined in `sample_pair`.
 - `live_births` data is now deprecated and should be included in `ri_data` instead.
 - Admin, time and birth columns are now configurable through `setup_pviem()`
 - Performance improvements by avoiding unnecessary data.table conversions, computations and using some `data.table` optimizations features

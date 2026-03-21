@@ -29,6 +29,7 @@ validate_all_data <- function(
   validate_vs_info(vs_info, preprocessed = TRUE)
   validate_efficacy(efficacy, vs_info, preprocessed = TRUE)
   validate_ri_data(ri_data, vs_info)
+  # TODO: Remove everything related to live_births after it is removed and birth column is only included in ri_data
   if (lifecycle::is_present(live_births)) {
     validate_live_births(live_births)
   }
