@@ -63,8 +63,8 @@
 
     Code
       dplyr::tibble(compute_immunity_samples(n_samples = 2, ri_data = ri_data,
-        live_births = live_births, birth_seasonality = birth_seasonality, vs_info = vs_info,
-        efficacy = efficacy, neighbors = neighbors, max_level = 2, sample_pair = sample_pair,
+        birth_seasonality = birth_seasonality, vs_info = vs_info, efficacy = efficacy,
+        neighbors = neighbors, max_level = 2, sample_pair = sample_pair,
         imputation_mode = "stochastic", sample_mode = "position", bandwidth = 1,
         zero.na = TRUE, shift_mode = "full", hed_assumption = "redistribute",
         dd_assumption = "organised", vax_imm_type = vax_imm_type, rho = 0,
@@ -89,8 +89,8 @@
 
     Code
       dplyr::tibble(compute_immunity_samples(n_samples = 2, ri_data = ri_data,
-        live_births = live_births, birth_seasonality = birth_seasonality, vs_info = vs_info,
-        efficacy = efficacy, neighbors = neighbors, max_level = 2, sample_pair = sample_pair,
+        birth_seasonality = birth_seasonality, vs_info = vs_info, efficacy = efficacy,
+        neighbors = neighbors, max_level = 2, sample_pair = sample_pair,
         imputation_mode = "deterministic", sample_mode = "mean", bandwidth = 1,
         zero.na = TRUE, shift_mode = "full", hed_assumption = "redistribute",
         dd_assumption = "organised", vax_imm_type = vax_imm_type, rho = 0,
@@ -115,8 +115,8 @@
 
     Code
       dplyr::tibble(compute_immunity_samples(n_samples = 2, ri_data = ri_data,
-        live_births = live_births, birth_seasonality = birth_seasonality, vs_info = vs_info,
-        efficacy = efficacy, neighbors = neighbors, max_level = 2, sample_pair = sample_pair,
+        birth_seasonality = birth_seasonality, vs_info = vs_info, efficacy = efficacy,
+        neighbors = neighbors, max_level = 2, sample_pair = sample_pair,
         imputation_mode = "custom", sample_mode = function(r, na_idx, notnull_idx)
           mean(r[notnull_idx]), bandwidth = 1, zero.na = TRUE, shift_mode = "full",
         hed_assumption = "redistribute", dd_assumption = "organised", vax_imm_type = vax_imm_type,
@@ -141,10 +141,10 @@
 
     Code
       dplyr::tibble(summarize_immunity_samples(compute_immunity_samples(n_samples = 2,
-        ri_data = ri_data, live_births = live_births, birth_seasonality = birth_seasonality,
-        vs_info = vs_info, efficacy = efficacy, neighbors = neighbors, max_level = 2,
-        sample_pair = sample_pair, imputation_mode = "stochastic", sample_mode = "gaussian",
-        bandwidth = 1, zero.na = TRUE, shift_mode = "full", hed_assumption = "redistribute",
+        ri_data = ri_data, birth_seasonality = birth_seasonality, vs_info = vs_info,
+        efficacy = efficacy, neighbors = neighbors, max_level = 2, sample_pair = sample_pair,
+        imputation_mode = "stochastic", sample_mode = "gaussian", bandwidth = 1,
+        zero.na = TRUE, shift_mode = "full", hed_assumption = "redistribute",
         dd_assumption = "organised", vax_imm_type = vax_imm_type, rho = 0,
         per_imm_type = TRUE, quiet = TRUE, seed = 42)))
     Output

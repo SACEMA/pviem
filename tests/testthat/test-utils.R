@@ -43,6 +43,18 @@ test_that("operators work", {
   )
 })
 
+test_that("is_consecutive works", {
+  expect_true(
+    c(1, 2, 3, 4, 5) |> is_consecutive()
+  )
+  expect_false(
+    c(1, 2, 3, 2, 5) |> is_consecutive()
+  )
+  expect_false(
+    c(1, 1, 2, 3, 4) |> is_consecutive()
+  )
+})
+
 test_that("to_dt works", {
   df <- data.frame(
     a = 1:3,
@@ -65,16 +77,25 @@ test_that("to_dt works", {
   )
 })
 
-test_that("is_consecutive works", {
-  expect_true(
-    c(1, 2, 3, 4, 5) |> is_consecutive()
+test_that(".join_admin_cols works", {
+  setup_pviem(admin = c("admin1", "admin2"))
+
+  admin_data <- tidyr::expand_grid(
+    admin1 = paste0("P", 1:2),
+    admin2 = paste0("D", 1:3),
+    year = 2015:2016
   )
-  expect_false(
-    c(1, 2, 3, 2, 5) |> is_consecutive()
+  expect_length(.join_admin_cols(admin_data), n = 12)
+  expect_length(.join_admin_cols(admin_data, .unique = TRUE), n = 6)
+  expect_error(.join_admin_cols(admin_data |> select(admin1))) # Due to setup_pviem admin columns
+  expect_length(.join_admin_cols(admin_data |> select(admin1), admin_cols = "admin1"), n = 12)
+  expect_length(
+    .join_admin_cols(admin_data |> select(admin1), , admin_cols = "admin1", .unique = TRUE),
+    n = 2
   )
-  expect_false(
-    c(1, 1, 2, 3, 4) |> is_consecutive()
-  )
+  expect_snapshot(.join_admin_cols(admin_data, .unique = TRUE))
+
+  setup_pviem() # Reset setup to avoid side effects on other tests
 })
 
 test_that("check_type works", {

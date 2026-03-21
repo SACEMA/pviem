@@ -14,9 +14,10 @@
 \arguments{
 \item{dt}{\verb{[data.table]} A data.table containing the administrative columns.}
 
-\item{admin_cols}{\verb{[character]} A vector of column names to join (default is \code{pviem_env$col_map$admin}).}
+\item{admin_cols}{\verb{[character]} A vector of column names to join (default to all admin columns set in
+\code{\link[=setup_pviem]{setup_pviem()}}).}
 
-\item{sep}{\verb{[character(1)]} A separator to use when joining the columns (default is \code{pviem_env$ADMIN_SEP}).}
+\item{sep}{\verb{[character(1)]} A separator to use when joining the columns (default is __).}
 
 \item{.unique}{\verb{[logical(1)]} If TRUE, only unique combinations of the admin columns will be joined
 (default is FALSE).}

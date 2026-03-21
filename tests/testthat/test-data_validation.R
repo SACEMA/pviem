@@ -273,12 +273,15 @@ test_that("efficacy estimates validation works", {
 })
 
 test_that("routine immunization data validation works", {
-  ri_data <- tidyr::expand_grid(dist_code = c('D0', 'D1', 'D2'), year = 2015:2016) %>%
+  ri_data <- tidyr::expand_grid(
+    dist_code = c('D0', 'D1', 'D2'),
+    year = 2015:2016
+  ) %>%
     mutate(
       VaxA0 = c(400, 200, 250, 300, 150, 200),
       VaxA1 = c(150, 100, 300, 400, 200, 150),
       VaxB1 = c(300, 300, 350, 350, 200, 250),
-      VaxB2 = c(250, 350, 200, 250, 250, 350)
+      VaxB2 = c(250, 350, 200, 250, 250, 350) #,
       # live_births = c(400, 450, 350, 400, 300, 400)
     )
   vs_info <- dplyr::tibble(
@@ -287,7 +290,10 @@ test_that("routine immunization data validation works", {
     age = c(0, .5, .2, 1.5)
   )
   expect_true(validate_ri_data(ri_data, vs_info))
-  expect_true(validate_ri_data(ri_data |> mutate(live_births = c(400, 450, 350, 400, 300, 400)), vs_info))
+  expect_true(validate_ri_data(
+    ri_data |> mutate(live_births = c(400, 450, 350, 400, 300, 400)),
+    vs_info
+  ))
 
   expect_error(
     validate_ri_data(names(ri_data), vs_info),
@@ -300,12 +306,20 @@ test_that("routine immunization data validation works", {
     class = 'pviem_empty_data_error'
   )
   expect_error(
-    validate_ri_data(ri_data |> dplyr::rename_with(~ stringr::str_remove(., 'Vax')), vs_info),
+    validate_ri_data(
+      ri_data |>
+        dplyr::rename_with(~ stringr::str_remove(., 'Vax')),
+      vs_info
+    ),
     regexp = "\\bAll dose columns\\b.*\\bvs_info\\b",
     class = 'pviem_condition_fail_error'
   )
   expect_error(
-    validate_ri_data(ri_data |> dplyr::rename_with(~ stringr::str_remove(., 'Vax'), dplyr::matches('VaxA')), vs_info),
+    validate_ri_data(
+      ri_data |>
+        dplyr::rename_with(~ stringr::str_remove(., 'Vax'), dplyr::matches('VaxA')),
+      vs_info
+    ),
     regexp = "\\bAll dose columns\\b.*\\bvs_info\\b",
     class = 'pviem_condition_fail_error'
   )
@@ -351,6 +365,18 @@ test_that("routine immunization data validation works", {
     ),
     regexp = "\\bInvalid dose columns\\b.*\\bconsecutive dose numbers starting from the first dose\\b",
     class = 'pviem_condition_fail_error'
+  )
+  #--- NEW: Live births can be provided as a column in ri_data
+  # Everything above still holds when live_births is provided as a column in ri_data
+  ri_data_lb <- ri_data |> mutate(live_births = c(400, 450, 350, 400, 300, 400))
+  expect_true(validate_ri_data(ri_data_lb, vs_info))
+  expect_error(
+    validate_ri_data(
+      ri_data_lb |> mutate(live_births = c(400, 450, NA, 400, 300, 400)),
+      vs_info
+    ),
+    regexp = "\\bBad column type\\b.*\\blive_births\\b.*\\bmust not contain NA\\b",
+    class = 'pviem_bad_col_type_error'
   )
 })
 
@@ -582,4 +608,25 @@ test_that("vaccine all data works", {
     regexp = "\\bComplete data mismatch\\b.*\\blive_births\\b.*\\bbirth_seasonality\\b",
     class = 'pviem_condition_fail_error'
   )
+  #--- NEW: Live births is deprecated
+  expect_true(validate_all_data(
+    vs_info = vs_info,
+    efficacy = efficacy,
+    ri_data = ri_data,
+    birth_seasonality = birth_seasonality,
+    sample_pair = sample_pair,
+    vax_imm_type = vax_imm_type
+  ))
+  expect_true(validate_all_data(
+    vs_info = vs_info,
+    efficacy = efficacy,
+    ri_data = ri_data,
+    sample_pair = sample_pair,
+    vax_imm_type = vax_imm_type
+  ))
+  expect_true(validate_all_data(
+    vs_info = vs_info,
+    efficacy = efficacy,
+    ri_data = ri_data
+  ))
 })

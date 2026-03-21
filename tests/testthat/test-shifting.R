@@ -89,23 +89,29 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
       compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)
     )
   })
-  #--- Error when neither dist_codes nor birth_seasonality is provided
+  #--- Error when neither admin_info nor birth_seasonality is provided
   expect_error(
     compute_shift_prop(vs_info),
     regexp = "\\bbirth_seasonality\\b.*\\badmin_info|admin_info\\b.*\\bbirth_seasonality\\b",
     class = "pviem_bad_arg_error"
   )
-  expect_error(
-    compute_shift_prop(vs_info, dist_codes = dcodes) |> suppressWarnings(),
-    regexp = "\\bbirth_seasonality\\b.*\\badmin_info|admin_info\\b.*\\bbirth_seasonality\\b",
-    class = "pviem_bad_arg_error"
-  )
   #--- Warning when dist_codes is provided without birth_seasonality
   expect_warning(
-    compute_shift_prop(vs_info, dist_codes = dcodes, admin_info = doses),
+    compute_shift_prop(vs_info, dist_codes = dcodes),
     regexp = "\\bdist_codes\\b.*\\bdeprecated\\b"
   )
-  #--- No warning when dist_codes is provided with birth_seasonality
+  #--- Error when admin length in `setup_pviem()` > 1 when using dist_codes
+  setup_pviem(admin = c("province", "district"))
+  expect_error(
+    compute_shift_prop(vs_info, dist_codes = dcodes) |> suppressWarnings(),
+    regexp = "\\badmin\\b.*\\bmust have only one column name\\b",
+    class = "pviem_bad_arg_error"
+  )
+  setup_pviem() # Reset setup to avoid side effects on other tests
+  #--- No warning when either admin_info or birth_seasonality is provided
+  expect_silent(
+    compute_shift_prop(vs_info, dist_codes = dcodes, admin_info = doses)
+  )
   expect_silent(
     compute_shift_prop(vs_info, dist_codes = dcodes, birth_seasonality = birth_seasonality)
   )

@@ -78,8 +78,9 @@ to_dt <- function(df, copy = FALSE, in_place = FALSE) {
 #' @title Join admin columns
 #' @description Join admin columns to create a unique identifier.
 #' @param dt `[data.table]` A data.table containing the administrative columns.
-#' @param admin_cols `[character]` A vector of column names to join (default is `pviem_env$col_map$admin`).
-#' @param sep `[character(1)]` A separator to use when joining the columns (default is `pviem_env$ADMIN_SEP`).
+#' @param admin_cols `[character]` A vector of column names to join (default to all admin columns set in
+#' [setup_pviem()]).
+#' @param sep `[character(1)]` A separator to use when joining the columns (default is `r pviem_env$ADMIN_SEP`).
 #' @param .unique `[logical(1)]` If TRUE, only unique combinations of the admin columns will be joined
 #' (default is FALSE).
 #' @return A character vector representing the unique identifier for each row.
@@ -96,6 +97,8 @@ to_dt <- function(df, copy = FALSE, in_place = FALSE) {
       do.call(paste, c(if (.unique) unique(.SD) else .SD, sep = sep)),
       .SDcols = admin_cols
     ]
+  } else if (.unique) {
+    unique(dt[[admin_cols]])
   } else {
     dt[[admin_cols]]
   }

@@ -1,9 +1,17 @@
-# Doses ratio calculation works
+# Doses ratio calculation works (compute_doses_ratio)
 
     Code
-      waldo::compare(doses %>% left_join(live_births, by = c("dist_code", "year")) %>%
-        mutate(dose1 = dose1 / live_births, dose2 = dose2 / live_births),
-      compute_doses_ratio(doses, live_births, sample_pair))
+      waldo::compare(doses_lb %>% mutate(dose1 = dose1 / live_births, dose2 = dose2 /
+        live_births), compute_doses_ratio(doses_lb, sample_pair = sample_pair))
+    Output
+      `class(old)`: "data.frame"             
+      `class(new)`: "data.table" "data.frame"
+
+---
+
+    Code
+      waldo::compare(doses_lb %>% mutate(dose1 = dose1 / live_births) %>% select(
+        -dose2), compute_doses_ratio(doses_lb, sample_pair = sample_pair["dose1"]))
     Output
       `class(old)`: "data.frame"             
       `class(new)`: "data.table" "data.frame"
@@ -103,10 +111,10 @@
 ---
 
     Code
-      waldo::compare(arrange(left_join(doses, live_births, by = pviem_env$col_map$
-        id_cols), !!dplyr::sym(pviem_env$col_map$time)), impute_missing_doses(doses,
-        doses_ratio, sample_pair, imputation_mode = "custom", sample_mode = function(
-          r, na_idx, notnull_idx) mean(r[notnull_idx])), max_diffs = Inf)
+      waldo::compare(arrange(doses_lb, dplyr::across(all_of(pviem_env$col_map$time))),
+      impute_missing_doses(doses, doses_ratio, sample_pair, imputation_mode = "custom",
+        sample_mode = function(r, na_idx, notnull_idx) mean(r[notnull_idx])),
+      max_diffs = Inf)
     Output
       `class(old)`: "data.frame"             
       `class(new)`: "data.table" "data.frame"
@@ -135,4 +143,15 @@
       
       `old$dose2[7:12]`: 40.0 70.0 0.0   NA 50.0 60.0
       `new$dose2[7:12]`: 40.0 70.0 0.0 59.0 50.0 60.0
+
+---
+
+    Code
+      waldo::compare(impute_missing_doses(doses, doses_ratio, sample_pair,
+        imputation_mode = "custom", sample_mode = function(r, na_idx, notnull_idx)
+          mean(r[notnull_idx])), impute_missing_doses(doses_lb, doses_ratio,
+        sample_pair, imputation_mode = "custom", sample_mode = function(r, na_idx,
+          notnull_idx) mean(r[notnull_idx])), max_diffs = Inf)
+    Output
+      v No differences
 

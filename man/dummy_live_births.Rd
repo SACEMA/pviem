@@ -3,7 +3,8 @@
 \docType{data}
 \name{dummy_live_births}
 \alias{dummy_live_births}
-\title{Dummy data for live births}
+\title{Dummy data for live births
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}}
 \format{
 A data frame with the following columns:
 \describe{
@@ -20,6 +21,8 @@ dummy_live_births
 }
 \description{
 A data frame containing dummy data for live births in a given district in a given year in \link{fakeland} country.
-It also represents the format of the live births data that is expected by the package functions.
+It also represents the format of the live births data that is expected by the package functions. This dataset
+is deprecated and will be removed in future versions. It is recommended to include the \code{live_births} dataset
+in the \code{ri_data} dataset instead.
 }
 \keyword{datasets}

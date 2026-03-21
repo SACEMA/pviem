@@ -6,7 +6,7 @@
 \usage{
 compute_doses_ratio(
   ri_data,
-  live_births,
+  live_births = lifecycle::deprecated(),
   sample_pair = NULL,
   dose_names = NULL
 )
@@ -20,7 +20,9 @@ functions, this data:
 \item shouldn't contain any missing values.
 }}
 
-\item{live_births}{\verb{[data.frame]} Data frame containing the number of babies born in a given district in a given year
+\item{live_births}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Data frame containing the number of babies born
+in a given admin unit in a given year. This argument is deprecated. Please include the live births data in the \code{ri_data}
+instead with its column named according to \code{birth} argument in \code{\link[=setup_pviem]{setup_pviem()}}.
 as defined in \link{dummy_live_births} data.}
 
 \item{sample_pair}{\verb{[character(1) = character(1)]} Named list where each name is a dose we would like to impute

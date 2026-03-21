@@ -21,7 +21,7 @@ validate_all_data <- function(
   vs_info,
   efficacy,
   ri_data,
-  live_births,
+  live_births = lifecycle::deprecated(),
   birth_seasonality = NULL,
   sample_pair = NULL,
   vax_imm_type = NULL
@@ -29,7 +29,9 @@ validate_all_data <- function(
   validate_vs_info(vs_info, preprocessed = TRUE)
   validate_efficacy(efficacy, vs_info, preprocessed = TRUE)
   validate_ri_data(ri_data, vs_info)
-  validate_live_births(live_births)
+  if (lifecycle::is_present(live_births)) {
+    validate_live_births(live_births)
+  }
   if (!is.null(birth_seasonality)) {
     validate_birth_seasonality(birth_seasonality)
   }
@@ -42,22 +44,25 @@ validate_all_data <- function(
 
   #! Convert ri_data and live_births to data.table if not already
   ri_data <- to_dt(ri_data)
-  live_births <- to_dt(live_births)
-  # Get admin id for ri_data
-  ri_admin_id <- .join_admin_cols(ri_data)
   # Admin units consistency checks
-  ri_lb <- live_births[
-    ri_data,
-    on = pviem_env$col_map$id_cols,
-    nomatch = 0L
-  ]
-  ri_bs <- if (!is.null(birth_seasonality)) {
-    ri_admin_id %n% .join_admin_cols(birth_seasonality)
+  n_ri_lb <- if (lifecycle::is_present(live_births)) {
+    nrow(to_dt(live_births)[
+      ri_data,
+      on = pviem_env$col_map$id_cols,
+      nomatch = 0L
+    ])
+  } else {
+    Inf
+  }
+  # Get admin id for ri_data
+  ri_admin_id <- .join_admin_cols(ri_data, .unique = TRUE)
+  l_ri_bs <- if (!is.null(birth_seasonality)) {
+    length(ri_admin_id %n% .join_admin_cols(birth_seasonality))
+  } else {
+    Inf
   }
   n_ri <- nrow(ri_data)
-  l_ri <- length(unique(ri_admin_id))
-  n_ri_lb <- nrow(ri_lb)
-  l_ri_bs <- if (!is.null(ri_bs)) length(ri_bs) else l_ri
+  l_ri <- length(ri_admin_id)
   msg <- character()
   if (n_ri_lb == 0L || l_ri_bs == 0L) {
     if (n_ri_lb == 0L) {
@@ -79,7 +84,8 @@ validate_all_data <- function(
   } else if (n_ri_lb < n_ri || l_ri_bs < l_ri) {
     if (n_ri_lb < n_ri) {
       msg <- sprintf(
-        "%d rows will be lost due to mismatches of some admin units and time points in 'ri_data' with 'live_births'",
+        "%d rows will be lost due to mismatches of some admin units and time points in
+        'ri_data' with 'live_births'",
         n_ri - n_ri_lb
       )
     }
@@ -87,8 +93,9 @@ validate_all_data <- function(
       msg <- c(
         msg,
         sprintf(
-          "%d admin units are not present both in 'ri_data' and 'birth_seasonality'",
-          l_ri - l_ri_bs
+          "%d admin units are not present both in 'ri_data' and 'birth_seasonality', '%s'",
+          l_ri - l_ri_bs,
+          paste(ri_admin_id, collapse = "', '", sep = "' and '")
         )
       )
     }
@@ -424,8 +431,10 @@ validate_ri_data <- function(ri_data, vs_info) {
     .call = rlang::current_call()
   )
 
-  dose_cols <- c(dose_cols, pviem_env$col_map$birth %n% names(ri_data))
-  req_cols_type <- pviem_env$DATA_SPECS$ri_data |> with(c(type[req_cols], type_fn(dose_cols)))
+  birth_col_ <- pviem_env$col_map$birth %n% names(ri_data)
+  # dose_cols <- c(dose_cols, birth_col_)
+  req_cols_type <- pviem_env$DATA_SPECS$ri_data |>
+    with(c(type[c(req_cols, birth_col_)], type_fn(dose_cols)))
 
   abort_bad_col_set(ri_data, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(ri_data, req_cols_type, df_name = df_name, .call = rlang::current_call())

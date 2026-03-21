@@ -79,7 +79,7 @@ compute_immunity_sample <- function(
 compute_immunity_samples <- function(
   n_samples = 1,
   ri_data,
-  live_births,
+  live_births = lifecycle::deprecated(),
   birth_seasonality = NULL,
   vs_info,
   efficacy,
@@ -101,21 +101,54 @@ compute_immunity_samples <- function(
   seed = TRUE
 ) {
   imputation_mode = match.arg(imputation_mode, choices = pviem_env$IMPUTATION_MODES)
+  use_lb <- FALSE
+  if (lifecycle::is_present(live_births)) {
+    lifecycle::deprecate_warn(
+      when = "0.2.0",
+      what = "compute_doses_ratio(live_births)",
+      details = "Please include live births data in 'ri_data' instead."
+    )
+    if (pviem_env$col_map$birth %in% names(ri_data)) {
+      rlang::inform(sprintf(
+        "birth column ('%s') already exists in 'ri_data'. The live_births argument will be ignored.",
+        pviem_env$col_map$birth
+      ))
+    } else {
+      use_lb <- TRUE
+    }
+  } else if (!pviem_env$col_map$birth %in% names(ri_data)) {
+    abort_bad_arg(
+      arg = "birth column defined in setup_pviem()",
+      must = "be present in 'ri_data' when 'live_births' argument is not provided"
+    )
+  }
 
   # Data validation
-  validate_all_data(
-    vs_info = vs_info,
-    efficacy = efficacy,
-    ri_data = ri_data,
-    live_births = live_births,
-    birth_seasonality = birth_seasonality,
-    sample_pair = sample_pair,
-    vax_imm_type = vax_imm_type
-  )
+  if (use_lb) {
+    validate_all_data(
+      vs_info = vs_info,
+      efficacy = efficacy,
+      ri_data = ri_data,
+      live_births = live_births,
+      birth_seasonality = birth_seasonality,
+      sample_pair = sample_pair,
+      vax_imm_type = vax_imm_type
+    )
+    ri_data <- to_dt(ri_data)[to_dt(live_births), on = pviem_env$col_map$id_cols, nomatch = 0L]
+  } else {
+    validate_all_data(
+      vs_info = vs_info,
+      efficacy = efficacy,
+      ri_data = ri_data,
+      birth_seasonality = birth_seasonality,
+      sample_pair = sample_pair,
+      vax_imm_type = vax_imm_type
+    )
+  }
 
   dose_names <- unique(vs_info$dose) %n% names(ri_data)
   sample_pair <- sample_pair %||% get_default_sample_pair(dose_names = dose_names)
-  doses_ratio <- compute_doses_ratio(ri_data, live_births, sample_pair)
+  doses_ratio <- compute_doses_ratio(ri_data, live_births, sample_pair = sample_pair)
   shift_prop <- compute_shift_prop(vs_info, admin_info = ri_data, birth_seasonality = birth_seasonality)
 
   if (n_samples > 1 && imputation_mode != 'deterministic' && requireNamespace("furrr", quietly = TRUE)) {

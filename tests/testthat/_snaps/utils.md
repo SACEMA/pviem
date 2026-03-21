@@ -43,3 +43,10 @@
       `class(old)`: "data.frame"             
       `class(new)`: "data.table" "data.frame"
 
+# .join_admin_cols works
+
+    Code
+      .join_admin_cols(admin_data, .unique = TRUE)
+    Output
+      [1] "P1__D1" "P1__D2" "P1__D3" "P2__D1" "P2__D2" "P2__D3"
+

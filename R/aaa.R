@@ -268,9 +268,10 @@ get_data_specs <- function(col_map = pviem_env$col_map) {
           raw_cols = c('vaccine_type', 'serotype', 'type', 'dose_num', 'efficacy', 'from', 'to')
         ),
         ri_data = list(
-          type = cm_types[id_cols],
+          type = cm_types[non_dose_cols],
           type_fn = \(dose_cols) dose_cols |> sapply(\(col) list(class = 'numeric', allow.na = TRUE), simplify = FALSE),
-          req_cols = id_cols
+          req_cols = id_cols #,
+          # opt_cols = birth
         ),
         live_births = list(
           type = cm_types[non_dose_cols],

@@ -7,9 +7,12 @@
 "fakeland"
 
 #' Dummy data for live births
+#' `r lifecycle::badge("deprecated")`
 #'
 #' A data frame containing dummy data for live births in a given district in a given year in [fakeland] country.
-#' It also represents the format of the live births data that is expected by the package functions.
+#' It also represents the format of the live births data that is expected by the package functions. This dataset
+#' is deprecated and will be removed in future versions. It is recommended to include the `live_births` dataset
+#' in the `ri_data` dataset instead.
 #'
 #' @format A data frame with the following columns:
 #' \describe{

@@ -10,7 +10,9 @@
 #' @param vs_info `[data.frame]` Data frame containing the vaccination schedule information as the return value
 #' of [preprocess_vs_info()].
 #' @param efficacy `[data.frame]` Data frame containing vaccine efficacy as the return value of [preprocess_efficacy()].
-#' @param live_births `[data.frame]` Data frame containing the number of babies born in a given district in a given year
+#' @param live_births `[data.frame]` `r lifecycle::badge("deprecated")` Data frame containing the number of babies born
+#' in a given admin unit in a given year. This argument is deprecated. Please include the live births data in the `ri_data`
+#' instead with its column named according to `birth` argument in [setup_pviem()].
 #' as defined in [dummy_live_births] data.
 #' @param birth_seasonality `[data.frame]` Data frame containing the distribution of births across the 12 months of a year
 #' for each district as defined in [dummy_birth_seasonality] data. If `NULL`, a uniform distribution is assumed, meaning that

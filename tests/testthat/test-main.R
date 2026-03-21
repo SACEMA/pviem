@@ -9,8 +9,8 @@ test_that("compute_immunity_sample works", {
       VaxA0 = c(400, 200, 250, 300, 150, 200),
       VaxA1 = c(150, 100, 300, 400, 200, 150),
       VaxB1 = c(300, 300, 350, 350, 200, 250),
-      VaxB2 = c(250, 350, 200, 250, 250, 350)
-      # live_births = c(400, 450, 350, 400, 300, 400)
+      VaxB2 = c(250, 350, 200, 250, 250, 350),
+      live_births = c(400, 450, 350, 400, 300, 400)
     )
   efficacy <- dplyr::tibble(
     vaccine = rep(c("VaxA", "VaxB"), times = c(8, 6)),
@@ -32,11 +32,11 @@ test_that("compute_immunity_sample works", {
   ) %>%
     mutate(births = stats::runif(12 * length(dcodes)))
   shift_prop <- compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)
-  live_births <- tidyr::expand_grid(dist_code = dcodes, year = 2015:2016) %>%
-    mutate(live_births = c(400, 450, 350, 400, 300, 400))
+  # live_births <- tidyr::expand_grid(dist_code = dcodes, year = 2015:2016) %>%
+  #   mutate(live_births = c(400, 450, 350, 400, 300, 400))
 
   sample_pair <- get_default_sample_pair(dose_names = dose_names)
-  doses_ratio <- compute_doses_ratio(ri_data, live_births, sample_pair = sample_pair)
+  doses_ratio <- compute_doses_ratio(ri_data, sample_pair = sample_pair)
   neighbors <- list(
     D0 = list(c('D1', 'D2')),
     D1 = list('D0', 'D2'),
@@ -182,7 +182,7 @@ test_that("compute_immunity_sample works", {
     compute_immunity_samples(
       n_samples = 2,
       ri_data = ri_data,
-      live_births = live_births,
+      # live_births = live_births,
       birth_seasonality = birth_seasonality,
       vs_info = vs_info,
       efficacy = efficacy,
@@ -208,7 +208,7 @@ test_that("compute_immunity_sample works", {
     compute_immunity_samples(
       n_samples = 2,
       ri_data = ri_data,
-      live_births = live_births,
+      # live_births = live_births,
       birth_seasonality = birth_seasonality,
       vs_info = vs_info,
       efficacy = efficacy,
@@ -234,7 +234,7 @@ test_that("compute_immunity_sample works", {
     compute_immunity_samples(
       n_samples = 2,
       ri_data = ri_data,
-      live_births = live_births,
+      # live_births = live_births,
       birth_seasonality = birth_seasonality,
       vs_info = vs_info,
       efficacy = efficacy,
@@ -262,7 +262,7 @@ test_that("compute_immunity_sample works", {
     compute_immunity_samples(
       n_samples = 2,
       ri_data = ri_data,
-      live_births = live_births,
+      # live_births = live_births,
       birth_seasonality = birth_seasonality,
       vs_info = vs_info,
       efficacy = efficacy,

@@ -9,7 +9,7 @@
 compute_immunity_samples(
   n_samples = 1,
   ri_data,
-  live_births,
+  live_births = lifecycle::deprecated(),
   birth_seasonality = NULL,
   vs_info,
   efficacy,
@@ -66,7 +66,9 @@ functions, this data:
 \item shouldn't contain any missing values.
 }}
 
-\item{live_births}{\verb{[data.frame]} Data frame containing the number of babies born in a given district in a given year
+\item{live_births}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Data frame containing the number of babies born
+in a given admin unit in a given year. This argument is deprecated. Please include the live births data in the \code{ri_data}
+instead with its column named according to \code{birth} argument in \code{\link[=setup_pviem]{setup_pviem()}}.
 as defined in \link{dummy_live_births} data.}
 
 \item{birth_seasonality}{\verb{[data.frame]} Data frame containing the distribution of births across the 12 months of a year

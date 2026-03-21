@@ -1,5 +1,6 @@
 # pviem (development version)
 
+- `live_births` data is now deprecated and should be included in `ri_data` instead.
 - Admin, time and birth columns are now configurable through `setup_pviem()`
 - Performance improvements by avoiding unnecessary data.table conversions, computations and using some `data.table` optimizations features
 - It is now possible to do the computation monthly or yearly based on the `monthly` setting from `setup_pviem()` and at various administrative levels.

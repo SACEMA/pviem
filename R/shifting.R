@@ -113,12 +113,28 @@ compute_shift_prop <- function(
   admin_info = NULL,
   birth_seasonality = NULL
 ) {
-  if (lifecycle::is_present(dist_codes) && is.null(birth_seasonality) && !pviem_env$col_map$monthly) {
+  if (
+    lifecycle::is_present(dist_codes) &&
+      !pviem_env$col_map$monthly &&
+      rlang::is_empty(admin_info) &&
+      rlang::is_empty(birth_seasonality)
+  ) {
     lifecycle::deprecate_warn(
       when = "0.2.0", # The version the argument was deprecated
       what = "compute_shift_prop(dist_codes)", # What is deprecated
       details = "Please use the `admin_info` argument instead." # Guidance
     )
+    if (length(pviem_env$col_map$admin) > 1) {
+      abort_bad_arg(
+        arg = "'admin' defined in setup_pviem()",
+        must = sprintf(
+          "have only one column name when using 'dist_codes' argument to match the previous behavior; not %d.",
+          length(pviem_env$col_map$admin)
+        )
+      )
+    }
+    admin_info <- data.table::data.table(dist_codes)
+    names(admin_info) <- pviem_env$col_map$admin
   }
   if (is.null(admin_info) && is.null(birth_seasonality)) {
     abort_bad_arg(

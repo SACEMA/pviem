@@ -91,6 +91,9 @@ impute_missing_doses <- function(
   })
 
   out <- to_dt(ri_data)[to_dt(doses_ratio), on = pviem_env$col_map$id_cols]
+  if (pviem_env$col_map$birth %in% names(ri_data) && pviem_env$col_map$birth %in% names(doses_ratio)) {
+    data.table::set(out, j = paste0("i.", pviem_env$col_map$birth), value = NULL)
+  }
   data.table::setorderv(out, pviem_env$col_map$time)
   out[,
     (dose_cols) := lapply(col_refs, \(ref) {
@@ -126,15 +129,45 @@ impute_missing_doses <- function(
 #'
 #' @export
 #'
-compute_doses_ratio <- function(ri_data, live_births, sample_pair = NULL, dose_names = NULL) {
+compute_doses_ratio <- function(ri_data, live_births = lifecycle::deprecated(), sample_pair = NULL, dose_names = NULL) {
   sample_pair <- sample_pair %||%
     get_default_sample_pair(dose_names = dose_names, ri_data = ri_data)
 
-  dose_cols <- names(sample_pair)
+  # dose_cols <- names(sample_pair)
+  out <- to_dt(ri_data)
+  if (lifecycle::is_present(live_births)) {
+    lifecycle::deprecate_warn(
+      when = "0.2.0",
+      what = "compute_doses_ratio(live_births)",
+      details = "Please include live births data in 'ri_data' instead."
+    )
+    if (pviem_env$col_map$birth %in% names(ri_data)) {
+      rlang::inform(sprintf(
+        "birth column ('%s') already exists in 'ri_data'. The live_births argument will be ignored.",
+        pviem_env$col_map$birth
+      ))
+    } else {
+      out <- out[to_dt(live_births), on = pviem_env$col_map$id_cols, nomatch = 0L]
+    }
+  } else if (!pviem_env$col_map$birth %in% names(ri_data)) {
+    abort_bad_arg(
+      arg = "birth column defined in setup_pviem()",
+      must = "be present in 'ri_data' when 'live_births' argument is not provided"
+    )
+  }
 
-  to_dt(ri_data)[to_dt(live_births), on = pviem_env$col_map$id_cols, nomatch = 0L][,
-    (dose_cols) := lapply(dose_cols, \(dose_col) {
-      .SD[[dose_col]] / .SD[[sample_pair[[dose_col]]]]
-    })
-  ][]
+  out <- out[,
+    c(
+      .SD,
+      mapply(
+        \(n, d) get(n) / get(d),
+        names(sample_pair),
+        unname(sample_pair),
+        SIMPLIFY = FALSE
+      )
+    ),
+    .SDcols = pviem_env$col_map$non_dose_cols
+  ]
+  data.table::setcolorder(out, pviem_env$col_map$birth, after = ncol(out))
+  out
 }
