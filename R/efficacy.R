@@ -21,7 +21,7 @@ preprocess_efficacy <- function(efficacy, vs_info) {
   efficacy <- to_dt(efficacy, copy = TRUE)
 
   efficacy[,
-    vaccine := stringr::str_extract(vaccine_type, vax_patt)
+    vaccine := stringi::stri_extract_first_regex(vaccine_type, vax_patt)
   ][
     vs_info[, .(n_doses = .N), by = 'vaccine'],
     on = "vaccine",
@@ -39,8 +39,8 @@ preprocess_efficacy <- function(efficacy, vs_info) {
         )
       ]
       temp_dt[, dose := paste0(vaccine, data.table::frank(efficacy) + min(dose_num) - 1)]
-      prefix <- stringr::str_extract(.BY[[1]], "[A-Za-z]+")
-      digits <- stringr::str_extract(.BY[[1]], "\\d+") |> strsplit("", perl = TRUE) |> unlist()
+      prefix <- stringi::stri_extract_first_regex(.BY[[1]], "[A-Za-z]+")
+      digits <- stringi::stri_extract_last_regex(.BY[[1]], "\\d+") |> strsplit("", perl = TRUE) |> unlist()
       sero <- paste0(prefix, digits)
       n = length(digits)
       temp_dt[rep(seq_len(.N), n)][, sero := rep(paste0(prefix, digits), each = .N / n)]

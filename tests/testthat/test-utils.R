@@ -3,8 +3,8 @@ test_that("get_default_sample_pair works", {
   ri_data <- tidyr::expand_grid(
     dist_code = c('D0', 'D1', 'D2'),
     year = 2015:2016
-  ) %>%
-    mutate(
+  ) |>
+    dplyr::mutate(
       VaxA0 = c(400, 200, 250, 300, 150, 200),
       VaxA1 = c(NA, 100, 300, 400, NA, 150),
       VaxB1 = c(300, 300, 350, 350, 200, 250),
@@ -111,10 +111,10 @@ test_that(".join_admin_cols works", {
   )
   expect_length(.join_admin_cols(admin_data), n = 12)
   expect_length(.join_admin_cols(admin_data, .unique = TRUE), n = 6)
-  expect_error(.join_admin_cols(admin_data |> select(admin1))) # Due to setup_pviem admin columns
-  expect_length(.join_admin_cols(admin_data |> select(admin1), admin_cols = "admin1"), n = 12)
+  expect_error(.join_admin_cols(admin_data |> dplyr::select(admin1))) # Due to setup_pviem admin columns
+  expect_length(.join_admin_cols(admin_data |> dplyr::select(admin1), admin_cols = "admin1"), n = 12)
   expect_length(
-    .join_admin_cols(admin_data |> select(admin1), , admin_cols = "admin1", .unique = TRUE),
+    .join_admin_cols(admin_data |> dplyr::select(admin1), , admin_cols = "admin1", .unique = TRUE),
     n = 2
   )
   expect_snapshot(.join_admin_cols(admin_data, .unique = TRUE))

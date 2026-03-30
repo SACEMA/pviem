@@ -1,9 +1,9 @@
 # compute_doses_ratio works
 
     Code
-      waldo::compare(dplyr::select(mutate(doses_lb, dose1 = dose1 / live_births,
-      dose2 = dose2 / live_births), -live_births), compute_doses_ratio(doses_lb,
-        sample_pair = sample_pair))
+      waldo::compare(dplyr::select(dplyr::mutate(doses_lb, dose1 = dose1 /
+      live_births, dose2 = dose2 / live_births), -live_births), compute_doses_ratio(
+        doses_lb, sample_pair = sample_pair))
     Output
       `class(old)`: "data.frame"             
       `class(new)`: "data.table" "data.frame"
@@ -11,8 +11,9 @@
 ---
 
     Code
-      waldo::compare(select(mutate(doses_lb, dose1 = dose1 / live_births), -dose2,
-      -live_births), compute_doses_ratio(doses_lb, sample_pair = sample_pair["dose1"]))
+      waldo::compare(dplyr::select(dplyr::mutate(doses_lb, dose1 = dose1 /
+      live_births), -dose2, -live_births), compute_doses_ratio(doses_lb, sample_pair = sample_pair[
+        "dose1"]))
     Output
       `class(old)`: "data.frame"             
       `class(new)`: "data.table" "data.frame"
@@ -112,10 +113,10 @@
 ---
 
     Code
-      waldo::compare(arrange(doses, dplyr::across(all_of(pviem_env$col_map$time))),
-      impute_missing_doses(doses, sample_pair = sample_pair, imputation_mode = "custom",
-        sample_mode = function(r, na_idx, notnull_idx) mean(r[notnull_idx])),
-      max_diffs = Inf)
+      waldo::compare(dplyr::arrange(doses, dplyr::across(all_of(pviem_env$col_map$
+      time))), impute_missing_doses(doses, sample_pair = sample_pair,
+        imputation_mode = "custom", sample_mode = function(r, na_idx, notnull_idx)
+          mean(r[notnull_idx])), max_diffs = Inf)
     Output
       `class(old)`: "data.frame"             
       `class(new)`: "data.table" "data.frame"

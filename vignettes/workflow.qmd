@@ -121,16 +121,15 @@ In addition to the installed dependencies, it is recommended to install the pack
 #| message: false
 
 library(dplyr)
-library(tidyr)
-library(stringr)
+library(stringi)
 library(ggplot2)
-# library(data.table)
 library(sf)
 library(patchwork)
 
 # install.packages("furrr") # Uncomment this line to install furrr if not already installed
-library(furrr) # Uncomment this line to load furrr
-plan(multisession) # Uncomment this line to enable parallel processing
+library(furrr) # Load furrr for parallel processing
+plan(multisession, workers = 4) # This line sets up parallel processing using multiple
+# sessions (adjust as needed for your system)
 
 # For reproducibility
 seed = 42
@@ -350,7 +349,7 @@ live_births
 #| label: live-births-plot
 
 live_births %>%
-  filter(str_detect(dist_code, "01")) %>%
+  filter(stri_detect_regex(dist_code, "01")) %>%
   ggplot(aes(x = year, y = live_births, group = dist_code, color = "birth")) +
   geom_line() +
   geom_point() +
@@ -418,7 +417,7 @@ While not mandatory, birth seasonality data significantly improves analytical ac
 #| label: birth-seasonality-plot
 
 birth_seasonality %>%
-  filter(str_detect(dist_code, "01")) %>%
+  filter(stri_detect_regex(dist_code, "01")) %>%
   ggplot(aes(x = month, y = births, group = dist_code, color = "birth")) +
   geom_line() +
   geom_point() +
@@ -481,7 +480,7 @@ The dataset contains `r round(sum(is.na(ri_data)) / (nrow(ri_data) * (ncol(ri_da
 #| label: ri-data-plot
 
 ri_data %>%
-  filter(str_detect(dist_code, "01")) %>%
+  filter(stri_detect_regex(dist_code, "01")) %>%
   ggplot(
     aes(x = year, y = !!sym(dose_ex), group = dist_code, color = "known")
   ) +
@@ -696,7 +695,7 @@ imputed_doses
 
 imputed_doses %>%
   mutate(source = if_else(is.na(ri_data[[dose_ex]]), "imputed", "known")) %>%
-  filter(str_detect(dist_code, "01")) %>%
+  filter(stri_detect_regex(dist_code, "01")) %>%
   ggplot(aes(x = year, y = !!sym(dose_ex), group = dist_code, color = source)) +
   geom_line() +
   geom_point() +
@@ -720,7 +719,7 @@ imputed_doses %>%
 
 imputed_doses %>%
   mutate(source = if_else(is.na(ri_data[[dose_ex]]), "imputed", "known")) %>%
-  filter(str_detect(dist_code, "01")) %>%
+  filter(stri_detect_regex(dist_code, "01")) %>%
   ggplot(
     aes(x = year, group = dist_code, color = source, alpha = "scale")
   ) +
@@ -853,7 +852,7 @@ shifted_doses
 #| label: shifted-doses-plot
 
 shifted_doses %>%
-  filter(str_detect(dist_code, "01")) %>%
+  filter(stri_detect_regex(dist_code, "01")) %>%
   ggplot(aes(
     x = year,
     y = !!sym(dose_ex),
@@ -878,7 +877,7 @@ shifted_doses %>%
 
 shifted_doses %>%
   mutate(source = if_else(is.na(ri_data[[dose_ex]]), "imputed", "known")) %>%
-  filter(str_detect(dist_code, "01")) %>%
+  filter(stri_detect_regex(dist_code, "01")) %>%
   left_join(
     imputed_doses,
     by = c("dist_code", "year"),
@@ -1011,7 +1010,7 @@ handled_doses
 #| label: handled-extra-doses-plot
 
 handled_doses %>%
-  filter(str_detect(dist_code, "01")) %>%
+  filter(stri_detect_regex(dist_code, "01")) %>%
   ggplot(
     aes(x = year, y = !!sym(dose_ex), group = dist_code, color = "redist")
   ) +
@@ -1032,7 +1031,7 @@ handled_doses %>%
 #| label: handled-extra-doses-vs-shifted-doses-plot
 
 handled_doses %>%
-  filter(str_detect(dist_code, "01")) %>%
+  filter(stri_detect_regex(dist_code, "01")) %>%
   left_join(
     shifted_doses,
     by = c("dist_code", "year"),
@@ -1215,7 +1214,7 @@ immunity
 #| label: immunity-estimates-plot
 
 immunity %>%
-  filter(str_detect(dist_code, "01") & serotype == serotype_ex) %>%
+  filter(stri_detect_regex(dist_code, "01") & serotype == serotype_ex) %>%
   ggplot(aes(x = year, y = immunity_level, group = vaccine, color = vaccine)) +
   geom_line() +
   geom_point() +

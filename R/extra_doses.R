@@ -65,9 +65,9 @@ handle_extra_doses <- function(
     }
     ri_data[,
       (dose_cols) := lapply(dose_cols, \(dose) {
-        redistribute_extra_doses_year(
-          dist_codes = .join_admin_cols(.SD),
-          focus_year = .BY[[1]],
+        redistribute_extra_doses_per_time(
+          admin_units = .join_admin_cols(.SD),
+          focus_time = .BY,
           focus_dose = .SD[, dose, with = FALSE], # Too be able to retrieve the dose name
           birth_cohort = .SD[[pviem_env$col_map$birth]],
           neighbors = neighbors,
@@ -101,10 +101,14 @@ handle_extra_doses <- function(
 #' Redistribute extra doses to neighboring districts for a given year.
 #'
 #' @inheritParams commonParams
-#' @param focus_year `[numeric(1)]` The year of interest.
-#' @param focus_dose `[numeric]` A numeric vector representing the number of babies who received the focus dose in each district.
-#' @param birth_cohort `[numeric]` A numeric vector representing the number of babies born in a specific year (birth cohort)
-#' and district.
+#' @param admin_units `[character]` A character vector of administrative unit identifiers corresponding
+#' to the order of the `focus_dose` and `birth_cohort` vectors.
+#' @param focus_time `[numeric | list<numeric(1)>]` A numeric vector/list representing the time point
+#' (year or year-month) for which to redistribute extra doses.
+#' @param focus_dose `[dose = numeric]` A named numeric sequence representing the number of children
+#' who received the focus dose (which is the name) in each administrative unit for the focus time.
+#' @param birth_cohort `[numeric]` A numeric vector representing the number of babies born in a
+#' specific year (birth cohort) and district.
 #'
 #' @return A numeric vector of redistributed dose values for the focus year across all districts.
 #'
@@ -122,9 +126,9 @@ handle_extra_doses <- function(
 #' 3. No eligible recipient districts remain.
 #' 4. The maximum neighbor level has been reached.
 #'
-redistribute_extra_doses_year <- function(
-  dist_codes,
-  focus_year,
+redistribute_extra_doses_per_time <- function(
+  admin_units,
+  focus_time,
   focus_dose,
   birth_cohort,
   neighbors,
@@ -140,7 +144,7 @@ redistribute_extra_doses_year <- function(
   early_stop <- FALSE
   for (level in seq_len(max_level)) {
     for (focus_donor in donors) {
-      focus_district <- dist_codes[focus_donor]
+      focus_district <- admin_units[focus_donor]
       doses_to_move <- extra_doses[focus_donor]
       receivers <- which(extra_doses < 0)
       if (length(receivers) == 0) {
@@ -150,8 +154,8 @@ redistribute_extra_doses_year <- function(
 
       neighbors_ <- neighbors[[focus_district]]
       n_depth = min(length(neighbors_), max_level)
-      focus_neighbors <- (dist_codes[receivers] %n% neighbors_[[level]]) |>
-        match(dist_codes)
+      focus_neighbors <- (admin_units[receivers] %n% neighbors_[[level]]) |>
+        match(admin_units)
 
       if (length(focus_neighbors) == 0) {
         next
@@ -189,11 +193,11 @@ redistribute_extra_doses_year <- function(
         message = c(
           "Dose lost:",
           sprintf(
-            "%g %s doses have been lost during redistribution as neighboring districts up to %g level are full for %g birth cohort.",
+            "%g %s doses have been lost during redistribution as neighboring districts up to %g level are full for %s birth cohort.",
             nb_dose_lost,
             focus_dose_name,
             max_level,
-            focus_year
+            paste(focus_time, collapse = "-")
           )
         ),
         max_level = max_level

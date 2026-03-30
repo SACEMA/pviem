@@ -4,8 +4,8 @@ test_that("compute_immunity_sample works", {
 
   dose_names <- c("VaxA0", "VaxA1", "VaxB1", "VaxB2")
   dcodes <- c('D0', 'D1', 'D2')
-  ri_data <- tidyr::expand_grid(dist_code = dcodes, year = 2015:2016) %>%
-    mutate(
+  ri_data <- tidyr::expand_grid(dist_code = dcodes, year = 2015:2016) |>
+    dplyr::mutate(
       VaxA0 = c(400, 200, 250, 300, 150, 200),
       VaxA1 = c(150, 100, 300, 400, 200, 150),
       VaxB1 = c(300, 300, 350, 350, 200, 250),
@@ -29,11 +29,11 @@ test_that("compute_immunity_sample works", {
   birth_seasonality <- tidyr::expand_grid(
     dist_code = dcodes,
     month = seq_len(12)
-  ) %>%
-    mutate(births = stats::runif(12 * length(dcodes)))
+  ) |>
+    dplyr::mutate(births = stats::runif(12 * length(dcodes)))
   shift_prop <- compute_shift_prop(vs_info = vs_info, birth_seasonality = birth_seasonality)
-  # live_births <- tidyr::expand_grid(dist_code = dcodes, year = 2015:2016) %>%
-  #   mutate(live_births = c(400, 450, 350, 400, 300, 400))
+  # live_births <- tidyr::expand_grid(dist_code = dcodes, year = 2015:2016) |>
+  #   dplyr::mutate(live_births = c(400, 450, 350, 400, 300, 400))
 
   sample_pair <- get_default_sample_pair(ri_data = ri_data, dose_names = dose_names)
   doses_ratio <- compute_doses_ratio(ri_data = ri_data, sample_pair = sample_pair) |> suppressWarnings()

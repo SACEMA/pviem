@@ -238,7 +238,7 @@ check_type <- function(
 #'
 #' @param name `[character(1)]` The name of the pattern to retrieve.
 #' @param which `[character(1)]` The specific component to retrieve (e.g., "base", "regex", "description", "alias").
-#' @param ... Additional arguments passed to the `[get_pattern()]`.
+#' @param ... Additional arguments passed to the pattern regex and/or description in case they are functions.
 #' @param exact `[logical(1)]` If TRUE, returns an exact match wrapped between `^` and `$`.
 #'
 #' @return The requested pattern.

@@ -13,7 +13,7 @@ test_that("compute_doses_ratio works", {
     live_births = c(100, 120, 130, 140, 80, 0, 150, 160, 50, 110, 120, 130)
   )
   dose_ids <- names(doses) %//% pviem_env$col_map$id_cols # Doses id only
-  doses_lb <- doses %>% left_join(live_births, by = pviem_env$col_map$id_cols)
+  doses_lb <- doses |> dplyr::left_join(live_births, by = pviem_env$col_map$id_cols)
   sample_pair <- get_default_sample_pair(ri_data = doses_lb, dose_names = dose_ids)
 
   lifecycle::expect_deprecated(lifecycle::expect_deprecated(
@@ -42,14 +42,14 @@ test_that("compute_doses_ratio works", {
   withr::with_options(list(lifecycle_verbosity = "quiet"), {
     expect_snapshot(waldo::compare(
       doses_lb |>
-        mutate(dose1 = dose1 / live_births, dose2 = dose2 / live_births) |>
+        dplyr::mutate(dose1 = dose1 / live_births, dose2 = dose2 / live_births) |>
         dplyr::select(-live_births),
       compute_doses_ratio(doses_lb, sample_pair = sample_pair)
     ))
     expect_snapshot(waldo::compare(
       doses_lb |>
-        mutate(dose1 = dose1 / live_births) |>
-        select(-dose2, -live_births),
+        dplyr::mutate(dose1 = dose1 / live_births) |>
+        dplyr::select(-dose2, -live_births),
       compute_doses_ratio(doses_lb, sample_pair = sample_pair['dose1'])
     ))
   })
@@ -71,7 +71,7 @@ test_that("impute_missing_doses works", {
     year = rep(2014:2017, times = 3),
     live_births = c(100, 120, 130, 140, 80, 0, 150, 160, 50, 110, 120, 130)
   )
-  # doses_lb <- doses %>% left_join(live_births, by = pviem_env$col_map$id_cols)
+  # doses_lb <- doses |> dplyr::left_join(live_births, by = pviem_env$col_map$id_cols)
   sample_pair <- get_default_sample_pair(ri_data = doses)
   doses_ratio <- compute_doses_ratio(doses, sample_pair = sample_pair) |> suppressWarnings()
 
@@ -89,14 +89,14 @@ test_that("impute_missing_doses works", {
     regexp = "doses_ratio"
   )
   expect_error(
-    impute_missing_doses(doses |> select(-live_births)),
+    impute_missing_doses(doses |> dplyr::select(-live_births)),
     regexp = "\\bbirth column\\b.*\\bmust be present\\b",
     class = 'pviem_bad_arg_error'
   )
   lifecycle::expect_deprecated(
     impute_missing_doses(
-      doses |> select(-live_births),
-      doses_ratio = doses_ratio |> left_join(live_births, by = pviem_env$col_map$id_cols)
+      doses |> dplyr::select(-live_births),
+      doses_ratio = doses_ratio |> dplyr::left_join(live_births, by = pviem_env$col_map$id_cols)
     ),
     regexp = "doses_ratio"
   )
@@ -161,7 +161,7 @@ test_that("impute_missing_doses works", {
     ))
   ))
   expect_snapshot(waldo::compare(
-    doses |> arrange(dplyr::across(all_of(pviem_env$col_map$time))),
+    doses |> dplyr::arrange(dplyr::across(all_of(pviem_env$col_map$time))),
     impute_missing_doses(
       doses,
       sample_pair = sample_pair,

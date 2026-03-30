@@ -4,10 +4,10 @@
 \alias{get_neighbors_per_level}
 \title{Get a district's neighbors}
 \usage{
-get_neighbors_per_level(district, l1_neighbors, max_level = Inf)
+get_neighbors_per_level(admin_unit, l1_neighbors, max_level = Inf)
 }
 \arguments{
-\item{district}{\verb{[character(1)]} A string representing the district (district code) which neighbors to retrieve.}
+\item{admin_unit}{\verb{[character(1)]} A string representing the district (district code) which neighbors to retrieve.}
 
 \item{l1_neighbors}{\verb{[character(1) = vector]} A named list of the direct (level 1 neighbors) neighbors for each district.
 The names of the list should be the district codes and the values should be vectors of neighboring district codes.}

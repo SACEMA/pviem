@@ -149,10 +149,10 @@ abort_bad_col_set <- function(
     unlist()
 
   if (!is.null(msg)) {
-    error_header <- stringr::str_to_sentence(paste(
-      paste(is, collapse = ' and/or '),
-      sprintf("column(s) in '%s' data frame", df_name)
-    ))
+    error_header <- stringi::stri_trans_totitle(
+      sprintf("%s column(s) in '%s' data frame:", paste(is, collapse = ' and/or '), df_name),
+      opts_brkiter = stringi::stri_opts_brkiter(type = "sentence")
+    )
     names(msg) <- rep('*', length(msg))
     rlang::abort(
       "pviem_bad_col_set_error",
@@ -292,7 +292,7 @@ abort_mismatch <- function(
 ) {
   arg_name <- arg_name %||% (arg |> rlang::enexpr() |> rlang::as_label())
   arg <- unique(arg)
-  mismatch <- arg[!grepl(patt, arg, perl = TRUE, ignore.case = ignore.case)]
+  mismatch <- arg[!grepl(patt, arg, perl = TRUE, ignore.case = isTRUE(ignore.case))]
   if (length(mismatch) > 0) {
     msg <- sprintf(
       "%s'%s' has invalid value(s): %s; must %s",
@@ -455,7 +455,7 @@ abort_bad_function_signature <- function(
   }
 
   # Extract the formal arguments of the user-provided function
-  fun_args <- methods::formalArgs(fun)
+  fun_args <- rlang::fn_fmls_names(fun)
   msg <- NULL
 
   # Check if the required arguments are present

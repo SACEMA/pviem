@@ -1,4 +1,3 @@
-#' @param dist_codes `[character]` Character vector of district codes.
 #' @param ri_data `[data.frame]` Data frame containing Routine immunization data as defined in [dummy_ri_data].
 #' Except for [impute_missing_doses()], [compute_doses_ratio()], [compute_immunity_sample()] and [compute_immunity_samples()]
 #' functions, this data:

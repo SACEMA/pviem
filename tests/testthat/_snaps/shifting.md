@@ -38,11 +38,11 @@
 ---
 
     Code
-      waldo::compare(expected %>% dplyr::filter(dist_code == "D1") %>% mutate(prop = dplyr::if_else(
+      waldo::compare(dplyr::mutate(dplyr::filter(expected, dist_code == "D1"), prop = dplyr::if_else(
         dose == "VaxB2", 1 + birth_seasonality$births[12] / sum(birth_seasonality$
-          births[1:12]) * 0.05 * 12, prop)), compute_shift_prop(vs_info %>% mutate(
-        age = dplyr::if_else(dose == "VaxB2", 1.05, age)), birth_seasonality = birth_seasonality %>%
-        dplyr::filter(dist_code == "D1")), tolerance = 1e-06)
+          births[1:12]) * 0.05 * 12, prop)), compute_shift_prop(dplyr::mutate(vs_info,
+        age = dplyr::if_else(dose == "VaxB2", 1.05, age)), birth_seasonality = dplyr::filter(
+        birth_seasonality, dist_code == "D1")), tolerance = 1e-06)
     Output
       `class(old)`: "tbl_df"     "tbl" "data.frame"
       `class(new)`: "data.table"       "data.frame"

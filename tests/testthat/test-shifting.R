@@ -21,8 +21,8 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
   doses <- tidyr::expand_grid(
     dist_code = dcodes,
     year = 2014:2017
-  ) %>%
-    mutate(
+  ) |>
+    dplyr::mutate(
       VaxA0 = c(200, 220, 250, 270, 180, 200, 230, 250),
       VaxA1 = c(150, 160, 300, 180, 130, 140, 150, 260),
       VaxB1 = c(310, 320, 330, 340, 280, 290, 300, 310),
@@ -37,8 +37,8 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
   birth_seasonality <- tidyr::expand_grid(
     dist_code = dcodes,
     month = seq_len(12)
-  ) %>%
-    mutate(births = c(1:12, 12.5 - seq_len(6), 6.1 + seq_len(6)))
+  ) |>
+    dplyr::mutate(births = c(1:12, 12.5 - seq_len(6), 6.1 + seq_len(6)))
 
   #--- Uniform birth distribution
   expected <- dplyr::tibble(
@@ -57,12 +57,12 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
     )
   })
   #--- When birth_seasonality is provided
-  expected <- expected %>%
-    mutate(prop = {
-      birth_props <- birth_seasonality %>%
-        group_by(dist_code) %>%
-        mutate(birth_prop = births / sum(births)) %>%
-        ungroup()
+  expected <- expected |>
+    dplyr::mutate(prop = {
+      birth_props <- birth_seasonality |>
+        dplyr::group_by(dist_code) |>
+        dplyr::mutate(birth_prop = births / sum(births)) |>
+        dplyr::ungroup()
       c(
         0,
         sum(birth_props$birth_prop[7:12]),
@@ -133,9 +133,9 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
   #--- When fraction of years to shift is less than a month to fix #14
   expect_snapshot({
     waldo::compare(
-      expected %>%
-        dplyr::filter(dist_code == "D1") %>%
-        mutate(
+      expected |>
+        dplyr::filter(dist_code == "D1") |>
+        dplyr::mutate(
           prop = dplyr::if_else(
             dose == "VaxB2",
             1 + birth_seasonality$births[12] / sum(birth_seasonality$births[1:12]) * 0.05 * 12,
@@ -143,8 +143,8 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
           )
         ),
       compute_shift_prop(
-        vs_info %>% mutate(age = dplyr::if_else(dose == "VaxB2", 1.05, age)),
-        birth_seasonality = birth_seasonality %>% dplyr::filter(dist_code == "D1")
+        vs_info |> dplyr::mutate(age = dplyr::if_else(dose == "VaxB2", 1.05, age)),
+        birth_seasonality = birth_seasonality |> dplyr::filter(dist_code == "D1")
       ),
       tolerance = 1e-6
     )
@@ -166,8 +166,8 @@ test_that("doses shifting computation works (shift_doses)", {
   doses <- tidyr::expand_grid(
     dist_code = dcodes,
     year = 2014:2017
-  ) %>%
-    mutate(
+  ) |>
+    dplyr::mutate(
       VaxA0 = c(200, 220, 250, 270, 180, 200, 230, 250),
       VaxA1 = c(150, 160, 300, 180, 130, 140, 150, 260),
       VaxB1 = c(310, 320, 330, 340, 280, 290, 300, 310),
@@ -187,8 +187,8 @@ test_that("doses shifting computation works (shift_doses)", {
     temp[5:7] <- temp[5:7] + p[5] * vax_doses[6:8]
     temp
   }
-  expected_full <- doses %>%
-    mutate(
+  expected_full <- doses |>
+    dplyr::mutate(
       VaxA1 = shift_fn(VaxA1, 2),
       VaxB1 = shift_fn(VaxB1, 3),
       VaxB2 = shift_fn(VaxB2, 4)
@@ -201,8 +201,8 @@ test_that("doses shifting computation works (shift_doses)", {
     )
   })
   #--- Partial shift
-  expected_partial <- doses %>%
-    mutate(VaxB2 = c(VaxB2[2:4], 0, VaxB2[6:8], 0))
+  expected_partial <- doses |>
+    dplyr::mutate(VaxB2 = c(VaxB2[2:4], 0, VaxB2[6:8], 0))
   expect_snapshot({
     waldo::compare(
       expected_partial,
@@ -218,8 +218,8 @@ test_that("doses shifting computation works (shift_doses)", {
   birth_seasonality <- tidyr::expand_grid(
     dist_code = dcodes,
     month = seq_len(12)
-  ) %>%
-    mutate(births = c(1:12, 12.5 - seq_len(6), 6.1 + seq_len(6)))
+  ) |>
+    dplyr::mutate(births = c(1:12, 12.5 - seq_len(6), 6.1 + seq_len(6)))
   expect_error(
     shift_doses(doses),
     regexp = "'shift_prop' or 'vs_info'",

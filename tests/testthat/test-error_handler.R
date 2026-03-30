@@ -6,7 +6,7 @@ test_that("abort_non_consecutive_time works", {
     admin2 = c('D0', 'D1'),
     year = 2015:2016,
     month = 1:3
-  ) %>%
+  ) |>
     as.data.table()
 
   expect_true(abort_non_consecutive_time(data, "ri_data"))

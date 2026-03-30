@@ -135,10 +135,10 @@ validate_vs_info <- function(vs_info, preprocessed = FALSE) {
       check_age <- "OK"
 
       if (preprocessed) {
-        dose_num_patt <- get_pattern("dose_num", which = 'alias')
-        dose_num <- dose |> stringr::str_extract(dose_num_patt) |> as.numeric()
+        dose_num_patt <- get_pattern("dose_num", which = 'regex')
+        dose_num <- stringi::stri_extract_last_charclass(dose, dose_num_patt) |> as.numeric()
       } else {
-        age_unit <- age_unit |> tolower()
+        age_unit <- tolower(age_unit)
         age <- data.table::fcase(
           age_unit == "week" , age / 52 , age_unit == "month" , age / 12 ,
           default = age
@@ -246,9 +246,13 @@ validate_efficacy <- function(efficacy, vs_info, preprocessed = FALSE) {
       )
     ]
   }
-  dose_num_patt <- get_pattern("dose_num", which = 'alias')
+  dose_num_patt <- get_pattern("dose_num", which = 'regex')
   vax_first_idx <- to_dt(vs_info)[,
-    .(first_idx = min(if (is_vs_prep) as.numeric(stringr::str_extract(dose, dose_num_patt)) else dose_num)),
+    .(
+      first_idx = min(
+        if (is_vs_prep) as.numeric(stringi::stri_extract_last_charclass(dose, dose_num_patt)) else dose_num
+      )
+    ),
     by = "vaccine"
   ]
 
@@ -260,9 +264,9 @@ validate_efficacy <- function(efficacy, vs_info, preprocessed = FALSE) {
       check_range <- "OK"
       check_type <- "OK"
 
-      first_idx <- vax_first_idx[sapply(vaccine, \(vax) grepl(vax, vaccine_type)), first_idx]
+      first_idx <- vax_first_idx[sapply(vaccine, \(vax) grepl(vax, vaccine_type, perl = TRUE)), first_idx]
       if (preprocessed) {
-        dose_num <- dose |> stringr::str_extract(dose_num_patt) |> as.numeric()
+        dose_num <- stringi::stri_extract_last_charclass(dose, dose_num_patt) |> as.numeric()
       } else {
         if (length(unique(type)) > 1) {
           check_type <- "IET"
@@ -367,8 +371,8 @@ validate_ri_data <- function(ri_data, vs_info) {
   abort_empty_data(ri_data, df_name = df_name, .call = rlang::current_call())
 
   # Dose column names consistency check
-  dose_num_patt <- get_pattern("dose_num", which = 'alias')
-  dose_cols <- Filter(\(colname) grepl(dose_num_patt, colname), names(ri_data))
+  dose_num_patt <- get_pattern("dose_num", which = 'regex')
+  dose_cols <- Filter(\(colname) grepl(dose_num_patt, colname, perl = TRUE), names(ri_data))
   check_dose_cols <- {
     invalid_dcols <- dose_cols %//% vs_info$dose
     msg <- character()
@@ -387,10 +391,10 @@ validate_ri_data <- function(ri_data, vs_info) {
       vax_patt <- get_pattern("vaccine", which = 'alias', vaccine = vs_info$vaccine)
 
       vax_first_idx <- to_dt(vs_info)[,
-        .(first_idx = min(as.numeric(stringr::str_extract(dose, dose_num_patt)))),
+        .(first_idx = min(as.numeric(stringi::stri_extract_last_charclass(dose, dose_num_patt)))),
         by = "vaccine"
       ]
-      unmatched <- dose_cols[!grepl(dose_patt, dose_cols)]
+      unmatched <- dose_cols[!grepl(dose_patt, dose_cols, perl = TRUE)]
       if (length(unmatched) > 0) {
         msg <-
           sprintf(
@@ -398,19 +402,20 @@ validate_ri_data <- function(ri_data, vs_info) {
               "Dose column name(s) ['%s'] do(es)n't match the format <vaccine><dose_num> with <vaccine>",
               "being one of [%s] and <dose_num>, a positive one digit integer representing the dose number"
             ),
+            paste(unmatched, collapse = "', '"),
             paste(vs_info$vaccine, collapse = "', '")
           )
       } else {
-        consecutive <- stringr::str_extract(dose_cols, vax_patt) |>
+        consecutive <- stringi::stri_extract_first_regex(dose_cols, vax_patt) |>
           unique() |>
           sapply(\(vax) {
-            vax_doses <- Filter(\(x) grepl(vax, x), dose_cols) |>
-              stringr::str_extract(dose_num_patt) |>
+            vax_doses <- Filter(\(x) grepl(vax, x, perl = TRUE), dose_cols) |>
+              stringi::stri_extract_last_charclass(dose_num_patt) |>
               as.numeric() |>
               sort()
             all(vax_doses == seq_along(vax_doses) + vax_first_idx[vaccine == vax, first_idx] - 1)
-          }) %>%
-          Filter(\(x) !x, .)
+          }) |>
+          Filter(\(x) !x, x = _)
 
         if (length(consecutive) > 0) {
           msg <- sprintf(

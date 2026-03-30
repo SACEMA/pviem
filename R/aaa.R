@@ -81,9 +81,13 @@ pviem_env$PATTERNS <- list(
   ),
   dose_num = list(
     base = c("integer", "numeric"),
-    regex = "\\d",
-    description = "be integer",
-    alias = "\\d$"
+    # TODO: Change stringi::stri_extract_last_charclass to stringi::stri_extract_last_regex in the code
+    # in case the dose number can be more than one digit in the future, and update the regex accordingly
+    regex = "\\p{N}", # equivalent to "\\d" but also matches other unicode digits, in case dose number
+    # includes non-ASCII digits in the future
+    description = "be integer" #,
+    # alias = "\\d$"
+    # alias = "\\p{N}"
   ),
   dose = list(
     base = c("character", "factor"),

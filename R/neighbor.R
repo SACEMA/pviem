@@ -60,17 +60,16 @@ get_neighbors <- function(
       )
     )
   }
-  shapefile <- shapefile |>
-    mutate(admin_id__ = .join_admin_cols(shapefile, admin_cols = admin_cols))
-  districts <- shapefile$admin_id__
+  # shapefile$admin_id__ <- .join_admin_cols(shapefile, admin_cols = admin_cols)
+  admin_units <- .join_admin_cols(shapefile, admin_cols = admin_cols)
 
   neighbors <- shapefile |>
     spdep::poly2nb() |>
-    lapply(\(item) districts[item])
-  names(neighbors) <- districts
+    lapply(\(item) admin_units[item])
+  names(neighbors) <- admin_units
 
-  districts |>
-    sapply(\(district) get_neighbors_per_level(district, neighbors, max_level), simplify = FALSE, USE.NAMES = TRUE)
+  admin_units |>
+    sapply(\(admin_unit) get_neighbors_per_level(admin_unit, neighbors, max_level), simplify = FALSE, USE.NAMES = TRUE)
 }
 
 
@@ -78,7 +77,7 @@ get_neighbors <- function(
 #'
 #' Compute the neighbors of a given district up to a certain level.
 #'
-#' @param district `[character(1)]` A string representing the district (district code) which neighbors to retrieve.
+#' @param admin_unit `[character(1)]` A string representing the district (district code) which neighbors to retrieve.
 #' @param l1_neighbors `[character(1) = vector]` A named list of the direct (level 1 neighbors) neighbors for each district.
 #'  The names of the list should be the district codes and the values should be vectors of neighboring district codes.
 #' @param max_level `[integer(1)]` An integer representing the maximum level to which to retrieve neighbors. Default is `Inf`
@@ -98,11 +97,11 @@ get_neighbors <- function(
 #' district is not included in its own list of neighbors and a neighbor does not in more than one level. For each
 #' district, the neighbors retrieving stops when there are no more neighbors to retrieve or the maximum level is reached.
 #'
-get_neighbors_per_level <- function(district, l1_neighbors, max_level = Inf) {
+get_neighbors_per_level <- function(admin_unit, l1_neighbors, max_level = Inf) {
   # Get neighbors for the given district
-  neighbors <- l1_neighbors[[district]]
+  neighbors <- l1_neighbors[[admin_unit]]
   level_neighbors <- list(neighbors)
-  exclude <- c(district, neighbors)
+  exclude <- c(admin_unit, neighbors)
 
   # Recursively get neighbors for each neighbor
   i <- 1
