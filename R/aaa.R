@@ -116,12 +116,13 @@ pviem_env$PATTERNS <- list(
 )
 
 # Lock the environment and its bindings to prevent accidental modifications to configuration variables
-lockEnvironment(pviem_env, bindings = TRUE)
+lockEnvironment(pviem_env, bindings = FALSE)
 
 # Setup functions for column mappings and data specifications
 
 #' @title Configure column mappings
-#' @description Configure column mappings for the data. This allows users to specify which
+#' @description `r lifecycle::badge("experimental")`
+#' Configure column mappings for the data. This allows users to specify which
 #' columns in their data correspond to the expected roles (e.g., year, month, live births).
 #'
 #' @param admin `[character]` Column(s) identifying administrative units (default "dist_code").
@@ -160,11 +161,7 @@ setup_pviem <- function(
   birth = "live_births",
   monthly = FALSE
 ) {
-  # Unlock the environment to allow modifications  for (arg in c("col_map", "DATA_SPECS"))
-  bindings <- c("col_map", "DATA_SPECS")
-  for (arg in bindings) {
-    unlockBinding(arg, pviem_env)
-  }
+  lifecycle::signal_stage("experimental", "setup_pviem()")
   col_map <- list(
     admin = admin,
     year = year,
@@ -188,10 +185,6 @@ setup_pviem <- function(
     )
   )
   pviem_env$DATA_SPECS <- get_data_specs()
-  # Re-lock the bindings to prevent further modifications
-  for (arg in bindings) {
-    lockBinding(arg, pviem_env)
-  }
 
   invisible(pviem_env$col_map)
 }

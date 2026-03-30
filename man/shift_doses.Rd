@@ -15,7 +15,7 @@ shift_doses(
 
 compute_shift_prop(
   vs_info,
-  dist_codes = lifecycle::deprecated(),
+  dist_codes = deprecated(),
   admin_info = NULL,
   birth_seasonality = NULL
 )
@@ -32,7 +32,7 @@ functions, this data:
 \item{shift_prop}{\verb{[data.frame]} Data frame containing the shift proportions for each vaccine and dose in each
 district as the return value of \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
 
-\item{shift_mode}{\verb{['full'|'partial']} A character string indicating the shift mode.
+\item{shift_mode}{\verb{['full' | 'partial']} A character string indicating the shift mode.
 \itemize{
 \item \code{'full'} (default): Shift doses using the full proportion. This means that if the proportion is 0.5, half of the doses
 in a given year will be shifted to the previous year. However, if the proportion is 1.25, quarter of the doses

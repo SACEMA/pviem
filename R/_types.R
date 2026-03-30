@@ -1,12 +1,13 @@
 #' @param dist_codes `[character]` Character vector of district codes.
-#' @param dose_names `[character]` Dose names.
 #' @param ri_data `[data.frame]` Data frame containing Routine immunization data as defined in [dummy_ri_data].
 #' Except for [impute_missing_doses()], [compute_doses_ratio()], [compute_immunity_sample()] and [compute_immunity_samples()]
 #' functions, this data:
 #'  * should contain 'live_births' column and
 #'  * shouldn't contain any missing values.
-#' @param doses_ratio `[data.frame]` Data frame containing the ratios for the missing doese imputation. The columns are
-#' the same as in `ri_data` with the addition of `live_births` column. It is typically the output of [compute_doses_ratio()].
+#' @param doses_ratio `[data.frame]` `r lifecycle::badge("deprecated")` Data frame containing the ratios for the missing doese
+#' imputation. The columns are the same as in `ri_data` with the addition of `live_births` column. It is typically the output
+#' of [compute_doses_ratio()]. This argument is deprecated. Need now to include the live births data in the `ri_data` instead
+#' with its column named according to `birth` argument in [setup_pviem()].
 #' @param vs_info `[data.frame]` Data frame containing the vaccination schedule information as the return value
 #' of [preprocess_vs_info()].
 #' @param efficacy `[data.frame]` Data frame containing vaccine efficacy as the return value of [preprocess_efficacy()].
@@ -19,18 +20,18 @@
 #' the live births are uniformly distributed across the 12 months.
 #' @param shift_prop `[data.frame]` Data frame containing the shift proportions for each vaccine and dose in each
 #' district as the return value of [compute_shift_prop()].
-#' @param neighbors `[character(1) = [character(1)]]` Named list specifying neighbors of each district by level as the
+#' @param neighbors `[list<character(1) = list<character>>]` Named list specifying neighbors of each district by level as the
 #' return value of [get_neighbors()].
-#' @param sample_pair `[character(1) = character(1)]` Named list where each name is a dose we would like to impute
+#' @param sample_pair `[list<character(1) = character(1)>]` Named list where each name is a dose we would like to impute
 #' and the corresponding value is the dose we would like to use as denominator to compute the ratio used for missing dose
 #' imputation. The reference dose may represent live births or any other dose.
-#' @param doses_pair `[character(1) = character(1)]` Named list where each name is a focus dose and the corresponding
+#' @param doses_pair `[list<character(1) = character(1)>]` Named list where each name is a focus dose and the corresponding
 #' value is the reference dose that should not be exceeded. The reference dose may represent live births or a prior dose.
 #' @param imputation_mode `['stochastic'|'deterministic'|'custom']` Indicates the imputation mode.
 #'  * `'stochastic'` (default): Impute missing values using the bootstrapping approach.
 #'  * `'deterministic'`: Impute missing values using the mean, the minimum and the maximum ratios.
 #'  * `'custom'`: Impute missing values using a custom sampling function.
-#' @param sample_mode `[character(1)|function(1)]` A string indicating the sampling mode. The options
+#' @param sample_mode `[character(1) | function(1)]` A string indicating the sampling mode. The options
 #' to choose from, depend on the `imputation_mode` value.
 #'
 #' * For `imputation_mode = stochastic`, options are:
@@ -59,22 +60,22 @@
 #'  * Medium bandwidth (1-2): Balanced imputation
 #'  * Large bandwidth (2+): Approaches simple bootstrap (when `sample_mode` is 'uniform')
 #' @param zero.rm `[logical(1)]` If TRUE (default), zeros are removed when sampling during the imputation of missing doses.
-#' @param ... Additional arguments to the sampling function when `imputation_mode` is "custom".
-#' @param shift_mode `['full'|'partial']` A character string indicating the shift mode.
+#' @param ... Force optional arguments to be passed by name.
+#' @param shift_mode `['full' | 'partial']` A character string indicating the shift mode.
 #'  * `'full'` (default): Shift doses using the full proportion. This means that if the proportion is 0.5, half of the doses
 #'  in a given year will be shifted to the previous year. However, if the proportion is 1.25, quarter of the doses
 #'  in a given year will be shifted to the year before the previous year.
 #'  * `'partial'`: Shift doses using the integer part of the proportion. This means that if the proportion is 0.5,
 #'  nothing happens. In the other hand, if the proportion is 1.25, the number of doses in a given year will be
 #'  moved to the previous year. So the difference with the "full" mode is that nothing/everything is shifted.
-#' @param hed_assumption `['redistribute'|'discard'|'scale']` Indicates the assumption to use to deal with extra doses.
+#' @param hed_assumption `['redistribute' | 'discard' | 'scale']` Indicates the assumption to use to deal with extra doses.
 #' Options are:
 #'  * `'redistribute'` (default): Extra doses are redistributed proportionally (based on the numberof unvaccinated children)
 #'  to neighboring districts
 #'  * `'discard'`: Extra doses are discarded if they exceed the reference dose.
 #'  * `'scale'`: The number of live births is increased to match the number of available doses, assuming that the reported
 #'    doses are accurate and live birth data may be underestimated.
-#' @param dd_assumption `['organised'|'random']` Indicates assumptions about dose receipt patterns when computing immunity.
+#' @param dd_assumption `['organised' | 'random']` Indicates assumptions about dose receipt patterns when computing immunity.
 #'  * `'organised'` (default): Ideally, the number of children receiving the *n*th dose of a vaccine in a given district-year
 #'  should not exceed those who received the *(n-1)*th dose (or the birth cohort size for first doses). However,
 #'  real-world data often violates this logical constraint due to migration, mortality, or reporting inconsistencies.
@@ -109,7 +110,7 @@
 #' specified in `vax_imm_type`, and (2) the corresponding vaccine doses appear in both your routine immunization and
 #' efficacy estimates data.
 #'
-#' @param rho `[numeric(1)|matrix]` Controls the correlation between different vaccines when calculating immunity
+#' @param rho `[numeric(1) | matrix]` Controls the correlation between different vaccines when calculating immunity
 #' at the population level. This parameter is crucial when multiple vaccines contribute to the same immunity type:
 #'  * `rho = 0`: Assumes independence between vaccines (no correlation), meaning that taking one vaccine does not tell
 #'  you anything about taking another.
@@ -127,6 +128,10 @@
 #' @param per_imm_type `[logical(1)]` If TRUE (default), computes immunity per immunity type. If FALSE (default), computes
 #' per vaccine immunity.
 #' @param quiet `[logical(1)]` If TRUE (default), suppresses warnings during the redistribution process.
+#' @param .sampler_args `[list]` A list of additional arguments to pass to the custom sampling function when
+#' `imputation_mode` is "custom". This allows users to provide extra parameters required by their custom
+#' sampling function without modifying the main function signature. These arguments will be passed as
+#' named arguments to the custom sampling function.
 #'
 #' @name commonParams
 NULL

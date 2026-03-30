@@ -15,7 +15,7 @@ validate_all_data(
   vs_info,
   efficacy,
   ri_data,
-  live_births = lifecycle::deprecated(),
+  live_births = deprecated(),
   birth_seasonality = NULL,
   sample_pair = NULL,
   vax_imm_type = NULL
@@ -58,7 +58,7 @@ as defined in \link{dummy_live_births} data.}
 for each district as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that
 the live births are uniformly distributed across the 12 months.}
 
-\item{sample_pair}{\verb{[character(1) = character(1)]} Named list where each name is a dose we would like to impute
+\item{sample_pair}{\verb{[list<character(1) = character(1)>]} Named list where each name is a dose we would like to impute
 and the corresponding value is the dose we would like to use as denominator to compute the ratio used for missing dose
 imputation. The reference dose may represent live births or any other dose.}
 

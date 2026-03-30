@@ -109,7 +109,7 @@ shift_doses <- function(
 #'
 compute_shift_prop <- function(
   vs_info,
-  dist_codes = lifecycle::deprecated(),
+  dist_codes = deprecated(),
   admin_info = NULL,
   birth_seasonality = NULL
 ) {

@@ -7,23 +7,24 @@
 \title{Compute immunity estimates}
 \usage{
 compute_immunity_samples(
-  n_samples = 1,
   ri_data,
-  live_births = lifecycle::deprecated(),
-  birth_seasonality = NULL,
+  live_births = deprecated(),
   vs_info,
   efficacy,
   neighbors,
-  max_level = 1,
+  ...,
+  n_samples = 1,
+  birth_seasonality = NULL,
   sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
   bandwidth = 1,
   zero.rm = TRUE,
-  ...,
+  .sampler_args = rlang::list2(),
   shift_mode = "full",
-  hed_assumption = "redistribute",
-  dd_assumption = "organised",
+  hed_assumption = NULL,
+  max_level = 1,
+  dd_assumption = NULL,
   vax_imm_type = NULL,
   rho = 0.5,
   per_imm_type = TRUE,
@@ -33,20 +34,23 @@ compute_immunity_samples(
 
 compute_immunity_sample(
   ri_data,
-  doses_ratio,
-  shift_prop,
   efficacy,
   neighbors,
-  max_level = 1,
+  ...,
+  doses_ratio = deprecated(),
+  shift_prop = NULL,
+  birth_seasonality = NULL,
+  vs_info = NULL,
   sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
   bandwidth = 1,
   zero.rm = TRUE,
-  ...,
+  .sampler_args = rlang::list2(),
   shift_mode = "full",
-  hed_assumption = "redistribute",
-  dd_assumption = "organised",
+  hed_assumption = NULL,
+  max_level = 1,
+  dd_assumption = NULL,
   vax_imm_type = NULL,
   rho = 0.5,
   per_imm_type = TRUE,
@@ -56,8 +60,6 @@ compute_immunity_sample(
 summarize_immunity_samples(immunity_samples, by_admin = NULL, by_time = NULL)
 }
 \arguments{
-\item{n_samples}{\verb{[numeric(1)]} The number of samples to compute. The default is 1. This argument is only used in 'stochastic' imputation mode.}
-
 \item{ri_data}{\verb{[data.frame]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
 Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
 functions, this data:
@@ -71,22 +73,23 @@ in a given admin unit in a given year. This argument is deprecated. Please inclu
 instead with its column named according to \code{birth} argument in \code{\link[=setup_pviem]{setup_pviem()}}.
 as defined in \link{dummy_live_births} data.}
 
-\item{birth_seasonality}{\verb{[data.frame]} Data frame containing the distribution of births across the 12 months of a year
-for each district as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that
-the live births are uniformly distributed across the 12 months.}
-
 \item{vs_info}{\verb{[data.frame]} Data frame containing the vaccination schedule information as the return value
 of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
 
 \item{efficacy}{\verb{[data.frame]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
-\item{neighbors}{\verb{[character(1) = [character(1)]]} Named list specifying neighbors of each district by level as the
+\item{neighbors}{\verb{[list<character(1) = list<character>>]} Named list specifying neighbors of each district by level as the
 return value of \code{\link[=get_neighbors]{get_neighbors()}}.}
 
-\item{max_level}{\verb{[numeric(1)]} Controls how far extra doses can be redistributed, specifying the maximum neighbor
-distance (in levels of adjacency) to consider.}
+\item{...}{Force optional arguments to be passed by name.}
 
-\item{sample_pair}{\verb{[character(1) = character(1)]} Named list where each name is a dose we would like to impute
+\item{n_samples}{\verb{[numeric(1)]} The number of samples to compute. The default is 1. This argument is only used in 'stochastic' imputation mode.}
+
+\item{birth_seasonality}{\verb{[data.frame]} Data frame containing the distribution of births across the 12 months of a year
+for each district as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that
+the live births are uniformly distributed across the 12 months.}
+
+\item{sample_pair}{\verb{[list<character(1) = character(1)>]} Named list where each name is a dose we would like to impute
 and the corresponding value is the dose we would like to use as denominator to compute the ratio used for missing dose
 imputation. The reference dose may represent live births or any other dose.}
 
@@ -97,7 +100,7 @@ imputation. The reference dose may represent live births or any other dose.}
 \item \code{'custom'}: Impute missing values using a custom sampling function.
 }}
 
-\item{sample_mode}{\verb{[character(1)|function(1)]} A string indicating the sampling mode. The options
+\item{sample_mode}{\verb{[character(1) | function(1)]} A string indicating the sampling mode. The options
 to choose from, depend on the \code{imputation_mode} value.
 \itemize{
 \item For \code{imputation_mode = stochastic}, options are:
@@ -135,9 +138,12 @@ Note that the imputation is done by district and vaccine dose.}
 
 \item{zero.rm}{\verb{[logical(1)]} If TRUE (default), zeros are removed when sampling during the imputation of missing doses.}
 
-\item{...}{Additional arguments to the sampling function when \code{imputation_mode} is "custom".}
+\item{.sampler_args}{\verb{[list]} A list of additional arguments to pass to the custom sampling function when
+\code{imputation_mode} is "custom". This allows users to provide extra parameters required by their custom
+sampling function without modifying the main function signature. These arguments will be passed as
+named arguments to the custom sampling function.}
 
-\item{shift_mode}{\verb{['full'|'partial']} A character string indicating the shift mode.
+\item{shift_mode}{\verb{['full' | 'partial']} A character string indicating the shift mode.
 \itemize{
 \item \code{'full'} (default): Shift doses using the full proportion. This means that if the proportion is 0.5, half of the doses
 in a given year will be shifted to the previous year. However, if the proportion is 1.25, quarter of the doses
@@ -147,7 +153,7 @@ nothing happens. In the other hand, if the proportion is 1.25, the number of dos
 moved to the previous year. So the difference with the "full" mode is that nothing/everything is shifted.
 }}
 
-\item{hed_assumption}{\verb{['redistribute'|'discard'|'scale']} Indicates the assumption to use to deal with extra doses.
+\item{hed_assumption}{\verb{['redistribute' | 'discard' | 'scale']} Indicates the assumption to use to deal with extra doses.
 Options are:
 \itemize{
 \item \code{'redistribute'} (default): Extra doses are redistributed proportionally (based on the numberof unvaccinated children)
@@ -157,7 +163,10 @@ to neighboring districts
 doses are accurate and live birth data may be underestimated.
 }}
 
-\item{dd_assumption}{\verb{['organised'|'random']} Indicates assumptions about dose receipt patterns when computing immunity.
+\item{max_level}{\verb{[numeric(1)]} Controls how far extra doses can be redistributed, specifying the maximum neighbor
+distance (in levels of adjacency) to consider.}
+
+\item{dd_assumption}{\verb{['organised' | 'random']} Indicates assumptions about dose receipt patterns when computing immunity.
 \itemize{
 \item \code{'organised'} (default): Ideally, the number of children receiving the \emph{n}th dose of a vaccine in a given district-year
 should not exceed those who received the *(n-1)*th dose (or the birth cohort size for first doses). However,
@@ -196,7 +205,7 @@ The function accommodates any number of immunity types and vaccine combinations,
 specified in \code{vax_imm_type}, and (2) the corresponding vaccine doses appear in both your routine immunization and
 efficacy estimates data.}
 
-\item{rho}{\verb{[numeric(1)|matrix]} Controls the correlation between different vaccines when calculating immunity
+\item{rho}{\verb{[numeric(1) | matrix]} Controls the correlation between different vaccines when calculating immunity
 at the population level. This parameter is crucial when multiple vaccines contribute to the same immunity type:
 \itemize{
 \item \code{rho = 0}: Assumes independence between vaccines (no correlation), meaning that taking one vaccine does not tell
@@ -222,8 +231,10 @@ per vaccine immunity.}
 
 \item{seed}{\verb{[numeric(1)]} A seed for reproducibility as described in \code{\link[furrr:furrr_options]{furrr::furrr_options()}}.}
 
-\item{doses_ratio}{\verb{[data.frame]} Data frame containing the ratios for the missing doese imputation. The columns are
-the same as in \code{ri_data} with the addition of \code{live_births} column. It is typically the output of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}.}
+\item{doses_ratio}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Data frame containing the ratios for the missing doese
+imputation. The columns are the same as in \code{ri_data} with the addition of \code{live_births} column. It is typically the output
+of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}. This argument is deprecated. Need now to include the live births data in the \code{ri_data} instead
+with its column named according to \code{birth} argument in \code{\link[=setup_pviem]{setup_pviem()}}.}
 
 \item{shift_prop}{\verb{[data.frame]} Data frame containing the shift proportions for each vaccine and dose in each
 district as the return value of \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}

@@ -13,7 +13,7 @@ received the nth dose.}
 \item{pop_size}{\verb{[numeric(1)]} A numeric value representing the population size. This value is typically the live births
 (number of babies born in a given year). This is only used if \code{dd_assumption} is "random".}
 
-\item{dd_assumption}{\verb{['organised'|'random']} Indicates assumptions about dose receipt patterns when computing immunity.
+\item{dd_assumption}{\verb{['organised' | 'random']} Indicates assumptions about dose receipt patterns when computing immunity.
 \itemize{
 \item \code{'organised'} (default): Ideally, the number of children receiving the \emph{n}th dose of a vaccine in a given district-year
 should not exceed those who received the *(n-1)*th dose (or the birth cohort size for first doses). However,

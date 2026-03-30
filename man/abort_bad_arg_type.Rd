@@ -2,7 +2,7 @@
 % Please edit documentation in R/error_handler.R
 \name{abort_bad_arg_type}
 \alias{abort_bad_arg_type}
-\title{Abort with a bad argument error}
+\title{Abort with a wrong argument type error}
 \usage{
 abort_bad_arg_type(
   arg,
@@ -29,6 +29,6 @@ meaning the argument name will be retrieved from arg itself.}
 Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
 }
 \description{
-Abort with a bad argument error
+Abort with a wrong argument type error
 }
 \keyword{internal}

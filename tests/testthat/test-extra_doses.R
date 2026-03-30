@@ -194,7 +194,6 @@ test_that("handle_extra_doses works", {
       hed_assumption = 'unknown',
       quiet = FALSE
     ),
-    regexp = "redistribute",
-    class = 'pviem_bad_arg_error'
+    regexp = "should be one of\\b.*\\bredistribute"
   )
 })

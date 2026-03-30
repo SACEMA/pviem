@@ -4,7 +4,7 @@
 #' and convert the age to years.
 #'
 #' @param vs_info `[data.frame]` A data frame containing the vaccination schedule information
-#' as defined in the [dummy_vs_info] data
+#' as defined in the [dummy_vs_info] data.
 #'
 #' @return `[data.frame]` A data frame with preprocessed vaccination schedule as defined in
 #' [prep_dummy_vs_info] data.

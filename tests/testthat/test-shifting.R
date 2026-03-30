@@ -103,7 +103,10 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
   #--- Error when admin length in `setup_pviem()` > 1 when using dist_codes
   setup_pviem(admin = c("province", "district"))
   expect_error(
-    compute_shift_prop(vs_info, dist_codes = dcodes) |> suppressWarnings(),
+    expect_warning(
+      compute_shift_prop(vs_info, dist_codes = dcodes),
+      regexp = "\\bdist_codes\\b.*\\bdeprecated\\b"
+    ),
     regexp = "\\badmin\\b.*\\bmust have only one column name\\b",
     class = "pviem_bad_arg_error"
   )

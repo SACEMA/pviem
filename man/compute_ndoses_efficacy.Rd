@@ -7,11 +7,13 @@
 compute_ndoses_efficacy(efficacy, n_doses = NULL)
 }
 \arguments{
-\item{efficacy}{\verb{[numeric]} A vector of per-dose efficacy values for a given vaccine. is expected to be either either a single value
-or a vector of length equal to \code{n_doses}. A single value assumes that the same efficacy applies to all doses. In this case,
-\code{n_doses} should be specified.}
+\item{efficacy}{\verb{[numeric]} A vector of per-dose efficacy values for a given vaccine. is
+expected to be either either a single value or a vector of length equal to \code{n_doses}. A
+single value assumes that the same efficacy applies to all doses. In this case, \code{n_doses}
+should be specified.}
 
-\item{n_doses}{\verb{[numeric(1)]} The number of doses to consider. If NULL, it will be set to the length of efficacy.}
+\item{n_doses}{\verb{[numeric(1)]} The number of doses to consider. If NULL, it will be set
+to the length of efficacy.}
 }
 \value{
 A vector of n-doses efficacy values.
@@ -20,10 +22,8 @@ A vector of n-doses efficacy values.
 Calculates the n-doses efficacy from per-dose efficacy values
 }
 \examples{
-\dontrun{
-  compute_ndoses_efficacy(c(0.4, 0.5)) #> [1] 0.4 0.7
-  compute_ndoses_efficacy(0.5, n_doses = 3) #> [1] 0.5 0.75 0.875
-}
+ pviem:::compute_ndoses_efficacy(c(0.4, 0.5)) #> [1] 0.4 0.7
+ pviem:::compute_ndoses_efficacy(0.5, n_doses = 3) #> [1] 0.5 0.75 0.875
 
 }
 \keyword{internal}

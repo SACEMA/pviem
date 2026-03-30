@@ -8,7 +8,7 @@ preprocess_vs_info(vs_info)
 }
 \arguments{
 \item{vs_info}{\verb{[data.frame]} A data frame containing the vaccination schedule information
-as defined in the \link{dummy_vs_info} data}
+as defined in the \link{dummy_vs_info} data.}
 }
 \value{
 \verb{[data.frame]} A data frame with preprocessed vaccination schedule as defined in

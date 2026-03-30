@@ -46,14 +46,15 @@ handle_extra_doses <- function(
   quiet = TRUE,
   in_place = FALSE
 ) {
-  if (hed_assumption == "redistribute" & !is.list(neighbors)) {
+  hed_assumption <- match.arg(hed_assumption, choices = pviem_env$HED_ASSUMPTIONS)
+
+  if (hed_assumption == "redistribute" && !is.list(neighbors)) {
     abort_bad_arg(
       arg = 'neighbors',
       must = 'be a list of neighborhood by level per district',
       not = neighbors
     )
   }
-  # hed_assumption <- match.arg(hed_assumption, choices = pviem_env$HED_ASSUMPTIONS)
 
   dose_cols <- names(ri_data) %//% pviem_env$col_map$non_dose_cols
   ri_data <- to_dt(ri_data, copy = !in_place, in_place = in_place)

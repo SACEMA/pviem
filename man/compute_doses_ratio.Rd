@@ -6,9 +6,10 @@
 \usage{
 compute_doses_ratio(
   ri_data,
-  live_births = lifecycle::deprecated(),
+  live_births = deprecated(),
+  ...,
   sample_pair = NULL,
-  dose_names = NULL
+  dose_names = deprecated()
 )
 }
 \arguments{
@@ -25,22 +26,26 @@ in a given admin unit in a given year. This argument is deprecated. Please inclu
 instead with its column named according to \code{birth} argument in \code{\link[=setup_pviem]{setup_pviem()}}.
 as defined in \link{dummy_live_births} data.}
 
-\item{sample_pair}{\verb{[character(1) = character(1)]} Named list where each name is a dose we would like to impute
+\item{...}{Force optional arguments to be passed by name.}
+
+\item{sample_pair}{\verb{[list<character(1) = character(1)>]} Named list where each name is a dose we would like to impute
 and the corresponding value is the dose we would like to use as denominator to compute the ratio used for missing dose
 imputation. The reference dose may represent live births or any other dose.}
 
-\item{dose_names}{\verb{[character]} Dose names.}
+\item{dose_names}{\verb{[character]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}. A character vector of dose column
+names to compute the ratios for. This argument is deprecated. Please provide the \code{sample_pair} argument
+or ensure that \code{ri_data} is validated to have the appropriate dose columns.}
 }
 \value{
-A data frame containing the ratios for bootstrapping. The columns are the same as in \code{ri_data} with the addition
-of the \code{birth} column defined in \code{\link[=setup_pviem]{setup_pviem()}}.
+A data frame containing the ratios for bootstrapping. The columns are the same as in \code{ri_data}
+with the addition of the \code{birth} column defined in \code{\link[=setup_pviem]{setup_pviem()}}.
 }
 \description{
 Calculate the ratios to be used for bootstrapping using the pair of doses in the \code{sample_pair} argument.
 }
 \note{
-By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and the dose number concatenated
-as described in the \code{ri_data} argument.
+By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and
+the dose number concatenated as described in the \code{ri_data} argument.
 }
 \seealso{
 \code{\link[=impute_missing_doses]{impute_missing_doses()}}

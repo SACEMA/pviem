@@ -6,9 +6,10 @@
 \usage{
 get_neighbors(
   shapefile,
-  dcolname = lifecycle::deprecated(),
+  dcolname = deprecated(),
   admin_cols = dcolname,
-  level = Inf
+  level = deprecated(),
+  max_level = if (lifecycle::is_present(level)) level else Inf
 )
 }
 \arguments{
@@ -24,9 +25,12 @@ if the administrative columns defined in \code{\link[=setup_pviem]{setup_pviem()
 should be a character vector of length 2 containing the column names in the shapefile that correspond
 to \code{admin1} and \code{admin2} respectively.}
 
-\item{level}{\verb{[integer(1)]} An integer representing the level to which to retrieve neighbors. Default is \code{Inf}
-meaning to the maximum level. We have the same behavior as \code{Inf} when the specified level cannot be reached for
-the given district.}
+\item{level}{\verb{[integer(1)]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}. This argument is deprecated.
+Please use the \code{max_level} argument instead.}
+
+\item{max_level}{\verb{[integer(1)]} An integer specifying the maximum neighbor distance (in levels of
+adjacency) to retrieve. Default is \code{Inf} meaning to the maximum level possible. We have the same
+behavior as \code{Inf} when the specified level cannot be reached for the given district.}
 }
 \value{
 A list named by the district codes where the corresponding value is a list of vectors of

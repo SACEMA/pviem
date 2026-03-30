@@ -104,43 +104,59 @@ to_dt <- function(df, copy = FALSE, in_place = FALSE) {
   }
 }
 
-#' Get the default sample pair for bootstrapping
-#'
-#' Get the default sample pair for bootstrapping doses.
+#' @title Get the default sample pair for ratio computation
+#' @description Create a named list mapping dose to the denominator for dose ratio computation.
 #'
 #' @inheritParams commonParams
+#' @param dose_names `[character]` Character vector of dose names.
 #'
-#' @return A named list where each name is a dose id and the corresponding value is "live_births".
+#' @return `[list(dose = birth column)]` A named list where each name is a dose id and the value
+#' is the birth column defined in [setup_pviem()]. The function returns the mapping only for dose
+#' columns which contain missing values in `ri_data` (dose columns to be imputed) among the dose
+#' columns `dose_names` if provided otherwise among all dose columns. If none of the dose columns
+#' contain missing values, the function returns an empty list.
+#'
+#' @details
+#' The default sample pair is determined based on the `dose_names` argument if provided, otherwise
+#' it is determined based on the column names in `ri_data`. When using `ri_data` to determine the
+#' default sample pair, it is recommended to validate it (`ri_data`) through [validate_ri_data()]
+#' or [validate_all_data()] if not done yet to avoid potential issues with missing or misnamed
+#' columns. This is because the function assumes that `ri_data` contains only dose columns (as
+#' defined in the vaccination schedule data) and admin + time + birth columns (as defined in
+#' [setup_pviem()] by `admin`, `year`, `month` if `monthly = TRUE` and `birth`).
 #'
 #' @export
 #'
-get_default_sample_pair <- function(dose_names = NULL, ri_data = NULL) {
-  if (is.null(dose_names) & is.null(ri_data)) {
-    abort_bad_arg(
-      arg = "Either 'dose_names' or 'ri_data'",
-      must = 'be provided'
+get_default_sample_pair <- function(ri_data, ..., dose_names = NULL) {
+  # FIXME: ri_data is now required and comes to the front of the arg list (Not backward compatible)
+  if (!missing(ri_data) && is.character(ri_data)) {
+    lifecycle::deprecate_warn(
+      when = "0.2.0",
+      what = "get_default_sample_pair(dose_names = 'is now a named argument')", # What is deprecated
+      details = "The first positional argument is now reserved for 'ri_data'." # What to use instead
+      # details = "Please pass 'ri_data' as the first positional or named argument as it is now required." # What to use instead
     )
+    # Swap them back internally to handle the legacy call (For backward compatibility)
+    dose_names <- ri_data
+    ri_data <- if (...length() > 0) ..1 else NULL
   }
-  if (is.null(dose_names)) {
-    rlang::warn(
-      paste(
-        "It is important to know that when 'sample_pair'/'dose_names isn't provided, doses data column names",
-        "will be used to retrieve the dose names of the different vaccine to get the default sample pair",
-        "(see documentation about sample_pair for more details). So make sure that in your doses",
-        "data you only have dose columns (i.e OPV0, IPV1) and all/any subset of the following columns:",
-        paste(pviem_env$col_map$non_dose_cols, collapse = ', ')
-      ),
-      'warn_sample_pair'
-    )
-    dose_names <- names(ri_data) %//% pviem_env$col_map$non_dose_cols
+  if (is.null(dose_names) && (missing(ri_data) || is.null(ri_data))) {
+    abort_bad_arg(arg = "At least 'ri_data'", must = 'be provided')
+  } else if (is.null(dose_names)) {
+    dose_names <- names(ri_data)
   }
-  # rep(pviem_env$col_map$birth, length(dose_names)) |>
-  #   as.list() |>
-  #   stats::setNames(dose_names)
-  # Faster than the above code
-  sample_pair <- vector("list", length(dose_names))
-  sample_pair[] <- list(pviem_env$col_map$birth)
-  names(sample_pair) <- dose_names
+
+  dose_names <- dose_names %//% pviem_env$col_map$non_dose_cols
+  if (!(missing(ri_data) || is.null(ri_data))) {
+    dose_names <- to_dt(ri_data)[, dose_names, with = FALSE][, names(.SD), .SDcols = anyNA] # Old data.table syntax
+    # dose_names <- to_dt(ri_data)[, ..dose_names][, names(.SD), .SDcols = anyNA] # More modern data.table syntax
+  }
+  n <- length(dose_names)
+  sample_pair <- vector("list", n)
+  if (n) {
+    sample_pair[] <- list(pviem_env$col_map$birth)
+    names(sample_pair) <- dose_names
+  }
   sample_pair
 }
 

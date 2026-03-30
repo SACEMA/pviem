@@ -32,6 +32,7 @@ mappings as their default values. When no arguments are provided, all mappings a
 default values.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 Configure column mappings for the data. This allows users to specify which
 columns in their data correspond to the expected roles (e.g., year, month, live births).
 }

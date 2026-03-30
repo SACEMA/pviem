@@ -1,48 +1,48 @@
 # compute_immunity_sample works
 
     Code
-      waldo::compare(compute_immunity_sample(ri_data = ri_data, doses_ratio = doses_ratio,
-        shift_prop = shift_prop, efficacy = efficacy, neighbors = neighbors,
-        max_level = 2, sample_pair = sample_pair, imputation_mode = "deterministic",
-        sample_mode = "mean", bandwidth = 1, zero.na = TRUE, shift_mode = "full",
-        hed_assumption = "redistribute", dd_assumption = "organised", vax_imm_type = vax_imm_type,
-        rho = 0, per_imm_type = TRUE, quiet = TRUE), compute_immunity_sample(ri_data = ri_data,
-        doses_ratio = doses_ratio, shift_prop = shift_prop, efficacy = efficacy,
-        neighbors = neighbors, max_level = 2, sample_pair = sample_pair,
-        imputation_mode = "custom", sample_mode = function(r, na_idx, notnull_idx)
-          mean(r[notnull_idx]), bandwidth = 1, zero.na = TRUE, shift_mode = "full",
-        hed_assumption = "redistribute", dd_assumption = "organised", vax_imm_type = vax_imm_type,
-        rho = 0, per_imm_type = TRUE, quiet = TRUE))
-    Output
-      v No differences
-
----
-
-    Code
-      waldo::compare(compute_immunity_sample(ri_data = ri_data, doses_ratio = doses_ratio,
-        shift_prop = shift_prop, efficacy = efficacy, neighbors = neighbors,
-        max_level = 2, sample_pair = sample_pair, imputation_mode = "deterministic",
-        sample_mode = "mean", bandwidth = 1, zero.na = TRUE, shift_mode = "full",
-        hed_assumption = "redistribute", dd_assumption = "organised", vax_imm_type = vax_imm_type,
-        rho = 0, per_imm_type = FALSE, quiet = TRUE), compute_immunity_sample(
-        ri_data = ri_data, doses_ratio = doses_ratio, shift_prop = shift_prop,
+      waldo::compare(compute_immunity_sample(ri_data = ri_data, shift_prop = shift_prop,
         efficacy = efficacy, neighbors = neighbors, max_level = 2, sample_pair = sample_pair,
-        imputation_mode = "custom", sample_mode = function(r, na_idx, notnull_idx)
-          mean(r[notnull_idx]), bandwidth = 1, zero.na = TRUE, shift_mode = "full",
-        hed_assumption = "redistribute", dd_assumption = "organised", vax_imm_type = vax_imm_type,
-        rho = 0, per_imm_type = FALSE, quiet = TRUE))
+        imputation_mode = "deterministic", sample_mode = "mean", bandwidth = 1,
+        zero.na = TRUE, shift_mode = "full", hed_assumption = "redistribute",
+        dd_assumption = "organised", vax_imm_type = vax_imm_type, rho = 0,
+        per_imm_type = TRUE, quiet = TRUE), compute_immunity_sample(ri_data = ri_data,
+        shift_prop = shift_prop, efficacy = efficacy, neighbors = neighbors,
+        max_level = 2, sample_pair = sample_pair, imputation_mode = "custom",
+        sample_mode = function(r, na_idx, notnull_idx) mean(r[notnull_idx]),
+        bandwidth = 1, zero.na = TRUE, shift_mode = "full", hed_assumption = "redistribute",
+        dd_assumption = "organised", vax_imm_type = vax_imm_type, rho = 0,
+        per_imm_type = TRUE, quiet = TRUE))
     Output
       v No differences
 
 ---
 
     Code
-      dplyr::tibble(compute_immunity_sample(ri_data = ri_data, doses_ratio = doses_ratio,
+      waldo::compare(compute_immunity_sample(ri_data = ri_data, shift_prop = shift_prop,
+        efficacy = efficacy, neighbors = neighbors, max_level = 2, sample_pair = sample_pair,
+        imputation_mode = "deterministic", sample_mode = "mean", bandwidth = 1,
+        zero.na = TRUE, shift_mode = "full", hed_assumption = "redistribute",
+        dd_assumption = "organised", vax_imm_type = vax_imm_type, rho = 0,
+        per_imm_type = FALSE, quiet = TRUE), compute_immunity_sample(ri_data = ri_data,
         shift_prop = shift_prop, efficacy = efficacy, neighbors = neighbors,
-        max_level = 2, sample_pair = sample_pair, imputation_mode = "stochastic",
-        sample_mode = "gaussian", bandwidth = 1, zero.na = TRUE, shift_mode = "full",
-        hed_assumption = "redistribute", dd_assumption = "organised", vax_imm_type = vax_imm_type,
-        rho = 0, per_imm_type = FALSE, quiet = TRUE))
+        max_level = 2, sample_pair = sample_pair, imputation_mode = "custom",
+        sample_mode = function(r, na_idx, notnull_idx) mean(r[notnull_idx]),
+        bandwidth = 1, zero.na = TRUE, shift_mode = "full", hed_assumption = "redistribute",
+        dd_assumption = "organised", vax_imm_type = vax_imm_type, rho = 0,
+        per_imm_type = FALSE, quiet = TRUE))
+    Output
+      v No differences
+
+---
+
+    Code
+      dplyr::tibble(compute_immunity_sample(ri_data = ri_data, shift_prop = shift_prop,
+        efficacy = efficacy, neighbors = neighbors, max_level = 2, sample_pair = sample_pair,
+        imputation_mode = "stochastic", sample_mode = "gaussian", bandwidth = 1,
+        zero.na = TRUE, shift_mode = "full", hed_assumption = "redistribute",
+        dd_assumption = "organised", vax_imm_type = vax_imm_type, rho = 0,
+        per_imm_type = FALSE, quiet = TRUE))
     Output
       # A tibble: 24 x 7
          dist_code  year serotype vaccine immunity_level zero_dose live_births

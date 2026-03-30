@@ -21,7 +21,7 @@ validate_all_data <- function(
   vs_info,
   efficacy,
   ri_data,
-  live_births = lifecycle::deprecated(),
+  live_births = deprecated(),
   birth_seasonality = NULL,
   sample_pair = NULL,
   vax_imm_type = NULL

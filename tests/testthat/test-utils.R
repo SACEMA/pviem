@@ -1,25 +1,49 @@
 test_that("get_default_sample_pair works", {
   dcodes = paste0("D", 1:3)
-  doses <- data.frame(
-    dist_code = rep(dcodes, each = 4),
-    year = rep(2014:2017, times = 3),
-    dose1 = c(50, 60, NA, 70, NA, 0, 90, 100, 0, 110, NA, 40),
-    dose2 = c(30, 80, 40, NA, 50, 60, 70, 50, 0, 90, 0, 60)
+  ri_data <- tidyr::expand_grid(
+    dist_code = c('D0', 'D1', 'D2'),
+    year = 2015:2016
+  ) %>%
+    mutate(
+      VaxA0 = c(400, 200, 250, 300, 150, 200),
+      VaxA1 = c(NA, 100, 300, 400, NA, 150),
+      VaxB1 = c(300, 300, 350, 350, 200, 250),
+      VaxB2 = c(250, 350, NA, 250, 250, 350),
+      live_births = c(400, 450, 350, 400, 300, 400)
+    )
+  vs_info <- dplyr::tibble(
+    vaccine = c("VaxA", "VaxA", "VaxB", "VaxB"),
+    dose = c('VaxA0', 'VaxA1', 'VaxB1', 'VaxB2'),
+    age = c(0, .5, .2, 1.5)
   )
-  expected <- list(dose1 = 'live_births', dose2 = 'live_births')
 
-  expect_error(get_default_sample_pair(), class = 'pviem_bad_arg_error')
+  expect_error(
+    get_default_sample_pair(ri_data = NULL),
+    class = 'pviem_bad_arg_error'
+  )
   expect_warning(
-    get_default_sample_pair(ri_data = doses),
-    class = "warn_sample_pair"
+    expect_equal(
+      list(VaxA0 = pviem_env$col_map$birth, VaxB2 = pviem_env$col_map$birth),
+      get_default_sample_pair(c('VaxA0', 'VaxB2'))
+    ),
+    regexp = "\\bri_data\\b.*\\bpositional|positional\\b.*\\bri_data\\b",
+    class = 'lifecycle_warning_deprecated'
   )
   expect_equal(
-    expected,
-    get_default_sample_pair(dose_names = c('dose1', 'dose2'))
+    list(VaxA1 = pviem_env$col_map$birth, VaxB2 = pviem_env$col_map$birth),
+    get_default_sample_pair(ri_data) # Positional
   )
   expect_equal(
-    get_default_sample_pair(dose_names = c('dose1', 'dose2')),
-    get_default_sample_pair(ri_data = doses) |> suppressWarnings()
+    list(VaxA1 = pviem_env$col_map$birth, VaxB2 = pviem_env$col_map$birth),
+    get_default_sample_pair(ri_data = ri_data) # Named
+  )
+  expect_equal(
+    get_default_sample_pair(ri_data = ri_data, dose_names = c('VaxA0', 'VaxB2')),
+    get_default_sample_pair(ri_data = ri_data, dose_names = c('VaxB2'))
+  )
+  expect_equal(
+    get_default_sample_pair(ri_data = ri_data, dose_names = c('VaxA1', 'VaxB2')),
+    get_default_sample_pair(ri_data = ri_data, dose_names = names(ri_data))
   )
 })
 

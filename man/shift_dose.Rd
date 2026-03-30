@@ -13,7 +13,7 @@ corresponds to a specific year. The values are assumed to be in the ascending or
 \item{prop}{\verb{[numeric]} A vector of dose proportions to shift. It corresponds to \code{prop} column of the return data
 of \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
 
-\item{shift_mode}{\verb{['full'|'partial']} A character string indicating the shift mode.
+\item{shift_mode}{\verb{['full' | 'partial']} A character string indicating the shift mode.
 \itemize{
 \item \code{'full'} (default): Shift doses using the full proportion. This means that if the proportion is 0.5, half of the doses
 in a given year will be shifted to the previous year. However, if the proportion is 1.25, quarter of the doses

@@ -15,14 +15,45 @@
 #'
 impute_missing_doses <- function(
   ri_data,
-  doses_ratio,
+  ..., # FIXME Not backward compatible (Was at the end of the arguments list)
+  doses_ratio = deprecated(),
   sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
   bandwidth = 1.0,
   zero.rm = TRUE,
-  ...
+  .sampler_args = rlang::list2() # NEW
 ) {
+  # Make sure that no unused arguments are passed in ...
+  abort_unused_args()
+  .copy <- TRUE
+  if (lifecycle::is_present(doses_ratio)) {
+    lifecycle::deprecate_warn(
+      when = "0.2.0",
+      what = "impute_missing_doses(doses_ratio)", # What is deprecated
+      details = sprintf(
+        "Please combine birth data with column name '%s' to 'ri_data'.",
+        pviem_env$col_map$birth
+      ) # Guidance
+    )
+    if (!pviem_env$col_map$birth %in% names(ri_data)) {
+      if (pviem_env$col_map$birth %in% names(doses_ratio)) {
+        ri_data <- to_dt(ri_data)[
+          to_dt(doses_ratio)[, pviem_env$col_map$non_dose_cols, with = FALSE],
+          on = pviem_env$col_map$id_cols,
+          nomatch = 0L
+        ]
+        copy <- FALSE
+      }
+    }
+  }
+  if (!pviem_env$col_map$birth %in% names(ri_data)) {
+    abort_bad_arg(
+      arg = "birth column defined in setup_pviem()",
+      must = "be present in 'ri_data' as 'doses_ratio' is deprecated",
+    )
+  }
+
   imputation_mode <- match.arg(imputation_mode, choices = pviem_env$IMPUTATION_MODES)
 
   # Handle sample_mode validation based on imputation_mode
@@ -79,38 +110,34 @@ impute_missing_doses <- function(
     }
   }
   sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data)
+  if (!length(sample_pair)) {
+    return(to_dt(ri_data))
+  }
 
   dose_cols <- names(sample_pair)
-  # Precompute all column references
-  col_refs <- lapply(dose_cols, \(dose) {
-    list(
-      dose = dose,
-      ratio = paste0("i.", dose),
-      den = sample_pair[[dose]]
-    )
-  })
 
-  out <- to_dt(ri_data)[to_dt(doses_ratio), on = pviem_env$col_map$id_cols]
-  if (pviem_env$col_map$birth %in% names(ri_data) && pviem_env$col_map$birth %in% names(doses_ratio)) {
-    # TODO: Need to be removed after the birth column is only included in ri_data
-    data.table::set(out, j = paste0("i.", pviem_env$col_map$birth), value = NULL)
-  }
+  # out <- to_dt(ri_data)[to_dt(doses_ratio), on = pviem_env$col_map$id_cols]
+  # # if (pviem_env$col_map$birth %in% names(ri_data) && pviem_env$col_map$birth %in% names(doses_ratio)) {
+  # #   # TODO Need to be removed after the birth column is only included in ri_data
+  # #   data.table::set(out, j = paste0("i.", pviem_env$col_map$birth), value = NULL)
+  # # }
+  out <- to_dt(ri_data, copy = .copy)
   data.table::setorderv(out, pviem_env$col_map$time)
   out[,
-    (dose_cols) := lapply(col_refs, \(ref) {
+    (dose_cols) := lapply(dose_cols, \(targ) {
       sampler(
-        r = get(ref$ratio),
-        x = get(ref$dose),
-        den = get(ref$den),
+        target = .SD[[targ]],
+        reference = .SD[[sample_pair[[targ]]]],
         imputation_mode = imputation_mode,
         sample_mode = sample_mode,
         bandwidth = bandwidth,
         zero.rm = zero.rm,
-        ...
+        .sampler_args
       )
     }),
     by = c(pviem_env$col_map$admin)
-  ][, (sapply(col_refs, \(ref) ref$ratio, USE.NAMES = F)) := NULL][]
+  ] #[, (sapply(col_refs, \(ref) ref$ratio, USE.NAMES = F)) := NULL][]
+  out
 }
 
 #' Compute bootstrap samples
@@ -118,23 +145,59 @@ impute_missing_doses <- function(
 #' Calculate the ratios to be used for bootstrapping using the pair of doses in the `sample_pair` argument.
 #'
 #' @inheritParams commonParams
+#' @param dose_names `[character]` `r lifecycle::badge("deprecated")`. A character vector of dose column
+#' names to compute the ratios for. This argument is deprecated. Please provide the `sample_pair` argument
+#' or ensure that `ri_data` is validated to have the appropriate dose columns.
 #'
-#' @return A data frame containing the ratios for bootstrapping. The columns are the same as in `ri_data` with the addition
-#'  of the `birth` column defined in [setup_pviem()].
+#' @return A data frame containing the ratios for bootstrapping. The columns are the same as in `ri_data`
+#' with the addition of the `birth` column defined in [setup_pviem()].
 #'
 #' @note
-#'  By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and the dose number concatenated
-#'  as described in the `ri_data` argument.
+#'  By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and
+#' the dose number concatenated as described in the `ri_data` argument.
 #'
 #' @seealso [impute_missing_doses()]
 #'
 #' @export
 #'
-compute_doses_ratio <- function(ri_data, live_births = lifecycle::deprecated(), sample_pair = NULL, dose_names = NULL) {
-  sample_pair <- sample_pair %||%
-    get_default_sample_pair(dose_names = dose_names, ri_data = ri_data)
+compute_doses_ratio <- function(
+  ri_data,
+  live_births = deprecated(),
+  ...,
+  sample_pair = NULL,
+  dose_names = deprecated()
+) {
+  lifecycle::deprecate_warn(
+    when = "0.2.0",
+    what = "compute_doses_ratio()",
+    details = paste(
+      "This function will be removed in the next major release. Please use directly",
+      "'impute_missing_doses()' instead as it now computes the ratios internally."
+    )
+  )
+  if (...length() > 0) {
+    lifecycle::deprecate_warn(
+      when = "0.2.0",
+      what = "compute_doses_ratio(sample_pair = 'is not a positional argument anymore')",
+      details = "Please provide it as a named argument."
+    )
+    sample_pair <- ..1
+    dose_names <- if (...length() > 1) ..2 else deprecated()
+  }
+  if (lifecycle::is_present(dose_names)) {
+    lifecycle::deprecate_warn(
+      when = "0.2.0",
+      what = "compute_doses_ratio(dose_names)", # What is deprecated
+      details = "Please provide 'sample_pair' argument or ensure that 'ri_data' is validated." # Guidance
+    )
+    sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data, dose_names = dose_names)
+  } else {
+    sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data)
+  }
 
   # dose_cols <- names(sample_pair)
+  id_cols <- pviem_env$col_map$id_cols
+  birth_col <- pviem_env$col_map$birth
   out <- to_dt(ri_data)
   if (lifecycle::is_present(live_births)) {
     lifecycle::deprecate_warn(
@@ -142,34 +205,36 @@ compute_doses_ratio <- function(ri_data, live_births = lifecycle::deprecated(), 
       what = "compute_doses_ratio(live_births)",
       details = "Please include live births data in 'ri_data' instead."
     )
-    if (pviem_env$col_map$birth %in% names(ri_data)) {
+    if (birth_col %in% names(ri_data)) {
       rlang::inform(sprintf(
-        "birth column ('%s') already exists in 'ri_data'. The live_births argument will be ignored.",
-        pviem_env$col_map$birth
+        "birth column ('%s') already exists in 'ri_data'. The 'live_births' argument will be ignored.",
+        birth_col
       ))
     } else {
       out <- out[to_dt(live_births), on = pviem_env$col_map$id_cols, nomatch = 0L]
+      id_cols <- pviem_env$col_map$non_dose_cols
     }
-  } else if (!pviem_env$col_map$birth %in% names(ri_data)) {
+  } else if (!birth_col %in% names(ri_data)) {
     abort_bad_arg(
       arg = "birth column defined in setup_pviem()",
       must = "be present in 'ri_data' when 'live_births' argument is not provided"
     )
   }
 
-  out <- out[,
+  out[,
     c(
       .SD,
-      mapply(
-        \(n, d) get(n) / get(d),
+      Map(
+        \(targ, ref) out[[targ]] / out[[ref]],
         names(sample_pair),
-        unname(sample_pair),
-        SIMPLIFY = FALSE
+        sample_pair
       )
     ),
-    # TODO: Need to remove the birth column completely after it is only included in ri_data
-    .SDcols = pviem_env$col_map$non_dose_cols
+    # TODO To be replaced by idcols when birth column completely after it is only included in ri_data
+    # .SDcols = pviem_env$col_map$id_cols
+    .SDcols = id_cols
   ]
-  data.table::setcolorder(out, pviem_env$col_map$birth, after = ncol(out))
-  out
+  # # TODO To be removed when birth column completely after it is only included in ri_data
+  # data.table::setcolorder(out, birth_col, after = ncol(out))
+  # out
 }

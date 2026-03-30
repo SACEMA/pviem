@@ -30,20 +30,23 @@
 #'
 compute_immunity_sample <- function(
   ri_data,
-  doses_ratio,
-  shift_prop,
   efficacy,
   neighbors,
-  max_level = 1,
+  ...,
+  doses_ratio = deprecated(),
+  shift_prop = NULL,
+  birth_seasonality = NULL,
+  vs_info = NULL,
   sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
   bandwidth = 1.0,
   zero.rm = TRUE,
-  ...,
+  .sampler_args = rlang::list2(),
   shift_mode = "full",
-  hed_assumption = "redistribute",
-  dd_assumption = "organised",
+  hed_assumption = NULL,
+  max_level = 1,
+  dd_assumption = NULL,
   vax_imm_type = NULL,
   rho = .5,
   per_imm_type = TRUE,
@@ -51,11 +54,49 @@ compute_immunity_sample <- function(
 ) {
   sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data)
 
+  if (lifecycle::is_present(doses_ratio)) {
+    lifecycle::deprecate_warn(
+      when = "0.2.0",
+      what = "impute_missing_doses(doses_ratio)",
+      details = sprintf(
+        "Please combine birth data with column name '%s' to 'ri_data'.",
+        pviem_env$col_map$birth
+      )
+    )
+    if (!pviem_env$col_map$birth %in% names(ri_data)) {
+      if (pviem_env$col_map$birth %in% names(doses_ratio)) {
+        ri_data <- to_dt(ri_data)[
+          to_dt(doses_ratio)[, pviem_env$col_map$non_dose_cols, with = FALSE],
+          on = pviem_env$col_map$id_cols,
+          nomatch = 0L
+        ]
+      }
+    }
+  }
+
   immunity_sample <- ri_data |>
-    impute_missing_doses(doses_ratio, sample_pair, imputation_mode, sample_mode, bandwidth, zero.rm, ...) |>
-    shift_doses(shift_prop, shift_mode) |>
-    handle_extra_doses(neighbors, max_level, hed_assumption, quiet, in_place = TRUE) |>
-    compute_immunity(efficacy, dd_assumption)
+    impute_missing_doses(
+      sample_pair = sample_pair,
+      imputation_mode = imputation_mode,
+      sample_mode = sample_mode,
+      bandwidth = bandwidth,
+      zero.rm = zero.rm,
+      .sampler_args = .sampler_args
+    ) |>
+    shift_doses(
+      shift_prop = shift_prop,
+      vs_info = vs_info,
+      birth_seasonality = birth_seasonality,
+      shift_mode = shift_mode
+    ) |>
+    handle_extra_doses(
+      neighbors = neighbors,
+      max_level = max_level,
+      hed_assumption = hed_assumption,
+      quiet = quiet,
+      in_place = TRUE
+    ) |>
+    compute_immunity(efficacy = efficacy, dd_assumption = dd_assumption)
 
   if (per_imm_type) {
     immunity_sample |> compute_immunity_by_type(vax_imm_type, rho)
@@ -77,23 +118,24 @@ compute_immunity_sample <- function(
 #' @export
 #'
 compute_immunity_samples <- function(
-  n_samples = 1,
   ri_data,
-  live_births = lifecycle::deprecated(),
-  birth_seasonality = NULL,
+  live_births = deprecated(),
   vs_info,
   efficacy,
   neighbors,
-  max_level = 1,
+  ...,
+  n_samples = 1,
+  birth_seasonality = NULL,
   sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
   bandwidth = 1.0,
   zero.rm = TRUE,
-  ...,
+  .sampler_args = rlang::list2(),
   shift_mode = "full",
-  hed_assumption = "redistribute",
-  dd_assumption = "organised",
+  hed_assumption = NULL,
+  max_level = 1,
+  dd_assumption = NULL,
   vax_imm_type = NULL,
   rho = .5,
   per_imm_type = TRUE,
@@ -147,10 +189,14 @@ compute_immunity_samples <- function(
     )
   }
 
-  dose_names <- unique(vs_info$dose) %n% names(ri_data)
-  sample_pair <- sample_pair %||% get_default_sample_pair(dose_names = dose_names)
-  doses_ratio <- compute_doses_ratio(ri_data, live_births, sample_pair = sample_pair)
-  shift_prop <- compute_shift_prop(vs_info, admin_info = ri_data, birth_seasonality = birth_seasonality)
+  # dose_names <- vs_info$dose %n% names(ri_data)
+  sample_pair <- sample_pair %||%
+    get_default_sample_pair(ri_data = ri_data)
+  shift_prop <- compute_shift_prop(
+    vs_info = vs_info,
+    admin_info = ri_data,
+    birth_seasonality = birth_seasonality
+  )
 
   if (n_samples > 1 && imputation_mode != 'deterministic' && requireNamespace("furrr", quietly = TRUE)) {
     seq_len(n_samples) |>
@@ -158,19 +204,20 @@ compute_immunity_samples <- function(
         \(i) {
           compute_immunity_sample(
             ri_data = ri_data,
-            doses_ratio = doses_ratio,
-            shift_prop = shift_prop,
             efficacy = efficacy,
             neighbors = neighbors,
-            max_level = max_level,
+            shift_prop = shift_prop,
+            birth_seasonality = birth_seasonality,
+            vs_info = vs_info,
             sample_pair = sample_pair,
             imputation_mode = imputation_mode,
             sample_mode = sample_mode,
             bandwidth = bandwidth,
             zero.rm = zero.rm,
-            ... = ...,
+            .sampler_args = .sampler_args,
             shift_mode = shift_mode,
             hed_assumption = hed_assumption,
+            max_level = max_level,
             dd_assumption = dd_assumption,
             vax_imm_type = vax_imm_type,
             rho = rho,
@@ -183,22 +230,23 @@ compute_immunity_samples <- function(
       data.table::rbindlist()
   } else if (imputation_mode != 'deterministic') {
     seq_len(n_samples) |>
-      purrr::map(\(i) {
+      lapply(\(i) {
         compute_immunity_sample(
           ri_data = ri_data,
-          doses_ratio = doses_ratio,
-          shift_prop = shift_prop,
           efficacy = efficacy,
           neighbors = neighbors,
-          max_level = max_level,
+          shift_prop = shift_prop,
+          birth_seasonality = birth_seasonality,
+          vs_info = vs_info,
           sample_pair = sample_pair,
           imputation_mode = imputation_mode,
           sample_mode = sample_mode,
           bandwidth = bandwidth,
           zero.rm = zero.rm,
-          ... = ...,
+          .sampler_args = .sampler_args,
           shift_mode = shift_mode,
           hed_assumption = hed_assumption,
+          max_level = max_level,
           dd_assumption = dd_assumption,
           vax_imm_type = vax_imm_type,
           rho = rho,
@@ -209,22 +257,23 @@ compute_immunity_samples <- function(
       data.table::rbindlist()
   } else {
     pviem_env$SAMPLE_MODES[[imputation_mode]] |>
-      purrr::map(\(sample_mode_det) {
+      lapply(\(sample_mode_det) {
         compute_immunity_sample(
           ri_data = ri_data,
-          doses_ratio = doses_ratio,
-          shift_prop = shift_prop,
           efficacy = efficacy,
           neighbors = neighbors,
-          max_level = max_level,
+          shift_prop = shift_prop,
+          birth_seasonality = birth_seasonality,
+          vs_info = vs_info,
           sample_pair = sample_pair,
           imputation_mode = imputation_mode,
           sample_mode = sample_mode_det,
           # bandwidth = bandwidth,
           zero.rm = zero.rm,
-          # ... = ...,
+          .sampler_args = .sampler_args,
           shift_mode = shift_mode,
           hed_assumption = hed_assumption,
+          max_level = max_level,
           dd_assumption = dd_assumption,
           vax_imm_type = vax_imm_type,
           rho = rho,

@@ -20,7 +20,7 @@ functions, this data:
 
 \item{efficacy}{\verb{[data.frame]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
 
-\item{dd_assumption}{\verb{['organised'|'random']} Indicates assumptions about dose receipt patterns when computing immunity.
+\item{dd_assumption}{\verb{['organised' | 'random']} Indicates assumptions about dose receipt patterns when computing immunity.
 \itemize{
 \item \code{'organised'} (default): Ideally, the number of children receiving the \emph{n}th dose of a vaccine in a given district-year
 should not exceed those who received the *(n-1)*th dose (or the birth cohort size for first doses). However,
@@ -61,7 +61,7 @@ The function accommodates any number of immunity types and vaccine combinations,
 specified in \code{vax_imm_type}, and (2) the corresponding vaccine doses appear in both your routine immunization and
 efficacy estimates data.}
 
-\item{rho}{\verb{[numeric(1)|matrix]} Controls the correlation between different vaccines when calculating immunity
+\item{rho}{\verb{[numeric(1) | matrix]} Controls the correlation between different vaccines when calculating immunity
 at the population level. This parameter is crucial when multiple vaccines contribute to the same immunity type:
 \itemize{
 \item \code{rho = 0}: Assumes independence between vaccines (no correlation), meaning that taking one vaccine does not tell

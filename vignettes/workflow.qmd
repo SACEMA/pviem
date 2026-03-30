@@ -286,7 +286,7 @@ shapefile %>%
 ## Retrieve districts specific neighbors from the shapefile
 dcolname <- "admin2_code" # Change this to the name of the column containing
 #                           of the admin level of interest in your shapefile
-neighbors <- get_neighbors(shapefile, dcolname)
+neighbors <- get_neighbors(shapefile, admin_cols = dcolname)
 ```
 
 ```{r}
@@ -599,14 +599,18 @@ The general principle: if you expect a strong correlation between two doses, use
 #| label: sample-pair-computing
 
 dose_ids <- names(ri_data) |> setdiff(c("dist_code", "year", "live_births")) # Doses id only
-sample_pair <- get_default_sample_pair(dose_ids)
+sample_pair <- get_default_sample_pair(ri_data = ri_data)
 validate_sample_pair(sample_pair, ri_data)
 sample_pair
 ```
 
 ```{r}
 #| label: doses-ratio-computing
-doses_ratio <- compute_doses_ratio(ri_data, live_births, sample_pair)
+doses_ratio <- compute_doses_ratio(
+  ri_data = ri_data,
+  live_births = live_births,
+  sample_pair = sample_pair
+)
 doses_ratio
 ```
 
@@ -679,9 +683,9 @@ imputed_doses <- impute_missing_doses(
   doses_ratio = doses_ratio,
   sample_pair = sample_pair,
   imputation_mode = imputation_mode,
-  sample_mode = sample_mode,
+  sample_mode = sample_mode #,
   # bandwidth = bandwidth,
-  zero.na = TRUE
+  # zero.rm = TRUE
 )
 
 imputed_doses
@@ -780,7 +784,7 @@ The dose shifting process adjusts vaccine dose counts to align with birth cohort
 
 **Why shifting is necessary?** Consider a vaccine dose administered at 6 months of age. A child born in January receives this dose in July of the same year, so their vaccination is counted in their birth year. However, a child born in September receives the same dose in March of the following year, meaning their vaccination is recorded in the year after their birth.
 
-To address this temporal misalignment, we shift doses backward proportionally based on the age at administration and the birth seasonality. This process cam be visualized in the figure below.
+To address this temporal misalignment, we shift doses backward proportionally based on the age at administration and the birth seasonality. This process can be visualized in the figure below.
 
 ```{r}
 #| label: fig-shifting-illustration
@@ -822,8 +826,7 @@ For detailed documentation, run `?compute_shift_prop`.
 ```{r}
 #| label: doses-proportion-to-shift-calculation
 
-shift_prop <- compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)
-shift_prop_ <- compute_shift_prop(vs_info, admin_info = live_births)
+shift_prop <- compute_shift_prop(vs_info = vs_info, birth_seasonality = birth_seasonality)
 shift_prop
 ```
 
@@ -838,7 +841,11 @@ For complete details about each mode, consult the function documentation by runn
 #| label: shifting
 
 shift_mode <- "full"
-shifted_doses <- shift_doses(imputed_doses, shift_prop, shift_mode)
+shifted_doses <- shift_doses(
+  ri_data = imputed_doses,
+  shift_prop = shift_prop,
+  shift_mode = shift_mode
+)
 shifted_doses
 ```
 
@@ -1169,7 +1176,7 @@ The "organised" assumption enforces sequential consistency in dose receipt. The 
 2. This minimum count represents the number of children who received **all** $n$ doses;
 3. Remove this dose count from the list an substract $n$-doses count from each of the remaining count;
 4. The minimum count from the new list represents the number of children who received $n-1$ doses;
-4. Repeat this process iteratively for $n-2$, $n-3$, down to 0 dose.
+5. Repeat this process iteratively for $n-2$, $n-3$, down to 0 dose.
 
 This process ensures no child is counted as receiving dose *k* without having received all preceding doses. The resulting dose-specific populations are then combined with dose-specific efficacy estimates to calculate immunity levels by district, year, serotype, and vaccine.
 
@@ -1394,11 +1401,10 @@ For complete documentation on these functions, run `?compute_immunity_sample`.
 
 immunity_1 <- compute_immunity_sample(
   ri_data = ri_data,
-  doses_ratio = doses_ratio,
-  shift_prop = shift_prop,
   efficacy = efficacy,
   neighbors = neighbors,
-  max_level = 4,
+  doses_ratio = doses_ratio,
+  shift_prop = shift_prop,
   sample_pair = sample_pair,
   imputation_mode = "stochastic", # stochastic or "deterministic"
   sample_mode = "uniform",
@@ -1406,6 +1412,7 @@ immunity_1 <- compute_immunity_sample(
   zero.na = TRUE,
   shift_mode = "full",
   hed_assumption = "redistribute",
+  max_level = 4,
   dd_assumption = "organised",
   vax_imm_type = NULL,
   rho = 0,

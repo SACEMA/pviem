@@ -34,23 +34,7 @@ abort_bad_arg <- function(arg, must, not = NULL, .call = rlang::caller_env()) {
   rlang::abort("pviem_bad_arg_error", message = msg, call = .call, arg = arg, must = must, not = not)
 }
 
-#' Abort with an empty data error
-#'
-#' @inherit handlerParams
-#'
-#' @keywords internal
-#'
-abort_empty_data <- function(df, df_name, .call = rlang::caller_env()) {
-  if (nrow(df) == 0) {
-    rlang::abort(
-      "pviem_empty_data_error",
-      message = c("Empty data:", sprintf("'%s' data must not be empty", df_name)),
-      call = .call
-    )
-  }
-}
-
-#' Abort with a bad argument error
+#' Abort with a wrong argument type error
 #'
 #' @inherit handlerParams
 #' @param must `[character]` Class names to check for inheritance with `inherits.`
@@ -79,6 +63,48 @@ abort_bad_arg_type <- function(arg, must, null.ok = TRUE, arg_name = NULL, .call
       not = not,
       null.ok = null.ok,
       arg_name = arg_name
+    )
+  }
+}
+
+#' Abort if ... contains unused arguments
+#'
+#' @inherit handlerParams
+#'
+#' @keywords internal
+#'
+abort_unused_args <- function(.call = rlang::caller_env()) {
+  rlang::check_dots_empty(
+    env = .call, # Look for ... in the parent function
+    call = .call, # Blame the parent function in errors
+    error = function(cnd) {
+      msg <- cnd$body
+      rlang::abort(
+        message = c(
+          cnd$message,
+          msg[-length(msg)],
+          "i" = "Did you misspell an argument name or forget to name an optional argument?",
+          "i" = "See documentation for valid arguments."
+        ),
+        class = "pviem_unused_arg_error",
+        call = .call
+      )
+    }
+  )
+}
+
+#' Abort with an empty data error
+#'
+#' @inherit handlerParams
+#'
+#' @keywords internal
+#'
+abort_empty_data <- function(df, df_name, .call = rlang::caller_env()) {
+  if (nrow(df) == 0) {
+    rlang::abort(
+      "pviem_empty_data_error",
+      message = c("Empty data:", sprintf("'%s' data must not be empty", df_name)),
+      call = .call
     )
   }
 }

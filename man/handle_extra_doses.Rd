@@ -22,13 +22,13 @@ functions, this data:
 \item shouldn't contain any missing values.
 }}
 
-\item{neighbors}{\verb{[character(1) = [character(1)]]} Named list specifying neighbors of each district by level as the
+\item{neighbors}{\verb{[list<character(1) = list<character>>]} Named list specifying neighbors of each district by level as the
 return value of \code{\link[=get_neighbors]{get_neighbors()}}.}
 
 \item{max_level}{\verb{[numeric(1)]} Controls how far extra doses can be redistributed, specifying the maximum neighbor
 distance (in levels of adjacency) to consider.}
 
-\item{hed_assumption}{\verb{['redistribute'|'discard'|'scale']} Indicates the assumption to use to deal with extra doses.
+\item{hed_assumption}{\verb{['redistribute' | 'discard' | 'scale']} Indicates the assumption to use to deal with extra doses.
 Options are:
 \itemize{
 \item \code{'redistribute'} (default): Extra doses are redistributed proportionally (based on the numberof unvaccinated children)

@@ -5,24 +5,20 @@
 \title{Sample missing values from a ratio}
 \usage{
 sampler(
-  r,
-  x,
-  den,
+  target,
+  reference,
   imputation_mode,
   sample_mode,
   bandwidth = 1,
   zero.rm = TRUE,
-  ...
+  .sampler_args = rlang::list2()
 )
 }
 \arguments{
-\item{r}{\verb{[numeric]} A vector of ratios. It might contains \code{NA} as it is supposed to be computed as \code{ r = x / den}.
+\item{target}{\verb{[numeric]} A vector with missing values to be filled (dose count).
 However, it should contains at least one non-null value.}
 
-\item{x}{\verb{[numeric]} A vector with missing values to be filled (dose count).}
-
-\item{den}{\verb{[numeric]} A vector of denominators such that \code{x = r * den}. It is supposed to be the denominator used
-to compute the\code{ r}.}
+\item{reference}{\verb{[numeric]} A vector with the same length as \code{target} used as the denominator.}
 
 \item{imputation_mode}{\verb{['stochastic'|'deterministic'|'custom']} Indicates the imputation mode.
 \itemize{
@@ -31,7 +27,7 @@ to compute the\code{ r}.}
 \item \code{'custom'}: Impute missing values using a custom sampling function.
 }}
 
-\item{sample_mode}{\verb{[character(1)|function(1)]} A string indicating the sampling mode. The options
+\item{sample_mode}{\verb{[character(1) | function(1)]} A string indicating the sampling mode. The options
 to choose from, depend on the \code{imputation_mode} value.
 \itemize{
 \item For \code{imputation_mode = stochastic}, options are:
@@ -69,26 +65,21 @@ Note that the imputation is done by district and vaccine dose.}
 
 \item{zero.rm}{\verb{[logical(1)]} If TRUE (default), zeros are removed when sampling during the imputation of missing doses.}
 
-\item{...}{Additional arguments to the sampling function when \code{imputation_mode} is "custom".}
+\item{.sampler_args}{\verb{[list]} A list of additional arguments to pass to the custom sampling function when
+\code{imputation_mode} is "custom". This allows users to provide extra parameters required by their custom
+sampling function without modifying the main function signature. These arguments will be passed as
+named arguments to the custom sampling function.}
 }
 \value{
-A vector \code{x} with missing values filled.
+\verb{[numeric]} \code{target} with missing values filled.
 }
 \description{
 Fill missing values in a vector \code{x} based on the ratio \code{r} and the denominator \code{den}.
 }
-\note{
-\code{r}, \code{x}, and \code{den} should be of the same length.
-
-Normal sampling is not implemented yet.
-}
 \examples{
-\dontrun{
-  x <- c(10, 12, NA, 24, NA, 20)
-  den <- c(15, NA, 30, 16, 40, 25)
-  r <- x / den
-  sampler(r, x, den)
-}
+target <- c(10, 12, NA, 24, NA, 20)
+reference <- c(15, NA, 30, 16, 40, 25)
+pviem:::sampler(target, reference, "stochastic", "uniform")
 
 }
 \keyword{internal}

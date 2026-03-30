@@ -6,13 +6,14 @@
 \usage{
 impute_missing_doses(
   ri_data,
-  doses_ratio,
+  ...,
+  doses_ratio = deprecated(),
   sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
   bandwidth = 1,
   zero.rm = TRUE,
-  ...
+  .sampler_args = rlang::list2()
 )
 }
 \arguments{
@@ -24,10 +25,14 @@ functions, this data:
 \item shouldn't contain any missing values.
 }}
 
-\item{doses_ratio}{\verb{[data.frame]} Data frame containing the ratios for the missing doese imputation. The columns are
-the same as in \code{ri_data} with the addition of \code{live_births} column. It is typically the output of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}.}
+\item{...}{Force optional arguments to be passed by name.}
 
-\item{sample_pair}{\verb{[character(1) = character(1)]} Named list where each name is a dose we would like to impute
+\item{doses_ratio}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Data frame containing the ratios for the missing doese
+imputation. The columns are the same as in \code{ri_data} with the addition of \code{live_births} column. It is typically the output
+of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}. This argument is deprecated. Need now to include the live births data in the \code{ri_data} instead
+with its column named according to \code{birth} argument in \code{\link[=setup_pviem]{setup_pviem()}}.}
+
+\item{sample_pair}{\verb{[list<character(1) = character(1)>]} Named list where each name is a dose we would like to impute
 and the corresponding value is the dose we would like to use as denominator to compute the ratio used for missing dose
 imputation. The reference dose may represent live births or any other dose.}
 
@@ -38,7 +43,7 @@ imputation. The reference dose may represent live births or any other dose.}
 \item \code{'custom'}: Impute missing values using a custom sampling function.
 }}
 
-\item{sample_mode}{\verb{[character(1)|function(1)]} A string indicating the sampling mode. The options
+\item{sample_mode}{\verb{[character(1) | function(1)]} A string indicating the sampling mode. The options
 to choose from, depend on the \code{imputation_mode} value.
 \itemize{
 \item For \code{imputation_mode = stochastic}, options are:
@@ -76,7 +81,10 @@ Note that the imputation is done by district and vaccine dose.}
 
 \item{zero.rm}{\verb{[logical(1)]} If TRUE (default), zeros are removed when sampling during the imputation of missing doses.}
 
-\item{...}{Additional arguments to the sampling function when \code{imputation_mode} is "custom".}
+\item{.sampler_args}{\verb{[list]} A list of additional arguments to pass to the custom sampling function when
+\code{imputation_mode} is "custom". This allows users to provide extra parameters required by their custom
+sampling function without modifying the main function signature. These arguments will be passed as
+named arguments to the custom sampling function.}
 }
 \value{
 A data frame containing the \code{ri_data} with missing values filled.
@@ -86,8 +94,8 @@ Impute missing doses based on the ratios in \code{doses_ratio} and the doses cou
 in \code{sample_pair}.
 }
 \note{
-By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and the dose number concatenated
-as described in the \code{ri_data} argument.
+By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and
+the dose number concatenated as described in the \code{ri_data} argument.
 }
 \seealso{
 \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=get_default_sample_pair]{get_default_sample_pair()}}, \code{\link[=shift_doses]{shift_doses()}},
