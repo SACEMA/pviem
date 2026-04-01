@@ -61,7 +61,7 @@ compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
 #'
 #' @export
 #'
-compute_immunity_by_type <- function(immunity_estimates, vax_imm_type = NULL, rho = .5) {
+compute_immunity_by_type <- function(immunity_estimates, vax_imm_type = NULL, rho = 0) {
   # TODO: Should be part of compute_immunity()
   vax_imm_type <- vax_imm_type %||% list(OPV = c("mucosal", "humoral"), IPV = "humoral")
 

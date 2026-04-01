@@ -7,7 +7,7 @@
 \usage{
 compute_immunity(ri_data, efficacy, dd_assumption = "organised")
 
-compute_immunity_by_type(immunity_estimates, vax_imm_type = NULL, rho = 0.5)
+compute_immunity_by_type(immunity_estimates, vax_imm_type = NULL, rho = 0)
 }
 \arguments{
 \item{ri_data}{\verb{[data.frame]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.

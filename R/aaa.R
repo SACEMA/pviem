@@ -275,11 +275,8 @@ get_data_specs <- function(col_map = pviem_env$col_map) {
           req_cols = non_dose_cols
         ),
         birth_seasonality = list(
-          # TODO Need to normalize month and birth columns to match the other data specs
-          # type = cm_types[c(admin, month, birth)],
-          # req_cols = c(admin, month, birth)
-          type = c(cm_types[c(admin, month)], list(births = list(class = 'numeric'))),
-          req_cols = c(admin, month, 'births')
+          type = cm_types[c(admin, month, birth)],
+          req_cols = c(admin, month, birth)
         )
       )
     })

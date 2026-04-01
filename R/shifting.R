@@ -170,7 +170,7 @@ compute_shift_prop <- function(
     data.table::setorderv(birth_seasonality, pviem_env$col_map$month, order = -1L)
     birth_seasonality[,
       {
-        b_norm <- births / sum(births)
+        b_norm <- .SD[[pviem_env$col_map$birth]] / sum(.SD[[pviem_env$col_map$birth]])
         # Pre-calculate suffix sums for all 12 months at once
         suffix_sums <- c(cumsum(b_norm[-.N]), 0)
         # Calculate the remaining fraction of the year to shift
@@ -179,7 +179,8 @@ compute_shift_prop <- function(
 
         c(vs_info[, c("vaccine", "dose")], list(prop = ny + ry))
       },
-      by = c(pviem_env$col_map$admin),
+      .SDcols = pviem_env$col_map$birth,
+      by = c(pviem_env$col_map$admin)
     ][, c(pviem_env$col_map$admin, common_cols), with = FALSE]
   }
   # shift_props[, c(match_col, "vaccine", "dose", "prop"), with = FALSE]

@@ -5,7 +5,8 @@
 \alias{fakeland}
 \title{Fake country shapefile}
 \format{
-A .geojson file containing a fake country shapefile with administrative 0, 1 and 2 boundaries.
+A .geojson shapefile containing a fake country shapefile with administrative
+0, 1 and 2 boundaries.
 }
 \source{
 Generated data

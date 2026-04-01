@@ -30,7 +30,7 @@ test_that("compute_immunity_sample works", {
     dist_code = dcodes,
     month = seq_len(12)
   ) |>
-    dplyr::mutate(births = stats::runif(12 * length(dcodes)))
+    dplyr::mutate(live_births = stats::runif(12 * length(dcodes)))
   shift_prop <- compute_shift_prop(vs_info = vs_info, birth_seasonality = birth_seasonality)
   # live_births <- tidyr::expand_grid(dist_code = dcodes, year = 2015:2016) |>
   #   dplyr::mutate(live_births = c(400, 450, 350, 400, 300, 400))

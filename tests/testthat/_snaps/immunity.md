@@ -58,15 +58,15 @@
          dist_code  year serotype type    immunity_level live_births
          <chr>     <int> <chr>    <chr>            <dbl>       <dbl>
        1 D0         2015 Sero1    mucosal          0.544         400
-       2 D0         2015 Sero1    humoral          0.715         400
+       2 D0         2015 Sero1    humoral          0.835         400
        3 D0         2015 Sero2    mucosal          0.69          400
-       4 D0         2015 Sero2    humoral          0.754         400
+       4 D0         2015 Sero2    humoral          0.868         400
        5 D0         2016 Sero1    mucosal          0.278         450
-       6 D0         2016 Sero1    humoral          0.667         450
+       6 D0         2016 Sero1    humoral          0.759         450
        7 D0         2016 Sero2    mucosal          0.278         450
-       8 D0         2016 Sero2    humoral          0.601         450
+       8 D0         2016 Sero2    humoral          0.711         450
        9 D1         2015 Sero1    mucosal          0.564         350
-      10 D1         2015 Sero1    humoral          0.796         350
+      10 D1         2015 Sero1    humoral          0.900         350
       # i 14 more rows
 
 ---
@@ -80,15 +80,15 @@
          dist_code  year serotype type    immunity_level live_births
          <chr>     <int> <chr>    <chr>            <dbl>       <dbl>
        1 D0         2015 Sero1    mucosal          0.549         400
-       2 D0         2015 Sero1    humoral          0.742         400
+       2 D0         2015 Sero1    humoral          0.858         400
        3 D0         2015 Sero2    mucosal          0.687         400
-       4 D0         2015 Sero2    humoral          0.824         400
+       4 D0         2015 Sero2    humoral          0.924         400
        5 D0         2016 Sero1    mucosal          0.319         450
-       6 D0         2016 Sero1    humoral          0.714         450
+       6 D0         2016 Sero1    humoral          0.805         450
        7 D0         2016 Sero2    mucosal          0.332         450
-       8 D0         2016 Sero2    humoral          0.765         450
+       8 D0         2016 Sero2    humoral          0.843         450
        9 D1         2015 Sero1    mucosal          0.583         350
-      10 D1         2015 Sero1    humoral          0.794         350
+      10 D1         2015 Sero1    humoral          0.900         350
       # i 14 more rows
 
 ---

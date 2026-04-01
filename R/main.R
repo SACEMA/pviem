@@ -48,7 +48,7 @@ compute_immunity_sample <- function(
   max_level = 1,
   dd_assumption = NULL,
   vax_imm_type = NULL,
-  rho = .5,
+  rho = 0,
   per_imm_type = TRUE,
   quiet = TRUE
 ) {
@@ -137,7 +137,7 @@ compute_immunity_samples <- function(
   max_level = 1,
   dd_assumption = NULL,
   vax_imm_type = NULL,
-  rho = .5,
+  rho = 0,
   per_imm_type = TRUE,
   quiet = TRUE,
   seed = TRUE
@@ -189,7 +189,7 @@ compute_immunity_samples <- function(
     )
   }
 
-  # dose_names <- vs_info$dose %n% names(ri_data)
+  # Pre-computations to avoid redundant computations across samples
   sample_pair <- sample_pair %||%
     get_default_sample_pair(ri_data = ri_data)
   shift_prop <- compute_shift_prop(
@@ -198,91 +198,50 @@ compute_immunity_samples <- function(
     birth_seasonality = birth_seasonality
   )
 
-  if (n_samples > 1 && imputation_mode != 'deterministic' && requireNamespace("furrr", quietly = TRUE)) {
-    seq_len(n_samples) |>
+  # Define mapper
+  .runner <- function(.x, .f) {
+    if (requireNamespace("furrr", quietly = TRUE)) {
       furrr::future_map(
-        \(i) {
-          compute_immunity_sample(
-            ri_data = ri_data,
-            efficacy = efficacy,
-            neighbors = neighbors,
-            shift_prop = shift_prop,
-            birth_seasonality = birth_seasonality,
-            vs_info = vs_info,
-            sample_pair = sample_pair,
-            imputation_mode = imputation_mode,
-            sample_mode = sample_mode,
-            bandwidth = bandwidth,
-            zero.rm = zero.rm,
-            .sampler_args = .sampler_args,
-            shift_mode = shift_mode,
-            hed_assumption = hed_assumption,
-            max_level = max_level,
-            dd_assumption = dd_assumption,
-            vax_imm_type = vax_imm_type,
-            rho = rho,
-            per_imm_type = per_imm_type,
-            quiet = quiet
-          )[, sample := i]
+        .x,
+        \(x, colmap) {
+          pviem_env$col_map <- colmap
+          .f(x)
         },
-        .options = furrr::furrr_options(globals = TRUE, seed = seed)
-      ) |>
-      data.table::rbindlist()
-  } else if (imputation_mode != 'deterministic') {
-    seq_len(n_samples) |>
-      lapply(\(i) {
-        compute_immunity_sample(
-          ri_data = ri_data,
-          efficacy = efficacy,
-          neighbors = neighbors,
-          shift_prop = shift_prop,
-          birth_seasonality = birth_seasonality,
-          vs_info = vs_info,
-          sample_pair = sample_pair,
-          imputation_mode = imputation_mode,
-          sample_mode = sample_mode,
-          bandwidth = bandwidth,
-          zero.rm = zero.rm,
-          .sampler_args = .sampler_args,
-          shift_mode = shift_mode,
-          hed_assumption = hed_assumption,
-          max_level = max_level,
-          dd_assumption = dd_assumption,
-          vax_imm_type = vax_imm_type,
-          rho = rho,
-          per_imm_type = per_imm_type,
-          quiet = quiet
-        )[, sample := i]
-      }) |>
-      data.table::rbindlist()
-  } else {
-    pviem_env$SAMPLE_MODES[[imputation_mode]] |>
-      lapply(\(sample_mode_det) {
-        compute_immunity_sample(
-          ri_data = ri_data,
-          efficacy = efficacy,
-          neighbors = neighbors,
-          shift_prop = shift_prop,
-          birth_seasonality = birth_seasonality,
-          vs_info = vs_info,
-          sample_pair = sample_pair,
-          imputation_mode = imputation_mode,
-          sample_mode = sample_mode_det,
-          # bandwidth = bandwidth,
-          zero.rm = zero.rm,
-          .sampler_args = .sampler_args,
-          shift_mode = shift_mode,
-          hed_assumption = hed_assumption,
-          max_level = max_level,
-          dd_assumption = dd_assumption,
-          vax_imm_type = vax_imm_type,
-          rho = rho,
-          per_imm_type = per_imm_type,
-          quiet = quiet
-        )[, sample := sample_mode_det]
-      }) |>
-      data.table::rbindlist()
+        colmap = pviem_env$col_map, # To update the col_map in each worker
+        .options = furrr::furrr_options(seed = seed)
+      )
+    } else {
+      lapply(.x, .f)
+    }
   }
+
+  # Run mapper
+  samples <- if (imputation_mode != 'deterministic') seq_len(n_samples) else pviem_env$SAMPLE_MODES[[imputation_mode]]
+  .runner(samples, \(sample_id) {
+    compute_immunity_sample(
+      ri_data = ri_data,
+      efficacy = efficacy,
+      neighbors = neighbors,
+      shift_prop = shift_prop,
+      # vs_info = vs_info,
+      # birth_seasonality = birth_seasonality,
+      sample_pair = sample_pair,
+      imputation_mode = imputation_mode,
+      sample_mode = sample_mode,
+      bandwidth = bandwidth,
+      zero.rm = zero.rm,
+      .sampler_args = .sampler_args,
+      shift_mode = shift_mode,
+      hed_assumption = hed_assumption,
+      max_level = max_level,
+      dd_assumption = dd_assumption,
+      vax_imm_type = vax_imm_type,
+      rho = rho,
+      per_imm_type = per_imm_type,
+      quiet = quiet
+    )[, sample := sample_id]
+  }) |>
+    data.table::rbindlist()
 }
 
 

@@ -423,7 +423,7 @@ test_that("birth seasonality data validation works", {
     dist_code = c('D0', 'D1', 'D2'),
     month = seq_len(12)
   ) |>
-    dplyr::mutate(births = stats::runif(36))
+    dplyr::mutate(live_births = stats::runif(36))
 
   expect_true(validate_birth_seasonality(birth_seasonality))
 
@@ -561,7 +561,7 @@ test_that("vaccine all data works", {
     dist_code = c('D0', 'D1', 'D2'),
     month = seq_len(12)
   ) |>
-    dplyr::mutate(births = stats::runif(36))
+    dplyr::mutate(live_births = stats::runif(36))
 
   expect_true(validate_all_data(
     vs_info = vs_info,

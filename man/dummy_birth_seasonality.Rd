@@ -7,10 +7,15 @@
 \format{
 A data frame with the following columns:
 \describe{
-\item{dist_code}{Each district unique identifier (code). Should match the district codes in the shapefile.}
-\item{month}{Month number in a year (1 to 12)}
-\item{births}{Number of live births or proportion of live births in each month of a year representing the birth
-seasonality.}
+\item{prov_code}{Each province unique identifier (code). Matches \code{admin1_code} column
+in \link{fakeland} shapefile.}
+\item{dist_code}{Each district unique identifier (code). Matches \code{admin2_code} column
+in \link{fakeland} shapefile.}
+\item{month}{Month index (1 to 12)}
+\item{live_births}{Number of live births or proportion of live births in each month of
+a year representing the birth seasonality. This column was previously named \code{births}
+but is now renamed to \code{live_births} to be consistent with \code{\link[=setup_pviem]{setup_pviem()}} function
+requirements that birth column name should be the same in all related datasets.}
 }
 }
 \source{
@@ -20,7 +25,7 @@ Generated data
 dummy_birth_seasonality
 }
 \description{
-A data frame containing dummy data for live births distribution across the 12 months of a year in \link{fakeland} country.
-It also represents the format of the births seasonality data that is expected by the package functions.
+A data frame containing dummy data for live births distribution across the
+12 months of a year for \link{fakeland} administrative units.
 }
 \keyword{datasets}

@@ -3,12 +3,12 @@
 \docType{data}
 \name{dummy_live_births}
 \alias{dummy_live_births}
-\title{Dummy data for live births
-\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}}
+\title{Dummy data for live births}
 \format{
 A data frame with the following columns:
 \describe{
-\item{dist_code}{Each district unique identifier (code). Should match the district codes in the shapefile.}
+\item{dist_code}{Each district unique identifier (code). Should match the district
+codes in the shapefile.}
 \item{year}{Year the live births have been recorded.}
 \item{live_births}{Number of live births in a given district in a given year.}
 }
@@ -20,9 +20,10 @@ Generated data
 dummy_live_births
 }
 \description{
-A data frame containing dummy data for live births in a given district in a given year in \link{fakeland} country.
-It also represents the format of the live births data that is expected by the package functions. This dataset
-is deprecated and will be removed in future versions. It is recommended to include the \code{live_births} dataset
-in the \code{ri_data} dataset instead.
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} A data frame containing dummy data for
+live births in a given district in a given year in \link{fakeland} country. This dataset is
+deprecated and will be removed in future versions. It is now required to include the
+live births data in the Routine Immunization data instead as in \link{dummy_monthly_ri_data}
+or \link{dummy_yearly_ri_data}.
 }
 \keyword{datasets}

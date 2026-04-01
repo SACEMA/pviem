@@ -38,7 +38,7 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
     dist_code = dcodes,
     month = seq_len(12)
   ) |>
-    dplyr::mutate(births = c(1:12, 12.5 - seq_len(6), 6.1 + seq_len(6)))
+    dplyr::mutate(live_births = c(1:12, 12.5 - seq_len(6), 6.1 + seq_len(6)))
 
   #--- Uniform birth distribution
   expected <- dplyr::tibble(
@@ -61,7 +61,7 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
     dplyr::mutate(prop = {
       birth_props <- birth_seasonality |>
         dplyr::group_by(dist_code) |>
-        dplyr::mutate(birth_prop = births / sum(births)) |>
+        dplyr::mutate(birth_prop = live_births / sum(live_births)) |>
         dplyr::ungroup()
       c(
         0,
@@ -138,7 +138,7 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
         dplyr::mutate(
           prop = dplyr::if_else(
             dose == "VaxB2",
-            1 + birth_seasonality$births[12] / sum(birth_seasonality$births[1:12]) * 0.05 * 12,
+            1 + birth_seasonality$live_births[12] / sum(birth_seasonality$live_births[1:12]) * 0.05 * 12,
             prop
           )
         ),
@@ -219,7 +219,7 @@ test_that("doses shifting computation works (shift_doses)", {
     dist_code = dcodes,
     month = seq_len(12)
   ) |>
-    dplyr::mutate(births = c(1:12, 12.5 - seq_len(6), 6.1 + seq_len(6)))
+    dplyr::mutate(live_births = c(1:12, 12.5 - seq_len(6), 6.1 + seq_len(6)))
   expect_error(
     shift_doses(doses),
     regexp = "'shift_prop' or 'vs_info'",

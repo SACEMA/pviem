@@ -1,5 +1,5 @@
-"vaccine","dose_num","age","age_unit"
-"OPV",0,0,"week"
-"OPV",1,6,"week"
-"IPV",1,6,"week"
-"IPV",2,6,"month"
+vaccine,dose_num,age,age_unit
+OPV,0,0,week
+OPV,1,6,week
+IPV,1,6,week
+IPV,2,6,month

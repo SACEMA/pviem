@@ -488,7 +488,7 @@ validate_birth_seasonality <- function(birth_seasonality) {
   abort_bad_col_type(birth_seasonality, req_cols_type, df_name = df_name, .call = rlang::current_call())
   abort_duplicated_rows(birth_seasonality, df_name = df_name, .call = rlang::current_call())
   abort_out_of_range(
-    unique(birth_seasonality$month),
+    unique(birth_seasonality[[pviem_env$col_map$month]]),
     1,
     12,
     arg_name = 'month',

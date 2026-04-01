@@ -3,15 +3,15 @@
 \docType{data}
 \name{dummy_ri_data}
 \alias{dummy_ri_data}
-\title{Dummy data for Routine Immunization (RI)}
+\title{Dummy Routine Immunization (RI) data}
 \format{
 A data frame with the following columns:
 \describe{
 \item{dist_code}{Each district unique identifier (code).}
 \item{year}{Year the doses distributed have been recorded.}
-\item{OPV0, OPV1, IPV1, IPV2}{A set of columns representing the doses distributed in a given district in a given year.
-Each column name is in the format \verb{<vaccine><dose number>}, where \verb{<vaccine>} is either "OPV" or "IPV" other vaccine
-and \verb{<dose number>} is an integer indicating the dose number as in \link{dummy_vs_info} data frame.}
+\item{OPV0, OPV1, IPV1, IPV2}{A set of columns representing the doses distributed
+in a given district in a given year. Each column name is in the format
+\verb{<vaccine><dose_num>} as per \link{prep_dummy_vs_info} data \code{dose} column values.}
 }
 }
 \source{
@@ -21,7 +21,9 @@ Generated data.
 dummy_ri_data
 }
 \description{
-A data frame containing dummy data for Routine Immunization (RI) in \link{fakeland} country.
-It also represents the format of the RI data that is expected by the package functions.
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} A data frame containing dummy data for
+Routine Immunization (RI) in \link{fakeland} country. This dataset is deprecated and will be
+removed in future versions. Please use either \link{dummy_monthly_ri_data} or
+\link{dummy_yearly_ri_data} instead.
 }
 \keyword{datasets}

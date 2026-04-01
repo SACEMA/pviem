@@ -26,7 +26,7 @@ compute_immunity_samples(
   max_level = 1,
   dd_assumption = NULL,
   vax_imm_type = NULL,
-  rho = 0.5,
+  rho = 0,
   per_imm_type = TRUE,
   quiet = TRUE,
   seed = TRUE
@@ -52,7 +52,7 @@ compute_immunity_sample(
   max_level = 1,
   dd_assumption = NULL,
   vax_imm_type = NULL,
-  rho = 0.5,
+  rho = 0,
   per_imm_type = TRUE,
   quiet = TRUE
 )

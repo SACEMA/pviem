@@ -129,6 +129,7 @@ library(patchwork)
 # install.packages("furrr") # Uncomment this line to install furrr if not already installed
 library(furrr) # Load furrr for parallel processing
 plan(multisession, workers = 4) # This line sets up parallel processing using multiple
+# plan(sequential) # This line sets up parallel processing using multiple
 # sessions (adjust as needed for your system)
 
 # For reproducibility
@@ -161,15 +162,29 @@ legend_labels <- c(
   redist = "redistributed doses"
 )
 
-dose_ex <- 'IPV2'
-year_ex <- 2010
-serotype_ex <- 'PV1'
+dose_eg <- 'IPV2'
+year_eg <- 2010
+serotype_eg <- 'PV1'
 ```
 
 <!-- ## Important note {#sec-note} -->
 :::{.callout-note}
 This vignette uses synthetic data for a fictional country called *Fakeland* (available as `fakeland` within the package). All analyses presented here serve purely illustrative purposes and should not inform real-world decision making. The package is designed to produce meaningful results when supplied with appropriate empirical datasets.
 :::
+
+```{r}
+#| label: setup
+
+# admin_cols <- c("dist_code")
+admin_cols <- c("prov_code", "dist_code")
+setup_pviem(
+  admin = admin_cols,
+  year = "year",
+  month = "month",
+  birth = "live_births",
+  monthly = FALSE
+)
+```
 
 # Data preparation {#sec-data-preparation}
 
@@ -283,16 +298,19 @@ shapefile %>%
 #| label: neighbors-retrieving
 
 ## Retrieve districts specific neighbors from the shapefile
-dcolname <- "admin2_code" # Change this to the name of the column containing
-#                           of the admin level of interest in your shapefile
-neighbors <- get_neighbors(shapefile, admin_cols = dcolname)
+### Change this to the name of the columns containing
+### the admin units of interest in your shapefile
+# shp_admin_cols <- c("admin2_code")
+shp_admin_cols <- c("admin1_code", "admin2_code")
+neighbors <- get_neighbors(shapefile, admin_cols = shp_admin_cols)
 ```
 
 ```{r}
 #| label: district-to-show-neighbors
 #| include: false
 
-dist <- "C06" # To show the neighbors of that district per level
+# To show the neighbors of that district per level
+dist <- grep("C06", names(neighbors), value = TRUE)
 ```
 
 The map below illustrates the hierarchical neighborhood structure for district `r dist` in *Fakeland*:
@@ -313,10 +331,12 @@ neighbors_level <- seq_along(neighbors[[dist]]) %>%
     level = 0,
     neighbors = dist
   )) %>%
+  tidyr::separate(neighbors, into = shp_admin_cols, sep = pviem:::pviem_env$ADMIN_SEP) %>%
+  # rename(admin2_code = neighbors) %>%
   arrange(level)
 
 shapefile %>%
-  left_join(neighbors_level, by = c("admin2_code" = "neighbors")) %>%
+  left_join(neighbors_level, by = all_of(shp_admin_cols)) %>%
   ggplot() +
   geom_sf(aes(fill = level), color = "gray60") +
   geom_sf_text(aes(label = admin2_code), size = 3, color = "gray50") +
@@ -341,7 +361,7 @@ You can validate your birth data using `validate_live_births()` to ensure proper
 #| label: live-births
 
 live_births <- dummy_live_births
-validate_live_births(live_births)
+# validate_live_births(live_births)
 live_births
 ```
 
@@ -371,7 +391,7 @@ live_births %>%
 
 shapefile %>%
   left_join(
-    live_births %>% filter(year == year_ex),
+    live_births %>% filter(year == year_eg),
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot() +
@@ -386,7 +406,7 @@ shapefile %>%
   theme(axis.title = element_blank(), axis.text = element_blank()) +
   labs(
     title = "Live births in Fakeland",
-    subtitle = sprintf("By district in %d", year_ex)
+    subtitle = sprintf("By district in %d", year_eg)
   )
 ```
 
@@ -404,7 +424,7 @@ You can validate your birth seasonality data using `validate_birth_seasonality()
 #| label: birth-seasonality
 
 # dist_codes <- shapefile$admin2_code %>% unique()
-birth_seasonality <- dummy_birth_seasonality
+birth_seasonality <- dummy_birth_seasonality # |> select(-prov_code)
 validate_birth_seasonality(birth_seasonality)
 birth_seasonality
 ```
@@ -418,7 +438,7 @@ While not mandatory, birth seasonality data significantly improves analytical ac
 
 birth_seasonality %>%
   filter(stri_detect_regex(dist_code, "01")) %>%
-  ggplot(aes(x = month, y = births, group = dist_code, color = "birth")) +
+  ggplot(aes(x = month, y = live_births, group = dist_code, color = "birth")) +
   geom_line() +
   geom_point() +
   facet_wrap(~dist_code, scales = "free_y") +
@@ -442,7 +462,7 @@ shapefile %>%
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot() +
-  geom_sf(aes(fill = births), linewidth = 0.2) +
+  geom_sf(aes(fill = live_births), linewidth = 0.2) +
   geom_sf_text(aes(label = admin2_code), size = 3, color = "gray30") +
   scale_fill_gradient(
     name = "Proportion",
@@ -469,7 +489,8 @@ You can validate your routine immunization data using `validate_ri_data()` to en
 
 ```{r}
 #| label: ri-data
-ri_data <- dummy_ri_data
+# ri_data <- dummy_ri_data
+ri_data <- dummy_yearly_ri_data # |> select(-prov_code)
 validate_ri_data(ri_data, vs_info)
 ri_data
 ```
@@ -482,7 +503,7 @@ The dataset contains `r round(sum(is.na(ri_data)) / (nrow(ri_data) * (ncol(ri_da
 ri_data %>%
   filter(stri_detect_regex(dist_code, "01")) %>%
   ggplot(
-    aes(x = year, y = !!sym(dose_ex), group = dist_code, color = "known")
+    aes(x = year, y = !!sym(dose_eg), group = dist_code, color = "known")
   ) +
   geom_line(na.rm = TRUE) +
   geom_point(na.rm = TRUE) +
@@ -493,7 +514,7 @@ ri_data %>%
     title = "Vaccination coverage in Fakeland",
     subtitle = sprintf(
       "By district and vaccination year for %s doses",
-      dose_ex
+      dose_eg
     ),
     x = "Vaccination year",
     y = "Number of doses administered"
@@ -506,11 +527,11 @@ ri_data %>%
 
 shapefile %>%
   left_join(
-    ri_data %>% filter(year == year_ex),
+    ri_data %>% filter(year == year_eg),
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot(aes(colour = "")) +
-  geom_sf(aes(fill = !!sym(dose_ex)), linewidth = 0.2) +
+  geom_sf(aes(fill = !!sym(dose_eg)), linewidth = 0.2) +
   geom_sf_text(aes(label = admin2_code), size = 3, color = "gray30") +
   scale_fill_gradient(
     name = "Dose count",
@@ -531,7 +552,7 @@ shapefile %>%
   theme(axis.title = element_blank(), axis.text = element_blank()) +
   labs(
     title = "RI distribution in Fakeland",
-    subtitle = sprintf("For %s doses in %d vaccination year", dose_ex, year_ex)
+    subtitle = sprintf("For %s doses in %d vaccination year", dose_eg, year_eg)
   )
 ```
 
@@ -597,7 +618,6 @@ The general principle: if you expect a strong correlation between two doses, use
 ```{r}
 #| label: sample-pair-computing
 
-dose_ids <- names(ri_data) |> setdiff(c("dist_code", "year", "live_births")) # Doses id only
 sample_pair <- get_default_sample_pair(ri_data = ri_data)
 validate_sample_pair(sample_pair, ri_data)
 sample_pair
@@ -607,7 +627,7 @@ sample_pair
 #| label: doses-ratio-computing
 doses_ratio <- compute_doses_ratio(
   ri_data = ri_data,
-  live_births = live_births,
+  # live_births = live_births,
   sample_pair = sample_pair
 )
 doses_ratio
@@ -679,7 +699,7 @@ sample_mode <- "uniform"
 
 imputed_doses <- impute_missing_doses(
   ri_data = ri_data,
-  doses_ratio = doses_ratio,
+  # doses_ratio = doses_ratio,
   sample_pair = sample_pair,
   imputation_mode = imputation_mode,
   sample_mode = sample_mode #,
@@ -694,9 +714,9 @@ imputed_doses
 #| label: imputed-doses-plot
 
 imputed_doses %>%
-  mutate(source = if_else(is.na(ri_data[[dose_ex]]), "imputed", "known")) %>%
+  mutate(source = if_else(is.na(ri_data[[dose_eg]]), "imputed", "known")) %>%
   filter(stri_detect_regex(dist_code, "01")) %>%
-  ggplot(aes(x = year, y = !!sym(dose_ex), group = dist_code, color = source)) +
+  ggplot(aes(x = year, y = !!sym(dose_eg), group = dist_code, color = source)) +
   geom_line() +
   geom_point() +
   facet_wrap(~dist_code, scales = "free_y") +
@@ -718,13 +738,13 @@ imputed_doses %>%
 #| label: imputed-doses-vs-live-births-plot
 
 imputed_doses %>%
-  mutate(source = if_else(is.na(ri_data[[dose_ex]]), "imputed", "known")) %>%
+  mutate(source = if_else(is.na(ri_data[[dose_eg]]), "imputed", "known")) %>%
   filter(stri_detect_regex(dist_code, "01")) %>%
   ggplot(
     aes(x = year, group = dist_code, color = source, alpha = "scale")
   ) +
-  geom_line(aes(y = !!sym(dose_ex))) +
-  geom_point(aes(y = !!sym(dose_ex))) +
+  geom_line(aes(y = !!sym(dose_eg))) +
+  geom_point(aes(y = !!sym(dose_eg))) +
   geom_line(aes(y = live_births, color = "birth")) +
   geom_point(aes(y = live_births, color = "birth")) +
   facet_wrap(~dist_code, scales = "free_y") +
@@ -739,7 +759,7 @@ imputed_doses %>%
     title = "Bootstrapped RI in Fakeland",
     subtitle = sprintf(
       "By district and vaccination year for %s doses",
-      dose_ex
+      dose_eg
     ),
     x = "Vaccination year",
     y = "Number of doses"
@@ -754,14 +774,14 @@ shapefile %>%
   left_join(
     imputed_doses %>%
       mutate(
-        source = if_else(is.na(ri_data[[dose_ex]]), "imputed", "known")
+        source = if_else(is.na(ri_data[[dose_eg]]), "imputed", "known")
       ) %>%
-      filter(year == year_ex),
+      filter(year == year_eg),
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot() +
-  # geom_sf(aes(fill = !!sym(dose_ex), color = source), linewidth = 0.5) +
-  geom_sf(aes(fill = !!sym(dose_ex))) +
+  # geom_sf(aes(fill = !!sym(dose_eg), color = source), linewidth = 0.5) +
+  geom_sf(aes(fill = !!sym(dose_eg))) +
   geom_sf_text(aes(label = admin2_code), size = 3, color = "gray30") +
   scale_fill_gradient(
     name = "Dose count",
@@ -772,7 +792,7 @@ shapefile %>%
   theme(axis.title = element_blank(), axis.text = element_blank()) +
   labs(
     title = "Bootstrapped RI in Fakeland",
-    subtitle = sprintf("For %s doses in %d vaccination year", dose_ex, year_ex)
+    subtitle = sprintf("For %s doses in %d vaccination year", dose_eg, year_eg)
   )
 ```
 
@@ -840,9 +860,15 @@ For complete details about each mode, consult the function documentation by runn
 #| label: shifting
 
 shift_mode <- "full"
+# shifted_doses <- shift_doses(
+#   ri_data = imputed_doses,
+#   shift_prop = shift_prop,
+#   shift_mode = shift_mode
+# ) or
 shifted_doses <- shift_doses(
   ri_data = imputed_doses,
-  shift_prop = shift_prop,
+  vs_info = vs_info,
+  birth_seasonality = birth_seasonality,
   shift_mode = shift_mode
 )
 shifted_doses
@@ -855,7 +881,7 @@ shifted_doses %>%
   filter(stri_detect_regex(dist_code, "01")) %>%
   ggplot(aes(
     x = year,
-    y = !!sym(dose_ex),
+    y = !!sym(dose_eg),
     group = dist_code,
     color = "shifted"
   )) +
@@ -876,20 +902,20 @@ shifted_doses %>%
 #| label: shifted-vs-imputed-doses-plot
 
 shifted_doses %>%
-  mutate(source = if_else(is.na(ri_data[[dose_ex]]), "imputed", "known")) %>%
+  mutate(source = if_else(is.na(ri_data[[dose_eg]]), "imputed", "known")) %>%
   filter(stri_detect_regex(dist_code, "01")) %>%
   left_join(
     imputed_doses,
-    by = c("dist_code", "year"),
+    by = c(admin_cols, "year"),
     suffix = c("", "_imputed")
   ) %>%
   ggplot(aes(x = year, group = dist_code, alpha = "scale")) +
-  geom_line(aes(y = !!sym(dose_ex), color = "shifted")) +
-  geom_point(aes(y = !!sym(dose_ex), color = "shifted")) +
+  geom_line(aes(y = !!sym(dose_eg), color = "shifted")) +
+  geom_point(aes(y = !!sym(dose_eg), color = "shifted")) +
   # geom_line(aes(y = live_births, color = "birth")) +
   # geom_point(aes(y = live_births, color = "birth")) +
-  geom_line(aes(y = !!sym(paste0(dose_ex, '_imputed')), color = source)) +
-  geom_point(aes(y = !!sym(paste0(dose_ex, '_imputed')), color = source)) +
+  geom_line(aes(y = !!sym(paste0(dose_eg, '_imputed')), color = source)) +
+  geom_point(aes(y = !!sym(paste0(dose_eg, '_imputed')), color = source)) +
   facet_wrap(~dist_code, scales = "free_y") +
   scale_color_manual(
     name = "Source",
@@ -900,7 +926,7 @@ shifted_doses %>%
   theme_minimal() +
   labs(
     title = "Shifted & imputed vaccination coverage in Fakeland",
-    subtitle = sprintf("By district and birth cohort for %s doses", dose_ex),
+    subtitle = sprintf("By district and birth cohort for %s doses", dose_eg),
     x = "Birth cohort",
     y = "Number of doses"
   )
@@ -914,14 +940,14 @@ shapefile %>%
   left_join(
     shifted_doses %>%
       mutate(
-        source = if_else(is.na(ri_data[[dose_ex]]), "imputed", "known")
+        source = if_else(is.na(ri_data[[dose_eg]]), "imputed", "known")
       ) %>%
-      filter(year == year_ex),
+      filter(year == year_eg),
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot() +
-  # geom_sf(aes(fill = !!sym(dose_ex), color = source), linewidth = 0.5) +
-  geom_sf(aes(fill = !!sym(dose_ex))) +
+  # geom_sf(aes(fill = !!sym(dose_eg), color = source), linewidth = 0.5) +
+  geom_sf(aes(fill = !!sym(dose_eg))) +
   geom_sf_text(aes(label = admin2_code), size = 3, color = "gray30") +
   scale_fill_gradient(
     name = "Dose count",
@@ -932,7 +958,7 @@ shapefile %>%
   theme(axis.title = element_blank(), axis.text = element_blank()) +
   labs(
     title = "Shifted RI in Fakeland",
-    subtitle = sprintf("For %s doses and %d birth cohort", dose_ex, year_ex)
+    subtitle = sprintf("For %s doses and %d birth cohort", dose_eg, year_eg)
   )
 ```
 
@@ -999,8 +1025,7 @@ handled_doses <- handle_extra_doses(
   ri_data = shifted_doses,
   neighbors = neighbors,
   max_level = 4,
-  hed_assumption = "redistribute",
-  quiet = TRUE
+  hed_assumption = "redistribute"
 )
 
 handled_doses
@@ -1012,7 +1037,7 @@ handled_doses
 handled_doses %>%
   filter(stri_detect_regex(dist_code, "01")) %>%
   ggplot(
-    aes(x = year, y = !!sym(dose_ex), group = dist_code, color = "redist")
+    aes(x = year, y = !!sym(dose_eg), group = dist_code, color = "redist")
   ) +
   geom_line() +
   geom_point() +
@@ -1021,7 +1046,7 @@ handled_doses %>%
   theme_minimal() +
   labs(
     title = "Redistributed vaccination coverage in Fakeland",
-    subtitle = sprintf("Per district and birth cohort for %s doses", dose_ex),
+    subtitle = sprintf("Per district and birth cohort for %s doses", dose_eg),
     x = "Birth cohort",
     y = "Number of doses"
   )
@@ -1034,16 +1059,16 @@ handled_doses %>%
   filter(stri_detect_regex(dist_code, "01")) %>%
   left_join(
     shifted_doses,
-    by = c("dist_code", "year"),
+    by = c(admin_cols, "year"),
     suffix = c("", "_shifted")
   ) %>%
   ggplot(aes(x = year, group = dist_code, alpha = "scale")) +
-  geom_line(aes(y = !!sym(dose_ex), color = "redist")) +
-  geom_point(aes(y = !!sym(dose_ex), color = "redist")) +
+  geom_line(aes(y = !!sym(dose_eg), color = "redist")) +
+  geom_point(aes(y = !!sym(dose_eg), color = "redist")) +
   geom_line(aes(y = live_births, color = "birth")) +
   geom_point(aes(y = live_births, color = "birth")) +
-  geom_line(aes(y = !!sym(paste0(dose_ex, '_shifted')), color = "shifted")) +
-  geom_point(aes(y = !!sym(paste0(dose_ex, '_shifted')), color = "shifted")) +
+  geom_line(aes(y = !!sym(paste0(dose_eg, '_shifted')), color = "shifted")) +
+  geom_point(aes(y = !!sym(paste0(dose_eg, '_shifted')), color = "shifted")) +
   facet_wrap(~dist_code, scales = "free_y") +
   scale_color_manual(
     name = "Source",
@@ -1054,7 +1079,7 @@ handled_doses %>%
   theme_minimal() +
   labs(
     title = "Redistributed vs shifted vaccination coverage vs live births in Fakeland",
-    subtitle = sprintf("Per district and birth cohort for %s doses", dose_ex),
+    subtitle = sprintf("Per district and birth cohort for %s doses", dose_eg),
     x = "Birth cohort",
     y = "Number of doses"
   )
@@ -1067,12 +1092,12 @@ handled_doses %>%
 shapefile %>%
   left_join(
     handled_doses %>%
-      filter(year == year_ex),
+      filter(year == year_eg),
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot() +
-  # geom_sf(aes(fill = !!sym(dose_ex), color = source), linewidth = 0.5) +
-  geom_sf(aes(fill = !!sym(dose_ex))) +
+  # geom_sf(aes(fill = !!sym(dose_eg), color = source), linewidth = 0.5) +
+  geom_sf(aes(fill = !!sym(dose_eg))) +
   geom_sf_text(aes(label = admin2_code), size = 3, color = "gray30") +
   scale_fill_gradient(
     name = "Dose count",
@@ -1083,11 +1108,11 @@ shapefile %>%
   theme(axis.title = element_blank(), axis.text = element_blank()) +
   labs(
     title = "Redistributed RI in Fakeland",
-    subtitle = sprintf("For %s doses and %d birth cohort", dose_ex, year_ex)
+    subtitle = sprintf("For %s doses and %d birth cohort", dose_eg, year_eg)
   )
 ```
 
-The figure below illustrates how vaccination coverage for the `r dose_ex` vaccine in `r year_ex` evolves through each step of the data preprocessing pipeline.
+The figure below illustrates how vaccination coverage for the `r dose_eg` vaccine in `r year_eg` evolves through each step of the data preprocessing pipeline.
 
 ```{r}
 #| label: all-processes-out-plot
@@ -1096,27 +1121,23 @@ The figure below illustrates how vaccination coverage for the `r dose_ex` vaccin
 
 p1 <- shapefile %>%
   left_join(
-    ri_data %>% filter(year == year_ex),
+    ri_data %>% filter(year == year_eg),
     by = c("admin2_code" = "dist_code")
-  ) %>%
-  left_join(
-    imputed_doses %>% select(dist_code, year, live_births),
-    by = c("admin2_code" = "dist_code", 'year')
   ) %>%
   ggplot() +
   labs(subtitle = "Known doses")
 
 p2 <- shapefile %>%
   left_join(
-    imputed_doses %>% filter(year == year_ex),
+    imputed_doses %>% filter(year == year_eg),
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot() +
-  labs(subtitle = "After bootstrapping")
+  labs(subtitle = "After imputation")
 
 p3 <- shapefile %>%
   left_join(
-    shifted_doses %>% filter(year == year_ex),
+    shifted_doses %>% filter(year == year_eg),
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot() +
@@ -1124,7 +1145,7 @@ p3 <- shapefile %>%
 
 p4 <- shapefile %>%
   left_join(
-    handled_doses %>% filter(year == year_ex),
+    handled_doses %>% filter(year == year_eg),
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot() +
@@ -1137,12 +1158,12 @@ p1 +
   plot_annotation(
     title = sprintf(
       '%s vaccination coverage for %d birth cohort',
-      dose_ex,
-      year_ex
+      dose_eg,
+      year_eg
     )
   ) &
   plot_layout(guides = "auto", byrow = TRUE) &
-  geom_sf(aes(fill = !!sym(dose_ex) / live_births)) &
+  geom_sf(aes(fill = !!sym(dose_eg) / live_births)) &
   scale_fill_gradient(
     name = "Coverage",
     low = color_scheme['low'],
@@ -1214,7 +1235,7 @@ immunity
 #| label: immunity-estimates-plot
 
 immunity %>%
-  filter(stri_detect_regex(dist_code, "01") & serotype == serotype_ex) %>%
+  filter(stri_detect_regex(dist_code, "01") & serotype == serotype_eg) %>%
   ggplot(aes(x = year, y = immunity_level, group = vaccine, color = vaccine)) +
   geom_line() +
   geom_point() +
@@ -1222,7 +1243,7 @@ immunity %>%
   # scale_color_manual(values = color_scheme['known']) +
   theme_minimal() +
   labs(
-    title = sprintf("Immunity estimates in Fakeland for %s", serotype_ex),
+    title = sprintf("Immunity estimates in Fakeland for %s", serotype_eg),
     subtitle = "Per district and birth cohort",
     x = "Year",
     y = "Immunity level"
@@ -1235,7 +1256,7 @@ immunity %>%
 
 shapefile %>%
   left_join(
-    immunity %>% filter(year == year_ex),
+    immunity %>% filter(year == year_eg),
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot() +
@@ -1250,7 +1271,7 @@ shapefile %>%
   theme(axis.title = element_blank(), axis.text = element_blank()) +
   labs(
     title = "Immunity estimates in Fakeland for one sample",
-    subtitle = sprintf("By serotype and vaccine in %d", year_ex)
+    subtitle = sprintf("By serotype and vaccine in %d", year_eg)
   )
 ```
 
@@ -1402,8 +1423,10 @@ immunity_1 <- compute_immunity_sample(
   ri_data = ri_data,
   efficacy = efficacy,
   neighbors = neighbors,
-  doses_ratio = doses_ratio,
-  shift_prop = shift_prop,
+  # doses_ratio = doses_ratio,
+  # shift_prop = shift_prop,
+  vs_info = vs_info,
+  birth_seasonality = birth_seasonality,
   sample_pair = sample_pair,
   imputation_mode = "stochastic", # stochastic or "deterministic"
   sample_mode = "uniform",
@@ -1429,7 +1452,7 @@ immunity_1
 
 shapefile %>%
   left_join(
-    immunity_1 %>% filter(year == year_ex),
+    immunity_1 %>% filter(year == year_eg),
     by = c("admin2_code" = "dist_code")
   ) %>%
   ggplot() +
@@ -1444,7 +1467,7 @@ shapefile %>%
   theme(axis.title = element_blank(), axis.text = element_blank()) +
   labs(
     title = "Immunity estimates in Fakeland for one sample",
-    subtitle = sprintf("By serotype and immunity type for %d birth cohort", year_ex)
+    subtitle = sprintf("By serotype and immunity type for %d birth cohort", year_eg)
   )
 ```
 
@@ -1481,12 +1504,11 @@ shapefile %>%
 immunity_n <- compute_immunity_samples(
   n_samples = 5,
   ri_data = ri_data,
-  live_births = live_births,
-  birth_seasonality = birth_seasonality,
+  # live_births = live_births,
   vs_info = vs_info,
   efficacy = efficacy,
+  birth_seasonality = birth_seasonality,
   neighbors = neighbors,
-  max_level = 4,
   sample_pair = sample_pair,
   imputation_mode = "stochastic", # "stochastic", "deterministic" or "custom"
   sample_mode = "uniform",
@@ -1494,6 +1516,7 @@ immunity_n <- compute_immunity_samples(
   zero.na = TRUE,
   shift_mode = "full",
   hed_assumption = "redistribute",
+  max_level = 4,
   dd_assumption = "organised",
   vax_imm_type = NULL,
   rho = 0,
@@ -1565,7 +1588,7 @@ color_sch <- c(mucosal = color_scheme[['known']], humoral = color_scheme[['high'
 immunity_n[
   dist_code %in%
     c('A01', 'B01', 'C01', 'D01') &
-    serotype == serotype_ex,
+    serotype == serotype_eg,
 ] |>
   ggplot(aes(x = year, y = .mean, ymin = .ci95l, ymax = .ci95u, color = type, fill = type)) +
   geom_line() +
@@ -1576,7 +1599,7 @@ immunity_n[
   scale_fill_manual(values = color_sch) +
   theme_minimal() +
   labs(
-    title = sprintf("%s immunity estimates in some districts in Fakeland", serotype_ex),
+    title = sprintf("%s immunity estimates in some districts in Fakeland", serotype_eg),
     subtitle = "Mean and 95% CI per district and birth cohort",
     x = "Birth year",
     y = "Immunity",

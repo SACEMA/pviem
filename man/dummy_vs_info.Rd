@@ -3,24 +3,35 @@
 \docType{data}
 \name{dummy_vs_info}
 \alias{dummy_vs_info}
-\title{Dummy data for vaccination schedule}
+\alias{prep_dummy_vs_info}
+\title{Dummy vaccination schedule table}
 \format{
 A data frame with the following columns:
 \describe{
 \item{vaccine}{Vaccine name (i.e 'OPV').}
 \item{dose_num}{Dose number (i.e 1).}
-\item{age}{Age the dose is given (i.e 6).}
-\item{age_unit}{Unit of the age  ('week', 'month' or 'year').}
+\item{dose}{Dose identifier in the format \verb{<vaccine><dose_num>} (i.e 'OPV1').}
+\item{age}{Age the dose is given (in year for \link{prep_dummy_vs_info}).}
+\item{age_unit}{Unit of the age for \link{dummy_vs_info} ('week', 'month' or 'year').}
 }
+
+An object of class \code{data.frame} with 4 rows and 3 columns.
 }
 \source{
-Generated data
+\link{dummy_vs_info} is a generated data and \link{prep_dummy_vs_info} is its preprocessed
+version using \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} function.
 }
 \usage{
 dummy_vs_info
+
+prep_dummy_vs_info
 }
 \description{
-A data frame containing dummy data for vaccination schedule in \link{fakeland} country.
-It also represents the format of the vaccination schedule data that is expected by the package functions.
+A data frame containing dummy data for vaccination schedule in \link{fakeland}
+country:
+\itemize{
+\item \link{dummy_vs_info} dataset contains the vaccination schedule data in its raw format.
+\item \link{prep_dummy_vs_info} dataset contains the preprocessed vaccination schedule data.
+}
 }
 \keyword{datasets}
