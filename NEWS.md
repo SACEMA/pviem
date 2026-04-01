@@ -1,5 +1,6 @@
 # pviem (development version)
 
+- Package now requires R >= 4.4.0 to use the built-in `%||%` NULL coalescing operator.
 - Fixed [#18](https://github.com/SACEMA/pviem/issues/18) -- Out-of-bounds error in `handle_extra_doses()` when `max_level` exceeds available admin unit levels.
 - Additional internal improvements.
 - Changed `rho` default from 0.5 to 0 in `compute_immunity_by_type()`, `compute_immunity_sample()`, and `compute_immunity_samples()`.

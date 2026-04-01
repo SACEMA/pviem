@@ -129,7 +129,6 @@ library(patchwork)
 # install.packages("furrr") # Uncomment this line to install furrr if not already installed
 library(furrr) # Load furrr for parallel processing
 plan(multisession, workers = 4) # This line sets up parallel processing using multiple
-# plan(sequential) # This line sets up parallel processing using multiple
 # sessions (adjust as needed for your system)
 
 # For reproducibility
