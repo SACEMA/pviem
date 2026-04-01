@@ -44,9 +44,3 @@ The function retrieves the direct neighbors for each administrative unit in the 
 object and then retrieves the subsequent level neighbors recursively up to the
 specified/maximum level.
 }
-\note{
-A district A is considered a level 1 neighbor of district B if they share a border. For level 2 or higher,
-the function recursively retrieves neighbors of the previous level neighbors. This is done such that a given
-district is not included in its own list of neighbors and a neighbor does not in more than one level. For each
-district, the neighbors retrieving stops when there are no more neighbors to retrieve or the maximum level is reached.
-}

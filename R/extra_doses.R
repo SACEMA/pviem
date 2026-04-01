@@ -1,6 +1,5 @@
-#' Handle extra doses
-#'
-#' Manage extra doses across all years and districts based on surplus doses.
+#' @title Handle extra doses
+#' @description Manage extra doses across all years and districts based on surplus doses.
 #'
 #' @inheritParams commonParams
 #' @param in_place `[logical(1)]` If TRUE, modifies the `ri_data` input data in place if it is a data.table object.
@@ -33,6 +32,8 @@
 #' * For `hed_assumption = "scale"`, this function scales the number of live births to match the maximum number of doses
 #' across all vaccine doses for each district and year. This assumes that the reported doses are accurate and live birth
 #' data may be underestimated.
+#'
+#' @example inst/examples/extra_doses.R
 #'
 #' @seealso [shift_doses()], [compute_immunity()], [compute_immunity_sample()], [get_neighbors()], [validate_ri_data()]
 #'
@@ -142,9 +143,18 @@ redistribute_extra_doses_per_time <- function(
   donors <- which(extra_doses > 0)
 
   early_stop <- FALSE
-  for (level in seq_len(max_level)) {
+  level <- 1
+  max_level <- min(max(lengths(neighbors)), max_level) # If max_level is greater than
+  # the maximum possible level, we will just go to the maximum possible level which
+  # is the maximum length of neighbors across districts. This is to avoid unnecessary
+  # iterations when the specified max_level cannot be reached for any district.
+  while (level <= max_level) {
     for (focus_donor in donors) {
       focus_district <- admin_units[focus_donor]
+      neighbors_ <- neighbors[[focus_district]]
+      if (level > length(neighbors_)) {
+        next
+      }
       doses_to_move <- extra_doses[focus_donor]
       receivers <- which(extra_doses < 0)
       if (length(receivers) == 0) {
@@ -152,8 +162,6 @@ redistribute_extra_doses_per_time <- function(
         break
       }
 
-      neighbors_ <- neighbors[[focus_district]]
-      n_depth = min(length(neighbors_), max_level)
       focus_neighbors <- (admin_units[receivers] %n% neighbors_[[level]]) |>
         match(admin_units)
 
@@ -173,6 +181,7 @@ redistribute_extra_doses_per_time <- function(
     }
 
     donors <- which(extra_doses > 0)
+    level <- level + 1
   }
 
   # #-- Ensure dose consistency - TODO: Remove it later at the end

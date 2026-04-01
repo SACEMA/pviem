@@ -1,8 +1,6 @@
-#' Get all districts neighbors
+#' @title Get all districts neighbors
+#' @description Retrieve the neighbors for each district in a shapefile up to a specified level.
 #'
-#' Retrieve the neighbors for each district in a shapefile up to a specified level.
-#'
-#' @inherit get_neighbors_per_level
 #' @param shapefile `[st::sf(1)]` A shapefile object containing district geometries as a `sf` object.
 #' @param dcolname `[character(1)]` `r lifecycle::badge("deprecated")`. This argument is deprecated.
 #' Please use the `admin_cols` argument instead.
@@ -73,16 +71,13 @@ get_neighbors <- function(
 }
 
 
-#' Get a district's neighbors
+#' @title Get a district's neighbors
+#' @description Compute the neighbors of a given district up to a certain level.
 #'
-#' Compute the neighbors of a given district up to a certain level.
-#'
+#' @inheritParams get_neighbors
 #' @param admin_unit `[character(1)]` A string representing the district (district code) which neighbors to retrieve.
 #' @param l1_neighbors `[character(1) = vector]` A named list of the direct (level 1 neighbors) neighbors for each district.
 #'  The names of the list should be the district codes and the values should be vectors of neighboring district codes.
-#' @param max_level `[integer(1)]` An integer representing the maximum level to which to retrieve neighbors. Default is `Inf`
-#'  meaning to the maximum level. We have the same behavior as `Inf` when the specified level cannot be reached for
-#'  the given district.
 #'
 #' @return A list where each element is a vector of district codes representing the neighbors for the given district
 #'  up to the specified/maximum level. The nth element is the level n neighbors.
