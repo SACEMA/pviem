@@ -3,40 +3,68 @@
 \docType{data}
 \name{dummy_monthly_ri_data}
 \alias{dummy_monthly_ri_data}
-\alias{dummy_yearly_ri_data}
-\title{Dummy data for Routine Immunization (RI)}
+\title{Monthly Routine Immunization (RI) dummy data}
 \format{
-A data frame with the following columns:
+A data frame with 7680 rows and 9
+columns:
 \describe{
-\item{prov_code}{Each province unique identifier (code). Matches \code{admin1_code} column
-in \link{fakeland} shapefile.}
-\item{dist_code}{Each district unique identifier (code). Matches \code{admin2_code} column
-in \link{fakeland} shapefile.}
-\item{year}{Year a specific vaccine dose has been administered during RI.}
-\item{month}{Month (1 to 12) a specific vaccine dose has been administered during RI.}
-\item{OPV0, OPV1, IPV1, IPV2}{A set of columns representing the number of doses
-administered in a given administrative unit yearly or monthly. Each column name is in
-the format \verb{<vaccine><dose_num>} as per \link{prep_dummy_vs_info} data \code{dose} column values.}
-\item{live_births}{Number of live births in a specific administrative unit yearly or
-monthly.}
+\item{prov_code}{\verb{[character]} Province unique identifier. Matches \code{admin1_code} in \link{fakeland}.}
+\item{dist_code}{\verb{[character]} District unique identifier. Matches \code{admin2_code} in \link{fakeland}.}
+\item{year}{\verb{[integer]} Year of vaccine administration (e.g., 2010).}
+\item{month}{\verb{[integer]} Month of vaccine administration (1-12).}
+\item{OPV0, OPV1, IPV1, IPV2}{\verb{[integer | numeric]} Number of doses administered.
+Column format: \verb{<vaccine><dose_num>} as per the preprocessed vaccine information table
+\link{prep_dummy_vs_info} \code{dose} column values.}
+\item{live_births}{\verb{[integer | numeric]} Number of live births in the administrative unit.}
 }
-
-An object of class \code{data.frame} with 640 rows and 8 columns.
 }
 \source{
-Generated data
+Generated data for package examples
 }
 \usage{
 dummy_monthly_ri_data
-
-dummy_yearly_ri_data
 }
 \description{
 A data frame containing dummy data for Routine Immunization (RI) across
-\link{fakeland} country's administrative units for the period 2010-2025:
-\itemize{
-\item monthly in \link{dummy_monthly_ri_data} dataset.
-\item yearly in \link{dummy_yearly_ri_data} dataset.
+\link{fakeland} country's administrative units monthly for the period
+2010 to 2025.
 }
+\details{
+\subsection{Data Structure Requirements}{
+\itemize{
+\item Each row represents a unique combination of \code{prov_code}, \code{dist_code}, \code{year}, and \code{month}
+\item Dose columns must follow the naming convention \verb{<vaccine><dose_num>}
+\item Live births column must be present for imputation and extra dose handling and immunity
+estimation functions
+}
+}
+
+\subsection{Important Notes}{
+\itemize{
+\item Monthly data provides finer temporal resolution for seasonality analysis
+\item Zero doses should be explicitly recorded as \code{0} (not missing)
+\item Missing values (\code{NA}) are allowed only for dose columns
+}
+}
+}
+\examples{
+\donttest{
+  # View the data
+  head(dummy_monthly_ri_data)
+
+  # Validate the data
+  ## Set admin and monthly = TRUE to tell the package to expect monthly data and the
+  ## corresponding admin unit columns in the data for validation
+  setup_pviem(admin = c('prov_code', 'dist_code'), monthly = TRUE)
+  validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
+  setup_pviem() # Reset to default to not cause issues with other examples that use yearly data
+
+  # Check dose columns present
+  grep("^(OPV|IPV)", names(dummy_monthly_ri_data), value = TRUE)
+}
+}
+\seealso{
+\link{dummy_yearly_ri_data}, \link{dummy_birth_seasonality}, \link{prep_dummy_vs_info},
+\code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=setup_pviem]{setup_pviem()}}
 }
 \keyword{datasets}

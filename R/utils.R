@@ -107,6 +107,7 @@ to_dt <- function(df, copy = FALSE, in_place = FALSE) {
 #' @title Get the default sample pair for ratio computation
 #' @description Create a named list mapping dose to the denominator for dose ratio computation.
 #'
+#' @inheritParams commonParamsImpute
 #' @inheritParams commonParams
 #' @param dose_names `[character]` Character vector of dose names.
 #'

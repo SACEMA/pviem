@@ -7,16 +7,14 @@
 preprocess_vs_info(vs_info)
 }
 \arguments{
-\item{vs_info}{\verb{[data.frame]} A data frame containing the vaccination schedule information
-as defined in the \link{dummy_vs_info} data.}
+\item{vs_info}{\verb{[data.frame]} The vaccination schedule table structured as \link{dummy_vs_info}.}
 }
 \value{
-\verb{[data.frame]} A data frame with preprocessed vaccination schedule as defined in
-\link{prep_dummy_vs_info} data.
+\verb{[data.frame]} The vaccination schedule table structured as \link{prep_dummy_vs_info}.
 }
 \description{
-Transform the vaccination schedule data frame to a format suitable for further processing
-and convert the age to years.
+Transform the vaccination schedule data frame to a format suitable for further
+processing and convert the age to years.
 }
 \seealso{
 \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}

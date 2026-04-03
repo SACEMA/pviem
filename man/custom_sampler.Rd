@@ -2,7 +2,7 @@
 % Please edit documentation in R/sampler.R
 \name{custom_sampler}
 \alias{custom_sampler}
-\title{Sample missing values from non-null values}
+\title{Sample missing values from observed values}
 \usage{
 custom_sampler(r, na_idx, notnull_idx, fun, ...)
 }

@@ -3,65 +3,82 @@
 \docType{data}
 \name{efficacy_default}
 \alias{efficacy_default}
-\alias{prep_dummy_efficacy}
 \title{Default vaccine efficacy estimates data}
 \format{
-A data frame with the following columns:
+A data frame with 10 rows and 7 columns:
 \describe{
-\item{type}{Whether the efficacy is per-dose or n-doses  ('per-dose' or 'n-dose').}
-\item{serotype}{Different serotypes of poliovirus (e.g., PV1, PV2, PV3). In the case
-the efficacy is the same for more than one serotype for a given vaccine type, the
-user can provide a single value with the serotype set to "PV" followed by the
-serotypes number (e.g., PV13).}
-\item{vaccine}{Vaccine name (i.e 'OPV') as in the vaccination schedule table's
-\code{vaccine} column (see \link{dummy_vs_info} data).}
-\item{vaccine_type}{Type of vaccine. Note that the type of vaccine is not the same
-as the vaccine name. The types of vaccines are the different variant of the vaccine
-used in the vaccination schedule. For example, "tOPV" and "bOPV" are two types of OPV
-vaccines.}
-\item{dose_num}{Ordinal number of each vaccine dose (e.g., 1, 2, 3) as in the
-vaccination schedule table's \code{dose_num} column (see \link{dummy_vs_info} data).}
-\item{dose}{Dose identifier in the format \verb{<vaccine><dose_num>} (i.e 'OPV1') as in the
-vaccination schedule table's \code{dose} column (see \link{dummy_vs_info} data).}
-\item{efficacy}{Efficacy value which is a numeric value between 0 and 1, representing
-the probability of the vaccine to protect against poliovirus infection.}
-\item{from, to}{First/last year the a given vaccine type is given. This is useful
-especially for the case where a vaccine type is given during a period of time (e.g
-tOPV has been withdrawn in 2016 for bOPV). May be \code{NA} assuming 'from/until the
-beginning of the study'.}
+\item{serotype}{\verb{[character]} Poliovirus serotypes (PV1, PV2, PV3, or combined like PV13).}
+\item{vaccine_type}{\verb{[character]} Vaccine variant (e.g., "tOPV", "bOPV", "mOPV1").
+Format: \verb{<prefix><vaccine>} where prefix distinguishes variants.}
+\item{dose_num}{\verb{[integer]} Dose number (1, 2, 3, ...).}
+\item{efficacy}{\verb{[numeric]} Efficacy value between 0 and 1.}
+\item{type}{\verb{[character]} Either 'per-dose' (measured per individual dose) or 'n-dose'
+(measured per number of doses).}
+\item{from, to}{\verb{[integer]} First/last year this vaccine type was used. May be \code{NA} meaning
+'from/to anytime'.}
 }
-
-An object of class \code{data.frame} with 14 rows and 7 columns.
 }
 \source{
-\link{efficacy_default} is retrieved from the literature, while \link{prep_dummy_efficacy}
-is its preprocessed version using \code{\link[=preprocess_efficacy]{preprocess_efficacy()}} with \link{dummy_vs_info} data.
+Retrieved from peer-reviewed literature
 }
 \usage{
 efficacy_default
-
-prep_dummy_efficacy
 }
 \description{
-A data frame containing default vaccine efficacy estimates per serotype.
-This dataset is used as default values for the vaccine efficacy in the absence of
-user-provided data. The vaccine efficacy values are retrieved from the literature
-and are based on the vaccine types and doses for Poliovirus.
+A data frame containing default vaccine efficacy estimates per serotype for Poliovirus from
+published literature. Used as default when user-provided efficacy data is unavailable and
+the study is about Poliovirus's \code{OPV} and \code{IPV} vaccines. This data also shows the vaccine
+efficacy estimates in its raw format.
+}
+\details{
+\subsection{Efficacy Interpretation}{
 \itemize{
-\item \link{efficacy_default} dataset contains the vaccine efficacy data in its raw format.
-\item \link{prep_dummy_efficacy} dataset contains the preprocessed vaccine efficacy data
-(which becomes n-doses efficacy estimates) using \code{\link[=preprocess_efficacy]{preprocess_efficacy()}} function
-and the vaccination schedule table (here, it is \link{dummy_vs_info} and that's why
-we use the name \code{prep_dummy_efficacy} instead of \code{prep_efficacy_default}). User
-should use their own vaccination schedule table to preprocess the \link{efficacy_default}
-dataset or their own vaccine efficacy data using the same function to have the
-correct efficacy values for their specific use case.
+\item \strong{per-dose}: Efficacy applies to each individual dose. This is most of the time the same for all
+doses for the specific vaccine variant but is allowed to be different between doses as well. When the
+same, only the first dose needs to be specified.
+\item \strong{n-dose}: Efficacy applies to the cumulative number of doses received. An efficacy value should be
+given for each dose for the corresponding vaccine variant and should be non-decreasing with the number
+of doses. For example, if the efficacy for 1 dose is 0.5, the efficacy for 2 doses should be at least
+0.5 and so on.
 }
 }
-\note{
-It is important to note that when the \code{type} is "n-doses", the \code{efficacy} value should
-be given for each dose for the corresponding vaccine. However, if the \code{type} is
-"per-dose", the \code{efficacy} might be given for the first dose only if it is the same for
-all doses.
+
+\subsection{Serotype Notation \verb{<base><number>}:}{
+\itemize{
+\item \code{PV1}: Serotype 1 specific (\verb{<base>} is "PV" and \verb{<number>} is "1")
+\item \code{PV2}: Serotype 2 specific (\verb{<base>} is "PV" and \verb{<number>} is "2")
+\item \code{PV3}: Serotype 3 specific (\verb{<base>} is "PV" and \verb{<number>} is "3")
+\item \code{PV13}: Same efficacy applies to both serotypes 1 and 3. This is used when the efficacy is the same for
+more than one serotype for a given vaccine variant. This spares the user from having to specify the same
+efficacy value for each serotype separately which is also fine but might be more tedious.
+}
+
+If the disease has only one serotype or dealing with a single serotype, the serotype can just be the
+\verb{<base>} (e.g., "PV") without the number.
+}
+
+\subsection{Important Notes}{
+\itemize{
+\item \code{from}/\code{to} years handle historical vaccine changes (e.g., tOPV withdrawal in 2016)
+}
+}
+}
+\examples{
+\donttest{
+# View efficacy
+head(efficacy_default)
+
+# Validate efficacy estimates data
+validate_efficacy(efficacy_default, dummy_vs_info, preprocessed = FALSE)
+
+# Filter for OPV efficacy
+efficacy_default |>
+  dplyr::filter(grepl("OPV", vaccine_type))
+}
+}
+\seealso{
+\link{prep_dummy_efficacy} for the preprocessed,
+\code{\link[=preprocess_efficacy]{preprocess_efficacy()}} for preprocessing function,
+\code{\link[=validate_efficacy]{validate_efficacy()}} for validation function
 }
 \keyword{datasets}

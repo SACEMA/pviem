@@ -3,18 +3,60 @@
 \docType{data}
 \name{fakeland}
 \alias{fakeland}
-\title{Fake country shapefile}
+\title{Fake country shapefile for illustrations}
 \format{
-A .geojson shapefile containing a fake country shapefile with administrative
-0, 1 and 2 boundaries.
+A GeoJSON file containing administrative boundaries with 3 levels:
+\describe{
+\item{country}{\verb{[character]} Country name (constant: "Fakeland").}
+\item{admin1_code}{\verb{[character]} Province-level unique identifier (e.g., "PR_A", "PR_B").}
+\item{admin1_name}{\verb{[character]} Province name (e.g., "Province A", "Province B").}
+\item{admin2_code}{\verb{[character]} District-level unique identifier (e.g., "A01", "B03").}
+\item{admin2_name}{\verb{[character]} District name (e.g., "District 1 of Province A").}
+\item{geometry}{\verb{[sfc_POLYGON]} Polygon geometry for admin2 level.}
+}
 }
 \source{
-Generated data
+Generated data for illustrative purposes
 }
 \usage{
 fakeland
 }
 \description{
-A fake country shapefile for the package usage illustration purposes.
+A synthetic administrative boundary dataset for a fictional country called "Fakeland",
+designed for package demonstration, testing, and example workflows.
+}
+\details{
+\subsection{Administrative Hierarchy}{
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{Fakeland (country)
+├── Province A (PR_A)
+│   ├── District A01
+│   └── District A02
+└── Province B (PR_B)
+    ├── District B01
+    └── District B02
+}\if{html}{\out{</div>}}
+}
+
+\subsection{Usage in Package Functions}{
+
+This shapefile is used by:
+\itemize{
+\item \code{\link[=get_neighbors]{get_neighbors()}}: For computing neighboring administrative units based on shared boundaries.
+}
+}
+}
+\examples{
+\donttest{
+  # Plot the administrative boundaries
+  ggplot2::ggplot(fakeland) +
+    ggplot2::geom_sf(ggplot2::aes(fill = admin1_code)) +
+    ggplot2::theme_minimal()
+}
+}
+\seealso{
+\link{dummy_monthly_ri_data}, \link{dummy_yearly_ri_data}, \link{dummy_birth_seasonality},
+\link{dummy_vs_info}, \link{prep_dummy_vs_info}, \link{efficacy_default}, \link{prep_dummy_efficacy},
+\code{\link[=get_neighbors]{get_neighbors()}}, \code{\link[=setup_pviem]{setup_pviem()}}
 }
 \keyword{datasets}

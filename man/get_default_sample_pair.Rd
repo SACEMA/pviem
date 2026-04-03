@@ -7,15 +7,9 @@
 get_default_sample_pair(ri_data, ..., dose_names = NULL)
 }
 \arguments{
-\item{ri_data}{\verb{[data.frame]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
-Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
-functions, this data:
-\itemize{
-\item should contain 'live_births' column and
-\item shouldn't contain any missing values.
-}}
+\item{ri_data}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}} but should not contain any missing values.}
 
-\item{...}{Force optional arguments to be passed by name.}
+\item{...}{Forces optional arguments to be passed by name.}
 
 \item{dose_names}{\verb{[character]} Character vector of dose names.}
 }

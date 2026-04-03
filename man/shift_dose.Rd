@@ -7,24 +7,17 @@
 shift_dose(doses, prop, shift_mode = "full")
 }
 \arguments{
-\item{doses}{\verb{[numeric]} A vector of doses of a specific vaccine given to babies in a given district. Each element
-corresponds to a specific year. The values are assumed to be in the ascending order of the year.}
+\item{doses}{\verb{[numeric]} A vector of doses of a specific vaccine given to babies in a given
+administrative unit. Each element corresponds to a specific time point. The values are assumed to be in
+the ascending order of the time.}
 
-\item{prop}{\verb{[numeric]} A vector of dose proportions to shift. It corresponds to \code{prop} column of the return data
-of \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
+\item{prop}{\verb{[numeric]} A vector of dose proportions to shift. It corresponds to \code{prop} column of the
+output of \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
 
-\item{shift_mode}{\verb{['full' | 'partial']} A character string indicating the shift mode.
-\itemize{
-\item \code{'full'} (default): Shift doses using the full proportion. This means that if the proportion is 0.5, half of the doses
-in a given year will be shifted to the previous year. However, if the proportion is 1.25, quarter of the doses
-in a given year will be shifted to the year before the previous year.
-\item \code{'partial'}: Shift doses using the integer part of the proportion. This means that if the proportion is 0.5,
-nothing happens. In the other hand, if the proportion is 1.25, the number of doses in a given year will be
-moved to the previous year. So the difference with the "full" mode is that nothing/everything is shifted.
-}}
+\item{shift_mode}{As defined in \code{\link[=shift_doses]{shift_doses()}}.}
 }
 \value{
-A vector of shifted doses.
+\verb{[numeric]} The shifted doses.
 }
 \description{
 Shift doses to match birth cohort based on the vaccination schedule

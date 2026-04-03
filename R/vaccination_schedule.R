@@ -1,13 +1,10 @@
-#' Preprocess vaccination schedule
+#' @title Preprocess vaccination schedule
+#' @description Transform the vaccination schedule data frame to a format suitable for further
+#' processing and convert the age to years.
 #'
-#' Transform the vaccination schedule data frame to a format suitable for further processing
-#' and convert the age to years.
+#' @param vs_info `[data.frame]` The vaccination schedule table structured as [dummy_vs_info].
 #'
-#' @param vs_info `[data.frame]` A data frame containing the vaccination schedule information
-#' as defined in the [dummy_vs_info] data.
-#'
-#' @return `[data.frame]` A data frame with preprocessed vaccination schedule as defined in
-#' [prep_dummy_vs_info] data.
+#' @return `[data.frame]` The vaccination schedule table structured as [prep_dummy_vs_info].
 #'
 #' @seealso [preprocess_efficacy()]
 #'

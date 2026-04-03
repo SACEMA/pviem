@@ -2,7 +2,7 @@
 % Please edit documentation in R/sampler.R
 \name{positional_sampler}
 \alias{positional_sampler}
-\title{Sample missing values from non-null values}
+\title{Sample missing values from observed values}
 \usage{
 positional_sampler(
   r,
@@ -17,12 +17,7 @@ positional_sampler(
 
 \item{notnull_idx}{\verb{[numeric]} A vector of indices of non-null (exclude 0) values in \code{r}.}
 
-\item{bandwidth}{\verb{[numeric(1)]} Indicates the bandwidth to use when \code{sample_mode} is "gaussian". The value has to be chosen carefully.
-\itemize{
-\item Small bandwidth (0.5-1): Very local imputation
-\item Medium bandwidth (1-2): Balanced imputation
-\item Large bandwidth (2+): Approaches simple bootstrap (when \code{sample_mode} is 'uniform')
-}}
+\item{bandwidth}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
 \item{method}{\verb{['position'|'gaussian']} The sampling method.}
 }

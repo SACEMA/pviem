@@ -3,29 +3,75 @@
 \docType{data}
 \name{dummy_birth_seasonality}
 \alias{dummy_birth_seasonality}
-\title{Dummy data for live births seasonality}
+\title{Births seasonality dummy data}
 \format{
-A data frame with the following columns:
+A data frame with 480 rows and
+4 columns:
 \describe{
-\item{prov_code}{Each province unique identifier (code). Matches \code{admin1_code} column
-in \link{fakeland} shapefile.}
-\item{dist_code}{Each district unique identifier (code). Matches \code{admin2_code} column
-in \link{fakeland} shapefile.}
-\item{month}{Month index (1 to 12)}
-\item{live_births}{Number of live births or proportion of live births in each month of
-a year representing the birth seasonality. This column was previously named \code{births}
-but is now renamed to \code{live_births} to be consistent with \code{\link[=setup_pviem]{setup_pviem()}} function
-requirements that birth column name should be the same in all related datasets.}
+\item{prov_code}{\verb{[character]} Province unique identifier. Matches \code{admin1_code} in \link{fakeland}.}
+\item{dist_code}{\verb{[character]} District unique identifier. Matches \code{admin2_code} in \link{fakeland}.}
+\item{month}{\verb{[integer]} Month index (1 to 12).}
+\item{live_births}{\verb{[numeric]} Number or proportion of live births representing birth
+seasonality. Previously named \code{births}, renamed to \code{live_births} for consistency with
+\code{\link[=setup_pviem]{setup_pviem()}} requirements.}
 }
 }
 \source{
-Generated data
+Generated data for package examples
 }
 \usage{
 dummy_birth_seasonality
 }
 \description{
 A data frame containing dummy data for live births distribution across the
-12 months of a year for \link{fakeland} administrative units.
+12 months of a single year for \link{fakeland} administrative units.
+}
+\details{
+\subsection{Seasonality Patterns}{
+
+The \code{live_births} column can represent either:
+\itemize{
+\item \strong{Counts}: Actual monthly birth numbers
+\item \strong{Proportions}: Relative birth distribution per administrative unit
+}
+}
+
+\subsection{Assumptions}{
+\itemize{
+\item Birth seasonality pattern is consistent across all years
+\item Pattern repeats annually
+}
+}
+}
+\note{
+This dataset is not required, but if provided, it should contains 12 rows per administrative unit
+(one for each month). It is used to adjust the shifting in \code{\link[=shift_doses]{shift_doses()}} for better seasonality
+representation when monthly routine immunization data is not available.
+}
+\examples{
+\donttest{
+  # View the data
+  head(dummy_birth_seasonality)
+
+  # Validate the data
+  ## Set admin to tell the package to expect the corresponding admin unit columns in
+  ## the data for validation
+  setup_pviem(admin = c('prov_code', 'dist_code'))
+  validate_birth_seasonality(dummy_birth_seasonality)
+  setup_pviem() # Reset to default to not cause issues with other examples
+
+  # Plot seasonality pattern
+  dummy_birth_seasonality |>
+    ggplot2::ggplot(
+      ggplot2::aes(x = month, y = live_births, color = dist_code, group = dist_code)
+    ) +
+    ggplot2::geom_line() +
+    ggplot2::labs(title = "Birth Seasonality by District") +
+    ggplot2::theme_minimal()
+}
+}
+\seealso{
+\link{dummy_monthly_ri_data}, \link{dummy_yearly_ri_data}, \code{\link[=shift_doses]{shift_doses()}}, \code{\link[=compute_shift_prop]{compute_shift_prop()}},
+\code{\link[=validate_birth_seasonality]{validate_birth_seasonality()}}, \code{\link[=setup_pviem]{setup_pviem()}}
 }
 \keyword{datasets}

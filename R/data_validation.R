@@ -2,18 +2,23 @@
 #'
 #' @description
 #' * `validate_all_data()`: Validate all data required by the package.
-#' * `validate_vs_info()`: Validate vaccination schedule information data frame.
-#' * `validate_efficacy()`: Validate efficacy data frame.
-#' * `validate_ri_data()`: Validate routine immunization data frame.
-#' * `validate_live_births()`: Validate live births data frame.
-#' * `validate_birth_seasonality()`: Validate birth seasonality data frame.
+#' * `validate_vs_info()`: Validate vaccination schedule information data.
+#' * `validate_efficacy()`: Validate efficacy data.
+#' * `validate_ri_data()`: Validate routine immunization data.
+#' * `validate_live_births()`: Validate live births data.
+#' * `validate_birth_seasonality()`: Validate birth seasonality data.
 #' * `validate_sample_pair()`: Validate sample pair list.
 #' * `validate_vax_imm_type()`: Validate vaccine immunity type list.
 #'
 #' @inheritParams commonParams
+#' @inheritParams commonParamsImpute
+#' @inheritParams commonParamsShift
+#' @inheritParams commonParamsHED
+#' @inheritParams commonParamsComputeImmunity
 #' @inherit handlerParams
 #'
-#' @return Throws an error if the validation fails, with descriptive messages or returns invisibly 'TRUE'.
+#' @return `[logical(1)]` Throws an error if the validation fails, with descriptive messages or
+#' returns invisibly `TRUE`.
 #'
 #' @export
 #'

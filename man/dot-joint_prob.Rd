@@ -17,7 +17,7 @@
 Numeric. The joint probability P(A ∩ B).
 }
 \description{
-This internal function calculates P(A ∩ B) for two events with correlation as follows:
+Calculate P(A ∩ B) for two events with correlation as follows:
 P(A ∩ B) = P(A)P(B) + ρ sqrt(P(A)(1 - P(A))P(B)(1 - P(B)))
 }
 \keyword{internal}

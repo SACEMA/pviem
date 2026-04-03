@@ -267,7 +267,7 @@ get_data_specs <- function(col_map = pviem_env$col_map) {
         ri_data = list(
           type = cm_types[non_dose_cols],
           type_fn = \(dose_cols) dose_cols |> sapply(\(col) list(class = 'numeric', allow.na = TRUE), simplify = FALSE),
-          req_cols = id_cols #,
+          req_cols = id_cols #, # TODO: Should be non_dose_cols when birth column is required in ri_data.
           # opt_cols = birth
         ),
         live_births = list(

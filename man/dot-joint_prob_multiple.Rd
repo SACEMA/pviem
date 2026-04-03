@@ -9,14 +9,18 @@
 \arguments{
 \item{probs}{\verb{[numeric]} A numeric vector of probabilities, each value for an event}
 
-\item{rho_matrix}{\verb{[matrix]} Numeric matrix. Correlation matrix for immunity between vaccines.
-If a single number is provided, it is used for all pairs.
-If NULL, independence is assumed (rho = 0 for all pairs).}
+\item{rho_matrix}{\verb{[matrix]} Numeric matrix. Correlation matrix for immunity between
+vaccines.
+\itemize{
+\item If a single number is provided, it is used for all pairs.
+\item If NULL, independence is assumed (rho = 0 for all pairs).
+}}
 }
 \value{
 Numeric value of the joint probability of all events
 }
 \description{
-Calculate Joint Probability for Multiple Events
+Calculate the joint probability of multiple events given their individual
+probabilities and a correlation matrix.
 }
 \keyword{internal}

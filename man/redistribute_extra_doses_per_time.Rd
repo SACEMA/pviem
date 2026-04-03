@@ -2,7 +2,7 @@
 % Please edit documentation in R/extra_doses.R
 \name{redistribute_extra_doses_per_time}
 \alias{redistribute_extra_doses_per_time}
-\title{Redistribute extra doses to neighboring districts for a given year.}
+\title{Redistribute extra doses to neighboring administrative units for a given time point}
 \usage{
 redistribute_extra_doses_per_time(
   admin_units,
@@ -18,44 +18,25 @@ redistribute_extra_doses_per_time(
 \item{admin_units}{\verb{[character]} A character vector of administrative unit identifiers corresponding
 to the order of the \code{focus_dose} and \code{birth_cohort} vectors.}
 
-\item{focus_time}{\verb{[numeric | list<numeric(1)>]} A numeric vector/list representing the time point
-(year or year-month) for which to redistribute extra doses.}
+\item{focus_time}{\verb{[numeric | list<numeric(1)>]} A numeric vector/list of length 1 for yearly data or 2
+for monthly data representing the time point (year or year-month) for which to redistribute extra doses.}
 
 \item{focus_dose}{\verb{[dose = numeric]} A named numeric sequence representing the number of children
 who received the focus dose (which is the name) in each administrative unit for the focus time.}
 
-\item{birth_cohort}{\verb{[numeric]} A numeric vector representing the number of babies born in a
-specific year (birth cohort) and district.}
+\item{birth_cohort}{\verb{[numeric]} A vector representing the number of babies born at a
+specific time point (birth cohort) and administrative unit.}
 
-\item{neighbors}{\verb{[list<character(1) = list<character>>]} Named list specifying neighbors of each district by level as the
-return value of \code{\link[=get_neighbors]{get_neighbors()}}.}
+\item{neighbors}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}..}
 
-\item{max_level}{\verb{[numeric(1)]} Controls how far extra doses can be redistributed, specifying the maximum neighbor
-distance (in levels of adjacency) to consider.}
+\item{max_level}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
 
-\item{quiet}{\verb{[logical(1)]} If TRUE (default), suppresses warnings during the redistribution process.}
+\item{quiet}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
 }
 \value{
-A numeric vector of redistributed dose values for the focus year across all districts.
+\verb{[numeric]} A vector of redistributed dose values for the focus time across all administrative units.
 }
 \description{
-Redistribute extra doses to neighboring districts for a given year.
-}
-\details{
-This function redistributes surplus (extra) doses for a given year based on neighboring district availability.
-Extra doses are computed as \code{extra_doses = focus_dose - birth_cohort}. Districts with extra doses attempt
-to distribute them to their neighbors level by level:
-\itemize{
-\item Redistribution is proportional to the number of eligible babies in the neighboring districts.
-\item If a neighbor cannot receive the full proportional allocation (e.g., due to limited eligible population),
-it receives the maximum it can accommodate, and any remaining doses are passed to the next level neighbors.
-}
-
-Redistribution continues until one of the following conditions is met:
-\enumerate{
-\item All extra doses have been successfully redistributed.
-\item No districts remain with extra doses.
-\item No eligible recipient districts remain.
-\item The maximum neighbor level has been reached.
-}
+Redistributes extra doses for a given time point based on neighboring administrative unit
+availability.
 }

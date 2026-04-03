@@ -2,7 +2,7 @@
 % Please edit documentation in R/imputation.R
 \name{compute_doses_ratio}
 \alias{compute_doses_ratio}
-\title{Compute bootstrap samples}
+\title{Compute doses ratio for imputation}
 \usage{
 compute_doses_ratio(
   ri_data,
@@ -13,35 +13,27 @@ compute_doses_ratio(
 )
 }
 \arguments{
-\item{ri_data}{\verb{[data.frame]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
-Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
-functions, this data:
-\itemize{
-\item should contain 'live_births' column and
-\item shouldn't contain any missing values.
-}}
+\item{ri_data}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}} but should not contain any missing values.}
 
-\item{live_births}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Data frame containing the number of babies born
-in a given admin unit in a given year. This argument is deprecated. Please include the live births data in the \code{ri_data}
-instead with its column named according to \code{birth} argument in \code{\link[=setup_pviem]{setup_pviem()}}.
-as defined in \link{dummy_live_births} data.}
+\item{live_births}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Number of babies born in a given admin unit
+in a given year. This argument is deprecated as of version 0.2.0. Please include the live births data in the
+routine immunization data (\code{ri_data}) instead with its column named according to \code{birth} argument in \code{\link[=setup_pviem]{setup_pviem()}}.}
 
-\item{...}{Force optional arguments to be passed by name.}
+\item{...}{Forces optional arguments to be passed by name.}
 
-\item{sample_pair}{\verb{[list<character(1) = character(1)>]} Named list where each name is a dose we would like to impute
-and the corresponding value is the dose we would like to use as denominator to compute the ratio used for missing dose
-imputation. The reference dose may represent live births or any other dose.}
+\item{sample_pair}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
 \item{dose_names}{\verb{[character]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}. A character vector of dose column
-names to compute the ratios for. This argument is deprecated. Please provide the \code{sample_pair} argument
-or ensure that \code{ri_data} is validated to have the appropriate dose columns.}
+names to compute the ratios for. This argument is deprecated as of version 0.2.0. Please provide the \code{sample_pair}
+argument or ensure that \code{ri_data} is validated to have the appropriate dose columns.}
 }
 \value{
-A data frame containing the ratios for bootstrapping. The columns are the same as in \code{ri_data}
-with the addition of the \code{birth} column defined in \code{\link[=setup_pviem]{setup_pviem()}}.
+\verb{[data.frame]} The ratios for each dose specified in \code{sample_pair} names. The columns are the same as in
+\code{ri_data} with the addition of the \code{birth} column defined in \code{\link[=setup_pviem]{setup_pviem()}}.
 }
 \description{
-Calculate the ratios to be used for bootstrapping using the pair of doses in the \code{sample_pair} argument.
+Calculate the ratios to be used for missing dose imputation using the target-reference pairs
+in the \code{sample_pair} argument.
 }
 \note{
 By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and

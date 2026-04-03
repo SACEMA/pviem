@@ -3,35 +3,72 @@
 \docType{data}
 \name{dummy_vs_info}
 \alias{dummy_vs_info}
-\alias{prep_dummy_vs_info}
-\title{Dummy vaccination schedule table}
+\title{Vaccination schedule dummy table}
 \format{
-A data frame with the following columns:
+A data frame with 4 rows and 4 columns:
 \describe{
-\item{vaccine}{Vaccine name (i.e 'OPV').}
-\item{dose_num}{Dose number (i.e 1).}
-\item{dose}{Dose identifier in the format \verb{<vaccine><dose_num>} (i.e 'OPV1').}
-\item{age}{Age the dose is given (in year for \link{prep_dummy_vs_info}).}
-\item{age_unit}{Unit of the age for \link{dummy_vs_info} ('week', 'month' or 'year').}
+\item{vaccine}{\verb{[character]} Vaccine name (e.g., 'OPV', 'IPV').}
+\item{dose_num}{\verb{[integer]} Dose number (1, 2, 3, ...).}
+\item{age}{\verb{[numeric]} Age at which the dose is given.}
+\item{age_unit}{\verb{[character]} Unit of age: 'week', 'month', or 'year'.}
 }
-
-An object of class \code{data.frame} with 4 rows and 3 columns.
 }
 \source{
-\link{dummy_vs_info} is a generated data and \link{prep_dummy_vs_info} is its preprocessed
-version using \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} function.
+Generated data for package examples
 }
 \usage{
 dummy_vs_info
-
-prep_dummy_vs_info
 }
 \description{
-A data frame containing dummy data for vaccination schedule in \link{fakeland}
-country:
-\itemize{
-\item \link{dummy_vs_info} dataset contains the vaccination schedule data in its raw format.
-\item \link{prep_dummy_vs_info} dataset contains the preprocessed vaccination schedule data.
+A data frame containing dummy data for the vaccination schedule in \link{fakeland}
+country in its raw format, specifying when each vaccine dose should be administered.
 }
+\details{
+\subsection{Schedule Validation Rules}{
+\enumerate{
+\item Dose numbers must be consecutive starting from 0 or 1 for each vaccine
+(e.g., 0, 1, 2 or 1, 2, 3).
+\item Ages should be non-decreasing with dose number
+\item Age units can differ between doses (e.g., weeks for early doses, months later)
+}
+}
+
+\subsection{Example Schedule}{
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{vaccine | dose_num | age | age_unit
+--------|----------|-----|----------
+OPV     | 0        | 0   | week     (birth dose)
+OPV     | 1        | 6   | week     (6 weeks)
+OPV     | 2        | 10  | week     (10 weeks)
+IPV     | 1        | 6   | month    (6 months)
+}\if{html}{\out{</div>}}
+}
+}
+\examples{
+\donttest{
+  # View schedule
+  print(dummy_vs_info)
+
+  # Validate the schedule
+  validate_vs_info(dummy_vs_info, preprocessed = FALSE)
+
+  # Check dose order
+  dummy_vs_info |>
+    dplyr::group_by(vaccine) |>
+    dplyr::arrange(dose_num) |>
+    dplyr::mutate(
+      age_days = dplyr::case_when(
+        age_unit == "week" ~ age * 7,
+        age_unit == "month" ~ age * 30.44,
+        age_unit == "year" ~ age * 365.25
+      ),
+      age_ok = (age_days - dplyr::lag(age_days)) >= 0
+    )
+}
+}
+\seealso{
+\link{prep_dummy_vs_info} for preprocessed version,
+\code{\link[=preprocess_vs_info]{preprocess_vs_info()}} for preprocessing function,
+\code{\link[=validate_vs_info]{validate_vs_info()}} for validation function
 }
 \keyword{datasets}

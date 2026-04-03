@@ -1,30 +1,35 @@
-#' Compute immunity estimates
-#'
+#' @title Estimate vaccine-induced immunity levels from routine immunization data
 #' @description
-#'  * `compute_immunity_sample()`: Wrapper function that computes immunity estimates for a single imputation sample from
-#'  imputation through immunity estimation. It requires pre-computed dose ratios (using [compute_doses_ratio()]) and shift
-#' proportions (using [compute_shift_prop()]).
-#'  * `compute_immunity_samples()`: Performs the complete process across multiple imputation samples. The number of samples
-#'  depends on your chosen `imputation_mode`:
-#'    - 'deterministic': Fixed at 3 samples (minimum, mean, and maximum aggregations);
-#'    - 'stochastic': User-specified via the `n_samples` argument;
-#'    - 'custom': Specify `n_samples` if your custom function is stochastic; otherwise, all samples will yield identical results
-#'  * `summarize_immunity_samples()`: Aggregates immunity estimates across multiple samples (output of `compute_immunity_samples()`)
-#'  by computing summary statistics including mean, median, quantiles, standard deviation, and 95% confidence intervals.
+#' * `compute_immunity_sample()`: Wrapper function that estimates immunity estimates for a single imputation
+#' sample from imputation through immunity estimation.
+#' * `compute_immunity_samples()`: Performs the complete process for multiple imputation samples. The
+#' number of samples depends on your chosen `imputation_mode`:
+#'   - `'deterministic'`: Fixed at 3 samples (minimum, mean, and maximum aggregations);
+#'   - `'stochastic'`: User-specified via the `n_samples` argument;
+#'   - `'custom'`: Specify `n_samples` if your custom function is stochastic; otherwise, all samples will yield
+#'   identical results.
+#' * `summarize_immunity_samples()`: Aggregates immunity estimates across multiple samples (output of
+#' `compute_immunity_samples()`) by computing summary statistics including mean, median, quantiles, standard
+#' deviation, and 95% confidence intervals.
 #'
 #' @inheritParams commonParams
+#' @inheritParams commonParamsImpute
+#' @inheritParams commonParamsShift
+#' @inheritParams commonParamsHED
+#' @inheritParams commonParamsComputeImmunity
+#' @param ri_data As defined in [impute_missing_doses()].
 #'
 #' @return
-#'  * `compute_immunity_sample()`: A data frame representing a single immunity estimates sample as the return data of
-#'  [compute_immunity_by_type()] or [compute_immunity()] whether `per_imm_type` is `TRUE` or `FALSE`.
-#'  * `compute_immunity_samples()`: A data frame containing multiple immunity estimates samples each representing a return
-#'  data frame from `compute_immunity_sample()` and identified by the `sample` column.
-#'  * `summarize_immunity_samples()`: A data frame containing summary statistics of immunity estimates across samples by
-#'  district, year, serotype and immunity type.
+#' * `compute_immunity_sample()`: `[data.frame]` A single immunity estimates sample as the returned by
+#' [compute_immunity_by_type()] or [compute_immunity()] whether `per_imm_type` is `TRUE` or `FALSE`.
+#' * `compute_immunity_samples()`: `[data.frame]` Multiple samples of the previous function, each
+#' identified by the `sample` column.
+#' * `summarize_immunity_samples()`: `[data.frame]` Summary statistics of immunity estimates across
+#' samples by administrative unit, year (and month if applicable), serotype and immunity type.
 #'
-#' @seealso [compute_immunity()], [impute_missing_doses()], [shift_doses()], [handle_extra_doses()],
-#' [compute_doses_ratio()], [compute_shift_prop()], [get_neighbors()], [get_default_sample_pair()],
-#' [validate_ri_data()], [preprocess_efficacy()], [preprocess_vs_info()]
+#' @seealso [impute_missing_doses()], [shift_doses()], [handle_extra_doses()], [compute_immunity()],
+#' [compute_immunity_by_type()], [compute_shift_prop()], [get_neighbors()], [get_default_sample_pair()],
+#' [validate_all_data()], [preprocess_efficacy()], [preprocess_vs_info()]
 #'
 #' @export
 #'
@@ -34,9 +39,9 @@ compute_immunity_sample <- function(
   neighbors,
   ...,
   doses_ratio = deprecated(),
-  shift_prop = NULL,
-  birth_seasonality = NULL,
   vs_info = NULL,
+  birth_seasonality = NULL,
+  shift_prop = NULL,
   sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
@@ -106,14 +111,15 @@ compute_immunity_sample <- function(
 }
 
 #' @rdname compute_immunity_sample
-#' @order 1
+#' @order 2
 #'
-#' @param n_samples `[numeric(1)]` The number of samples to compute. The default is 1. This argument is only used in 'stochastic' imputation mode.
+#' @param n_samples `[numeric(1)]` The number of samples to compute. The default is 1. This argument is
+#' only used for `imputation_mode = "stochastic"` and `imputation_mode = "custom"`.
 #' @param seed `[numeric(1)]` A seed for reproducibility as described in [furrr::furrr_options()].
 #'
 #' @note
-#' When `furrr` package is installed and `plan(multisession)` or friends is set, the `compute_immunity_samples()` will compute
-#' the samples in parallel. This makes the computation faster.
+#' When `furrr` package is installed and `plan(multisession)` or friends is set, the
+#' `compute_immunity_samples()` will compute the samples in parallel. This makes the computation faster.
 #'
 #' @export
 #'
@@ -247,19 +253,23 @@ compute_immunity_samples <- function(
 
 #' @rdname compute_immunity_sample
 #'
-#' @param immunity_samples `[data.frame]` A data frame containing immunity estimates samples as the return
-#' value of [compute_immunity_samples()].
-#' @param by_admin `[character]` Optional character vector of administrative columns to group by when
-#' summarizing immunity samples. When provided, it must be a subset of the administrative columns defined
-#' in [setup_pviem()]. By default, it groups by all administrative columns defined in [setup_pviem()].
-#' @param by_time `[character]` Optional character vector of time columns to group by whensummarizing
-#' immunity samples. When provided, it must be a subset of year and month (if monthly data) columns defined
-#' in [setup_pviem()]. By default, it groups by all time columns defined in [setup_pviem()].
+#' @param immunity_samples `[data.frame]` Immunity estimates samples output from
+#' `compute_immunity_samples()`.
+#'
+#' @param by_admin `[character]` Optional character vector of administrative columns to group
+#' by when summarizing immunity samples. When provided, it must be a subset of the administrative
+#' columns defined in [setup_pviem()]. By default, it groups by all administrative columns
+#' defined in [setup_pviem()].
+#'
+#' @param by_time `[character]` Optional character vector of time columns to group by when
+#' summarizing immunity samples. When provided, it must be a subset of year and month (if
+#' applicable) columns defined in [setup_pviem()]. By default, it groups by all time columns
+#' defined in [setup_pviem()].
 #'
 #' @note
-#' Both `by_admin` and `by_time` arguments can be used together to specify the grouping variables for
-#' summarizing immunity samples. If neither is provided, the function will summarize by all administrative
-#' and time columns defined in [setup_pviem()].
+#' Both `by_admin` and `by_time` arguments can be used together to specify the grouping variables
+#' for summarizing immunity samples. If neither is provided, the function will summarize by all
+#' administrative and time columns defined in [setup_pviem()].
 #'
 #' @export
 #'

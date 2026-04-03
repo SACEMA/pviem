@@ -2,7 +2,7 @@
 % Please edit documentation in R/neighbor.R
 \name{get_neighbors}
 \alias{get_neighbors}
-\title{Get all districts neighbors}
+\title{Get all administrative units neighbors}
 \usage{
 get_neighbors(
   shapefile,
@@ -13,7 +13,7 @@ get_neighbors(
 )
 }
 \arguments{
-\item{shapefile}{\verb{[st::sf(1)]} A shapefile object containing district geometries as a \code{sf} object.}
+\item{shapefile}{\verb{[st::sf(1)]} A shapefile object containing administrative unit geometries as a \code{sf} object.}
 
 \item{dcolname}{\verb{[character(1)]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}. This argument is deprecated.
 Please use the \code{admin_cols} argument instead.}
@@ -30,14 +30,19 @@ Please use the \code{max_level} argument instead.}
 
 \item{max_level}{\verb{[integer(1)]} An integer specifying the maximum neighbor distance (in levels of
 adjacency) to retrieve. Default is \code{Inf} meaning to the maximum level possible. We have the same
-behavior as \code{Inf} when the specified level cannot be reached for the given district.}
+behavior as \code{Inf} when the specified level cannot be reached for the given administrative unit.}
 }
 \value{
-A list named by the district codes where the corresponding value is a list of vectors of
-district codes representing the neighbors for the district up to the specified/maximum level.
+\verb{[list<character(1) = list<character>>]} Named list specifying the list of neighboring
+administrative units by level for each administrative unit in \code{shapefile} as a list of character
+vectors. The names of the outer list are the administrative unit identifiers (constructed by
+joining the columns specified in \code{admin_cols}) and the values are lists where each element
+is a vector of neighboring administrative unit identifiers for a specific level up to the maximum
+level defined by \code{max_level} or the maximum level possible if \code{max_level} is higher than the
+maximum level possible. The nth element of the inner list corresponds to the level n neighbors.
 }
 \description{
-Retrieve the neighbors for each district in a shapefile up to a specified level.
+Retrieve the neighbors for each administrative unit in a shapefile up to a specified level.
 }
 \details{
 The function retrieves the direct neighbors for each administrative unit in the \code{shapefile}
