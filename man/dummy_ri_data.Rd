@@ -27,6 +27,7 @@ Please use \code{\link[=dummy_monthly_ri_data]{dummy_monthly_ri_data()}} or \cod
 \details{
 \subsection{Migration Guide}{
 \itemize{
+\item \strong{Setup}: Use \code{\link[=config_pviem]{config_pviem()}} to specify column mappings and data structure (monthly vs yearly).
 \item \strong{For monthly analysis}: Use \code{dummy_monthly_ri_data} (includes \code{month} column)
 \item \strong{For yearly analysis}: Use \code{dummy_yearly_ri_data} (yearly aggregates)
 \item \strong{Live births}: Now included in RI data, not separate
@@ -44,6 +45,6 @@ The new format provides:
 }
 }
 \seealso{
-\code{\link[=dummy_monthly_ri_data]{dummy_monthly_ri_data()}}, \code{\link[=dummy_yearly_ri_data]{dummy_yearly_ri_data()}}
+\code{\link[=dummy_monthly_ri_data]{dummy_monthly_ri_data()}}, \code{\link[=dummy_yearly_ri_data]{dummy_yearly_ri_data()}}, \code{\link[=config_pviem]{config_pviem()}}
 }
 \keyword{datasets}

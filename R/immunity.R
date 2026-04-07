@@ -14,7 +14,7 @@
 #' @return
 #' * `compute_immunity()`: `[data.frame]` Immunity estimates by administrative unit, year, month (if
 #' applicable), serotype and vaccine. The columns are: administrative unit, year and month (if applicable)
-#' columns, defined in the `admin`, `year`, `month` (if `monthly = TRUE`) arguments of [setup_pviem()]
+#' columns, defined in the `admin`, `year`, `month` (if `monthly = TRUE`) arguments of [config_pviem()]
 #' respectively, with `serotype`, `vaccine`, `immunity_level`, `zero_dose` and `live_births` columns.
 #' `immunity_level` is the the immunity estimates calculated as the proportion of individuals who get
 #' immunity from a given vaccine while `zero_dose` is the proportion of individuals who did not receive
@@ -57,7 +57,8 @@
 #' Ideally, `ri_data` should be the output of [handle_extra_doses()] to make sure that no dose count exceed the
 #' birth cohort.
 #'
-#' @seealso [handle_extra_doses()], [compute_immunity_sample()], [validate_ri_data()], [preprocess_efficacy()]
+#' @seealso [handle_extra_doses()], [compute_immunity_samples()], [preprocess_efficacy()], [validate_ri_data()],
+#' [validate_vax_imm_type()], [config_pviem()]
 #'
 #' @export
 #'

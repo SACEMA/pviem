@@ -15,7 +15,8 @@ Imports:
     data.table,
     rlang,
     stringi,
-    spdep,
+    withr,
+    sf,
     lifecycle
 Suggests:
     furrr,
@@ -23,11 +24,9 @@ Suggests:
     tidyr,
     knitr,
     ggplot2,
-    sf,
     patchwork,
     testthat (>= 3.0.0),
     waldo,
-    withr,
     quarto,
     rmarkdown,
     checkmate

@@ -28,7 +28,7 @@
 
     Code
       waldo::compare(colnames(compute_shift_prop(vs_info, admin_info = doses)), {
-        setup_pviem(monthly = TRUE)
+        config_pviem(monthly = TRUE)
         colnames(compute_shift_prop(vs_info, admin_info = doses))
       })
     Output

@@ -148,7 +148,7 @@
         dd_assumption = "organised", vax_imm_type = vax_imm_type, rho = 0,
         per_imm_type = TRUE, quiet = TRUE, seed = 42)))
     Output
-      # A tibble: 24 x 12
+      # A tibble: 24 x 11
          dist_code  year serotype type    .mean   .sd .median .lower .upper .ci95l
          <chr>     <int> <chr>    <chr>   <dbl> <dbl>   <dbl>  <dbl>  <dbl>  <dbl>
        1 D0         2015 Sero1    mucosal 0.531     0   0.531  0.531  0.531  0.531
@@ -162,5 +162,32 @@
        9 D2         2016 Sero1    mucosal 0.295     0   0.295  0.295  0.295  0.295
       10 D0         2016 Sero2    mucosal 0.253     0   0.253  0.253  0.253  0.253
       # i 14 more rows
-      # i 2 more variables: .ci95u <dbl>, live_births <dbl>
+      # i 1 more variable: .ci95u <dbl>
+
+---
+
+    Code
+      dplyr::tibble(summarize_immunity_samples(compute_immunity_samples(n_samples = 2,
+        ri_data = ri_data, birth_seasonality = birth_seasonality, vs_info = vs_info,
+        efficacy = efficacy, neighbors = neighbors, max_level = 2, sample_pair = sample_pair,
+        imputation_mode = "stochastic", sample_mode = "gaussian", bandwidth = 1,
+        zero.na = TRUE, shift_mode = "full", hed_assumption = "redistribute",
+        dd_assumption = "organised", vax_imm_type = vax_imm_type, rho = 0,
+        per_imm_type = TRUE, quiet = TRUE, seed = 42)))
+    Output
+      # A tibble: 24 x 11
+         dist_code  year serotype type    .mean   .sd .median .lower .upper .ci95l
+         <chr>     <int> <chr>    <chr>   <dbl> <dbl>   <dbl>  <dbl>  <dbl>  <dbl>
+       1 D0         2015 Sero1    mucosal 0.531     0   0.531  0.531  0.531  0.531
+       2 D1         2015 Sero1    mucosal 0.629     0   0.629  0.629  0.629  0.629
+       3 D2         2015 Sero1    mucosal 0.386     0   0.386  0.386  0.386  0.386
+       4 D0         2015 Sero2    mucosal 0.677     0   0.677  0.677  0.677  0.677
+       5 D1         2015 Sero2    mucosal 0.771     0   0.771  0.771  0.771  0.771
+       6 D2         2015 Sero2    mucosal 0.468     0   0.468  0.468  0.468  0.468
+       7 D0         2016 Sero1    mucosal 0.253     0   0.253  0.253  0.253  0.253
+       8 D1         2016 Sero1    mucosal 0.495     0   0.495  0.495  0.495  0.495
+       9 D2         2016 Sero1    mucosal 0.295     0   0.295  0.295  0.295  0.295
+      10 D0         2016 Sero2    mucosal 0.253     0   0.253  0.253  0.253  0.253
+      # i 14 more rows
+      # i 1 more variable: .ci95u <dbl>
 

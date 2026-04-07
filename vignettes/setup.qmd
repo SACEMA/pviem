@@ -1,0 +1,131 @@
+---
+title: PVIEM setup and configuration
+date: April 07, 2026
+vignette: >
+  %\VignetteIndexEntry{PVIEM setup and configuration}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+# Introduction {#sec:intro}
+
+This vignette describes how to set up and configure the **{{meta params.pkg.name}}** package. It explains how to initialize package settings, map required columns, and configure key parameters used by the immunity estimation workflow. Read this before following `vignette("get-started")` or `vignette("workflow")`. For detailed data expectations and validation rules, see `vignette("data-requirements")`.
+
+# Installation and loading {#sec:installation}
+
+The package is currently distributed via GitHub. Example installation options are shown below. Use `build_vignettes = TRUE` to build vignettes during installation and `dependencies = TRUE` to install required packages.
+
+```{r}
+#| label: pviem-install
+
+## install.packages("devtools")
+## From CRAN (not yet available)
+# install.packages("pviem")
+## Latest stable release from GitHub
+# devtools::install_github("SACEMA/pviem", build_vignettes = TRUE, dependencies = TRUE)
+## Development branch
+# devtools::install_github("SACEMA/pviem@dev", build_vignettes = TRUE, dependencies = TRUE)
+## Specific tag or release
+# devtools::install_github("SACEMA/pviem@v0.2.0", build_vignettes = TRUE, dependencies = TRUE)
+```
+
+After installation, load the package as usual. For faster sampling you can enable parallel processing with the `furrr` package; set an appropriate plan (for example, `multisession`) before running estimation routines.
+
+```{r}
+#| label: pviem-load
+library(pviem)
+# library(furrr)
+# future::plan(multisession, workers = 4) # adjust workers to your environment
+```
+
+# Configuration
+
+The package stores session-wide settings (column mappings, time settings, etc.) in an internal configuration. You must initialize these settings before running analyses. Three helpers are provided:
+
+- `config_pviem()`: Set or update the global configuration for the current R session. Use this for persistent settings.
+- `with_config()`: Temporarily override configuration values for the duration of a code block; the original configuration is restored afterwards.
+- `local_config()`: Temporarily override configuration within a local scope (e.g., inside a function or a `local()` call); the original configuration is restored when the scope exits.
+
+Both `with_config()` and `local_config()` use scoped changes (see `?withr::withr` for details). The package also provides `get_pviem_config()` to inspect the active configuration.
+
+Below are examples that demonstrate common configuration tasks. Adjust column names and arguments to match your data.
+
+```{r}
+#| label: setup-default
+
+# Inspect current configuration
+get_pviem_config()
+
+# Set (or reset) the global configuration
+config_pviem(
+  admin = "dist_code",
+  year = "year",
+  month = "month",
+  birth = "live_births",
+  monthly = FALSE
+)
+
+# Inspect to confirm
+get_pviem_config()
+```
+
+The previous configuration is equivalent to the default settings, so you can omit the call to `config_pviem()` if you are using the default column names and time settings. However, if your datasets use different column names or if you want to enable monthly data handling, you will need to call `config_pviem()` with the appropriate arguments.
+
+```{r}
+#| label: setup-monthly
+
+# Enable monthly data handling (adds `month` to time columns)
+get_pviem_config()
+config_pviem(monthly = TRUE)
+get_pviem_config()
+```
+
+```{r}
+#| label: setup-multiple-admin
+
+# Use multiple administrative columns (hierarchical IDs)
+get_pviem_config()
+config_pviem(admin = c("prov_code", "dist_code"))
+get_pviem_config()
+```
+
+Note: calling `config_pviem()` updates the global configuration and will overwrite prior values. Use the scoped helpers when you need temporary or local changes.
+
+```{r}
+#| label: setup-temporary-with
+
+# Temporarily override settings with with_config()
+get_pviem_config()
+with_config(
+  list(year = "record_year"),
+  {
+    get_pviem_config()
+    # run analyses using the temporary configuration here
+  }
+)
+get_pviem_config() # original configuration restored
+```
+
+```{r}
+#| label: setup-temporary-local
+
+# Temporarily override settings within a local scope
+get_pviem_config()
+local({
+  local_config(list(birth = "births"))
+  get_pviem_config()
+  # run analyses using the temporary configuration here
+})
+get_pviem_config() # original configuration restored
+
+# Example use inside a function
+my_analysis_function <- function() {
+  local_config(list(year = "record_year", month = "record_month"))
+  get_pviem_config()
+  # scoped analysis here
+}
+my_analysis_function()
+get_pviem_config()
+```
+
+Scoped configuration functions replace only the parameters you provide and leave all other settings unchanged. If the active configuration is incomplete or invalid, downstream functions will raise validation errors — see `vignette("data-requirements")` for troubleshooting and examples.

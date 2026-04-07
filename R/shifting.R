@@ -42,11 +42,11 @@
 #'
 #' ## Shift proportion calculation
 #'
-#' When `monthly = TRUE` in [setup_pviem()], `compute_shift_prop()` calculates the shift proportions
+#' When `monthly = TRUE` in [config_pviem()], `compute_shift_prop()` calculates the shift proportions
 #' for each month-dose-vaccine combination by converting the age at which the dose is given in month.
 #' So the size of the output will be 12 (months) * number of doses * number of vaccines. The output
 #' format is:
-#'   * month column: As defined `month` argument in [setup_pviem()].
+#'   * month column: As defined `month` argument in [config_pviem()].
 #'   * `vaccine`, `dose`: as in `vs_info`.
 #'   * `prop`: Type numeric representing the proportion of the dose to be shifted to accommodate
 #'   the birth cohort.
@@ -56,10 +56,11 @@
 #' of admin units * number of doses * number of vaccines. if `birth_seasonality` is also provided, it
 #' is used to adjust the calculation, othewise, the birth is assumed to be uniformly distributed across
 #' the 12 months of a year for all admin units. The output format is:
-#'   * admin columns: All administrative columns as defined in `admin` in [setup_pviem()].
+#'   * admin columns: All administrative columns as defined in `admin` in [config_pviem()].
 #'   * `vaccine`, `dose`, `prop`: as in the previous output format.
 #'
-#' @seealso [impute_missing_doses()], [handle_extra_doses()], [compute_immunity_sample()], [validate_ri_data()]
+#' @seealso [impute_missing_doses()], [handle_extra_doses()], [compute_immunity_samples()],
+#' [validate_ri_data()], [validate_vs_info()], [validate_birth_seasonality()], [config_pviem()]
 #'
 #' @export
 #'
@@ -119,8 +120,8 @@ shift_doses <- function(
 #' as of version 0.2.0 and will be removed in future versions. Please use the `admin_info` argument instead.
 #'
 #' @param admin_info `[data.frame]` Optional data frame containing the administrative unit column(s) defined by `admin`
-#' argument in [setup_pviem()]. It can be any data containing those columns (e.g., `ri_data` or `birth_seasonality`).
-#' Required when `birth_seasonality` is not provided and `monthly = FALSE` (meaning yearly data) in [setup_pviem()].
+#' argument in [config_pviem()]. It can be any data containing those columns (e.g., `ri_data` or `birth_seasonality`).
+#' Required when `birth_seasonality` is not provided and `monthly = FALSE` (meaning yearly data) in [config_pviem()].
 #'
 #' @export
 #'
@@ -143,7 +144,7 @@ compute_shift_prop <- function(
     )
     if (length(pviem_env$col_map$admin) > 1) {
       abort_bad_arg(
-        arg = "'admin' defined in setup_pviem()",
+        arg = "'admin' defined in config_pviem()",
         must = sprintf(
           "have only one column name when using 'dist_codes' argument to match the previous behavior; not %d.",
           length(pviem_env$col_map$admin)

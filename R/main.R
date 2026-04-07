@@ -29,7 +29,7 @@
 #'
 #' @seealso [impute_missing_doses()], [shift_doses()], [handle_extra_doses()], [compute_immunity()],
 #' [compute_immunity_by_type()], [compute_shift_prop()], [get_neighbors()], [get_default_sample_pair()],
-#' [validate_all_data()], [preprocess_efficacy()], [preprocess_vs_info()]
+#' [validate_all_data()], [preprocess_efficacy()], [preprocess_vs_info()], [config_pviem()]
 #'
 #' @export
 #'
@@ -166,7 +166,7 @@ compute_immunity_samples <- function(
     }
   } else if (!pviem_env$col_map$birth %in% names(ri_data)) {
     abort_bad_arg(
-      arg = "birth column defined in setup_pviem()",
+      arg = "birth column defined in config_pviem()",
       must = "be present in 'ri_data' when 'live_births' argument is not provided"
     )
   }
@@ -174,15 +174,17 @@ compute_immunity_samples <- function(
   # Data validation
   # TODO: Need to be removed after the birth column is only included in ri_data
   if (use_lb) {
-    validate_all_data(
-      vs_info = vs_info,
-      efficacy = efficacy,
-      ri_data = ri_data,
-      live_births = live_births,
-      birth_seasonality = birth_seasonality,
-      sample_pair = sample_pair,
-      vax_imm_type = vax_imm_type
-    )
+    withr::with_options(lifecycle_verbosity = "quiet", {
+      validate_all_data(
+        vs_info = vs_info,
+        efficacy = efficacy,
+        ri_data = ri_data,
+        live_births = live_births,
+        birth_seasonality = birth_seasonality,
+        sample_pair = sample_pair,
+        vax_imm_type = vax_imm_type
+      )
+    })
     ri_data <- to_dt(ri_data)[to_dt(live_births), on = pviem_env$col_map$id_cols, nomatch = 0L]
   } else {
     validate_all_data(
@@ -258,18 +260,18 @@ compute_immunity_samples <- function(
 #'
 #' @param by_admin `[character]` Optional character vector of administrative columns to group
 #' by when summarizing immunity samples. When provided, it must be a subset of the administrative
-#' columns defined in [setup_pviem()]. By default, it groups by all administrative columns
-#' defined in [setup_pviem()].
+#' columns defined in [config_pviem()]. By default, it groups by all administrative columns
+#' defined in [config_pviem()].
 #'
 #' @param by_time `[character]` Optional character vector of time columns to group by when
 #' summarizing immunity samples. When provided, it must be a subset of year and month (if
-#' applicable) columns defined in [setup_pviem()]. By default, it groups by all time columns
-#' defined in [setup_pviem()].
+#' applicable) columns defined in [config_pviem()]. By default, it groups by all time columns
+#' defined in [config_pviem()].
 #'
 #' @note
 #' Both `by_admin` and `by_time` arguments can be used together to specify the grouping variables
 #' for summarizing immunity samples. If neither is provided, the function will summarize by all
-#' administrative and time columns defined in [setup_pviem()].
+#' administrative and time columns defined in [config_pviem()].
 #'
 #' @export
 #'
@@ -297,8 +299,7 @@ summarize_immunity_samples <- function(immunity_samples, by_admin = NULL, by_tim
     by_admin %||% pviem_env$col_map$admin,
     by_time %||% pviem_env$col_map$time,
     "serotype",
-    names(immunity_samples) %n% c("type", "vaccine"),
-    pviem_env$col_map$birth
+    names(immunity_samples) %n% c("type", "vaccine") #, pviem_env$col_map$birth
   )
   immun <- immunity_samples[,
     {
@@ -315,8 +316,8 @@ summarize_immunity_samples <- function(immunity_samples, by_admin = NULL, by_tim
         .ci95u = .mean + .ci95
       )
     },
-    by = group_cols
+    by = c(group_cols)
   ]
-  data.table::setcolorder(immun, pviem_env$col_map$birth, after = ncol(immun))
+  # data.table::setcolorder(immun, pviem_env$col_map$birth, after = ncol(immun))
   immun
 }

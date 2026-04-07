@@ -6,8 +6,8 @@
 #' Please use the `admin_cols` argument instead.
 #' @param admin_cols `[character]` A character vector of column names in the shapefile to be used for
 #' identifying the administrative units. The number of columns should be the same as the number of
-#' administrative columns defined `admin` in [setup_pviem()] and in the same order. For example,
-#' if the administrative columns defined in [setup_pviem()] are `admin1` and `admin2`, then `admin_cols`
+#' administrative columns defined `admin` in [config_pviem()] and in the same order. For example,
+#' if the administrative columns defined in [config_pviem()] are `admin1` and `admin2`, then `admin_cols`
 #' should be a character vector of length 2 containing the column names in the shapefile that correspond
 #' to `admin1` and `admin2` respectively.
 #' @param level `[integer(1)]` `r lifecycle::badge("deprecated")`. This argument is deprecated.
@@ -28,6 +28,8 @@
 #' The function retrieves the direct neighbors for each administrative unit in the `shapefile`
 #' object and then retrieves the subsequent level neighbors recursively up to the
 #' specified/maximum level.
+#'
+#' @seealso [handle_extra_doses()], [compute_immunity_samples()], [config_pviem()]
 #'
 #' @export
 #'
@@ -57,22 +59,28 @@ get_neighbors <- function(
       arg = "'admin_cols'",
       must = sprintf(
         "have the same length as the number of administrative columns defined in 'admin'
-        in setup_pviem() which is %d; not %d.",
+        in config_pviem() which is %d; not %d.",
         length(pviem_env$col_map$admin),
         length(admin_cols)
       )
     )
   }
-  # shapefile$admin_id__ <- .join_admin_cols(shapefile, admin_cols = admin_cols)
-  admin_units <- .join_admin_cols(shapefile, admin_cols = admin_cols)
+  admin_units <- .join_admin_cols(
+    sf::st_drop_geometry(shapefile)[admin_cols],
+    admin_cols = admin_cols
+  )
 
   neighbors <- shapefile |>
-    spdep::poly2nb() |>
+    sf::st_touches() |>
     lapply(\(item) admin_units[item])
   names(neighbors) <- admin_units
 
   admin_units |>
-    sapply(\(admin_unit) get_neighbors_per_level(admin_unit, neighbors, max_level), simplify = FALSE, USE.NAMES = TRUE)
+    sapply(
+      \(admin_unit) get_neighbors_per_level(admin_unit, neighbors, max_level),
+      simplify = FALSE,
+      USE.NAMES = TRUE
+    )
 }
 
 

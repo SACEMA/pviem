@@ -10,7 +10,8 @@ compute_immunity(ri_data, efficacy, dd_assumption = "organised")
 compute_immunity_by_type(immunity_estimates, vax_imm_type = NULL, rho = 0)
 }
 \arguments{
-\item{ri_data}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}} but should not contain any missing values.}
+\item{ri_data}{\verb{[data.frame]} Routine immunization data as required by \code{\link[=impute_missing_doses]{impute_missing_doses()}}. This data
+must not contain missing values and must conform to the structure expected by \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
 \item{efficacy}{\verb{[data.frame]} Vaccine doses efficacy estimates table preprocessed with \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}
 which is structured as \link{prep_dummy_efficacy}. \link{efficacy_default} defines the structure of the raw format before
@@ -31,7 +32,7 @@ immunity at the population level (see \strong{Correlation between vaccines} sect
 \itemize{
 \item \code{compute_immunity()}: \verb{[data.frame]} Immunity estimates by administrative unit, year, month (if
 applicable), serotype and vaccine. The columns are: administrative unit, year and month (if applicable)
-columns, defined in the \code{admin}, \code{year}, \code{month} (if \code{monthly = TRUE}) arguments of \code{\link[=setup_pviem]{setup_pviem()}}
+columns, defined in the \code{admin}, \code{year}, \code{month} (if \code{monthly = TRUE}) arguments of \code{\link[=config_pviem]{config_pviem()}}
 respectively, with \code{serotype}, \code{vaccine}, \code{immunity_level}, \code{zero_dose} and \code{live_births} columns.
 \code{immunity_level} is the the immunity estimates calculated as the proportion of individuals who get
 immunity from a given vaccine while \code{zero_dose} is the proportion of individuals who did not receive
@@ -128,5 +129,6 @@ Ideally, \code{ri_data} should be the output of \code{\link[=handle_extra_doses]
 birth cohort.
 }
 \seealso{
-\code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}
+\code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}, \code{\link[=validate_ri_data]{validate_ri_data()}},
+\code{\link[=validate_vax_imm_type]{validate_vax_imm_type()}}, \code{\link[=config_pviem]{config_pviem()}}
 }

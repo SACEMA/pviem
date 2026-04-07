@@ -102,7 +102,7 @@ test_that("to_dt works", {
 })
 
 test_that(".join_admin_cols works", {
-  setup_pviem(admin = c("admin1", "admin2"))
+  config_pviem(admin = c("admin1", "admin2"))
 
   admin_data <- tidyr::expand_grid(
     admin1 = paste0("P", 1:2),
@@ -111,7 +111,7 @@ test_that(".join_admin_cols works", {
   )
   expect_length(.join_admin_cols(admin_data), n = 12)
   expect_length(.join_admin_cols(admin_data, .unique = TRUE), n = 6)
-  expect_error(.join_admin_cols(admin_data |> dplyr::select(admin1))) # Due to setup_pviem admin columns
+  expect_error(.join_admin_cols(admin_data |> dplyr::select(admin1))) # Due to config_pviem admin columns
   expect_length(.join_admin_cols(admin_data |> dplyr::select(admin1), admin_cols = "admin1"), n = 12)
   expect_length(
     .join_admin_cols(admin_data |> dplyr::select(admin1), , admin_cols = "admin1", .unique = TRUE),
@@ -119,7 +119,7 @@ test_that(".join_admin_cols works", {
   )
   expect_snapshot(.join_admin_cols(admin_data, .unique = TRUE))
 
-  setup_pviem() # Reset setup to avoid side effects on other tests
+  config_pviem() # Reset setup to avoid side effects on other tests
 })
 
 test_that("check_type works", {

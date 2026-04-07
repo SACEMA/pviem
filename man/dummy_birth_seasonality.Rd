@@ -8,12 +8,9 @@
 A data frame with 480 rows and
 4 columns:
 \describe{
-\item{prov_code}{\verb{[character]} Province unique identifier. Matches \code{admin1_code} in \link{fakeland}.}
-\item{dist_code}{\verb{[character]} District unique identifier. Matches \code{admin2_code} in \link{fakeland}.}
-\item{month}{\verb{[integer]} Month index (1 to 12).}
-\item{live_births}{\verb{[numeric]} Number or proportion of live births representing birth
-seasonality. Previously named \code{births}, renamed to \code{live_births} for consistency with
-\code{\link[=setup_pviem]{setup_pviem()}} requirements.}
+\item{prov_code, dist_code}{\verb{[character]} As defined in \link{dummy_monthly_ri_data}.}
+\item{month}{\verb{[integer]} As defined in \link{dummy_monthly_ri_data}.}
+\item{live_births}{\verb{[numeric]} As defined in \link{dummy_monthly_ri_data}.}
 }
 }
 \source{
@@ -42,11 +39,13 @@ The \code{live_births} column can represent either:
 \item Pattern repeats annually
 }
 }
-}
-\note{
+
+\subsection{Important notes}{
+
 This dataset is not required, but if provided, it should contains 12 rows per administrative unit
 (one for each month). It is used to adjust the shifting in \code{\link[=shift_doses]{shift_doses()}} for better seasonality
 representation when monthly routine immunization data is not available.
+}
 }
 \examples{
 \donttest{
@@ -56,9 +55,9 @@ representation when monthly routine immunization data is not available.
   # Validate the data
   ## Set admin to tell the package to expect the corresponding admin unit columns in
   ## the data for validation
-  setup_pviem(admin = c('prov_code', 'dist_code'))
-  validate_birth_seasonality(dummy_birth_seasonality)
-  setup_pviem() # Reset to default to not cause issues with other examples
+  with_config(list(admin = c('prov_code', 'dist_code')), {
+    validate_birth_seasonality(dummy_birth_seasonality)
+  })
 
   # Plot seasonality pattern
   dummy_birth_seasonality |>
@@ -72,6 +71,6 @@ representation when monthly routine immunization data is not available.
 }
 \seealso{
 \link{dummy_monthly_ri_data}, \link{dummy_yearly_ri_data}, \code{\link[=shift_doses]{shift_doses()}}, \code{\link[=compute_shift_prop]{compute_shift_prop()}},
-\code{\link[=validate_birth_seasonality]{validate_birth_seasonality()}}, \code{\link[=setup_pviem]{setup_pviem()}}
+\code{\link[=validate_birth_seasonality]{validate_birth_seasonality()}}, \code{\link[=config_pviem]{config_pviem()}}
 }
 \keyword{datasets}

@@ -7,15 +7,21 @@
 \format{
 A data frame with 10 rows and 7 columns:
 \describe{
-\item{serotype}{\verb{[character]} Poliovirus serotypes (PV1, PV2, PV3, or combined like PV13).}
-\item{vaccine_type}{\verb{[character]} Vaccine variant (e.g., "tOPV", "bOPV", "mOPV1").
-Format: \verb{<prefix><vaccine>} where prefix distinguishes variants.}
-\item{dose_num}{\verb{[integer]} Dose number (1, 2, 3, ...).}
+\item{serotype}{\verb{[character]} The disease serotype (Poliovirus in this case). Format: \verb{<base><number>}
+with \verb{<base>} being a string representing the disease (e.g., "PV" for Poliovirus) and \verb{<number>}
+being 1, 2, ..., to distinguish serotypes, \verb{<number>} can be a combination of numbers for multiple
+serotypes (e.g., "13" for PV1 and PV3).}
+\item{vaccine_type}{\verb{[character]} Vaccine variant. Format: \verb{<prefix><vaccine>} where prefix
+distinguishes variants (e.g., "tOPV", "bOPV", "mOPV1").}
+\item{dose_num}{\verb{[integer]} Dose number (1, 2, 3, ...). Must conform to the rules specified for the
+\code{dose_num} column of \link{dummy_vs_info}.}
 \item{efficacy}{\verb{[numeric]} Efficacy value between 0 and 1.}
 \item{type}{\verb{[character]} Either 'per-dose' (measured per individual dose) or 'n-dose'
 (measured per number of doses).}
 \item{from, to}{\verb{[integer]} First/last year this vaccine type was used. May be \code{NA} meaning
-'from/to anytime'.}
+'from/to anytime'. This is used to handle historical vaccine changes (e.g., Poliovirus tOPV vaccine
+withdrawal in 2016). Overlapping vaccine use (e.g., tOPV and bOPV used in the same year) is not
+currently supported.}
 }
 }
 \source{
@@ -31,23 +37,24 @@ the study is about Poliovirus's \code{OPV} and \code{IPV} vaccines. This data al
 efficacy estimates in its raw format.
 }
 \details{
-\subsection{Efficacy Interpretation}{
+\subsection{Efficacy interpretation}{
 \itemize{
 \item \strong{per-dose}: Efficacy applies to each individual dose. This is most of the time the same for all
 doses for the specific vaccine variant but is allowed to be different between doses as well. When the
 same, only the first dose needs to be specified.
 \item \strong{n-dose}: Efficacy applies to the cumulative number of doses received. An efficacy value should be
-given for each dose for the corresponding vaccine variant and should be non-decreasing with the number
+given for each dose for the corresponding vaccine variant and should be \strong{non-decreasing} with the number
 of doses. For example, if the efficacy for 1 dose is 0.5, the efficacy for 2 doses should be at least
 0.5 and so on.
 }
 }
 
-\subsection{Serotype Notation \verb{<base><number>}:}{
+\subsection{Serotype notation \verb{<base><number>}:}{
+
+\verb{<base>} should be consistent for all serotypes.
 \itemize{
-\item \code{PV1}: Serotype 1 specific (\verb{<base>} is "PV" and \verb{<number>} is "1")
-\item \code{PV2}: Serotype 2 specific (\verb{<base>} is "PV" and \verb{<number>} is "2")
-\item \code{PV3}: Serotype 3 specific (\verb{<base>} is "PV" and \verb{<number>} is "3")
+\item \code{PV1}: Serotype 1 specific
+\item \code{PV3}: Serotype 3 specific
 \item \code{PV13}: Same efficacy applies to both serotypes 1 and 3. This is used when the efficacy is the same for
 more than one serotype for a given vaccine variant. This spares the user from having to specify the same
 efficacy value for each serotype separately which is also fine but might be more tedious.
@@ -55,12 +62,6 @@ efficacy value for each serotype separately which is also fine but might be more
 
 If the disease has only one serotype or dealing with a single serotype, the serotype can just be the
 \verb{<base>} (e.g., "PV") without the number.
-}
-
-\subsection{Important Notes}{
-\itemize{
-\item \code{from}/\code{to} years handle historical vaccine changes (e.g., tOPV withdrawal in 2016)
-}
 }
 }
 \examples{

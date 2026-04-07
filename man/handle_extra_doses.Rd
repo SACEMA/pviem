@@ -14,7 +14,8 @@ handle_extra_doses(
 )
 }
 \arguments{
-\item{ri_data}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}} but should not contain any missing values.}
+\item{ri_data}{\verb{[data.frame]} Routine immunization data as required by \code{\link[=impute_missing_doses]{impute_missing_doses()}}. This data
+must not contain missing values and must conform to the structure expected by \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
 \item{neighbors}{\verb{[list<character(1) = list<character>>]} Named list specifying the list of neighboring
 administrative units by level for each administrative unit in the country shapefile. It is computed using
@@ -110,5 +111,6 @@ handle_extra_doses(
 )
 }
 \seealso{
-\code{\link[=shift_doses]{shift_doses()}}, \code{\link[=compute_immunity]{compute_immunity()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=get_neighbors]{get_neighbors()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}
+\code{\link[=shift_doses]{shift_doses()}}, \code{\link[=compute_immunity]{compute_immunity()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \code{\link[=get_neighbors]{get_neighbors()}}, \code{\link[=validate_ri_data]{validate_ri_data()}},
+\code{\link[=config_pviem]{config_pviem()}}
 }

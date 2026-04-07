@@ -1,14 +1,7 @@
 #' Validate data required by the package
 #'
 #' @description
-#' * `validate_all_data()`: Validate all data required by the package.
-#' * `validate_vs_info()`: Validate vaccination schedule information data.
-#' * `validate_efficacy()`: Validate efficacy data.
-#' * `validate_ri_data()`: Validate routine immunization data.
-#' * `validate_live_births()`: Validate live births data.
-#' * `validate_birth_seasonality()`: Validate birth seasonality data.
-#' * `validate_sample_pair()`: Validate sample pair list.
-#' * `validate_vax_imm_type()`: Validate vaccine immunity type list.
+#' - `validate_all_data()`: Validate all data required by the package.
 #'
 #' @inheritParams commonParams
 #' @inheritParams commonParamsImpute
@@ -19,6 +12,19 @@
 #'
 #' @return `[logical(1)]` Throws an error if the validation fails, with descriptive messages or
 #' returns invisibly `TRUE`.
+#'
+#' @details
+#'
+#' # Validation rules
+#'
+#' ## General rules
+#' - All data frames must be of class `data.frame` (or a subclass like `data.table`) and not be empty.
+#' - All required columns must be present and no additional columns are allowed.
+#' - Columns must have the correct names and data types as specified in the respective data specifications.
+#' - No duplicated rows are allowed.
+#'
+#' Beyond these general rules, there are specific validation checks for each type of data frame.
+#' We break them down by data type in the sections below.
 #'
 #' @export
 #'
@@ -118,6 +124,19 @@ validate_all_data <- function(
 
 #' @rdname validate_all_data
 #'
+#' @description
+#' - `validate_vs_info()`: Validate vaccination schedule table.
+#'
+#' @details
+#'
+#' # Validation rules
+#'
+#' ## Vaccination schedule table
+#' - Must contain the columns specified in [dummy_vs_info] if `preprocessed = FALSE` or
+#'   [prep_dummy_vs_info] otherwise.
+#' - Columns must conform to the rules specified in [dummy_vs_info] or [prep_dummy_vs_info],
+#'   depending on the value of `preprocessed`.
+#'
 #' @export
 #'
 validate_vs_info <- function(vs_info, preprocessed = FALSE) {
@@ -176,7 +195,7 @@ validate_vs_info <- function(vs_info, preprocessed = FALSE) {
   if (n > 0) {
     legends <- c(
       "OK" = "All checks passed",
-      "IFD" = "Inconsistent first dose number - First dose number should match the first dose number in the vaccination schedule ('vs_info')",
+      "IFD" = "Inconsistent first dose number - First dose number should be either 0 or 1 for each vaccine",
       "NCD" = "Non-consecutive doses - Dose numbers should be consecutive",
       "UOA" = "Unordered age values - Age values must be in the same order as the dose numbers"
     )
@@ -217,6 +236,19 @@ validate_vs_info <- function(vs_info, preprocessed = FALSE) {
 }
 
 #' @rdname validate_all_data
+#'
+#' @description
+#' - `validate_efficacy()`: Validate efficacy data.
+#'
+#' @details
+#'
+#' # Validation rules
+#'
+#' ## Efficacy estimates table
+#' - Must contain the columns specified in [efficacy_default] if `preprocessed = FALSE` or
+#'   [prep_dummy_efficacy] otherwise.
+#' - Columns must conform to the rules specified in [efficacy_default] or [prep_dummy_efficacy],
+#'   depending on the value of `preprocessed`.
 #'
 #' @export
 #'
@@ -318,7 +350,7 @@ validate_efficacy <- function(efficacy, vs_info, preprocessed = FALSE) {
   if (n > 0) {
     legends <- c(
       "OK" = "All checks passed",
-      "IET" = "Inconsistent efficacy type - All efficacy types ('type') should be the same for a given vaccine type and serotype",
+      "IET" = "Inconsistent efficacy type - All efficacy types (in 'type' column) should be the same for a given vaccine type and serotype pair",
       "IFD" = "Inconsistent first dose number - First dose number should match the first dose number in the vaccination schedule ('vs_info')",
       "NCD" = "Non-consecutive doses - Dose numbers should be consecutive",
       "UOE" = "Unordered efficacy values - Efficacy values must be in the same order as the dose numbers",
@@ -365,6 +397,18 @@ validate_efficacy <- function(efficacy, vs_info, preprocessed = FALSE) {
 }
 
 #' @rdname validate_all_data
+#'
+#' @description
+#' - `validate_ri_data()`: Validate routine immunization data.
+#'
+#' @details
+#'
+#' # Validation rules
+#'
+#' ## Routine immunization data
+#' - Columns name and specifications must conform to the rules specified in [dummy_monthly_ri_data]
+#'   or [dummy_yearly_ri_data] depending on whether the data is monthly or yearly, which is determined
+#'   by the `monthly` argument in [config_pviem()].
 #'
 #' @export
 #'
@@ -457,9 +501,22 @@ validate_ri_data <- function(ri_data, vs_info) {
 
 #' @rdname validate_all_data
 #'
+#' @description
+#' - `validate_live_births()`: `r lifecycle::badge("deprecated")` Validate live births data. This function is
+#' deprecated as of version 0.2.0 as live births data should now be included in the routine immunization data.
+#' This function will be removed in a future version.
+#'
 #' @export
 #'
 validate_live_births <- function(live_births) {
+  lifecycle::deprecate_warn(
+    when = "0.2.0",
+    what = "validate_live_births()",
+    details = paste(
+      "Please include live births data in the routine immunization data ('ri_data') with the column",
+      "name specified in the 'birth' argument of config_pviem() and validate using validate_ri_data() instead."
+    )
+  )
   df_name <- 'live_births' #|> rlang::enexpr() |> rlang::as_label()
   req_cols_type <- pviem_env$DATA_SPECS$live_births |> with(type[req_cols])
 
@@ -474,6 +531,16 @@ validate_live_births <- function(live_births) {
 }
 
 #' @rdname validate_all_data
+#'
+#' @description
+#' - `validate_birth_seasonality()`: Validate birth seasonality data.
+#'
+#' @details
+#'
+#' # Validation rules
+#'
+#' ## Birth seasonality data
+#' - Columns name and specifications must conform to the rules specified in [dummy_birth_seasonality].
 #'
 #' @export
 #'
@@ -536,6 +603,19 @@ validate_birth_seasonality <- function(birth_seasonality) {
 
 #' @rdname validate_all_data
 #'
+#' @description
+#' - `validate_sample_pair()`: Validate sample pair.
+#'
+#' @details
+#'
+#' # Validation rules
+#'
+#' ## Sample pair
+#' - Must be a named list without duplicate names.
+#' - All the names in the list must be part of the dose column names in `ri_data`.
+#' - All the values in the list must be part of the dose column names and birth column name in
+#' `ri_data`.
+#'
 #' @export
 #'
 validate_sample_pair <- function(sample_pair, ri_data) {
@@ -560,6 +640,17 @@ validate_sample_pair <- function(sample_pair, ri_data) {
 }
 
 #' @rdname validate_all_data
+#'
+#' @description
+#' - `validate_vax_imm_type()`: Validate vaccine immunity type.
+#'
+#' @details
+#'
+#' # Validation rules
+#'
+#' ## Vaccine immunity type
+#' - Must be a named list without duplicate names.
+#' - All the names in the list must be part of the vaccine names in `vs_info$vaccine`.
 #'
 #' @export
 #'

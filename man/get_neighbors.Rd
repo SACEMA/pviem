@@ -20,8 +20,8 @@ Please use the \code{admin_cols} argument instead.}
 
 \item{admin_cols}{\verb{[character]} A character vector of column names in the shapefile to be used for
 identifying the administrative units. The number of columns should be the same as the number of
-administrative columns defined \code{admin} in \code{\link[=setup_pviem]{setup_pviem()}} and in the same order. For example,
-if the administrative columns defined in \code{\link[=setup_pviem]{setup_pviem()}} are \code{admin1} and \code{admin2}, then \code{admin_cols}
+administrative columns defined \code{admin} in \code{\link[=config_pviem]{config_pviem()}} and in the same order. For example,
+if the administrative columns defined in \code{\link[=config_pviem]{config_pviem()}} are \code{admin1} and \code{admin2}, then \code{admin_cols}
 should be a character vector of length 2 containing the column names in the shapefile that correspond
 to \code{admin1} and \code{admin2} respectively.}
 
@@ -48,4 +48,7 @@ Retrieve the neighbors for each administrative unit in a shapefile up to a speci
 The function retrieves the direct neighbors for each administrative unit in the \code{shapefile}
 object and then retrieves the subsequent level neighbors recursively up to the
 specified/maximum level.
+}
+\seealso{
+\code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \code{\link[=config_pviem]{config_pviem()}}
 }

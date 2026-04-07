@@ -100,8 +100,8 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
     compute_shift_prop(vs_info, dist_codes = dcodes),
     regexp = "\\bdist_codes\\b.*\\bdeprecated\\b"
   )
-  #--- Error when admin length in `setup_pviem()` > 1 when using dist_codes
-  setup_pviem(admin = c("province", "district"))
+  #--- Error when admin length in `config_pviem()` > 1 when using dist_codes
+  config_pviem(admin = c("province", "district"))
   expect_error(
     expect_warning(
       compute_shift_prop(vs_info, dist_codes = dcodes),
@@ -110,7 +110,7 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
     regexp = "\\badmin\\b.*\\bmust have only one column name\\b",
     class = "pviem_bad_arg_error"
   )
-  setup_pviem() # Reset setup to avoid side effects on other tests
+  config_pviem() # Reset setup to avoid side effects on other tests
   #--- No warning when either admin_info or birth_seasonality is provided
   expect_silent(
     compute_shift_prop(vs_info, dist_codes = dcodes, admin_info = doses)
@@ -118,17 +118,17 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
   expect_silent(
     compute_shift_prop(vs_info, dist_codes = dcodes, birth_seasonality = birth_seasonality)
   )
-  #--- Different results when month column is set in setup_pviem
+  #--- Different results when month column is set in config_pviem
   expect_snapshot(
     waldo::compare(
       compute_shift_prop(vs_info, admin_info = doses) |> colnames(),
       {
-        setup_pviem(monthly = TRUE)
+        config_pviem(monthly = TRUE)
         compute_shift_prop(vs_info, admin_info = doses) |> colnames()
       }
     )
   )
-  setup_pviem() # Reset setup to avoid side effects on other tests
+  config_pviem() # Reset setup to avoid side effects on other tests
 
   #--- When fraction of years to shift is less than a month to fix #14
   expect_snapshot({

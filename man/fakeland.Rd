@@ -57,6 +57,6 @@ This shapefile is used by:
 \seealso{
 \link{dummy_monthly_ri_data}, \link{dummy_yearly_ri_data}, \link{dummy_birth_seasonality},
 \link{dummy_vs_info}, \link{prep_dummy_vs_info}, \link{efficacy_default}, \link{prep_dummy_efficacy},
-\code{\link[=get_neighbors]{get_neighbors()}}, \code{\link[=setup_pviem]{setup_pviem()}}
+\code{\link[=get_neighbors]{get_neighbors()}}, \code{\link[=config_pviem]{config_pviem()}}
 }
 \keyword{datasets}

@@ -57,7 +57,8 @@
 #'
 #' @example inst/examples/extra_doses.R
 #'
-#' @seealso [shift_doses()], [compute_immunity()], [compute_immunity_sample()], [get_neighbors()], [validate_ri_data()]
+#' @seealso [shift_doses()], [compute_immunity()], [compute_immunity_samples()], [get_neighbors()], [validate_ri_data()],
+#' [config_pviem()]
 #'
 #' @export
 #'
@@ -141,7 +142,7 @@ handle_extra_doses <- function(
 #'
 #' @return `[numeric]` A vector of redistributed dose values for the focus time across all administrative units.
 #'
-#' @inheritSection handle_extra_doses Details details
+#' @details See [handle_extra_doses()] for full details about redistribution behaviour.
 #'
 redistribute_extra_doses_per_time <- function(
   admin_units,

@@ -1,5 +1,5 @@
 test_that("abort_non_consecutive_time works", {
-  setup_pviem(admin = c("admin1", "admin2"), monthly = TRUE) # Set up required
+  config_pviem(admin = c("admin1", "admin2"), monthly = TRUE) # Set up required
 
   data <- tidyr::expand_grid(
     admin1 = c('A1', 'A2'),
@@ -23,5 +23,5 @@ test_that("abort_non_consecutive_time works", {
     class = "pviem_non_consecutive_time_error"
   )
 
-  setup_pviem() # Reset setup to default for other tests
+  config_pviem() # Reset setup to default for other tests
 })

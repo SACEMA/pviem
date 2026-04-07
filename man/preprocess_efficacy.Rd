@@ -23,5 +23,6 @@ Transforms the vaccine efficacy data to ensure that all vaccine efficacy
 values are n-doses efficacy.
 }
 \seealso{
-\code{\link[=preprocess_vs_info]{preprocess_vs_info()}}
+\code{\link[=preprocess_vs_info]{preprocess_vs_info()}}, \link{efficacy_default}, \link{prep_dummy_efficacy},
+\code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
 }

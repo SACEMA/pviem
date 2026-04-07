@@ -42,13 +42,13 @@
 #' ## RI data structure
 #'
 #' The column names for administrative units, year, month (if applicable) and birth
-#' cohort should match those defined in `admin`, `year`, `month` (if `monthly = TRUE` in [setup_pviem()]) and `birth`
-#' arguments in [setup_pviem()] respectively. For instance, if `admin = c("province", "district")`, then `ri_data`
+#' cohort should match those defined in `admin`, `year`, `month` (if `monthly = TRUE` in [config_pviem()]) and `birth`
+#' arguments in [config_pviem()] respectively. For instance, if `admin = c("province", "district")`, then `ri_data`
 #' should contain two administrative unit columns named `province` and `district`. `year`, `month` and `birth` columns
-#' should also be named according to the corresponding arguments in [setup_pviem()]. In addition to these columns,
+#' should also be named according to the corresponding arguments in [config_pviem()]. In addition to these columns,
 #' `ri_data` should contain columns for each vaccine dose followind the naming convention defined in `vs_info`
 #' (e.g., "OPV0", "IPV1", etc.). Each of these columns should contain the number of doses administered for that
-#' vaccine dose in each admin unit-year (or admin unit-year-month if `monthly = TRUE`  in [setup_pviem()]).
+#' vaccine dose in each admin unit-year (or admin unit-year-month if `monthly = TRUE`  in [config_pviem()]).
 #'
 #' This data is allowed to have missing values (NA) only for vaccine dose columns.
 #'
@@ -84,7 +84,8 @@
 #' The imputation is not done directly on the dose counts but rather on the ratios between target-reference pairs
 #' defined in `sample_pair` and the result is multiplied by the reference value to obtain the imputed dose count.
 #'
-#' @seealso [validate_ri_data()], [get_default_sample_pair()], [shift_doses()], [compute_immunity_sample()]
+#' @seealso [validate_ri_data()], [validate_sample_pair()], [get_default_sample_pair()], [shift_doses()],
+#' [compute_immunity_samples()], [config_pviem()]
 #'
 #' @export
 #'
@@ -124,7 +125,7 @@ impute_missing_doses <- function(
   }
   if (!pviem_env$col_map$birth %in% names(ri_data)) {
     abort_bad_arg(
-      arg = "birth column defined in setup_pviem()",
+      arg = "birth column defined in config_pviem()",
       must = "be present in 'ri_data' as 'doses_ratio' is deprecated",
     )
   }
@@ -227,7 +228,7 @@ impute_missing_doses <- function(
 #' argument or ensure that `ri_data` is validated to have the appropriate dose columns.
 #'
 #' @return `[data.frame]` The ratios for each dose specified in `sample_pair` names. The columns are the same as in
-#' `ri_data` with the addition of the `birth` column defined in [setup_pviem()].
+#' `ri_data` with the addition of the `birth` column defined in [config_pviem()].
 #'
 #' @note
 #' By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and
@@ -293,7 +294,7 @@ compute_doses_ratio <- function(
     }
   } else if (!birth_col %in% names(ri_data)) {
     abort_bad_arg(
-      arg = "birth column defined in setup_pviem()",
+      arg = "birth column defined in config_pviem()",
       must = "be present in 'ri_data' when 'live_births' argument is not provided"
     )
   }

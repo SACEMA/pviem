@@ -381,6 +381,8 @@ test_that("routine immunization data validation works", {
 })
 
 test_that("live births data validation works", {
+  withr::local_options(list(lifecycle_verbosity = "quiet"))
+
   live_births <- tidyr::expand_grid(dist_code = c('D0', 'D1', 'D2'), year = 2015:2016) |>
     dplyr::mutate(live_births = c(400, 450, 350, 400, 300, 400))
 
@@ -531,6 +533,7 @@ test_that("vaccine immunity type validation works", {
 })
 
 test_that("vaccine all data works", {
+  withr::local_options(list(lifecycle_verbosity = "quiet"))
   sample_pair <- get_default_sample_pair(dose_names = c("VaxA0", "VaxA1", "VaxB1", "VaxB2"))
   vax_imm_type <- list('VaxA' = c("mucosal", "humoral"), 'VaxB' = "humoral")
   vs_info <- dplyr::tibble(

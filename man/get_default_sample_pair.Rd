@@ -7,7 +7,8 @@
 get_default_sample_pair(ri_data, ..., dose_names = NULL)
 }
 \arguments{
-\item{ri_data}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}} but should not contain any missing values.}
+\item{ri_data}{\verb{[data.frame]} Routine immunization data as required by \code{\link[=impute_missing_doses]{impute_missing_doses()}}. This data
+must not contain missing values and must conform to the structure expected by \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
 \item{...}{Forces optional arguments to be passed by name.}
 
@@ -15,7 +16,7 @@ get_default_sample_pair(ri_data, ..., dose_names = NULL)
 }
 \value{
 \verb{[list(dose = birth column)]} A named list where each name is a dose id and the value
-is the birth column defined in \code{\link[=setup_pviem]{setup_pviem()}}. The function returns the mapping only for dose
+is the birth column defined in \code{\link[=config_pviem]{config_pviem()}}. The function returns the mapping only for dose
 columns which contain missing values in \code{ri_data} (dose columns to be imputed) among the dose
 columns \code{dose_names} if provided otherwise among all dose columns. If none of the dose columns
 contain missing values, the function returns an empty list.
@@ -30,5 +31,9 @@ default sample pair, it is recommended to validate it (\code{ri_data}) through \
 or \code{\link[=validate_all_data]{validate_all_data()}} if not done yet to avoid potential issues with missing or misnamed
 columns. This is because the function assumes that \code{ri_data} contains only dose columns (as
 defined in the vaccination schedule data) and admin + time + birth columns (as defined in
-\code{\link[=setup_pviem]{setup_pviem()}} by \code{admin}, \code{year}, \code{month} if \code{monthly = TRUE} and \code{birth}).
+\code{\link[=config_pviem]{config_pviem()}} by \code{admin}, \code{year}, \code{month} if \code{monthly = TRUE} and \code{birth}).
+}
+\seealso{
+\code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}},
+\code{\link[=config_pviem]{config_pviem()}}
 }

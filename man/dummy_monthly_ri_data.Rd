@@ -8,14 +8,26 @@
 A data frame with 7680 rows and 9
 columns:
 \describe{
-\item{prov_code}{\verb{[character]} Province unique identifier. Matches \code{admin1_code} in \link{fakeland}.}
-\item{dist_code}{\verb{[character]} District unique identifier. Matches \code{admin2_code} in \link{fakeland}.}
+\item{prov_code, dist_code}{\verb{[character]} Administrative units identifiers (Province and District
+unique identifiers here). Matches \code{admin1_code} and \code{admin2_code} in \link{fakeland}. For the user's
+data, these column names should be the same as those specified in \code{admin} argument of \code{\link[=config_pviem]{config_pviem()}}.
+The user does not need to have two columns as here to identify the administrative units. This design
+is mainly for the possibility to estimate immunity at different administrative levels (e.g., national,
+provincial, etc.). See \code{\link[=config_pviem]{config_pviem()}} for more details about the column mappings and
+\code{\link[=summarize_immunity_samples]{summarize_immunity_samples()}} for how the administrative unit identifiers are used to compute immunity
+at different administrative levels.}
 \item{year}{\verb{[integer]} Year of vaccine administration (e.g., 2010).}
-\item{month}{\verb{[integer]} Month of vaccine administration (1-12).}
-\item{OPV0, OPV1, IPV1, IPV2}{\verb{[integer | numeric]} Number of doses administered.
+\item{month}{\verb{[integer]} Month index (1 to 12). For the user's data, this column name
+should be the same as that specified in \code{month} argument of \code{\link[=config_pviem]{config_pviem()}} if the
+\code{monthly} argument is set to \code{TRUE}.}
+\item{OPV0, OPV1, IPV1, IPV2}{\verb{[numeric]} Number of doses administered per month.
 Column format: \verb{<vaccine><dose_num>} as per the preprocessed vaccine information table
-\link{prep_dummy_vs_info} \code{dose} column values.}
-\item{live_births}{\verb{[integer | numeric]} Number of live births in the administrative unit.}
+\link{prep_dummy_vs_info} \code{dose} column values. All the dose names in the vaccination schedule table does
+not need to be present in the data, but the ones that are present should follow the requirements defined
+in \link{prep_dummy_vs_info} for \code{dose} column values.}
+\item{live_births}{\verb{[numeric]} Number of live births in the administrative unit per month. For the
+user's data, this column name should be the same as that specified in \code{birth} argument of
+\code{\link[=config_pviem]{config_pviem()}}.}
 }
 }
 \source{
@@ -29,24 +41,15 @@ A data frame containing dummy data for Routine Immunization (RI) across
 \link{fakeland} country's administrative units monthly for the period
 2010 to 2025.
 }
-\details{
-\subsection{Data Structure Requirements}{
-\itemize{
-\item Each row represents a unique combination of \code{prov_code}, \code{dist_code}, \code{year}, and \code{month}
-\item Dose columns must follow the naming convention \verb{<vaccine><dose_num>}
-\item Live births column must be present for imputation and extra dose handling and immunity
-estimation functions
-}
-}
+\section{Important notes}{
 
-\subsection{Important Notes}{
 \itemize{
 \item Monthly data provides finer temporal resolution for seasonality analysis
 \item Zero doses should be explicitly recorded as \code{0} (not missing)
 \item Missing values (\code{NA}) are allowed only for dose columns
 }
 }
-}
+
 \examples{
 \donttest{
   # View the data
@@ -55,9 +58,9 @@ estimation functions
   # Validate the data
   ## Set admin and monthly = TRUE to tell the package to expect monthly data and the
   ## corresponding admin unit columns in the data for validation
-  setup_pviem(admin = c('prov_code', 'dist_code'), monthly = TRUE)
-  validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
-  setup_pviem() # Reset to default to not cause issues with other examples that use yearly data
+  with_config(list(admin = c('prov_code', 'dist_code'), monthly = TRUE), {
+    validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
+  })
 
   # Check dose columns present
   grep("^(OPV|IPV)", names(dummy_monthly_ri_data), value = TRUE)
@@ -65,6 +68,6 @@ estimation functions
 }
 \seealso{
 \link{dummy_yearly_ri_data}, \link{dummy_birth_seasonality}, \link{prep_dummy_vs_info},
-\code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=setup_pviem]{setup_pviem()}}
+\code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=config_pviem]{config_pviem()}}
 }
 \keyword{datasets}

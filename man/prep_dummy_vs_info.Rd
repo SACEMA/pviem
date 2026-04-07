@@ -28,10 +28,17 @@ country in its preprocessed format, ready for use in immunity estimation.
 
 The \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} function performs:
 \enumerate{
+\item Validates the input (the raw schedule table) against the rules specified for \link{dummy_vs_info}.
+See \strong{Validation rules} section in \code{\link[=validate_vs_info]{validate_vs_info()}} for details on validation rules.
 \item Converts all ages to a consistent unit (years)
-\item Creates the \code{dose} column by combining \code{vaccine} and \code{dose_num}
-\item Validates dose consecutiveness
+\item Creates the \code{dose} with the format  \verb{<vaccine><dose_num>} (e.g., 'OPV1') from the raw
+schedule table (see \link{dummy_vs_info}). In case you are creating the preprocessed table manually,
+adding leading zeros to dose numbers is not allowed (i.e., 'VAX01' is not valid if \code{vaccine} is
+'VAX' but it is if \code{vaccine} is 'VAX0').
+\item Removes the \code{dose_num} and \code{age_unit} columns.
 }
+
+See \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} for more details about the steps.
 }
 }
 \examples{

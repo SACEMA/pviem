@@ -17,6 +17,7 @@ is_consecutive <- function(x) {
 #' @return The intersection of `a` and `b`
 #'
 #' @keywords internal
+#'
 `%n%` <- function(a, b) {
   intersect(a, b)
 }
@@ -26,6 +27,7 @@ is_consecutive <- function(x) {
 #' @return The union of `a` and `b`
 #'
 #' @keywords internal
+#'
 `%u%` <- function(a, b) {
   union(a, b)
 }
@@ -35,6 +37,7 @@ is_consecutive <- function(x) {
 #' @return The difference of `a` and `b` (i.e., elements in `a` not in `b`)
 #'
 #' @keywords internal
+#'
 `%//%` <- function(a, b) {
   setdiff(a, b)
 }
@@ -46,6 +49,7 @@ is_consecutive <- function(x) {
 #' @return `[character(1)]` A string representation of the truncated vector.
 #'
 #' @keywords internal
+#'
 .truncate <- function(x, n = 5) {
   paste(if (length(x) > n) c(x[1:n], "...") else x, collapse = ", ")
 }
@@ -65,6 +69,7 @@ is_consecutive <- function(x) {
 #' to a data.table in place. In any these cases, the original data.table is returned as it is.
 #'
 #' @keywords internal
+#'
 to_dt <- function(df, copy = FALSE, in_place = FALSE) {
   if (copy || !(in_place || data.table::is.data.table(df))) {
     as.data.table(df)
@@ -79,13 +84,14 @@ to_dt <- function(df, copy = FALSE, in_place = FALSE) {
 #' @description Join admin columns to create a unique identifier.
 #' @param dt `[data.table]` A data.table containing the administrative columns.
 #' @param admin_cols `[character]` A vector of column names to join (default to all admin columns set in
-#' [setup_pviem()]).
+#' [config_pviem()]).
 #' @param sep `[character(1)]` A separator to use when joining the columns (default is `r pviem_env$ADMIN_SEP`).
 #' @param .unique `[logical(1)]` If TRUE, only unique combinations of the admin columns will be joined
 #' (default is FALSE).
 #' @return A character vector representing the unique identifier for each row.
 #'
 #' @keywords internal
+#'
 .join_admin_cols <- function(
   dt,
   admin_cols = pviem_env$col_map$admin,
@@ -112,7 +118,7 @@ to_dt <- function(df, copy = FALSE, in_place = FALSE) {
 #' @param dose_names `[character]` Character vector of dose names.
 #'
 #' @return `[list(dose = birth column)]` A named list where each name is a dose id and the value
-#' is the birth column defined in [setup_pviem()]. The function returns the mapping only for dose
+#' is the birth column defined in [config_pviem()]. The function returns the mapping only for dose
 #' columns which contain missing values in `ri_data` (dose columns to be imputed) among the dose
 #' columns `dose_names` if provided otherwise among all dose columns. If none of the dose columns
 #' contain missing values, the function returns an empty list.
@@ -124,7 +130,10 @@ to_dt <- function(df, copy = FALSE, in_place = FALSE) {
 #' or [validate_all_data()] if not done yet to avoid potential issues with missing or misnamed
 #' columns. This is because the function assumes that `ri_data` contains only dose columns (as
 #' defined in the vaccination schedule data) and admin + time + birth columns (as defined in
-#' [setup_pviem()] by `admin`, `year`, `month` if `monthly = TRUE` and `birth`).
+#' [config_pviem()] by `admin`, `year`, `month` if `monthly = TRUE` and `birth`).
+#'
+#' @seealso [impute_missing_doses()], [validate_ri_data()], [compute_immunity_samples()],
+#' [config_pviem()]
 #'
 #' @export
 #'

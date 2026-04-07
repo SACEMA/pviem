@@ -32,7 +32,7 @@
 #' @seealso
 #' [dummy_monthly_ri_data], [dummy_yearly_ri_data], [dummy_birth_seasonality],
 #' [dummy_vs_info], [prep_dummy_vs_info], [efficacy_default], [prep_dummy_efficacy],
-#' [get_neighbors()], [setup_pviem()]
+#' [get_neighbors()], [config_pviem()]
 #'
 #' @source Generated data for illustrative purposes
 #' @examples
@@ -53,31 +53,36 @@
 #' @format A data frame with `r nrow(dummy_monthly_ri_data)` rows and `r ncol(dummy_monthly_ri_data)`
 #' columns:
 #' \describe{
-#'   \item{prov_code}{`[character]` Province unique identifier. Matches `admin1_code` in [fakeland].}
-#'   \item{dist_code}{`[character]` District unique identifier. Matches `admin2_code` in [fakeland].}
+#'   \item{prov_code, dist_code}{`[character]` Administrative units identifiers (Province and District
+#'   unique identifiers here). Matches `admin1_code` and `admin2_code` in [fakeland]. For the user's
+#'   data, these column names should be the same as those specified in `admin` argument of [config_pviem()].
+#'   The user does not need to have two columns as here to identify the administrative units. This design
+#'   is mainly for the possibility to estimate immunity at different administrative levels (e.g., national,
+#'   provincial, etc.). See [config_pviem()] for more details about the column mappings and
+#'   [summarize_immunity_samples()] for how the administrative unit identifiers are used to compute immunity
+#'   at different administrative levels.}
 #'   \item{year}{`[integer]` Year of vaccine administration (e.g., 2010).}
-#'   \item{month}{`[integer]` Month of vaccine administration (1-12).}
-#'   \item{OPV0, OPV1, IPV1, IPV2}{`[integer | numeric]` Number of doses administered.
+#'   \item{month}{`[integer]` Month index (1 to 12). For the user's data, this column name
+#'   should be the same as that specified in `month` argument of [config_pviem()] if the
+#'   `monthly` argument is set to `TRUE`.}
+#'   \item{OPV0, OPV1, IPV1, IPV2}{`[numeric]` Number of doses administered per month.
 #'     Column format: `<vaccine><dose_num>` as per the preprocessed vaccine information table
-#'     [prep_dummy_vs_info] `dose` column values.}
-#'   \item{live_births}{`[integer | numeric]` Number of live births in the administrative unit.}
+#'     [prep_dummy_vs_info] `dose` column values. All the dose names in the vaccination schedule table does
+#'     not need to be present in the data, but the ones that are present should follow the requirements defined
+#'     in [prep_dummy_vs_info] for `dose` column values.}
+#'   \item{live_births}{`[numeric]` Number of live births in the administrative unit per month. For the
+#'   user's data, this column name should be the same as that specified in `birth` argument of
+#'   [config_pviem()].}
 #' }
 #'
-#' @details
-#' ## Data Structure Requirements
-#' - Each row represents a unique combination of `prov_code`, `dist_code`, `year`, and `month`
-#' - Dose columns must follow the naming convention `<vaccine><dose_num>`
-#' - Live births column must be present for imputation and extra dose handling and immunity
-#'   estimation functions
-#'
-#' ## Important Notes
+#' @section Important notes:
 #' - Monthly data provides finer temporal resolution for seasonality analysis
 #' - Zero doses should be explicitly recorded as `0` (not missing)
 #' - Missing values (`NA`) are allowed only for dose columns
 #'
 #' @seealso
 #' [dummy_yearly_ri_data], [dummy_birth_seasonality], [prep_dummy_vs_info],
-#' [compute_immunity_sample()], [validate_ri_data()], [setup_pviem()]
+#' [compute_immunity_sample()], [validate_ri_data()], [config_pviem()]
 #'
 #' @source Generated data for package examples
 #' @examples
@@ -88,9 +93,9 @@
 #'   # Validate the data
 #'   ## Set admin and monthly = TRUE to tell the package to expect monthly data and the
 #'   ## corresponding admin unit columns in the data for validation
-#'   setup_pviem(admin = c('prov_code', 'dist_code'), monthly = TRUE)
-#'   validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
-#'   setup_pviem() # Reset to default to not cause issues with other examples that use yearly data
+#'   with_config(list(admin = c('prov_code', 'dist_code'), monthly = TRUE), {
+#'     validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
+#'   })
 #'
 #'   # Check dose columns present
 #'   grep("^(OPV|IPV)", names(dummy_monthly_ri_data), value = TRUE)
@@ -105,33 +110,25 @@
 #'
 #' @format A data frame with `r nrow(dummy_yearly_ri_data)` rows and `r ncol(dummy_yearly_ri_data)` columns:
 #' \describe{
-#'   \item{prov_code}{`[character]` Province unique identifier. Matches `admin1_code` in [fakeland].}
-#'   \item{dist_code}{`[character]` District unique identifier. Matches `admin2_code` in [fakeland].}
-#'   \item{year}{`[integer]` Year of vaccine administration (e.g., 2010-2020).}
-#'   \item{OPV0, OPV1, IPV1, IPV2}{`[integer | numeric]` Number of doses administered.
-#'     Column format: `<vaccine><dose_num>` as per the preprocessed vaccine information table
-#'     [prep_dummy_vs_info] `dose` column values.}
-#'   \item{live_births}{`[integer | numeric]` Number of live births in the administrative unit.}
+#'   \item{prov_code, dist_code}{`[character]` As defined in [dummy_monthly_ri_data].}
+#'   \item{year}{`[integer]` As defined in [dummy_monthly_ri_data].}
+#'   \item{OPV0, OPV1, IPV1, IPV2}{`[numeric]` As defined in [dummy_monthly_ri_data] but per year.}
+#'   \item{live_births}{`[numeric]` As defined in [dummy_monthly_ri_data] but per year.}
 #' }
 #'
 #' @details
-#' ## Data Structure Requirements
-#' - Each row represents a unique combination of `prov_code`, `dist_code` and `year`
-#' - Dose columns must follow the naming convention `<vaccine><dose_num>`
-#' - Live births column must be present for imputation and extra dose handling and immunity
-#'   estimation functions
 #'
-#' ## Important Notes
+#' ## Important notes
 #' - Zero doses should be explicitly recorded as `0` (not missing)
 #' - Missing values (`NA`) are allowed only for dose columns
 #'
-#' ## When to Use Yearly vs Monthly Data
+#' ## When to use Yearly vs Monthly data:
 #' - **Yearly**: When monthly variation is not needed or data not available
 #' - **Monthly**: For seasonality analysis or when birth seasonality is important
 #'
 #' @seealso
 #' [dummy_monthly_ri_data], [dummy_birth_seasonality], [prep_dummy_vs_info],
-#' [compute_immunity_sample()], [validate_ri_data()], [setup_pviem()]
+#' [compute_immunity_sample()], [validate_ri_data()], [config_pviem()]
 #'
 #' @source Generated data for package examples
 #' @examples
@@ -142,9 +139,9 @@
 #'   # Validate the data
 #'   ## Set admin to tell the package to expect the corresponding admin unit columns in
 #'   ## the data for validation
-#'   setup_pviem(admin = c('prov_code', 'dist_code'))
-#'   validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
-#'   setup_pviem() # Reset to default to not cause issues with other examples
+#'   with_config(list(admin = c('prov_code', 'dist_code')), {
+#'     validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
+#'   })
 #'
 #'   # Check dose columns present
 #'   grep("^(OPV|IPV)", names(dummy_yearly_ri_data), value = TRUE)
@@ -159,12 +156,9 @@
 #' @format A data frame with `r nrow(dummy_birth_seasonality)` rows and
 #' `r ncol(dummy_birth_seasonality)` columns:
 #' \describe{
-#'   \item{prov_code}{`[character]` Province unique identifier. Matches `admin1_code` in [fakeland].}
-#'   \item{dist_code}{`[character]` District unique identifier. Matches `admin2_code` in [fakeland].}
-#'   \item{month}{`[integer]` Month index (1 to 12).}
-#'   \item{live_births}{`[numeric]` Number or proportion of live births representing birth
-#'   seasonality. Previously named `births`, renamed to `live_births` for consistency with
-#'   [setup_pviem()] requirements.}
+#'   \item{prov_code, dist_code}{`[character]` As defined in [dummy_monthly_ri_data].}
+#'   \item{month}{`[integer]` As defined in [dummy_monthly_ri_data].}
+#'   \item{live_births}{`[numeric]` As defined in [dummy_monthly_ri_data].}
 #' }
 #'
 #' @details
@@ -177,14 +171,14 @@
 #' - Birth seasonality pattern is consistent across all years
 #' - Pattern repeats annually
 #'
-#' @note
+#' ## Important notes
 #' This dataset is not required, but if provided, it should contains 12 rows per administrative unit
 #' (one for each month). It is used to adjust the shifting in [shift_doses()] for better seasonality
 #' representation when monthly routine immunization data is not available.
 #'
 #' @seealso
 #' [dummy_monthly_ri_data], [dummy_yearly_ri_data], [shift_doses()], [compute_shift_prop()],
-#' [validate_birth_seasonality()], [setup_pviem()]
+#' [validate_birth_seasonality()], [config_pviem()]
 #'
 #' @source Generated data for package examples
 #' @examples
@@ -195,9 +189,9 @@
 #'   # Validate the data
 #'   ## Set admin to tell the package to expect the corresponding admin unit columns in
 #'   ## the data for validation
-#'   setup_pviem(admin = c('prov_code', 'dist_code'))
-#'   validate_birth_seasonality(dummy_birth_seasonality)
-#'   setup_pviem() # Reset to default to not cause issues with other examples
+#'   with_config(list(admin = c('prov_code', 'dist_code')), {
+#'     validate_birth_seasonality(dummy_birth_seasonality)
+#'   })
 #'
 #'   # Plot seasonality pattern
 #'   dummy_birth_seasonality |>
@@ -224,14 +218,20 @@
 #' }
 #'
 #' @details
-#' ## Schedule Validation Rules
-#' 1. Dose numbers must be consecutive starting from 0 or 1 for each vaccine
-#' (e.g., 0, 1, 2 or 1, 2, 3).
+#'
+#' ## Schedule validation rules
+#'
+#' 1. Dose numbers must be:
+#'   - consecutive starting from 0 or 1 for each vaccine (e.g., 0, 1, 2 or 1, 2, 3)
+#'   - one digit numbers (0-9) assuming that vaccination schedules rarely have more than 9
+#'     doses per vaccine.
 #' 2. Ages should be non-decreasing with dose number
-#' 3. Age units can differ between doses (e.g., weeks for early doses, months later)
+#' 3. Age units should be one of 'week', 'month', or 'year' case-insensitive.
+#'
+#' See **Validation rules** section in [validate_vs_info()] for more details on validation rules.
 #'
 #' ## Example Schedule
-#' ```
+#' ```md
 #' vaccine | dose_num | age | age_unit
 #' --------|----------|-----|----------
 #' OPV     | 0        | 0   | week     (birth dose)
@@ -249,7 +249,7 @@
 #' @examples
 #' \donttest{
 #'   # View schedule
-#'   print(dummy_vs_info)
+#'   dummy_vs_info
 #'
 #'   # Validate the schedule
 #'   validate_vs_info(dummy_vs_info, preprocessed = FALSE)
@@ -283,11 +283,20 @@
 #' }
 #'
 #' @details
+#'
 #' ## Preprocessing Steps
+#'
 #' The [preprocess_vs_info()] function performs:
-#' 1. Converts all ages to a consistent unit (years)
-#' 2. Creates the `dose` column by combining `vaccine` and `dose_num`
-#' 3. Validates dose consecutiveness
+#' 1. Validates the input (the raw schedule table) against the rules specified for [dummy_vs_info].
+#'    See **Validation rules** section in [validate_vs_info()] for details on validation rules.
+#' 2. Converts all ages to a consistent unit (years)
+#' 3. Creates the `dose` with the format  `<vaccine><dose_num>` (e.g., 'OPV1') from the raw
+#'    schedule table (see [dummy_vs_info]). In case you are creating the preprocessed table manually,
+#'    adding leading zeros to dose numbers is not allowed (i.e., 'VAX01' is not valid if `vaccine` is
+#'    'VAX' but it is if `vaccine` is 'VAX0').
+#' 4. Removes the `dose_num` and `age_unit` columns.
+#'
+#' See [preprocess_vs_info()] for more details about the steps.
 #'
 #' @seealso
 #' [dummy_vs_info] for raw format,
@@ -333,40 +342,44 @@
 #'
 #' @format A data frame with `r nrow(efficacy_default)` rows and `r ncol(efficacy_default)` columns:
 #' \describe{
-#'   \item{serotype}{`[character]` Poliovirus serotypes (PV1, PV2, PV3, or combined like PV13).}
-#'   \item{vaccine_type}{`[character]` Vaccine variant (e.g., "tOPV", "bOPV", "mOPV1").
-#'     Format: `<prefix><vaccine>` where prefix distinguishes variants.}
-#'   \item{dose_num}{`[integer]` Dose number (1, 2, 3, ...).}
+#'   \item{serotype}{`[character]` The disease serotype (Poliovirus in this case). Format: `<base><number>`
+#'   with `<base>` being a string representing the disease (e.g., "PV" for Poliovirus) and `<number>`
+#'   being 1, 2, ..., to distinguish serotypes, `<number>` can be a combination of numbers for multiple
+#'   serotypes (e.g., "13" for PV1 and PV3).}
+#'   \item{vaccine_type}{`[character]` Vaccine variant. Format: `<prefix><vaccine>` where prefix
+#'   distinguishes variants (e.g., "tOPV", "bOPV", "mOPV1").}
+#'   \item{dose_num}{`[integer]` Dose number (1, 2, 3, ...). Must conform to the rules specified for the
+#'   `dose_num` column of [dummy_vs_info].}
 #'   \item{efficacy}{`[numeric]` Efficacy value between 0 and 1.}
 #'   \item{type}{`[character]` Either 'per-dose' (measured per individual dose) or 'n-dose'
 #'   (measured per number of doses).}
 #'   \item{from, to}{`[integer]` First/last year this vaccine type was used. May be `NA` meaning
-#'   'from/to anytime'.}
+#'   'from/to anytime'. This is used to handle historical vaccine changes (e.g., Poliovirus tOPV vaccine
+#'   withdrawal in 2016). Overlapping vaccine use (e.g., tOPV and bOPV used in the same year) is not
+#'   currently supported.}
 #' }
 #'
 #' @details
-#' ## Efficacy Interpretation
+#'
+#' ## Efficacy interpretation
 #' - **per-dose**: Efficacy applies to each individual dose. This is most of the time the same for all
 #' doses for the specific vaccine variant but is allowed to be different between doses as well. When the
 #' same, only the first dose needs to be specified.
 #' - **n-dose**: Efficacy applies to the cumulative number of doses received. An efficacy value should be
-#' given for each dose for the corresponding vaccine variant and should be non-decreasing with the number
+#' given for each dose for the corresponding vaccine variant and should be **non-decreasing** with the number
 #'  of doses. For example, if the efficacy for 1 dose is 0.5, the efficacy for 2 doses should be at least
 #' 0.5 and so on.
 #'
-#' ## Serotype Notation `<base><number>`:
-#' - `PV1`: Serotype 1 specific (`<base>` is "PV" and `<number>` is "1")
-#' - `PV2`: Serotype 2 specific (`<base>` is "PV" and `<number>` is "2")
-#' - `PV3`: Serotype 3 specific (`<base>` is "PV" and `<number>` is "3")
+#' ## Serotype notation `<base><number>`:
+#' `<base>` should be consistent for all serotypes.
+#' - `PV1`: Serotype 1 specific
+#' - `PV3`: Serotype 3 specific
 #' - `PV13`: Same efficacy applies to both serotypes 1 and 3. This is used when the efficacy is the same for
 #' more than one serotype for a given vaccine variant. This spares the user from having to specify the same
 #' efficacy value for each serotype separately which is also fine but might be more tedious.
 #'
 #' If the disease has only one serotype or dealing with a single serotype, the serotype can just be the
 #' `<base>` (e.g., "PV") without the number.
-#'
-#' ## Important Notes
-#' - `from`/`to` years handle historical vaccine changes (e.g., tOPV withdrawal in 2016)
 #'
 #' @seealso
 #' [prep_dummy_efficacy] for the preprocessed,
@@ -396,11 +409,13 @@
 #'
 #' @format A data frame with `r nrow(prep_dummy_efficacy)` rows and 7 columns:
 #' \describe{
-#'   \item{serotype}{`[character]` Poliovirus serotypes (PV1, PV2, PV3, or combined like PV13).}
-#'   \item{vaccine}{`[character]` Vaccine name (e.g., 'OPV') matching [dummy_vs_info]$vaccine.}
-#'   \item{vaccine_type}{`[character]` Vaccine variant (e.g., "tOPV", "bOPV").
-#'     Format: `<prefix><vaccine>` where prefix distinguishes variants.}
-#'   \item{dose}{`[character]` Dose identifier: `<vaccine><dose_num>` (e.g., 'OPV1').}
+#'   \item{serotype}{`[character]` As in [efficacy_default].}
+#'   \item{vaccine}{`[character]` Vaccine name (e.g., 'OPV') extracted from `vaccine_type`. Must
+#'   match the same column in [dummy_vs_info] but can cover more vaccines than in the vaccination schedule.}
+#'   \item{vaccine_type}{`[character]` As in [efficacy_default].}
+#'   \item{dose}{`[character]` Dose identifier: `<vaccine><dose_num>` (e.g., 'OPV1'). Must conform
+#'   to the rules specified for the same column of [prep_dummy_vs_info] but may cover more doses
+#'   than those specified in the vaccination schedule.}
 #'   \item{efficacy}{`[numeric]` n-doses efficacy value between 0 and 1.}
 #'   \item{from, to}{`[integer]` First/last year this vaccine type was used. May be `NA` meaning
 #'   'from/to anytime'.}
@@ -464,6 +479,7 @@
 #'
 #' @details
 #' ## Migration Guide
+#' - **Setup**: Use [config_pviem()] to specify column mappings and data structure (monthly vs yearly).
 #' - **For monthly analysis**: Use `dummy_monthly_ri_data` (includes `month` column)
 #' - **For yearly analysis**: Use `dummy_yearly_ri_data` (yearly aggregates)
 #' - **Live births**: Now included in RI data, not separate
@@ -475,7 +491,7 @@
 #' 3. Integrated live births column
 #'
 #' @seealso
-#' [dummy_monthly_ri_data()], [dummy_yearly_ri_data()]
+#' [dummy_monthly_ri_data()], [dummy_yearly_ri_data()], [config_pviem()]
 #'
 #' @source Generated data (deprecated)
 "dummy_ri_data"
@@ -498,7 +514,7 @@
 #'
 #' @details
 #' ## Migration Guide
-#' For backward compatibility, you can still use this dataset with [setup_pviem()],
+#' For backward compatibility, you can still use this dataset with [config_pviem()],
 #' but consider updating to the new format:
 #'
 #' ```r

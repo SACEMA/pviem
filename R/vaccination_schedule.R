@@ -6,7 +6,8 @@
 #'
 #' @return `[data.frame]` The vaccination schedule table structured as [prep_dummy_vs_info].
 #'
-#' @seealso [preprocess_efficacy()]
+#' @seealso [preprocess_efficacy()], [dummy_vs_info], [prep_dummy_vs_info],
+#' [compute_immunity_samples()]
 #'
 #' @export
 #'

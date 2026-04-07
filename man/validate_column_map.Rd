@@ -13,6 +13,6 @@ validate_column_map(map)
 TRUE if the mapping is valid, an error message otherwise.
 }
 \description{
-Validate the column mapping provided to \code{setup_pviem()}.
+Validate the column mapping provided to \code{config_pviem()}.
 }
 \keyword{internal}

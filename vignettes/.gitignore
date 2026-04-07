@@ -4,3 +4,4 @@
 
 /.quarto/
 **/.qodo/
+**/*.quarto_ipynb

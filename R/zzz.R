@@ -10,11 +10,11 @@
     )
   )
   # Set default column mappings
-  setup_pviem()
+  config_pviem()
 
   invisible()
 }
 .onAttach <- function(libname, pkgname) {
   # Optional startup message
-  packageStartupMessage("pviem loaded. Use setup_pviem() to configure column mappings.")
+  packageStartupMessage("pviem loaded. Use config_pviem() to configure column mappings.")
 }

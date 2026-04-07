@@ -61,13 +61,13 @@ pairs defined in \code{sample_pair} argument. The imputation can be performed us
 \subsection{RI data structure}{
 
 The column names for administrative units, year, month (if applicable) and birth
-cohort should match those defined in \code{admin}, \code{year}, \code{month} (if \code{monthly = TRUE} in \code{\link[=setup_pviem]{setup_pviem()}}) and \code{birth}
-arguments in \code{\link[=setup_pviem]{setup_pviem()}} respectively. For instance, if \code{admin = c("province", "district")}, then \code{ri_data}
+cohort should match those defined in \code{admin}, \code{year}, \code{month} (if \code{monthly = TRUE} in \code{\link[=config_pviem]{config_pviem()}}) and \code{birth}
+arguments in \code{\link[=config_pviem]{config_pviem()}} respectively. For instance, if \code{admin = c("province", "district")}, then \code{ri_data}
 should contain two administrative unit columns named \code{province} and \code{district}. \code{year}, \code{month} and \code{birth} columns
-should also be named according to the corresponding arguments in \code{\link[=setup_pviem]{setup_pviem()}}. In addition to these columns,
+should also be named according to the corresponding arguments in \code{\link[=config_pviem]{config_pviem()}}. In addition to these columns,
 \code{ri_data} should contain columns for each vaccine dose followind the naming convention defined in \code{vs_info}
 (e.g., "OPV0", "IPV1", etc.). Each of these columns should contain the number of doses administered for that
-vaccine dose in each admin unit-year (or admin unit-year-month if \code{monthly = TRUE}  in \code{\link[=setup_pviem]{setup_pviem()}}).
+vaccine dose in each admin unit-year (or admin unit-year-month if \code{monthly = TRUE}  in \code{\link[=config_pviem]{config_pviem()}}).
 
 This data is allowed to have missing values (NA) only for vaccine dose columns.
 }
@@ -112,5 +112,6 @@ The imputation is not done directly on the dose counts but rather on the ratios 
 defined in \code{sample_pair} and the result is multiplied by the reference value to obtain the imputed dose count.
 }
 \seealso{
-\code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=get_default_sample_pair]{get_default_sample_pair()}}, \code{\link[=shift_doses]{shift_doses()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}}
+\code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=validate_sample_pair]{validate_sample_pair()}}, \code{\link[=get_default_sample_pair]{get_default_sample_pair()}}, \code{\link[=shift_doses]{shift_doses()}},
+\code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \code{\link[=config_pviem]{config_pviem()}}
 }

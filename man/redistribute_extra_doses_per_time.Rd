@@ -27,7 +27,7 @@ who received the focus dose (which is the name) in each administrative unit for 
 \item{birth_cohort}{\verb{[numeric]} A vector representing the number of babies born at a
 specific time point (birth cohort) and administrative unit.}
 
-\item{neighbors}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}..}
+\item{neighbors}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
 
 \item{max_level}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
 
@@ -39,4 +39,7 @@ specific time point (birth cohort) and administrative unit.}
 \description{
 Redistributes extra doses for a given time point based on neighboring administrative unit
 availability.
+}
+\details{
+See \code{\link[=handle_extra_doses]{handle_extra_doses()}} for full details about redistribution behaviour.
 }

@@ -1,7 +1,8 @@
 # get_neighbors works
 
     Code
-      get_neighbors(shapefile, admin_cols = c("admin1", "admin2"))
+      with_config(list(admin = c("province", "district")), get_neighbors(shapefile,
+        admin_cols = c("admin1", "admin2")))
     Output
       $P1__D1
       $P1__D1[[1]]

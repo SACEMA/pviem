@@ -24,18 +24,26 @@ A data frame containing dummy data for the vaccination schedule in \link{fakelan
 country in its raw format, specifying when each vaccine dose should be administered.
 }
 \details{
-\subsection{Schedule Validation Rules}{
+\subsection{Schedule validation rules}{
 \enumerate{
-\item Dose numbers must be consecutive starting from 0 or 1 for each vaccine
-(e.g., 0, 1, 2 or 1, 2, 3).
-\item Ages should be non-decreasing with dose number
-\item Age units can differ between doses (e.g., weeks for early doses, months later)
+\item Dose numbers must be:
 }
+\itemize{
+\item consecutive starting from 0 or 1 for each vaccine (e.g., 0, 1, 2 or 1, 2, 3)
+\item one digit numbers (0-9) assuming that vaccination schedules rarely have more than 9
+doses per vaccine.
+}
+\enumerate{
+\item Ages should be non-decreasing with dose number
+\item Age units should be one of 'week', 'month', or 'year' case-insensitive.
+}
+
+See \strong{Validation rules} section in \code{\link[=validate_vs_info]{validate_vs_info()}} for more details on validation rules.
 }
 
 \subsection{Example Schedule}{
 
-\if{html}{\out{<div class="sourceCode">}}\preformatted{vaccine | dose_num | age | age_unit
+\if{html}{\out{<div class="sourceCode md">}}\preformatted{vaccine | dose_num | age | age_unit
 --------|----------|-----|----------
 OPV     | 0        | 0   | week     (birth dose)
 OPV     | 1        | 6   | week     (6 weeks)
@@ -47,7 +55,7 @@ IPV     | 1        | 6   | month    (6 months)
 \examples{
 \donttest{
   # View schedule
-  print(dummy_vs_info)
+  dummy_vs_info
 
   # Validate the schedule
   validate_vs_info(dummy_vs_info, preprocessed = FALSE)

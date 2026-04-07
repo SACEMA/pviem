@@ -7,13 +7,10 @@
 \format{
 A data frame with 640 rows and 8 columns:
 \describe{
-\item{prov_code}{\verb{[character]} Province unique identifier. Matches \code{admin1_code} in \link{fakeland}.}
-\item{dist_code}{\verb{[character]} District unique identifier. Matches \code{admin2_code} in \link{fakeland}.}
-\item{year}{\verb{[integer]} Year of vaccine administration (e.g., 2010-2020).}
-\item{OPV0, OPV1, IPV1, IPV2}{\verb{[integer | numeric]} Number of doses administered.
-Column format: \verb{<vaccine><dose_num>} as per the preprocessed vaccine information table
-\link{prep_dummy_vs_info} \code{dose} column values.}
-\item{live_births}{\verb{[integer | numeric]} Number of live births in the administrative unit.}
+\item{prov_code, dist_code}{\verb{[character]} As defined in \link{dummy_monthly_ri_data}.}
+\item{year}{\verb{[integer]} As defined in \link{dummy_monthly_ri_data}.}
+\item{OPV0, OPV1, IPV1, IPV2}{\verb{[numeric]} As defined in \link{dummy_monthly_ri_data} but per year.}
+\item{live_births}{\verb{[numeric]} As defined in \link{dummy_monthly_ri_data} but per year.}
 }
 }
 \source{
@@ -28,23 +25,14 @@ A data frame containing dummy data for Routine Immunization (RI) across
 2010 to 2025.
 }
 \details{
-\subsection{Data Structure Requirements}{
-\itemize{
-\item Each row represents a unique combination of \code{prov_code}, \code{dist_code} and \code{year}
-\item Dose columns must follow the naming convention \verb{<vaccine><dose_num>}
-\item Live births column must be present for imputation and extra dose handling and immunity
-estimation functions
-}
-}
-
-\subsection{Important Notes}{
+\subsection{Important notes}{
 \itemize{
 \item Zero doses should be explicitly recorded as \code{0} (not missing)
 \item Missing values (\code{NA}) are allowed only for dose columns
 }
 }
 
-\subsection{When to Use Yearly vs Monthly Data}{
+\subsection{When to use Yearly vs Monthly data:}{
 \itemize{
 \item \strong{Yearly}: When monthly variation is not needed or data not available
 \item \strong{Monthly}: For seasonality analysis or when birth seasonality is important
@@ -59,9 +47,9 @@ estimation functions
   # Validate the data
   ## Set admin to tell the package to expect the corresponding admin unit columns in
   ## the data for validation
-  setup_pviem(admin = c('prov_code', 'dist_code'))
-  validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
-  setup_pviem() # Reset to default to not cause issues with other examples
+  with_config(list(admin = c('prov_code', 'dist_code')), {
+    validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
+  })
 
   # Check dose columns present
   grep("^(OPV|IPV)", names(dummy_yearly_ri_data), value = TRUE)
@@ -69,6 +57,6 @@ estimation functions
 }
 \seealso{
 \link{dummy_monthly_ri_data}, \link{dummy_birth_seasonality}, \link{prep_dummy_vs_info},
-\code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=setup_pviem]{setup_pviem()}}
+\code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=config_pviem]{config_pviem()}}
 }
 \keyword{datasets}

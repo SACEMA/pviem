@@ -21,7 +21,8 @@ compute_shift_prop(
 )
 }
 \arguments{
-\item{ri_data}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}} but should not contain any missing values.}
+\item{ri_data}{\verb{[data.frame]} Routine immunization data as required by \code{\link[=impute_missing_doses]{impute_missing_doses()}}. This data
+must not contain missing values and must conform to the structure expected by \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
 \item{shift_prop}{\verb{[data.frame]} Containes the shift proportions for each vaccine dose in each
 administrative unit computed using \code{\link[=compute_shift_prop]{compute_shift_prop()}} .}
@@ -42,8 +43,8 @@ unit codes. This argument is deprecated. Please use the \code{admin_info} argume
 as of version 0.2.0 and will be removed in future versions. Please use the \code{admin_info} argument instead.}
 
 \item{admin_info}{\verb{[data.frame]} Optional data frame containing the administrative unit column(s) defined by \code{admin}
-argument in \code{\link[=setup_pviem]{setup_pviem()}}. It can be any data containing those columns (e.g., \code{ri_data} or \code{birth_seasonality}).
-Required when \code{birth_seasonality} is not provided and \code{monthly = FALSE} (meaning yearly data) in \code{\link[=setup_pviem]{setup_pviem()}}.}
+argument in \code{\link[=config_pviem]{config_pviem()}}. It can be any data containing those columns (e.g., \code{ri_data} or \code{birth_seasonality}).
+Required when \code{birth_seasonality} is not provided and \code{monthly = FALSE} (meaning yearly data) in \code{\link[=config_pviem]{config_pviem()}}.}
 }
 \value{
 \itemize{
@@ -79,12 +80,12 @@ doses at a given time point will be moved to the previous time point. So the dif
 
 \subsection{Shift proportion calculation}{
 
-When \code{monthly = TRUE} in \code{\link[=setup_pviem]{setup_pviem()}}, \code{compute_shift_prop()} calculates the shift proportions
+When \code{monthly = TRUE} in \code{\link[=config_pviem]{config_pviem()}}, \code{compute_shift_prop()} calculates the shift proportions
 for each month-dose-vaccine combination by converting the age at which the dose is given in month.
 So the size of the output will be 12 (months) * number of doses * number of vaccines. The output
 format is:
 \itemize{
-\item month column: As defined \code{month} argument in \code{\link[=setup_pviem]{setup_pviem()}}.
+\item month column: As defined \code{month} argument in \code{\link[=config_pviem]{config_pviem()}}.
 \item \code{vaccine}, \code{dose}: as in \code{vs_info}.
 \item \code{prop}: Type numeric representing the proportion of the dose to be shifted to accommodate
 the birth cohort.
@@ -96,11 +97,12 @@ of admin units * number of doses * number of vaccines. if \code{birth_seasonalit
 is used to adjust the calculation, othewise, the birth is assumed to be uniformly distributed across
 the 12 months of a year for all admin units. The output format is:
 \itemize{
-\item admin columns: All administrative columns as defined in \code{admin} in \code{\link[=setup_pviem]{setup_pviem()}}.
+\item admin columns: All administrative columns as defined in \code{admin} in \code{\link[=config_pviem]{config_pviem()}}.
 \item \code{vaccine}, \code{dose}, \code{prop}: as in the previous output format.
 }
 }
 }
 \seealso{
-\code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}
+\code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}},
+\code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=validate_vs_info]{validate_vs_info()}}, \code{\link[=validate_birth_seasonality]{validate_birth_seasonality()}}, \code{\link[=config_pviem]{config_pviem()}}
 }

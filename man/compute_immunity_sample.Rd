@@ -64,7 +64,7 @@ summarize_immunity_samples(immunity_samples, by_admin = NULL, by_time = NULL)
 
 \item{live_births}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Number of babies born in a given admin unit
 in a given year. This argument is deprecated as of version 0.2.0. Please include the live births data in the
-routine immunization data (\code{ri_data}) instead with its column named according to \code{birth} argument in \code{\link[=setup_pviem]{setup_pviem()}}.}
+routine immunization data (\code{ri_data}) instead with its column named according to \code{birth} argument in \code{\link[=config_pviem]{config_pviem()}}.}
 
 \item{vs_info}{\verb{[data.frame]} The vaccination schedule table preprocessed with \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} which is
 structured as \link{prep_dummy_vs_info}. \link{dummy_vs_info} defines the structure of the raw format before preprocessing.}
@@ -73,7 +73,7 @@ structured as \link{prep_dummy_vs_info}. \link{dummy_vs_info} defines the struct
 which is structured as \link{prep_dummy_efficacy}. \link{efficacy_default} defines the structure of the raw format before
 preprocessing.}
 
-\item{neighbors}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}..}
+\item{neighbors}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
 
 \item{...}{Forces optional arguments to be passed by name.}
 
@@ -106,8 +106,8 @@ only used for \code{imputation_mode = "stochastic"} and \code{imputation_mode = 
 
 \item{rho}{As defined in \code{\link[=compute_immunity_by_type]{compute_immunity_by_type()}}.}
 
-\item{per_imm_type}{\verb{[logical(1)]} If TRUE (default), computes immunity per immunity type. If FALSE (default),
-computes per vaccine immunity.}
+\item{per_imm_type}{\verb{[logical(1)]} If TRUE (default), computes immunity per immunity type. If FALSE,
+computes immunity per vaccine.}
 
 \item{quiet}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
 
@@ -124,13 +124,13 @@ computes per vaccine immunity.}
 
 \item{by_admin}{\verb{[character]} Optional character vector of administrative columns to group
 by when summarizing immunity samples. When provided, it must be a subset of the administrative
-columns defined in \code{\link[=setup_pviem]{setup_pviem()}}. By default, it groups by all administrative columns
-defined in \code{\link[=setup_pviem]{setup_pviem()}}.}
+columns defined in \code{\link[=config_pviem]{config_pviem()}}. By default, it groups by all administrative columns
+defined in \code{\link[=config_pviem]{config_pviem()}}.}
 
 \item{by_time}{\verb{[character]} Optional character vector of time columns to group by when
 summarizing immunity samples. When provided, it must be a subset of year and month (if
-applicable) columns defined in \code{\link[=setup_pviem]{setup_pviem()}}. By default, it groups by all time columns
-defined in \code{\link[=setup_pviem]{setup_pviem()}}.}
+applicable) columns defined in \code{\link[=config_pviem]{config_pviem()}}. By default, it groups by all time columns
+defined in \code{\link[=config_pviem]{config_pviem()}}.}
 }
 \value{
 \itemize{
@@ -165,10 +165,10 @@ When \code{furrr} package is installed and \code{plan(multisession)} or friends 
 
 Both \code{by_admin} and \code{by_time} arguments can be used together to specify the grouping variables
 for summarizing immunity samples. If neither is provided, the function will summarize by all
-administrative and time columns defined in \code{\link[=setup_pviem]{setup_pviem()}}.
+administrative and time columns defined in \code{\link[=config_pviem]{config_pviem()}}.
 }
 \seealso{
 \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=shift_doses]{shift_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity]{compute_immunity()}},
 \code{\link[=compute_immunity_by_type]{compute_immunity_by_type()}}, \code{\link[=compute_shift_prop]{compute_shift_prop()}}, \code{\link[=get_neighbors]{get_neighbors()}}, \code{\link[=get_default_sample_pair]{get_default_sample_pair()}},
-\code{\link[=validate_all_data]{validate_all_data()}}, \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}, \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}
+\code{\link[=validate_all_data]{validate_all_data()}}, \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}, \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}, \code{\link[=config_pviem]{config_pviem()}}
 }

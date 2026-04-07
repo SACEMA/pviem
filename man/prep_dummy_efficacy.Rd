@@ -7,11 +7,13 @@
 \format{
 A data frame with 14 rows and 7 columns:
 \describe{
-\item{serotype}{\verb{[character]} Poliovirus serotypes (PV1, PV2, PV3, or combined like PV13).}
-\item{vaccine}{\verb{[character]} Vaccine name (e.g., 'OPV') matching \link{dummy_vs_info}$vaccine.}
-\item{vaccine_type}{\verb{[character]} Vaccine variant (e.g., "tOPV", "bOPV").
-Format: \verb{<prefix><vaccine>} where prefix distinguishes variants.}
-\item{dose}{\verb{[character]} Dose identifier: \verb{<vaccine><dose_num>} (e.g., 'OPV1').}
+\item{serotype}{\verb{[character]} As in \link{efficacy_default}.}
+\item{vaccine}{\verb{[character]} Vaccine name (e.g., 'OPV') extracted from \code{vaccine_type}. Must
+match the same column in \link{dummy_vs_info} but can cover more vaccines than in the vaccination schedule.}
+\item{vaccine_type}{\verb{[character]} As in \link{efficacy_default}.}
+\item{dose}{\verb{[character]} Dose identifier: \verb{<vaccine><dose_num>} (e.g., 'OPV1'). Must conform
+to the rules specified for the same column of \link{prep_dummy_vs_info} but may cover more doses
+than those specified in the vaccination schedule.}
 \item{efficacy}{\verb{[numeric]} n-doses efficacy value between 0 and 1.}
 \item{from, to}{\verb{[integer]} First/last year this vaccine type was used. May be \code{NA} meaning
 'from/to anytime'.}

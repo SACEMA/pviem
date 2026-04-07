@@ -3,7 +3,7 @@
 ## Create package environment at load time
 pviem_env <- new.env(parent = emptyenv())
 
-## Column mappings (to be set by users through setup_pviem() on package load)
+## Column mappings (to be set by users through config_pviem() on package load)
 pviem_env$col_map <- list()
 
 pviem_env$ADMIN_SEP <- "__"
@@ -27,7 +27,7 @@ pviem_env$HED_ASSUMPTIONS <- c("redistribute", "discard", "scale")
 pviem_env$DD_ASSUMPTIONS <- c("organised", "random")
 
 # Data specifications
-pviem_env$DATA_SPECS <- list() # To be generated based on column mappings through get_data_specs() in setup_pviem()
+pviem_env$DATA_SPECS <- list() # To be generated based on column mappings through get_data_specs() in config_pviem()
 
 # Data type checks specifications
 pviem_env$EFFICACY_TYPE_PATT <- list(per_dose = "per[\\s\\W_]*dose", n_doses = "n[\\s\\W_]*doses")
@@ -126,46 +126,91 @@ lockEnvironment(pviem_env, bindings = FALSE)
 
 #' @title Configure column mappings
 #' @description `r lifecycle::badge("experimental")`
-#' Configure column mappings for the data. This allows users to specify which
-#' columns in their data correspond to the expected roles (e.g., year, month, live births).
 #'
-#' @param admin `[character]` Column(s) identifying administrative units (default "dist_code").
-#' If multiple columns are provided, they  should be provided in order from the highest to the
-#' lowest administrative level (e.g., c("admin0", "admin1", "admin2")). The combination of these
-#' columns will be used to identify unique administrative units.
-#' @param year `[character(1)]` Name of the year column (default "year")
-#' @param month `[character(1)]` Name of the month column (default "month").
-#' @param birth `[character(1)]` Name of live births column (default "live_births")
-#' @param monthly `[logical(1)]` Whether the data is monthly (TRUE) or yearly (FALSE) (default FALSE).
+#' Sets up column name mappings between user data and package expectations.
+#' This function defines which columns in your datasets correspond to required
+#' roles (e.g., administrative units, year, month, live births) for all subsequent
+#' PVIEM operations.
 #'
-#' @return A named list of the column mappings that were set (invisible) keeping the unspecified
-#' mappings as their default values. When no arguments are provided, all mappings are set to their
-#' default values.
+#' @param admin `[character]` Column(s) identifying administrative units. Default `"dist_code"`.
+#'   For multiple levels, provide from highest to lowest (i.e., `c("admin1", "admin2")`).
+#' @param year `[character(1)]` Name of the year column (default `"year"`)
+#' @param month `[character(1)]` Name of the month column (default `"month"`)
+#' @param birth `[character(1)]` Name of live births column (default `"live_births"`)
+#' @param monthly `[logical(1)]` Is RI data monthly? Default `FALSE` (yearly).
 #'
-#' @note
-#' All the column mappings provided through this function are stored in the package environment
-#' and used by other functions to retrieve the relevant columns from the data. This allows for
-#' flexibility in the structure of the input data (`ri_data`, `live_births` and `birth_seasonality`),
-#' as users can specify which columns correspond  to the expected roles. Therefore, it is important
-#' to ensure that the column names provided in the mappings match those in the input data.
+#' @return `[list]` Invisibly returns the complete column mapping configuration.
 #'
-#' Note that when `monthly` is set to TRUE:
-#' - The `month` column will be required in `ri_data` and `live_births` data.
-#' - `birth_seasonality` data will not be used, so no need to provide it.
+#' @details
+#' ## Purpose
+#' This function creates a flexible interface between your data and PVIEM's internal
+#' functions. Instead of forcing specific column names, you can map your existing
+#' column names to the roles PVIEM expects.
 #'
-#' IMPORTANT: This function should be called at the beginning of the analysis to ensure that all
-#' other functions work correctly with the provided data. The setup will persist for the duration
-#' of the R session, so it only needs to be called once unless you want to change it during the session.
+#' ## How it works
+#' The configuration is stored in the package's internal environment (`pviem_env`)
+#' and persists for the entire R session. All subsequent functions (e.g.,
+#' [validate_all_data()], [compute_immunity_samples()]) will use these mappings.
+#'
+#' ## Data resolution modes
+#'
+#' ### Monthly data (`monthly = TRUE`)
+#' - **Requires**: `month` column in `ri_data`
+#' - **Birth seasonality**: Not used (seasonality derived directly from monthly births)
+#' - **Time identifier**: Combination of `year` + `month`
+#' - **Uniqueness**: Each row must be unique by `admin` + `year` + `month` columns in the
+#'   related datasets (e.g., RI data, birth seasonality data)
+#'
+#' ### Yearly data (`monthly = FALSE`)
+#' - **Requires**: No `month` column in `ri_data`
+#' - **Birth seasonality** (optional): Used for monthly distribution of yearly births.
+#'   Should contain `month` and `birth` columns with monthly birth distribution (see
+#'   [dummy_birth_seasonality]).
+#' - **Time identifier**: `year` only
+#' - **Uniqueness**: Each row must be unique by `admin` + `year` columns in the related
+#'   datasets (e.g., RI data, birth seasonality data)
+#'
+#' @section Important notes:
+#' 1. **Call this first**: Always run `config_pviem()` before any analysis functions
+#' 2. **Match column names**: Ensure mapped column names exist in your data
+#' 3. **Consistency**: Same mappings apply to all datasets (RI, seasonality, etc.)
+#' 4. **Defaults**: The default mappings are set to match the data structures used
+#'    in the package's version <= 0.1.2.
+#'
+#' @seealso [validate_all_data()], [compute_immunity_samples()], [dummy_yearly_ri_data()],
+#' [dummy_monthly_ri_data()], [dummy_birth_seasonality()]
+#'
+#' @examples
+#' \donttest{
+#' # Validate the package internal yearly RI data fails without setup because the default
+#' # `admin` columns mapping do not match the internal data structure
+#' try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
+#'
+#' # Validate the package internal yearly RI data works with setup but monthly RI data
+#' # fails when `monthly` is not set to TRUE as the month column is missing
+#' with_config(list(admin = c("prov_code", "dist_code")), {
+#'   validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
+#'   try(validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info))
+#' }) # with_config automatically resets the setup after the block
+#'
+#' # Validate the package internal monthly RI data works with setup when `monthly` is
+#' # set to TRUE, but yearly RI data fails as the month column is not expected
+#' with_config(list(admin = c("prov_code", "dist_code"), monthly = TRUE), {
+#'   validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
+#'   try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
+#' })
+#' }
 #'
 #' @export
-setup_pviem <- function(
+#'
+config_pviem <- function(
   admin = "dist_code",
   year = "year",
   month = 'month',
   birth = "live_births",
   monthly = FALSE
 ) {
-  lifecycle::signal_stage("experimental", "setup_pviem()")
+  lifecycle::signal_stage("experimental", "config_pviem()")
   col_map <- list(
     admin = admin,
     year = year,
@@ -190,15 +235,111 @@ setup_pviem <- function(
   )
   pviem_env$DATA_SPECS <- get_data_specs()
 
-  invisible(pviem_env$col_map)
+  invisible(col_map)
 }
 
+#' @title Get current column mappings
+#' @description
+#' Retrieves the current column mapping configuration set by [config_pviem()].
+#'
+#' @return `[list]` Current column mappings, or `NULL` if [config_pviem()] hasn't been called.
+#'
+#' @examples
+#' \donttest{
+#' # Get default column mappings before setup
+#' get_pviem_config()
+#' with_config(list(admin = c("province", "district"), birth = "monthly_births"), {
+#'   get_pviem_config()
+#' })
+#' # After with_config, mappings revert to default
+#' get_pviem_config()
+#' }
+#'
+#' @seealso [config_pviem()], [with_config()], [local_config()]
+#' @export
+get_pviem_config <- function() {
+  if (is.null(pviem_env$col_map)) {
+    warning("config_pviem() hasn't been called yet. Using defaults.", call. = FALSE)
+    return(NULL)
+  }
+  pviem_env$col_map
+}
+
+
+#' @title Internal package setup setter and resetter functions for withr
+#' @description These functions are used internally by [with_config()] and [local_config()] to temporarily
+#' modify the package's setup state.
+#'
+#' @param .setup `[list]` A named list of new setup values to apply temporarily. The names should correspond
+#' to the arguments of `config_pviem()`.
+#'
+#' @return `[list]` Same as `.setup` with the old setup values.
+#'
+setup_setter <- function(.setup) {
+  args <- rlang::fn_fmls_names(config_pviem)
+  old_setup <- pviem_env$col_map[args]
+  .setup <- utils::modifyList(old_setup, .setup)
+  rlang::inject(config_pviem(!!!.setup))
+  old_setup
+}
+
+#' @title Temporarily modify package setup
+#' @description
+#' `with_config()` runs code with a temporary modification to the package's
+#' setup state. `local_config()` modifies the state for the duration of the
+#' current scope (e.g., within a function).
+#'
+#' These functions are useful for testing or temporarily changing how your
+#' package's `config_pviem()` function configures the environment.
+#'
+#' @param new `[list]` A named list of new setup values to apply temporarily. The names should correspond
+#' to the arguments of `config_pviem()`.
+#' @param code `[any]` Code to execute in the temporary environment (for `with_config()`).
+#' @param .local_envir `[environment]⁠` Environment used for scoping the change in `local_config()`.
+#'
+#' @return `[any]` The results of the evaluation of the code argument.
+#'
+#' @examples
+#' \donttest{
+#' # Temporarily change setup for a block of code
+#' get_pviem_config()$admin # Default mappings
+#' with_config(list(admin = c("province", "state")), {
+#'   get_pviem_config()$admin # Temporary mappings within this block
+#' })
+#' get_pviem_config()$admin # Back to default mappings
+#'
+#' # Change setup for the duration of a function
+#' my_function <- function() {
+#'   local_config(list(monthly = TRUE))
+#'   get_pviem_config()$monthly # Monthly mapping within this function
+#' }
+#' my_function()
+#' get_pviem_config()$monthly # Back to default mapping
+#' }
+#'
+#' @seealso
+#' [config_pviem()] for the underlying setup function,
+#' [get_pviem_config()] to retrieve current mappings
+#'
+#' @export
+#'
+with_config <- withr::with_(set = setup_setter)
+
+#' @rdname with_config
+#' @export
+#'
+local_config <- withr::local_(set = setup_setter)
+
+
 #' @title Validation column mapping
-#' @description Validate the column mapping provided to `setup_pviem()`.
+#' @description Validate the column mapping provided to `config_pviem()`.
+#'
 #' @param map `[list]` A list of column mappings to validate.
+#'
 #' @return TRUE if the mapping is valid, an error message otherwise.
 #'
 #' @keywords internal
+#'
 validate_column_map <- function(map) {
   if (!rlang::is_empty(map)) {
     if (any(map |> sapply(rlang::is_empty))) {
@@ -221,6 +362,7 @@ validate_column_map <- function(map) {
   invisible(TRUE)
 }
 
+
 #' @title Get data specifications based on column mappings
 #' @description Generate data specifications for different data types based on the current column mappings.
 #' This function uses the column mappings to create a list of data specifications for various data types.
@@ -229,6 +371,7 @@ validate_column_map <- function(map) {
 #' and raw columns.
 #'
 #' @keywords internal
+#'
 get_data_specs <- function(col_map = pviem_env$col_map) {
   col_map |>
     with({

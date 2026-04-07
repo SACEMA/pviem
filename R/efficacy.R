@@ -10,7 +10,9 @@
 #' @return `[data.frame]` Vaccine doses efficacy estimates table preprocessed which is structured
 #' as [prep_dummy_efficacy].
 #'
-#' @seealso [preprocess_vs_info()]
+#' @seealso [preprocess_vs_info()], [efficacy_default], [prep_dummy_efficacy],
+#' [compute_immunity_samples()]
+#'
 #' @export
 #'
 preprocess_efficacy <- function(efficacy, vs_info) {

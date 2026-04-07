@@ -1,23 +1,28 @@
 # pviem (development version)
 
+- `workflow` vignette updated and three more vignettes added: `setup`, `data-requirements`, and `get-started` to provide a comprehensive guide for users.
+- `summarize_immunity_samples()` function does now allow for aggregating immunity samples by different administrative level and time. Its output does not contain birth column anymore.
+- Added `with_config` and `local_config` to make it easy to change the setup done by `config_pviem()` temporarily in tests and examples. See `?withr::withr` for more details about this kind of function.
+- Added `get_pviem_config()` to retrieve the current column mappings set by `config_pviem()`.
+- Improve the package documentations to make it more consistent.
 - Package now requires R >= 4.4.0 to use the built-in `%||%` NULL coalescing operator.
 - Fixed [#18](https://github.com/SACEMA/pviem/issues/18) -- Out-of-bounds error in `handle_extra_doses()` when `max_level` exceeds available admin unit levels.
 - Additional internal improvements.
 - Changed `rho` default from 0.5 to 0 in `compute_immunity_by_type()`, `compute_immunity_sample()`, and `compute_immunity_samples()`.
-- Internal datasets: `prep_efficacy_default` renamed to `prep_dummy_efficacy`; `dummy_ri_data` deprecated (replaced by `dummy_monthly_ri_data` and `dummy_yearly_ri_data` with live births); `dummy_live_births` deprecated; `dummy_birth_seasonality` birth column renamed to `live_births` for consistency with `setup_pviem()`. Deprecated data will be removed in future versions.
-- `compute_doses_ratio()` is now deprecated leading to `dose_ratios` being deprecated as well. Because of that, `ri_data` must now include the live births data with its column named according to `birth` argument in `setup_pviem()`.
+- Internal datasets: `prep_efficacy_default` renamed to `prep_dummy_efficacy`; `dummy_ri_data` deprecated (replaced by `dummy_monthly_ri_data` and `dummy_yearly_ri_data` with live births); `dummy_live_births` deprecated; `dummy_birth_seasonality` birth column renamed to `live_births` for consistency with `config_pviem()`. Deprecated data will be removed in future versions.
+- `compute_doses_ratio()` is now deprecated leading to `dose_ratios` being deprecated as well. Because of that, `ri_data` must now include the live births data with its column named according to `birth` argument in `config_pviem()`.
 - In `impute_missing_doses()`, `ri_data` is now the only required and positional argument; the other arguments shall be named.
 - `get_default_sample_pair(dose_names = NULL, ri_data = NULL)` is changed to `get_default_sample_pair(ri_data, ..., dose_names = NULL)`. So `ri_data` is now a required and positional argument and `dose_names` is still optional but recommended to be provided and should be named. The function now returns a default sample pair only for dose columns containing missing values among the dose columns specified in `dose_names` if provided or from all dose columns in `ri_data` if `dose_names` is not provided. If none of the dose columns contain missing values, the function returns an empty list.
 - Fixed [#15](https://github.com/SACEMA/pviem/issues/15) -- `compute_doses_ratio()` only output now the ratio about doses defined in `sample_pair`. This leads to a clean output.
 - `live_births` data is now deprecated and should be included in `ri_data` instead.
-- Arguments `dcolname` and `level` in `get_neighbors()` are now deprecated and replaced by `admin_cols` and `max_level` respectively. `admin_cols` is required to match elementwise the `admin` argument specified in `setup_pviem()`. For instance if `admin_cols = c("admin1", "admin2")` and `admin = c("Province", "District")`, it means that `admin1` corresponds to `Province` and `admin2` corresponds to `District`. An error is raised when `admin_cols` does not have the same number of column names as `admin`.
-- Fixed [#13](https://github.com/SACEMA/pviem/issues/13) -- Admin, time and birth columns are now configurable through `setup_pviem()`.
+- Arguments `dcolname` and `level` in `get_neighbors()` are now deprecated and replaced by `admin_cols` and `max_level` respectively. `admin_cols` is required to match elementwise the `admin` argument specified in `config_pviem()`. For instance if `admin_cols = c("admin1", "admin2")` and `admin = c("Province", "District")`, it means that `admin1` corresponds to `Province` and `admin2` corresponds to `District`. An error is raised when `admin_cols` does not have the same number of column names as `admin`.
+- Fixed [#13](https://github.com/SACEMA/pviem/issues/13) -- Admin, time and birth columns are now configurable through `config_pviem()`.
 - Performance improvements by avoiding unnecessary data.table conversions, computations and using some `data.table` optimizations features.
-- It is now possible to do the computation monthly or yearly based on the `monthly` setting from `setup_pviem()` and at various administrative levels.
+- It is now possible to do the computation monthly or yearly based on the `monthly` setting from `config_pviem()` and at various administrative levels.
 - `shift_doses()` now can take `vs_info` and `birth_seasonality` arguments directly. So no need to compute shift proportions separately with `compute_shift_prop()`.
 - Update unit testing to account for the new changes.
 - Fixed [#14](https://github.com/SACEMA/pviem/issues/14) -- Incorrect shift proportion calculation for doses with fractional ages < 1 month.
-- Fixed [#13](https://github.com/SACEMA/pviem/issues/13) -- Added `setup_pviem()` function for initial configuration and adjusting the code to give users more control over the data column names and more.
+- Fixed [#13](https://github.com/SACEMA/pviem/issues/13) -- Added `config_pviem()` function for initial configuration and adjusting the code to give users more control over the data column names and more.
 - `dist_codes` argument is deprecated in favor of `admin_info` in `compute_shift_prop()`.
 
 # pviem 0.1.2

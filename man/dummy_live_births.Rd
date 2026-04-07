@@ -31,7 +31,7 @@ Live births data is now integrated directly in RI datasets:
 \details{
 \subsection{Migration Guide}{
 
-For backward compatibility, you can still use this dataset with \code{\link[=setup_pviem]{setup_pviem()}},
+For backward compatibility, you can still use this dataset with \code{\link[=config_pviem]{config_pviem()}},
 but consider updating to the new format:
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{# Old approach (deprecated)
