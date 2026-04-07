@@ -721,7 +721,7 @@ immunity_1 <- compute_immunity_sample(
   imputation_mode = "stochastic", # stochastic or "deterministic"
   sample_mode = "gaussian",
   bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-  zero.na = TRUE,
+  zero.rm = TRUE,
   shift_mode = "full",
   hed_assumption = "redistribute",
   max_level = 4,
@@ -802,7 +802,7 @@ immunity_n <- compute_immunity_samples(
   imputation_mode = "stochastic", # "stochastic", "deterministic" or "custom"
   sample_mode = "uniform",
   # bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-  zero.na = TRUE,
+  zero.rm = TRUE,
   shift_mode = "full",
   hed_assumption = "redistribute",
   max_level = 4,

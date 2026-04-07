@@ -49,6 +49,12 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
     prop = c(0, .5, .6, 1.5, 0, .5, .6, 1.5)
   )
 
+  expect_error(
+    compute_shift_prop(vs_info, unused_arg = "unused"),
+    regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
+    class = 'pviem_unused_arg_error'
+  )
+
   expect_snapshot({
     waldo::compare(
       expected,
@@ -193,10 +199,22 @@ test_that("doses shifting computation works (shift_doses)", {
       VaxB1 = shift_fn(VaxB1, 3),
       VaxB2 = shift_fn(VaxB2, 4)
     )
+
+  expect_error(
+    shift_doses(doses, shift_props),
+    regexp = "\\bmust be empty\\b.*\\bshift_props\\b",
+    class = 'pviem_unused_arg_error'
+  )
+  expect_error(
+    compute_shift_prop(vs_info, unused_arg = "unused"),
+    regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
+    class = 'pviem_unused_arg_error'
+  )
+
   expect_snapshot({
     waldo::compare(
       expected_full,
-      shift_doses(doses, shift_props),
+      shift_doses(doses, shift_prop = shift_props),
       tolerance = 1e-6
     )
   })
@@ -206,7 +224,7 @@ test_that("doses shifting computation works (shift_doses)", {
   expect_snapshot({
     waldo::compare(
       expected_partial,
-      shift_doses(doses, shift_props, shift_mode = "partial")
+      shift_doses(doses, shift_prop = shift_props, shift_mode = "partial")
     )
   })
   #--- Shift when shift_prop isn't provided

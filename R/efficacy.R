@@ -77,7 +77,9 @@ preprocess_efficacy <- function(efficacy, vs_info) {
 #'
 #' @keywords internal
 #'
-compute_ndoses_efficacy = function(efficacy, n_doses = NULL) {
+compute_ndoses_efficacy = function(efficacy, ..., n_doses = NULL) {
+  abort_unused_args()
+
   n_eff <- length(efficacy)
   n_doses <- if (is.null(n_doses)) n_eff else n_doses
   if (n_eff > 1 & n_eff != n_doses) {

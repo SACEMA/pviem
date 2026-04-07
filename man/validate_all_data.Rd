@@ -16,14 +16,15 @@ validate_all_data(
   efficacy,
   ri_data,
   live_births = deprecated(),
+  ...,
   birth_seasonality = NULL,
   sample_pair = NULL,
   vax_imm_type = NULL
 )
 
-validate_vs_info(vs_info, preprocessed = FALSE)
+validate_vs_info(vs_info, ..., preprocessed = FALSE)
 
-validate_efficacy(efficacy, vs_info, preprocessed = FALSE)
+validate_efficacy(efficacy, vs_info, ..., preprocessed = FALSE)
 
 validate_ri_data(ri_data, vs_info)
 
@@ -49,6 +50,9 @@ must not contain missing values and must conform to the structure expected by \c
 \item{live_births}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Number of babies born in a given admin unit
 in a given year. This argument is deprecated as of version 0.2.0. Please include the live births data in the
 routine immunization data (\code{ri_data}) instead with its column named according to \code{birth} argument in \code{\link[=config_pviem]{config_pviem()}}.}
+
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
 
 \item{birth_seasonality}{As defined in \code{\link[=shift_doses]{shift_doses()}}.}
 

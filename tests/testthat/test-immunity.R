@@ -60,6 +60,17 @@ test_that("immunity estimation (by vaccine or immunity type) works", {
     to = c(rep(2015, 4), rep(NA, 13))
   )
 
+  expect_error(
+    compute_immunity(ri_data, efficacy, 'organised'),
+    regexp = "\\bmust be empty\\b.*\\borganised\\b",
+    class = 'pviem_unused_arg_error'
+  )
+  expect_error(
+    compute_immunity(ri_data, efficacy, unused_arg = 'organised'),
+    regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
+    class = 'pviem_unused_arg_error'
+  )
+
   expect_false(all(c(
     compute_immunity(ri_data, efficacy, dd_assumption = 'organised') |> anyNA(),
     compute_immunity(ri_data, efficacy, dd_assumption = 'random') |> anyNA()

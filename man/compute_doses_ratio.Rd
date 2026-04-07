@@ -20,7 +20,8 @@ must not contain missing values and must conform to the structure expected by \c
 in a given year. This argument is deprecated as of version 0.2.0. Please include the live births data in the
 routine immunization data (\code{ri_data}) instead with its column named according to \code{birth} argument in \code{\link[=config_pviem]{config_pviem()}}.}
 
-\item{...}{Forces optional arguments to be passed by name.}
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
 
 \item{sample_pair}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 

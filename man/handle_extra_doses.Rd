@@ -6,6 +6,7 @@
 \usage{
 handle_extra_doses(
   ri_data,
+  ...,
   neighbors = NULL,
   max_level = 1,
   hed_assumption = "redistribute",
@@ -16,6 +17,9 @@ handle_extra_doses(
 \arguments{
 \item{ri_data}{\verb{[data.frame]} Routine immunization data as required by \code{\link[=impute_missing_doses]{impute_missing_doses()}}. This data
 must not contain missing values and must conform to the structure expected by \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
+
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
 
 \item{neighbors}{\verb{[list<character(1) = list<character>>]} Named list specifying the list of neighboring
 administrative units by level for each administrative unit in the country shapefile. It is computed using

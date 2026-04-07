@@ -66,11 +66,14 @@
 #'
 shift_doses <- function(
   ri_data,
+  ...,
   shift_prop = NULL,
   shift_mode = "full",
   vs_info = NULL,
   birth_seasonality = NULL
 ) {
+  abort_unused_args()
+
   shift_mode <- match.arg(shift_mode, choices = pviem_env$SHIFT_MODES)
 
   # dose_cols <- names(ri_data) %//% pviem_env$col_map$non_dose_cols
@@ -128,9 +131,12 @@ shift_doses <- function(
 compute_shift_prop <- function(
   vs_info,
   dist_codes = deprecated(),
+  ...,
   admin_info = NULL,
   birth_seasonality = NULL
 ) {
+  abort_unused_args()
+
   if (
     lifecycle::is_present(dist_codes) &&
       !pviem_env$col_map$monthly &&

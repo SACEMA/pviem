@@ -1,6 +1,7 @@
 #' @title Get all administrative units neighbors
 #' @description Retrieve the neighbors for each administrative unit in a shapefile up to a specified level.
 #'
+#' @inheritParams commonParams
 #' @param shapefile `[st::sf(1)]` A shapefile object containing administrative unit geometries as a `sf` object.
 #' @param dcolname `[character(1)]` `r lifecycle::badge("deprecated")`. This argument is deprecated.
 #' Please use the `admin_cols` argument instead.
@@ -36,10 +37,13 @@
 get_neighbors <- function(
   shapefile,
   dcolname = deprecated(),
+  ...,
   admin_cols = dcolname,
   level = deprecated(),
   max_level = if (lifecycle::is_present(level)) level else Inf
 ) {
+  abort_unused_args()
+
   if (lifecycle::is_present(dcolname)) {
     lifecycle::deprecate_warn(
       when = "0.2.0", # The version the argument was deprecated

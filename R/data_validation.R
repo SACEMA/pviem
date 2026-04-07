@@ -33,10 +33,13 @@ validate_all_data <- function(
   efficacy,
   ri_data,
   live_births = deprecated(),
+  ...,
   birth_seasonality = NULL,
   sample_pair = NULL,
   vax_imm_type = NULL
 ) {
+  abort_unused_args()
+
   validate_vs_info(vs_info, preprocessed = TRUE)
   validate_efficacy(efficacy, vs_info, preprocessed = TRUE)
   validate_ri_data(ri_data, vs_info)
@@ -57,7 +60,7 @@ validate_all_data <- function(
   #! Convert ri_data and live_births to data.table if not already
   ri_data <- to_dt(ri_data)
   # Admin units consistency checks
-  n_ri_lb <- if (lifecycle::is_present(live_births)) {
+  n_ri_lb <- if (lifecycle::is_present(live_births) && !pviem_env$col_map$birth %in% names(ri_data)) {
     nrow(to_dt(live_births)[
       ri_data,
       on = pviem_env$col_map$id_cols,
@@ -139,10 +142,11 @@ validate_all_data <- function(
 #'
 #' @export
 #'
-validate_vs_info <- function(vs_info, preprocessed = FALSE) {
+validate_vs_info <- function(vs_info, ..., preprocessed = FALSE) {
   df_name <- 'vs_info' #|> rlang::enexpr() |> rlang::as_label()
   req_cols_type <- pviem_env$DATA_SPECS$vs_info |> with(if (preprocessed) type[req_cols] else type[raw_cols])
 
+  abort_unused_args()
   abort_bad_arg_type(vs_info, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(vs_info, df_name = df_name, .call = rlang::current_call())
   abort_bad_col_set(vs_info, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
@@ -252,13 +256,14 @@ validate_vs_info <- function(vs_info, preprocessed = FALSE) {
 #'
 #' @export
 #'
-validate_efficacy <- function(efficacy, vs_info, preprocessed = FALSE) {
+validate_efficacy <- function(efficacy, vs_info, ..., preprocessed = FALSE) {
   is_vs_prep <- !('dose_num' %in% names(vs_info))
   validate_vs_info(vs_info, preprocessed = is_vs_prep)
 
   df_name <- 'efficacy' #|> rlang::enexpr() |> rlang::as_label()
   req_cols_type <- pviem_env$DATA_SPECS$efficacy |> with(if (preprocessed) type[req_cols] else type[raw_cols])
 
+  abort_unused_args()
   abort_bad_arg_type(efficacy, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(efficacy, df_name = df_name, .call = rlang::current_call())
   abort_bad_col_set(efficacy, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())

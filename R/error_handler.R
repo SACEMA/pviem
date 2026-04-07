@@ -78,12 +78,11 @@ abort_unused_args <- function(.call = rlang::caller_env()) {
     env = .call, # Look for ... in the parent function
     call = .call, # Blame the parent function in errors
     error = function(cnd) {
-      msg <- cnd$body
       rlang::abort(
         message = c(
           cnd$message,
-          msg[-length(msg)],
-          "i" = "Did you misspell an argument name or forget to name an optional argument?",
+          cnd$body,
+          "i" = "Be aware that all arguments after '...' must be named.",
           "i" = "See documentation for valid arguments."
         ),
         class = "pviem_unused_arg_error",

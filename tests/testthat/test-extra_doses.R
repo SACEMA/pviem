@@ -1,4 +1,4 @@
-test_that("redistribute_extra_doses_year works", {
+test_that("redistribute_extra_doses_per_time works", {
   neighbors <- list(
     D0 = list(c('D1', 'D2', 'D3'), 'D4'),
     D1 = list('D0', c('D2', 'D3'), 'D4'),
@@ -147,6 +147,17 @@ test_that("handle_extra_doses works", {
       hed_assumption = 'redistribute'
     )
   ))
+
+  expect_error(
+    handle_extra_doses(ri_data, neighbors),
+    regexp = "\\bmust be empty\\b.*\\bneighbors\\b",
+    class = 'pviem_unused_arg_error'
+  )
+  expect_error(
+    handle_extra_doses(ri_data, unused_arg = 'something'),
+    regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
+    class = 'pviem_unused_arg_error'
+  )
   expect_warning(
     handle_extra_doses(
       ri_data = ri_data,

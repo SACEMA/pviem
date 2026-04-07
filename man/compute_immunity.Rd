@@ -5,7 +5,7 @@
 \alias{compute_immunity_by_type}
 \title{Estimate vaccine-derived immunity}
 \usage{
-compute_immunity(ri_data, efficacy, dd_assumption = "organised")
+compute_immunity(ri_data, efficacy, ..., dd_assumption = "organised")
 
 compute_immunity_by_type(immunity_estimates, vax_imm_type = NULL, rho = 0)
 }
@@ -16,6 +16,9 @@ must not contain missing values and must conform to the structure expected by \c
 \item{efficacy}{\verb{[data.frame]} Vaccine doses efficacy estimates table preprocessed with \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}
 which is structured as \link{prep_dummy_efficacy}. \link{efficacy_default} defines the structure of the raw format before
 preprocessing.}
+
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
 
 \item{dd_assumption}{\verb{['organised' | 'random']} Indicates assumptions about dose receipt patterns
 when computing immunity (see \strong{Dose receipt patterns assumptions} section in details).}

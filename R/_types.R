@@ -5,7 +5,8 @@
 #' which is structured as [prep_dummy_efficacy]. [efficacy_default] defines the structure of the raw format before
 #' preprocessing.
 #'
-#' @param ... Forces optional arguments to be passed by name.
+#' @param ... Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+#' code. Must be empty.
 #'
 #' @param per_imm_type `[logical(1)]` If TRUE (default), computes immunity per immunity type. If FALSE,
 #' computes immunity per vaccine.

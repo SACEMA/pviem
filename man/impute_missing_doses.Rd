@@ -20,7 +20,8 @@ impute_missing_doses(
 \item{ri_data}{\verb{[data.frame]} Containes the Routine Immunization data as defined in \link{dummy_yearly_ri_data}
 or \link{dummy_monthly_ri_data} (see \strong{RI data section in details}).}
 
-\item{...}{Forces optional arguments to be passed by name.}
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
 
 \item{doses_ratio}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} This argument is deprecated as of version
 0.2.0 and will be removed in future versions. Ratios are now computed internally within this functions, so

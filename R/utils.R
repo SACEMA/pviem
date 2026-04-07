@@ -42,6 +42,18 @@ is_consecutive <- function(x) {
   setdiff(a, b)
 }
 
+#' @title Get function formal arguments
+#' @description Get the formal arguments of a function, excluding `...`.
+#'
+#' @param fun `[function(1)]` A function to get the formal arguments from.
+#' @return A character vector of the formal argument names, excluding `...`.
+#'
+#' @keywords internal
+#'
+.formal_args <- function(fun) {
+  rlang::fn_fmls_names(fun) |> setdiff("...")
+}
+
 #' @title Truncate vector
 #' @description Truncate a vector to a specified number of elements for concise printing.
 #' @param x `[vector]` A vector to be truncated.
@@ -138,6 +150,8 @@ to_dt <- function(df, copy = FALSE, in_place = FALSE) {
 #' @export
 #'
 get_default_sample_pair <- function(ri_data, ..., dose_names = NULL) {
+  abort_unused_args()
+
   # FIXME: ri_data is now required and comes to the front of the arg list (Not backward compatible)
   if (!missing(ri_data) && is.character(ri_data)) {
     lifecycle::deprecate_warn(

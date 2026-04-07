@@ -18,6 +18,16 @@ test_that("get_default_sample_pair works", {
   )
 
   expect_error(
+    get_default_sample_pair(ri_data, c('VaxA0', 'VaxB2')),
+    regexp = "\\bmust be empty\\b.*\\bVaxA0\\b",
+    class = 'pviem_unused_arg_error'
+  )
+  expect_error(
+    get_default_sample_pair(ri_data, unused_arg = c('VaxA0', 'VaxB2')),
+    regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
+    class = 'pviem_unused_arg_error'
+  )
+  expect_error(
     get_default_sample_pair(ri_data = NULL),
     class = 'pviem_bad_arg_error'
   )

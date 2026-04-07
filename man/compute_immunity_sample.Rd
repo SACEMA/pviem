@@ -57,7 +57,12 @@ compute_immunity_sample(
   quiet = TRUE
 )
 
-summarize_immunity_samples(immunity_samples, by_admin = NULL, by_time = NULL)
+summarize_immunity_samples(
+  immunity_samples,
+  ...,
+  by_admin = NULL,
+  by_time = NULL
+)
 }
 \arguments{
 \item{ri_data}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
@@ -75,7 +80,8 @@ preprocessing.}
 
 \item{neighbors}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
 
-\item{...}{Forces optional arguments to be passed by name.}
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
 
 \item{n_samples}{\verb{[numeric(1)]} The number of samples to compute. The default is 1. This argument is
 only used for \code{imputation_mode = "stochastic"} and \code{imputation_mode = "custom"}.}

@@ -7,6 +7,7 @@
 get_neighbors(
   shapefile,
   dcolname = deprecated(),
+  ...,
   admin_cols = dcolname,
   level = deprecated(),
   max_level = if (lifecycle::is_present(level)) level else Inf
@@ -17,6 +18,9 @@ get_neighbors(
 
 \item{dcolname}{\verb{[character(1)]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}. This argument is deprecated.
 Please use the \code{admin_cols} argument instead.}
+
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
 
 \item{admin_cols}{\verb{[character]} A character vector of column names in the shapefile to be used for
 identifying the administrative units. The number of columns should be the same as the number of

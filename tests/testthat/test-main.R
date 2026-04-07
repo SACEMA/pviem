@@ -44,6 +44,34 @@ test_that("compute_immunity_sample works", {
   )
   vax_imm_type <- list('VaxA' = c("mucosal", "humoral"), 'VaxB' = "humoral")
 
+  #--- Check that unused arguments throw errors
+  expect_error(
+    compute_immunity_sample(
+      ri_data = ri_data,
+      efficacy = efficacy,
+      neighbors = neighbors,
+      unused_arg = 'something'
+    ),
+    regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
+    class = 'pviem_unused_arg_error'
+  )
+  expect_error(
+    compute_immunity_samples(
+      ri_data = ri_data,
+      efficacy = efficacy,
+      neighbors = neighbors,
+      unused_arg = 'something'
+    ),
+    regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
+    class = 'pviem_unused_arg_error'
+  )
+  expect_error(
+    summarize_immunity_samples(
+      unused_arg = 'something'
+    ),
+    regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
+    class = 'pviem_unused_arg_error'
+  )
   #--- Dose ratio deprecated
   lifecycle::expect_deprecated(
     compute_immunity_sample(
@@ -68,7 +96,7 @@ test_that("compute_immunity_sample works", {
       imputation_mode = "deterministic",
       sample_mode = "means", # <- mean, not means
       bandwidth = 1.0,
-      zero.na = TRUE,
+      zero.rm = TRUE,
       shift_mode = "full",
       hed_assumption = "redistribute",
       dd_assumption = "organised",
@@ -91,7 +119,7 @@ test_that("compute_immunity_sample works", {
       imputation_mode = "deterministic", # stochastic or "deterministic"
       sample_mode = "mean",
       bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-      zero.na = TRUE,
+      zero.rm = TRUE,
       shift_mode = "full",
       hed_assumption = "redistribute",
       dd_assumption = "organised",
@@ -110,7 +138,7 @@ test_that("compute_immunity_sample works", {
       imputation_mode = "custom", # stochastic or "deterministic"
       sample_mode = \(r, na_idx, notnull_idx) mean(r[notnull_idx]),
       bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-      zero.na = TRUE,
+      zero.rm = TRUE,
       shift_mode = "full",
       hed_assumption = "redistribute",
       dd_assumption = "organised",
@@ -131,7 +159,7 @@ test_that("compute_immunity_sample works", {
       imputation_mode = "deterministic", # stochastic or "deterministic"
       sample_mode = "mean",
       bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-      zero.na = TRUE,
+      zero.rm = TRUE,
       shift_mode = "full",
       hed_assumption = "redistribute",
       dd_assumption = "organised",
@@ -150,7 +178,7 @@ test_that("compute_immunity_sample works", {
       imputation_mode = "custom", # stochastic or "deterministic"
       sample_mode = \(r, na_idx, notnull_idx) mean(r[notnull_idx]),
       bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-      zero.na = TRUE,
+      zero.rm = TRUE,
       shift_mode = "full",
       hed_assumption = "redistribute",
       dd_assumption = "organised",
@@ -171,7 +199,7 @@ test_that("compute_immunity_sample works", {
       imputation_mode = "stochastic", # stochastic or "deterministic"
       sample_mode = "gaussian",
       bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-      zero.na = TRUE,
+      zero.rm = TRUE,
       shift_mode = "full",
       hed_assumption = "redistribute",
       dd_assumption = "organised",
@@ -197,7 +225,7 @@ test_that("compute_immunity_sample works", {
       imputation_mode = "stochastic", # stochastic or "deterministic"
       sample_mode = "position",
       bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-      zero.na = TRUE,
+      zero.rm = TRUE,
       shift_mode = "full",
       hed_assumption = "redistribute",
       dd_assumption = "organised",
@@ -222,7 +250,7 @@ test_that("compute_immunity_sample works", {
       imputation_mode = "deterministic", # stochastic or "deterministic"
       sample_mode = "mean",
       bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-      zero.na = TRUE,
+      zero.rm = TRUE,
       shift_mode = "full",
       hed_assumption = "redistribute",
       dd_assumption = "organised",
@@ -247,7 +275,7 @@ test_that("compute_immunity_sample works", {
       imputation_mode = "custom", # stochastic or "deterministic"
       sample_mode = \(r, na_idx, notnull_idx) mean(r[notnull_idx]),
       bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-      zero.na = TRUE,
+      zero.rm = TRUE,
       shift_mode = "full",
       hed_assumption = "redistribute",
       dd_assumption = "organised",
@@ -274,7 +302,7 @@ test_that("compute_immunity_sample works", {
       imputation_mode = "stochastic", # stochastic or "deterministic"
       sample_mode = "gaussian",
       bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-      zero.na = TRUE,
+      zero.rm = TRUE,
       shift_mode = "full",
       hed_assumption = "redistribute",
       dd_assumption = "organised",
@@ -300,7 +328,7 @@ test_that("compute_immunity_sample works", {
       imputation_mode = "stochastic", # stochastic or "deterministic"
       sample_mode = "gaussian",
       bandwidth = 1.0, # Only used if sample_mode is "gaussian"
-      zero.na = TRUE,
+      zero.rm = TRUE,
       shift_mode = "full",
       hed_assumption = "redistribute",
       dd_assumption = "organised",

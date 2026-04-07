@@ -132,6 +132,7 @@ lockEnvironment(pviem_env, bindings = FALSE)
 #' roles (e.g., administrative units, year, month, live births) for all subsequent
 #' PVIEM operations.
 #'
+#' @inheritParams commonParams
 #' @param admin `[character]` Column(s) identifying administrative units. Default `"dist_code"`.
 #'   For multiple levels, provide from highest to lowest (i.e., `c("admin1", "admin2")`).
 #' @param year `[character(1)]` Name of the year column (default `"year"`)
@@ -204,13 +205,16 @@ lockEnvironment(pviem_env, bindings = FALSE)
 #' @export
 #'
 config_pviem <- function(
+  ...,
   admin = "dist_code",
   year = "year",
   month = 'month',
   birth = "live_births",
   monthly = FALSE
 ) {
+  abort_unused_args()
   lifecycle::signal_stage("experimental", "config_pviem()")
+
   col_map <- list(
     admin = admin,
     year = year,
@@ -276,10 +280,10 @@ get_pviem_config <- function() {
 #' @return `[list]` Same as `.setup` with the old setup values.
 #'
 setup_setter <- function(.setup) {
-  args <- rlang::fn_fmls_names(config_pviem)
+  args <- .formal_args(config_pviem)
   old_setup <- pviem_env$col_map[args]
   .setup <- utils::modifyList(old_setup, .setup)
-  rlang::inject(config_pviem(!!!.setup))
+  do.call(config_pviem, .setup)
   old_setup
 }
 
@@ -366,6 +370,7 @@ validate_column_map <- function(map) {
 #' @title Get data specifications based on column mappings
 #' @description Generate data specifications for different data types based on the current column mappings.
 #' This function uses the column mappings to create a list of data specifications for various data types.
+#'
 #' @param col_map `[list]` Column mappings, typically from `pviem_env$col_map`.
 #' @return A list of data specifications for different data types, including variable types, required columns,
 #' and raw columns.

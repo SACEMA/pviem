@@ -57,6 +57,8 @@ compute_immunity_sample <- function(
   per_imm_type = TRUE,
   quiet = TRUE
 ) {
+  abort_unused_args()
+
   sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data)
 
   if (lifecycle::is_present(doses_ratio)) {
@@ -148,7 +150,10 @@ compute_immunity_samples <- function(
   quiet = TRUE,
   seed = TRUE
 ) {
+  abort_unused_args()
+
   imputation_mode = match.arg(imputation_mode, choices = pviem_env$IMPUTATION_MODES)
+
   use_lb <- FALSE
   if (lifecycle::is_present(live_births)) {
     lifecycle::deprecate_warn(
@@ -275,7 +280,14 @@ compute_immunity_samples <- function(
 #'
 #' @export
 #'
-summarize_immunity_samples <- function(immunity_samples, by_admin = NULL, by_time = NULL) {
+summarize_immunity_samples <- function(
+  immunity_samples,
+  ...,
+  by_admin = NULL,
+  by_time = NULL
+) {
+  abort_unused_args()
+
   if (!rlang::is_empty(by_admin) && !all(by_admin %in% pviem_env$col_map$admin)) {
     abort_bad_arg(
       arg = "'by_admin'",

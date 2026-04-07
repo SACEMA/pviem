@@ -4,7 +4,7 @@
 \alias{compute_ndoses_efficacy}
 \title{Convert per-dose efficacy to n-doses efficacy}
 \usage{
-compute_ndoses_efficacy(efficacy, n_doses = NULL)
+compute_ndoses_efficacy(efficacy, ..., n_doses = NULL)
 }
 \arguments{
 \item{efficacy}{\verb{[numeric]} A vector of per-dose efficacy values for a given vaccine. is

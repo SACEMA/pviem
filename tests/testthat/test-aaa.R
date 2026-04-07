@@ -1,5 +1,6 @@
 test_that("config_pviem works", {
-  .args <- rlang::fn_fmls_names(config_pviem)
+  .args <- .formal_args(config_pviem)
+
   expect_no_error(config_pviem())
   expect_no_error(config_pviem(admin = "district", year = "year_col", birth = "births"))
   expect_equal(config_pviem(), pviem_env$col_map[.args])
@@ -27,6 +28,11 @@ test_that("config_pviem works", {
   # )
   # Check for NULL values
   # expect_no_error(config_pviem(month = NULL))
+  expect_error(
+    config_pviem(unused_arg = 'value'),
+    regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
+    class = 'pviem_unused_arg_error'
+  )
   expect_error(
     config_pviem(admin = NULL),
     regexp = "\\bNone\\b.*\\b can be empty or NULL\\b",
@@ -70,7 +76,7 @@ test_that("config_pviem works", {
 
 test_that("with_config, local_config and get_pviem_config work", {
   old_setup <- config_pviem()
-  .args <- rlang::fn_fmls_names(config_pviem)
+  .args <- .formal_args(config_pviem)
 
   expect_equal(old_setup, get_pviem_config()[.args])
   expect_equal(pviem_env$col_map[.args], get_pviem_config()[.args])

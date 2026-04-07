@@ -1,6 +1,7 @@
 #' @title Handle extra doses
 #' @description Manage extra doses across all administrative units across all the time periods (years or months).
 #'
+#' @inheritParams commonParams
 #' @inheritParams commonParamsImpute
 #'
 #' @param neighbors `[list<character(1) = list<character>>]` Named list specifying the list of neighboring
@@ -64,12 +65,15 @@
 #'
 handle_extra_doses <- function(
   ri_data,
+  ...,
   neighbors = NULL,
   max_level = 1,
   hed_assumption = "redistribute",
   quiet = TRUE,
   in_place = FALSE
 ) {
+  abort_unused_args()
+
   hed_assumption <- match.arg(hed_assumption, choices = pviem_env$HED_ASSUMPTIONS)
 
   if (hed_assumption == "redistribute" && !is.list(neighbors)) {

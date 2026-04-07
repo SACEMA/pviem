@@ -7,6 +7,7 @@
 \usage{
 shift_doses(
   ri_data,
+  ...,
   shift_prop = NULL,
   shift_mode = "full",
   vs_info = NULL,
@@ -16,6 +17,7 @@ shift_doses(
 compute_shift_prop(
   vs_info,
   dist_codes = deprecated(),
+  ...,
   admin_info = NULL,
   birth_seasonality = NULL
 )
@@ -23,6 +25,9 @@ compute_shift_prop(
 \arguments{
 \item{ri_data}{\verb{[data.frame]} Routine immunization data as required by \code{\link[=impute_missing_doses]{impute_missing_doses()}}. This data
 must not contain missing values and must conform to the structure expected by \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
+
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
 
 \item{shift_prop}{\verb{[data.frame]} Containes the shift proportions for each vaccine dose in each
 administrative unit computed using \code{\link[=compute_shift_prop]{compute_shift_prop()}} .}

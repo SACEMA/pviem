@@ -342,8 +342,8 @@
 #'
 #' @format A data frame with `r nrow(efficacy_default)` rows and `r ncol(efficacy_default)` columns:
 #' \describe{
-#'   \item{serotype}{`[character]` The disease serotype (Poliovirus in this case). Format: `<base><number>`
-#'   with `<base>` being a string representing the disease (e.g., "PV" for Poliovirus) and `<number>`
+#'   \item{serotype}{`[character]` The disease serotype (Poliovirus in this case). Format: `<disease><number>`
+#'   with `<disease>` being a string representing the disease (e.g., "PV" for Poliovirus) and `<number>`
 #'   being 1, 2, ..., to distinguish serotypes, `<number>` can be a combination of numbers for multiple
 #'   serotypes (e.g., "13" for PV1 and PV3).}
 #'   \item{vaccine_type}{`[character]` Vaccine variant. Format: `<prefix><vaccine>` where prefix
@@ -370,8 +370,8 @@
 #'  of doses. For example, if the efficacy for 1 dose is 0.5, the efficacy for 2 doses should be at least
 #' 0.5 and so on.
 #'
-#' ## Serotype notation `<base><number>`:
-#' `<base>` should be consistent for all serotypes.
+#' ## Serotype notation `<disease><number>`:
+#' `<disease>` should be consistent for all serotypes.
 #' - `PV1`: Serotype 1 specific
 #' - `PV3`: Serotype 3 specific
 #' - `PV13`: Same efficacy applies to both serotypes 1 and 3. This is used when the efficacy is the same for
@@ -379,7 +379,7 @@
 #' efficacy value for each serotype separately which is also fine but might be more tedious.
 #'
 #' If the disease has only one serotype or dealing with a single serotype, the serotype can just be the
-#' `<base>` (e.g., "PV") without the number.
+#' `<disease>` (e.g., "PV") without the number.
 #'
 #' @seealso
 #' [prep_dummy_efficacy] for the preprocessed,

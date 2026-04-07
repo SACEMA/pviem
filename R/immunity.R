@@ -62,8 +62,8 @@
 #'
 #' @export
 #'
-compute_immunity <- function(ri_data, efficacy, dd_assumption = "organised") {
-  # vax_patt <- efficacy$vaccine |> unique() |> paste(collapse = "|")
+compute_immunity <- function(ri_data, efficacy, ..., dd_assumption = "organised") {
+  abort_unused_args()
 
   dose_cols <- names(ri_data) %//% pviem_env$col_map$non_dose_cols
   ri_data <- to_dt(ri_data)

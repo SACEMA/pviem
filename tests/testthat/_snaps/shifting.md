@@ -51,7 +51,8 @@
 # doses shifting computation works (shift_doses)
 
     Code
-      waldo::compare(expected_full, shift_doses(doses, shift_props), tolerance = 1e-06)
+      waldo::compare(expected_full, shift_doses(doses, shift_prop = shift_props),
+      tolerance = 1e-06)
     Output
       `class(old)`: "tbl_df"     "tbl" "data.frame"
       `class(new)`: "data.table"       "data.frame"
@@ -62,7 +63,8 @@
 ---
 
     Code
-      waldo::compare(expected_partial, shift_doses(doses, shift_props, shift_mode = "partial"))
+      waldo::compare(expected_partial, shift_doses(doses, shift_prop = shift_props,
+        shift_mode = "partial"))
     Output
       `class(old)`: "tbl_df"     "tbl" "data.frame"
       `class(new)`: "data.table"       "data.frame"

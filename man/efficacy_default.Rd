@@ -7,8 +7,8 @@
 \format{
 A data frame with 10 rows and 7 columns:
 \describe{
-\item{serotype}{\verb{[character]} The disease serotype (Poliovirus in this case). Format: \verb{<base><number>}
-with \verb{<base>} being a string representing the disease (e.g., "PV" for Poliovirus) and \verb{<number>}
+\item{serotype}{\verb{[character]} The disease serotype (Poliovirus in this case). Format: \verb{<disease><number>}
+with \verb{<disease>} being a string representing the disease (e.g., "PV" for Poliovirus) and \verb{<number>}
 being 1, 2, ..., to distinguish serotypes, \verb{<number>} can be a combination of numbers for multiple
 serotypes (e.g., "13" for PV1 and PV3).}
 \item{vaccine_type}{\verb{[character]} Vaccine variant. Format: \verb{<prefix><vaccine>} where prefix
@@ -49,9 +49,9 @@ of doses. For example, if the efficacy for 1 dose is 0.5, the efficacy for 2 dos
 }
 }
 
-\subsection{Serotype notation \verb{<base><number>}:}{
+\subsection{Serotype notation \verb{<disease><number>}:}{
 
-\verb{<base>} should be consistent for all serotypes.
+\verb{<disease>} should be consistent for all serotypes.
 \itemize{
 \item \code{PV1}: Serotype 1 specific
 \item \code{PV3}: Serotype 3 specific
@@ -61,7 +61,7 @@ efficacy value for each serotype separately which is also fine but might be more
 }
 
 If the disease has only one serotype or dealing with a single serotype, the serotype can just be the
-\verb{<base>} (e.g., "PV") without the number.
+\verb{<disease>} (e.g., "PV") without the number.
 }
 }
 \examples{

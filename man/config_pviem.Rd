@@ -5,6 +5,7 @@
 \title{Configure column mappings}
 \usage{
 config_pviem(
+  ...,
   admin = "dist_code",
   year = "year",
   month = "month",
@@ -13,6 +14,9 @@ config_pviem(
 )
 }
 \arguments{
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
+
 \item{admin}{\verb{[character]} Column(s) identifying administrative units. Default \code{"dist_code"}.
 For multiple levels, provide from highest to lowest (i.e., \code{c("admin1", "admin2")}).}
 

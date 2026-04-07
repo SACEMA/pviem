@@ -1,5 +1,6 @@
 # pviem (development version)
 
+- All functions optional arguments are now required to be named.
 - `workflow` vignette updated and three more vignettes added: `setup`, `data-requirements`, and `get-started` to provide a comprehensive guide for users.
 - `summarize_immunity_samples()` function does now allow for aggregating immunity samples by different administrative level and time. Its output does not contain birth column anymore.
 - Added `with_config` and `local_config` to make it easy to change the setup done by `config_pviem()` temporarily in tests and examples. See `?withr::withr` for more details about this kind of function.
