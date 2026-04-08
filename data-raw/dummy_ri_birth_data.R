@@ -30,7 +30,11 @@ make_dummy_ri <- function(
     ref <- dose_ref[i, ref_]
     mna_size <- dose_ref[i, na_size]
 
-    data.table::set(df, j = dose, value = round(df[[ref]] * runif(nm, 0.5, 1.25)))
+    data.table::set(
+      df,
+      j = dose,
+      value = round(df[[ref]] * (1 + pmax(pmin(rnorm(nm, mean = -0.025, sd = 0.25), 0.25), -0.5)))
+    )
     data.table::set(mdf, j = dose, value = df[[dose]])
     ydose <- df[, .(dose_ = sum(.SD)), by = .(prov_code, dist_code, year), .SDcols = dose][, dose_]
     data.table::set(ydf, j = dose, value = ydose)
@@ -94,7 +98,7 @@ make_dummy_monthly_births <- function(
 #------ Generate and save dummy ri and birth data
 monthly_births <- make_dummy_monthly_births(
   fakeland,
-  year_range = c(2010, 2025),
+  year_range = c(2010, 2020),
   birth_range = c(3000, 5000)
 )
 dummy_birth_seasonality = monthly_births[,

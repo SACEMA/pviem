@@ -5,7 +5,7 @@
 \alias{dummy_monthly_ri_data}
 \title{Monthly Routine Immunization (RI) dummy data}
 \format{
-A data frame with 7680 rows and 9
+A data frame with 5280 rows and 9
 columns:
 \describe{
 \item{prov_code, dist_code}{\verb{[character]} Administrative units identifiers (Province and District
@@ -39,7 +39,7 @@ dummy_monthly_ri_data
 \description{
 A data frame containing dummy data for Routine Immunization (RI) across
 \link{fakeland} country's administrative units monthly for the period
-2010 to 2025.
+2010 to 2020.
 }
 \section{Important notes}{
 

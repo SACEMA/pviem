@@ -1,6 +1,6 @@
 ---
 title: Getting started with PVIEM
-date: April 07, 2026
+date: April 08, 2026
 vignette: >
   %\VignetteIndexEntry{Getting started with PVIEM}
   %\VignetteEngine{quarto::html}
@@ -9,7 +9,7 @@ vignette: >
 
 # Introduction {#sec:intro}
 
-This vignette provides a concise, runnable introduction to using **{{meta params.pkg.name}}** to estimate population immunity to poliovirus in **Fakeland**, a fictional demo country with synthetic example data included in the package. It walks through a minimal end-to-end workflow: configuration, data preparation, sampling-based immunity estimation, and summarization/visualization. If this is your first time using the package, read `vignette("setup")` to configure it and `vignette("data-requirements")` to learn about required inputs. For complete examples, see `vignette("workflow")`.
+This vignette provides a concise, runnable introduction to using **{{<meta params.pkg.name>}}** to estimate population immunity to poliovirus in **Fakeland**, a fictional demo country with synthetic example data included in the package. It walks through a minimal end-to-end workflow: configuration, data preparation, sampling-based immunity estimation, and summarization/visualization. If this is your first time using the package, read `vignette("setup")` to configure it and `vignette("data-requirements")` to learn about required inputs. For complete examples, see `vignette("workflow")`.
 
 # Quick workflow {#sec:workflow}
 

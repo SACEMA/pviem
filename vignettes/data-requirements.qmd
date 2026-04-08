@@ -1,7 +1,7 @@
 ---
 title: PVIEM data requirements
 author: SACEMA
-date: April 07, 2026
+date: April 08, 2026
 vignette: >
   %\VignetteIndexEntry{PVIEM data requirements}
   %\VignetteEngine{quarto::html}
@@ -10,7 +10,7 @@ vignette: >
 
 # Introduction {#sec:intro}
 
-This vignette lists and explains the data inputs required to run the **{{meta params.pkg.name}}** package. It describes required formats and columns, common pitfalls, and the package helper functions for validating and preprocessing each input.
+This vignette lists and explains the data inputs required to run the **{{<meta params.pkg.name>}}** package. It describes required formats and columns, common pitfalls, and the package helper functions for validating and preprocessing each input.
 
 Read the vignettes in this order: `vignette("setup")` to configure the package, `vignette("get-started")` for basic usage, and `vignette("workflow")` for end-to-end examples showing how the inputs connect through the analysis pipeline.
 
@@ -45,12 +45,11 @@ data_reqs <- c(
 )
 ```
 
-The **{{meta params.pkg.name}}** package relies on `r length(data_reqs)` key datasets to perform its analyses which are: `r paste(data_reqs[-length(data_reqs)], collapse = ", ")` and `r data_reqs[length(data_reqs)]`. Each dataset has specific requirements regarding its format and content. The package provides synthetic example dataset and a validation function for each required data input which documentation guides you on how to structure yours. So if you need more guidance on how to structure a specific dataset, check the documentation for the corresponding example dataset and validation function (e.g. `?dummy_vs_info` and `?validate_vs_info` for the vaccination schedule). In the following sections, we will detail these requirements to help you prepare your data accordingly.
+The **{{<meta params.pkg.name>}}** package relies on `r length(data_reqs)` key datasets to perform its analyses which are: `r paste(data_reqs[-length(data_reqs)], collapse = ", ")` and `r data_reqs[length(data_reqs)]`. Each dataset has specific requirements regarding its format and content. The package provides synthetic example dataset and a validation function for each required data input which documentation guides you on how to structure yours. So if you need more guidance on how to structure a specific dataset, check the documentation for the corresponding example dataset and validation function (e.g. `?dummy_vs_info` and `?validate_vs_info` for the vaccination schedule). In the following sections, we will detail these requirements to help you prepare your data accordingly.
 
 ## General Data Requirements {#sec:data-reqs-general}
 
-To ensure consistency and compatibility with the **{{meta params.pkg.name}}** package, please ensure that your datasets meet the following general requirements where applicable:
-
+To ensure consistency and compatibility with the **{{<meta params.pkg.name>}}** package, please ensure that your datasets meet the following general requirements where applicable:
 - **Setup**: Properly set up the package using `config_pviem()` before running any functions. This step is crucial for defining key parameters and ensuring consistent data handling throughout the workflow. Refer to the function documentation for detailed setup instructions.
 
 - **Data format:**

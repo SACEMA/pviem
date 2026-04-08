@@ -69,8 +69,8 @@ handle_extra_doses <- function(
   neighbors = NULL,
   max_level = 1,
   hed_assumption = "redistribute",
-  quiet = TRUE,
-  in_place = FALSE
+  in_place = FALSE,
+  quiet = TRUE
 ) {
   abort_unused_args()
 

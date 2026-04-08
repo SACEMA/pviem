@@ -36,9 +36,9 @@
 #'
 get_neighbors <- function(
   shapefile,
+  admin_cols = dcolname,
   dcolname = deprecated(),
   ...,
-  admin_cols = dcolname,
   level = deprecated(),
   max_level = if (lifecycle::is_present(level)) level else Inf
 ) {

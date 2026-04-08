@@ -1,6 +1,6 @@
 ---
 title: PVIEM setup and configuration
-date: April 07, 2026
+date: April 08, 2026
 vignette: >
   %\VignetteIndexEntry{PVIEM setup and configuration}
   %\VignetteEngine{quarto::html}
@@ -9,7 +9,7 @@ vignette: >
 
 # Introduction {#sec:intro}
 
-This vignette describes how to set up and configure the **{{meta params.pkg.name}}** package. It explains how to initialize package settings, map required columns, and configure key parameters used by the immunity estimation workflow. Read this before following `vignette("get-started")` or `vignette("workflow")`. For detailed data expectations and validation rules, see `vignette("data-requirements")`.
+This vignette describes how to set up and configure the **{{<meta params.pkg.name>}}** package. It explains how to initialize package settings, map required columns, and configure key parameters used by the immunity estimation workflow. Read this before following `vignette("get-started")` or `vignette("workflow")`. For detailed data expectations and validation rules, see `vignette("data-requirements")`.
 
 # Installation and loading {#sec:installation}
 

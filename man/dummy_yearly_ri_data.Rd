@@ -5,7 +5,7 @@
 \alias{dummy_yearly_ri_data}
 \title{Yearly Routine Immunization (RI) dummy data}
 \format{
-A data frame with 640 rows and 8 columns:
+A data frame with 440 rows and 8 columns:
 \describe{
 \item{prov_code, dist_code}{\verb{[character]} As defined in \link{dummy_monthly_ri_data}.}
 \item{year}{\verb{[integer]} As defined in \link{dummy_monthly_ri_data}.}
@@ -22,7 +22,7 @@ dummy_yearly_ri_data
 \description{
 A data frame containing dummy data for Routine Immunization (RI) across
 \link{fakeland} country's administrative units yearly for the period
-2010 to 2025.
+2010 to 2020.
 }
 \details{
 \subsection{Important notes}{

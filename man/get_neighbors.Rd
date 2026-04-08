@@ -6,9 +6,9 @@
 \usage{
 get_neighbors(
   shapefile,
+  admin_cols = dcolname,
   dcolname = deprecated(),
   ...,
-  admin_cols = dcolname,
   level = deprecated(),
   max_level = if (lifecycle::is_present(level)) level else Inf
 )
@@ -16,18 +16,18 @@ get_neighbors(
 \arguments{
 \item{shapefile}{\verb{[st::sf(1)]} A shapefile object containing administrative unit geometries as a \code{sf} object.}
 
-\item{dcolname}{\verb{[character(1)]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}. This argument is deprecated.
-Please use the \code{admin_cols} argument instead.}
-
-\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
-code. Must be empty.}
-
 \item{admin_cols}{\verb{[character]} A character vector of column names in the shapefile to be used for
 identifying the administrative units. The number of columns should be the same as the number of
 administrative columns defined \code{admin} in \code{\link[=config_pviem]{config_pviem()}} and in the same order. For example,
 if the administrative columns defined in \code{\link[=config_pviem]{config_pviem()}} are \code{admin1} and \code{admin2}, then \code{admin_cols}
 should be a character vector of length 2 containing the column names in the shapefile that correspond
 to \code{admin1} and \code{admin2} respectively.}
+
+\item{dcolname}{\verb{[character(1)]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}. This argument is deprecated.
+Please use the \code{admin_cols} argument instead.}
+
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
 
 \item{level}{\verb{[integer(1)]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}. This argument is deprecated.
 Please use the \code{max_level} argument instead.}

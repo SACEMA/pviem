@@ -1,6 +1,6 @@
 ---
 title: Polio Immunity Estimation Workflow
-date: April 07, 2026
+date: April 08, 2026
 vignette: >
   %\VignetteIndexEntry{Polio Immunity Estimation Workflow}
   %\VignetteEngine{quarto::html}
@@ -9,9 +9,10 @@ vignette: >
 
 # Introduction {#sec-intro}
 
-This vignette provides complete, end-to-end worked examples demonstrating how to use the **{{meta params.pkg.name}}** package to estimate vaccine-induced immunity across administrative levels. It shows how data flows through the analysis pipeline from preparation through visualization and advanced customization.
+This vignette provides complete, end-to-end worked examples demonstrating how to use the **{{<meta params.pkg.name>}}** package to estimate vaccine-induced immunity across administrative levels. It shows how data flows through the analysis pipeline from preparation through visualization and advanced customization.
 
 **Read these vignettes first** (in order):
+
 1. `vignette("setup")` — Package configuration and column mapping
 2. `vignette("data-requirements")` — Data formats, structures, and validation
 3. `vignette("get-started")` — Minimal quick-start example
@@ -30,6 +31,7 @@ Load required packages and configure parallel processing:
 #| label: pviem-load
 library(pviem)
 library(dplyr)
+library(tidyr)
 library(ggplot2)
 library(stringi)
 library(furrr)
@@ -63,10 +65,10 @@ Define visualization parameters for this workflow:
 alpha_ <- 0.75
 color_scheme <- c(
   birth = "#8B5CF6",
-  known = "#317873",
-  imputed = "#ED2939",
-  shifted = "#1591EA",
-  redist = "#FBBF24",
+  known = "#155853",
+  imputed = "#b51623",
+  shifted = "#383596",
+  redist = "#836720",
   low = "#fee5d9",
   high = "#a50f15"
 )
@@ -74,11 +76,11 @@ color_scheme <- c(
 legend_labels <- c(
   birth = "live births",
   known = "known doses",
-  imputed = "bootstrapped doses",
+  imputed = "imputed doses",
   shifted = "shifted doses",
   redist = "redistributed doses"
 )
-
+# Example parameters for later use in the vignette
 dose_eg <- "IPV2"
 year_eg <- 2010
 serotype_eg <- "PV1"
@@ -100,9 +102,11 @@ efficacy <- preprocess_efficacy(efficacy_default, vs_table)
 ri_data <- dummy_yearly_ri_data
 birth_seasonality <- dummy_birth_seasonality
 
-# Spatial neighbors and sampling configuration
+# Spatial neighbors
 shapefile <- fakeland
 neighbors <- get_neighbors(shapefile, admin_cols = c("admin1_code", "admin2_code"))
+
+# Sample pair for imputation (target and reference columns)
 sample_pair <- get_default_sample_pair(ri_data)
 
 # Vaccine immunity types (customize as needed)
@@ -122,6 +126,30 @@ validate_all_data(
 )
 ```
 
+```{r}
+#| label: data-overview
+
+# For later use in plotting
+## Dose columns
+dose_cols <- intersect(names(ri_data), vs_table$dose)
+## Get a dist_code which contains NAs
+.dcode <- ri_data %>%
+  filter(OPV0 < OPV1 | IPV1 < IPV2) %>%
+  pivot_longer(
+    cols = dose_cols,
+    names_to = "dose",
+    values_to = "doses"
+  ) %>%
+  summarise(num_na = sum(is.na(doses)), .by = dist_code) %>%
+  filter(num_na > 0) %>%
+  pull(dist_code) %>%
+  unique() %>%
+  sample(1)
+
+# Summary of the RI data
+summary(ri_data)
+```
+
 # Immunity estimation workflow {#sec-immunity-workflow}
 
 This section provides a comprehensive overview of the methodological steps for estimating population immunity levels. The pipeline comprises several interconnected components, each playing a crucial role in the overall estimation process.
@@ -138,7 +166,7 @@ knitr::include_graphics(system.file(
 ))
 ```
 
-While **{{meta params.pkg.name}}** provides automated functions that handle these steps seamlessly (detailed in @sec-all-in-one), understanding the underlying methodology ensures proper interpretation of results and informed analytical decisions.
+While **{{<meta params.pkg.name>}}** provides automated functions that handle these steps seamlessly (detailed in @sec-all-in-one), understanding the underlying methodology ensures proper interpretation of results and informed analytical decisions.
 
 The following subsections break down each component with detailed explanations and illustrative examples.
 
@@ -160,7 +188,7 @@ knitr::include_graphics(system.file(
 ))
 ```
 
-The missing doses imputation is not done directly on the doses count, but a ratio which is calculated based on a ratio, computed by dividing the number of children who received a specific vaccine dose (target dose to impute) by another dose live births (reference to use as denominator). For imputation to work properly, both the target and reference must have at least one non-missing value per administrative unit across the available time period.
+Missing doses are imputed through dose-to-dose ratios rather than directly on dose counts. The ratio is computed by dividing the number of children who received the target dose by the reference dose used as the denominator. For imputation to work properly, both the target and reference doses must have at least one non-missing value in each administrative unit across the available time period.
 
 The selection of a denominator should be guided by known correlations between doses. For example, *If children who receive OPV1 are highly likely to receive IPV1 (such as when doses are administered at similar ages), consider using IPV1 as the denominator for OPV1 ratio calculation (and vice versa)*. The general principle: if you expect a strong correlation between two doses, use them as denominators for each other in ratio calculations.
 
@@ -229,24 +257,46 @@ anyNA(imputed_doses)
 ```
 
 ```{r}
-#| label: imputed-doses-plot
+#| label: imputed-doses-bar-plot
+ri_data_source <<- ri_data %>%
+  filter(dist_code == .dcode) %>%
+  pivot_longer(cols = dose_cols, names_to = "dose", values_to = "doses") %>%
+  left_join(vs_table %>% select(vaccine, dose), by = "dose") %>%
+  mutate(
+    source = if_else(is.na(doses), "imputed", "known"),
+    vaccine = factor(vaccine, levels = unique(vs_table$vaccine))
+  ) %>%
+  select(all_of(c(admin_cols, "year", "vaccine", "dose", "source")))
 
 imputed_doses %>%
-  mutate(source = if_else(is.na(ri_data[[dose_eg]]), "imputed", "known")) %>%
-  filter(stri_detect_regex(dist_code, "01")) %>%
-  ggplot(aes(x = year, y = !!sym(dose_eg), group = dist_code, color = source)) +
-  geom_line() +
-  geom_point() +
-  facet_wrap(~dist_code, scales = "free_y") +
-  scale_color_manual(
+  filter(dist_code == .dcode) %>%
+  pivot_longer(cols = dose_cols, names_to = "dose", values_to = "doses") %>%
+  left_join(ri_data_source, by = c(admin_cols, "year", "dose")) %>%
+  mutate(dose = factor(dose, levels = dose_cols)) %>%
+  # ggplot(aes(x = factor(year), y = doses, alpha = dose, fill = source)) +
+  ggplot(aes(x = year, y = doses, alpha = dose, fill = source)) +
+  geom_col(position = "dodge2", width = 0.8) +
+  facet_wrap(~vaccine, ncol = 2) +
+  scale_x_continuous(breaks = scales::breaks_width(2)) +
+  scale_fill_manual(
     name = "Source",
     values = color_scheme[c("known", "imputed")],
     labels = legend_labels[c("known", "imputed")]
   ) +
+  # scale_fill_discrete(
+  #   name = "Source",
+  #   palette = scales::pal_viridis(option = "plasma", begin = 0, end = 0.2)(2)
+  # ) +
+  scale_alpha_ordinal(name = "Dose", range = c(1, 0.7)) +
+  guides(
+    fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
+    alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
+  ) +
   theme_minimal() +
+  theme(legend.position = "bottom", legend.box = "horizontal") +
   labs(
-    title = "Bootstrapped vaccination coverage in Fakeland",
-    subtitle = "By district and vaccination year",
+    title = "Imputed RI in Fakeland",
+    subtitle = sprintf("For %s district per vaccination year", .dcode),
     x = "Vaccination year",
     y = "Number of doses"
   )
@@ -301,11 +351,11 @@ knitr::include_graphics(system.file(
 ))
 ```
 
-The shifting is done using the proportion of administered doses to shift for each administrative unit, vaccine dose. This is accomplished the `compute_shift_prop()` function usind the vaccination schedule and optionally the birth seasonality. When birth seasonality data is not provided, the function assumes uniform birth distribution across all 12 months (constant birth seasonality). For detailed documentation, run `?compute_shift_prop`.
+Shifting is based on the proportion of administered doses that should be reassigned for each administrative unit and vaccine dose. This is computed by `compute_shift_prop()` using the vaccination schedule and, optionally, birth seasonality. When birth seasonality data is not provided, the function assumes a uniform birth distribution across all 12 months. For detailed documentation, run `?compute_shift_prop`.
 
 The `shift_doses()` function performs the actual shifting process, offering three modes via the `shift_mode` argument: "full", "partial", and "random". Each mode handles the shifting process differently to accommodate various analytical needs. For complete details about each mode, consult the function documentation by running `?shift_doses`.
 
-The user does not need to calculate the shift proportion seperately and supply it to `shift_doses()` (which is also valid) as in versions of the package prior `0.2.0` because it can now be done directly in the function.
+The shift proportion no longer needs to be computed separately and passed to `shift_doses()`; as of version `0.2.0`, it can be calculated directly within the function. Supplying a precomputed shift proportion is still supported.
 
 ```{r}
 #| label: shifting
@@ -320,66 +370,51 @@ head(shifted_doses, 10)
 ```
 
 ```{r}
-#| label: shifted-vs-imputed-doses-plot
+#| label: shifted-doses-bar-plot
 
-# TODO: FACET PER DOSE
 shifted_doses %>%
-  mutate(source = if_else(is.na(ri_data[[dose_eg]]), "imputed", "known")) %>%
-  filter(stri_detect_regex(dist_code, "01")) %>%
+  filter(dist_code == .dcode) %>%
+  pivot_longer(cols = dose_cols, names_to = "dose", values_to = "shifted") %>%
+  left_join(ri_data_source, by = c(admin_cols, "year", "dose")) %>%
   left_join(
-    imputed_doses,
-    by = c(admin_cols, "year"),
-    suffix = c("", "_imputed")
+    imputed_doses %>%
+      filter(dist_code == .dcode) %>%
+      pivot_longer(cols = dose_cols, names_to = "dose", values_to = "imputed"),
+    by = c(admin_cols, "year", "dose")
   ) %>%
-  ggplot(aes(x = year, group = dist_code, alpha = "scale")) +
-  geom_line(aes(y = !!sym(dose_eg), color = "shifted")) +
-  geom_point(aes(y = !!sym(dose_eg), color = "shifted")) +
-  geom_line(aes(y = !!sym(paste0(dose_eg, '_imputed')), color = source)) +
-  geom_point(aes(y = !!sym(paste0(dose_eg, '_imputed')), color = source)) +
-  facet_wrap(~dist_code, scales = "free_y") +
-  scale_color_manual(
+  pivot_longer(cols = c(imputed, shifted), names_to = "source_type", values_to = "doses") %>%
+  mutate(
+    plot_source = if_else(source_type == "shifted", "shifted", source),
+    plot_source = factor(plot_source, levels = c("known", "imputed", "shifted")),
+    dose = factor(dose, levels = dose_cols)
+  ) %>%
+  ggplot(aes(x = year, y = doses, fill = plot_source)) +
+  geom_col(position = "dodge2", width = 0.8) +
+  facet_wrap(~dose, ncol = 2) +
+  scale_x_continuous(breaks = scales::breaks_width(2)) +
+  scale_fill_manual(
     name = "Source",
     values = color_scheme[c("known", "imputed", "shifted")],
     labels = legend_labels[c("known", "imputed", "shifted")]
   ) +
-  scale_alpha_manual(values = c(scale = alpha_), guide = "none") +
+  scale_alpha_ordinal(name = "Dose", range = c(1, 0.7)) +
+  guides(
+    fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
+    alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
+  ) +
   theme_minimal() +
+  theme(legend.position = "bottom", legend.box = "horizontal") +
   labs(
     title = "Shifted vs Imputed RI in Fakeland",
-    subtitle = sprintf("By district and birth cohort for %s doses", dose_eg),
-    x = "Birth cohort",
+    subtitle = sprintf("For %s district per vaccination year", .dcode),
+    x = "Vaccination year for imputed doses / Birth cohort for shifted doses",
     y = "Number of doses"
   )
 ```
 
-We can see that there is a difference for doses given for older ages while for birth dose, it is the same.
+We observe that shifting does not affect birth doses (e.g., OPV0) because those are administered at birth and are already aligned with the birth cohort. Shifting redistributes vaccinations given in later calendar years back into the child’s birth year according to the scheduled age at vaccination and the birth-seasonality profile. Therefore, doses given at older ages are most affected. The impact is strongest at the end of the time series: children born in the most recent years have had less time to receive older-age doses within the observation window, so a larger proportion of those doses is shifted from later years into earlier birth cohorts.
 
-```{r}
-#| label: shifted-doses-map
-#| warning: false
-
-shapefile %>%
-  left_join(
-    shifted_doses %>% filter(year == year_eg),
-    by = c("admin2_code" = "dist_code")
-  ) %>%
-  ggplot() +
-  geom_sf(aes(fill = !!sym(dose_eg))) +
-  geom_sf_text(aes(label = admin2_code), size = 3, color = "gray30") +
-  scale_fill_gradient(
-    name = "Dose count",
-    low = color_scheme['low'],
-    high = color_scheme['high']
-  ) +
-  theme_minimal() +
-  theme(axis.title = element_blank(), axis.text = element_blank()) +
-  labs(
-    title = "Shifted RI in Fakeland",
-    subtitle = sprintf("For %s doses and %d birth cohort", dose_eg, year_eg)
-  )
-```
-
-## Handling extra-doses {#sec-handling-extra-doses}
+## Handling extra-doses {#sec-hed-doses}
 
 After shifting doses to align with birth cohorts, some districts may show more doses administered than either (i) the number of children who received the preceding dose in the sequence, or (ii) the number of live births in that cohort. Ideally, the number of children receiving the $n^{th}$ dose should not exceed those who received the $(n-1)^{th}$ dose in the same birth cohort. However, discrepancies arise due to factors such as population migration, mortality, data misreporting, or administrative errors. The redistribution process addresses these extra doses under different epidemiological assumptions.
 
@@ -431,77 +466,64 @@ When using the "redistribute" assumption, the `max_level` argument controls how 
 ```{r}
 #| label: extra-doses-handling
 
-handled_doses <- handle_extra_doses(
+hed_doses <- handle_extra_doses(
   ri_data = shifted_doses,
   neighbors = neighbors,
   max_level = 4,
   hed_assumption = "redistribute"
 )
 
-handled_doses
+head(hed_doses, 10)
 ```
 
 ```{r}
-#| label: handled-extra-doses-vs-shifted-doses-plot
+#| label: hed-doses-bar-plot
 
-handled_doses %>%
-  filter(stri_detect_regex(dist_code, "01")) %>%
+hed_doses %>%
+  filter(dist_code == .dcode) %>%
+  pivot_longer(cols = dose_cols, names_to = "dose", values_to = "redist") %>%
+  # left_join(ri_data_source, by = c(admin_cols, "year", "dose")) %>%
   left_join(
-    shifted_doses,
-    by = c(admin_cols, "year"),
-    suffix = c("", "_shifted")
+    shifted_doses %>%
+      filter(dist_code == .dcode) %>%
+      pivot_longer(cols = dose_cols, names_to = "dose", values_to = "shifted"),
+    by = c(admin_cols, "year", "dose", "live_births")
   ) %>%
-  ggplot(aes(x = year, group = dist_code, alpha = "scale")) +
-  geom_line(aes(y = !!sym(dose_eg), color = "redist")) +
-  geom_point(aes(y = !!sym(dose_eg), color = "redist")) +
-  geom_line(aes(y = live_births, color = "birth")) +
-  geom_point(aes(y = live_births, color = "birth")) +
-  geom_line(aes(y = !!sym(paste0(dose_eg, '_shifted')), color = "shifted")) +
-  geom_point(aes(y = !!sym(paste0(dose_eg, '_shifted')), color = "shifted")) +
-  facet_wrap(~dist_code, scales = "free_y") +
-  scale_color_manual(
+  pivot_longer(
+    cols = c(redist, shifted, live_births),
+    names_to = "source_type",
+    values_to = "doses"
+  ) %>%
+  mutate(
+    plot_source = if_else(source_type == "live_births", "birth", source_type),
+    plot_source = factor(plot_source, levels = c("birth", "shifted", "redist")),
+    dose = factor(dose, levels = dose_cols)
+  ) %>%
+  ggplot(aes(x = year, y = doses, fill = plot_source)) +
+  geom_col(position = "dodge2", width = 0.8) +
+  facet_wrap(~dose, ncol = 2) +
+  scale_x_continuous(breaks = scales::breaks_width(2)) +
+  scale_fill_manual(
     name = "Source",
     values = color_scheme[c("birth", "shifted", "redist")],
     labels = legend_labels[c("birth", "shifted", "redist")]
   ) +
-  scale_alpha_manual(values = c(scale = alpha_), guide = "none") +
+  scale_alpha_ordinal(name = "Dose", range = c(1, 0.7)) +
+  guides(
+    fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
+    alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
+  ) +
   theme_minimal() +
+  theme(legend.position = "bottom", legend.box = "horizontal") +
   labs(
-    title = "Redistributed vs Shifted RI vs Live births in Fakeland",
-    subtitle = sprintf("Per district and birth cohort for %s doses", dose_eg),
+    title = "Live births vs Shifted vs Redistributed RI in Fakeland",
+    subtitle = sprintf("For %s district per birth cohort", .dcode),
     x = "Birth cohort",
     y = "Number of doses"
   )
 ```
 
-We can see that after redistribution, the number of doses does not exseed the live births anymore.
-
-```{r}
-#| label: handled-extra-doses-map
-#| warning: false
-
-shapefile %>%
-  left_join(
-    handled_doses %>%
-      filter(year == year_eg),
-    by = c("admin2_code" = "dist_code")
-  ) %>%
-  ggplot() +
-  # geom_sf(aes(fill = !!sym(dose_eg), color = source), linewidth = 0.5) +
-  geom_sf(aes(fill = !!sym(dose_eg))) +
-  geom_sf_text(aes(label = admin2_code), size = 3, color = "gray30") +
-  scale_fill_gradient(
-    name = "Dose count",
-    low = color_scheme['low'],
-    high = color_scheme['high']
-  ) +
-  theme_minimal() +
-  theme(axis.title = element_blank(), axis.text = element_blank()) +
-  labs(
-    title = "Redistributed RI in Fakeland",
-    subtitle = sprintf("For %s doses and %d birth cohort", dose_eg, year_eg)
-  )
-```
+We can see that after redistribution, the number of doses in some districts is reduced to match the number of live births, while in other districts, doses are added to account for the excess in other districts. The impact of redistribution is most pronounced in districts with large discrepancies between shifted doses and live births, often those with significant migration or reporting issues. The "discard" assumption would show a similar pattern but without the addition of doses to neighboring districts, while the "scale" assumption would show an increase in live birth counts rather than adjustments to dose counts.
 
 ## Immunity estimation {#sec-immunity-estimation}
 
@@ -534,60 +556,55 @@ This assumption represents a bounding case with extreme assumptions: dose number
 This assumption is epidemiologically unlikely and not typically supported by real-world vaccination patterns. It is included primarily as a sensitivity analysis boundary case.
 :::
 
-The code snippets below shows how to use this function:
+The code snippets below show how to use this function:
 
 ```{r}
 #| label: estimating-immunity
 
-immunity <- compute_immunity(handled_doses, efficacy, dd_assumption = "organised")
+immunity <- compute_immunity(hed_doses, efficacy, dd_assumption = "organised")
 head(immunity, 10)
 ```
 
 ```{r}
-#| label: immunity-estimates-plot
+#| label: immunity-estimates-bar-plot
 
 immunity %>%
-  filter(stri_detect_regex(dist_code, "01") & serotype == serotype_eg) %>%
-  ggplot(aes(x = year, y = immunity_level, group = vaccine, color = vaccine)) +
-  geom_line() +
-  geom_point() +
-  facet_wrap(~dist_code, scales = "free_y") +
-  # scale_color_manual(values = color_scheme['known']) +
+  filter(dist_code == .dcode) %>%
+  ggplot(aes(
+    x = year,
+    y = immunity_level,
+    fill = factor(vaccine, levels = unique(vs_table$vaccine))
+  )) +
+  geom_col(position = "dodge2", width = 0.8) +
+  facet_grid(~serotype) +
+  scale_x_continuous(breaks = scales::breaks_width(2)) +
+  scale_fill_manual(
+    name = "Vaccine",
+    values = setNames(color_scheme[c("birth", "shifted")], unique(vs_table$vaccine)) #,
+    # labels = legend_labels[c("birth", "shifted")]
+  ) +
+  guides(
+    fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
+    alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
+  ) +
   theme_minimal() +
+  theme(legend.position = "bottom", legend.box = "horizontal") +
   labs(
-    title = sprintf("Immunity estimates in Fakeland for %s", serotype_eg),
-    subtitle = "Per district and birth cohort",
-    x = "Year",
+    title = "Immunity estimates in Fakeland",
+    subtitle = sprintf("For %s district per vaccine", .dcode),
+    x = "Birth cohort",
     y = "Immunity level"
   )
 ```
 
-```{r}
-#| label: immunity-estimates-map
-#| warning: false
+Immunity levels generally track with vaccine efficacy (see the efficacy table below) and coverage levels (see @sec-hed-doses). In this example using two doses of IPV and OPV, both `tOPV` (pre-2016) and `bOPV` (post-2016) exhibit higher efficacy against `PV1` than `IPV`, which is reflected in the resulting immunity estimates. Conversely, `IPV` provides higher efficacy against `PV2` than `tOPV`. Since `bOPV` does not target `PV2`, OPV-derived immunity for this serotype doesn't have values after 2015. Additionally, the slightly higher dose counts for OPV compared to IPV seen in @sec-hed-doses further contribute to the observed differences in immunity levels.
 
-shapefile %>%
-  left_join(
-    immunity %>% filter(year == year_eg),
-    by = c("admin2_code" = "dist_code")
-  ) %>%
-  ggplot() +
-  geom_sf(aes(fill = immunity_level)) +
-  facet_grid(vaccine ~ serotype) +
-  scale_fill_gradient(
-    name = "Immunity",
-    low = color_scheme['low'],
-    high = color_scheme['high']
-  ) +
-  theme_minimal() +
-  theme(axis.title = element_blank(), axis.text = element_blank()) +
-  labs(
-    title = "Immunity estimates in Fakeland for one sample",
-    subtitle = sprintf("By serotype and vaccine in %d", year_eg)
-  )
+```{r}
+#| label: efficacy-table
+efficacy
 ```
 
-## Immunity estimation by immunity type
+## Immunity estimation by immunity type {#sec-immunity-by-type}
 
 While `compute_immunity()` estimates immunity levels by vaccine, the epidemiologically relevant metric is often the **type** of immunity conferred. Different vaccines provide distinct immune responses: for example, OPV confers both mucosal and humoral immunity, while IPV provides only humoral immunity.
 
@@ -640,60 +657,43 @@ head(immunity_by_type, 10)
 ```
 
 ```{r}
-#| label: immunity-estimates-by-type-pre-2016-map
-#| warning: false
+#| label: immunity-by-type-bar-plot
 
-shapefile %>%
-  left_join(
-    immunity_by_type %>% filter(year == 2015),
-    by = c("admin2_code" = "dist_code")
-  ) %>%
-  ggplot() +
-  geom_sf(aes(fill = immunity_level)) +
-  facet_grid(type ~ serotype) +
-  scale_fill_gradient(
-    name = "Immunity",
-    low = color_scheme['low'],
-    high = color_scheme['high']
+immunity_by_type %>%
+  filter(dist_code == .dcode) %>%
+  ggplot(aes(
+    x = year,
+    y = immunity_level,
+    fill = factor(type, levels = c("mucosal", "humoral"))
+  )) +
+  geom_col(position = "dodge2", width = 0.8) +
+  facet_grid(~serotype) +
+  scale_x_continuous(breaks = scales::breaks_width(2)) +
+  scale_fill_manual(
+    name = "Vaccine",
+    values = setNames(color_scheme[c("birth", "shifted")], c("mucosal", "humoral"))
+  ) +
+  guides(
+    fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
+    alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
   ) +
   theme_minimal() +
-  theme(axis.title = element_blank(), axis.text = element_blank()) +
+  theme(legend.position = "bottom", legend.box = "horizontal") +
   labs(
-    title = "Immunity estimates in Fakeland for one sample",
-    subtitle = sprintf("By serotype and immunity type for %d birth cohort", 2015)
+    title = "Immunity estimates in Fakeland",
+    subtitle = sprintf("For %s district per immunity type", .dcode),
+    x = "Birth cohort",
+    y = "Immunity level"
   )
 ```
 
-```{r}
-#| label: immunity-estimates-by-type-post-2016-map
-#| warning: false
-
-shapefile %>%
-  left_join(
-    immunity_by_type %>% filter(year == 2020),
-    by = c("admin2_code" = "dist_code")
-  ) %>%
-  ggplot() +
-  geom_sf(aes(fill = immunity_level)) +
-  facet_grid(type ~ serotype) +
-  scale_fill_gradient(
-    name = "Immunity",
-    low = color_scheme['low'],
-    high = color_scheme['high']
-  ) +
-  theme_minimal() +
-  theme(axis.title = element_blank(), axis.text = element_blank()) +
-  labs(
-    title = "Immunity estimates in Fakeland for one imputation sample",
-    subtitle = sprintf("By serotype and immunity type for %d birth cohort", 2020)
-  )
-```
+Here, humoral immunity levels are generally higher than mucosal immunity levels. This is expected because both `OPV` and `IPV` contribute to humoral immunity, whereas only `OPV` contributes to mucosal immunity. The decline in humoral immunity for `PV2` after 2015 reflects the switch from `tOPV` to `bOPV`, which removed the `PV2` component from the vaccine schedule. Accordingly, mucosal immunity for `PV2` is not estimated after 2015.
 
 ## Wrapper functions {#sec-all-in-one}
 
 The **pviem** package provides three convenience functions that execute the entire pipeline described above in a streamlined workflow:
 
-- **`compute_immunity_sample()`**: Executes all steps from imputation through immunity estimation for a single imputation sample.
+- **`compute_immunity_sample()`**: Executes all steps from imputation through immunity estimation for a single imputation sample. User can choose to estimate immunity at the vaccine level or disaggregate by immunity type within this function using the `per_imm_type` argument.
 - **`compute_immunity_samples()`**: Performs the complete process across multiple imputation samples. The number of samples depends on your chosen imputation mode:
   * **'deterministic'**: Fixed at 3 samples (minimum, mean, and maximum aggregations)
   * **'stochastic'**: User-specified via the `n_samples` argument
@@ -702,7 +702,7 @@ The **pviem** package provides three convenience functions that execute the enti
 
 ### Performance optimization
 
-To enable parallel processing of multiple samples, follow the installation instructions in @sec-installation for configuring the necessary dependencies.
+To enable parallel processing of multiple samples, follow the installation instructions in `vignette("setup")` for configuring the necessary dependencies.
 
 For complete documentation on these functions, run `?compute_immunity_samples`.
 
@@ -737,54 +737,37 @@ head(immunity_1, 10)
 ```
 
 ```{r}
-#| label: one-sample-immunity-estimates-pre-2016-map
-#| warning: false
+#| label: one-sample-immunity-bar-plot
 
-shapefile %>%
-  left_join(
-    immunity_1 %>% filter(year == year_eg),
-    by = c("admin2_code" = "dist_code")
-  ) %>%
-  ggplot() +
-  geom_sf(aes(fill = immunity_level)) +
-  facet_grid(type ~ serotype) +
-  scale_fill_gradient(
-    name = "Immunity",
-    low = color_scheme['low'],
-    high = color_scheme['high']
+immunity_1 %>%
+  filter(dist_code == .dcode) %>%
+  ggplot(aes(
+    x = year,
+    y = immunity_level,
+    fill = factor(type, levels = c("mucosal", "humoral"))
+  )) +
+  geom_col(position = "dodge2", width = 0.8) +
+  facet_grid(~serotype) +
+  scale_x_continuous(breaks = scales::breaks_width(2)) +
+  scale_fill_manual(
+    name = "Vaccine",
+    values = setNames(color_scheme[c("birth", "shifted")], c("mucosal", "humoral"))
+  ) +
+  guides(
+    fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
+    alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
   ) +
   theme_minimal() +
-  theme(axis.title = element_blank(), axis.text = element_blank()) +
+  theme(legend.position = "bottom", legend.box = "horizontal") +
   labs(
-    title = "Immunity estimates in Fakeland for one imputation sample",
-    subtitle = sprintf("By serotype and immunity type for %d birth cohort", year_eg)
+    title = "Immunity estimates in Fakeland using one imputation sample",
+    subtitle = sprintf("For %s district per immunity type", .dcode),
+    x = "Birth cohort",
+    y = "Immunity level"
   )
 ```
 
-```{r}
-#| label: one-sample-immunity-estimates-post-2016-map
-#| warning: false
-
-shapefile %>%
-  left_join(
-    immunity_1 %>% filter(year == 2020),
-    by = c("admin2_code" = "dist_code")
-  ) %>%
-  ggplot() +
-  geom_sf(aes(fill = immunity_level)) +
-  facet_grid(type ~ serotype) +
-  scale_fill_gradient(
-    name = "Immunity",
-    low = color_scheme['low'],
-    high = color_scheme['high']
-  ) +
-  theme_minimal() +
-  theme(axis.title = element_blank(), axis.text = element_blank()) +
-  labs(
-    title = "Immunity estimates in Fakeland for one imputation sample",
-    subtitle = sprintf("By serotype and immunity type for %d birth cohort", 2020)
-  )
-```
+This result can be interpreted as in @sec-immunity-by-type.
 
 ### Summarized multiple samples immunity estimation
 
@@ -817,7 +800,7 @@ immunity_n <- compute_immunity_samples(
 head(immunity_n, 10)
 ```
 
-At district level:
+### District level
 
 ```{r}
 #| label: n-samples-immunity-estimation-dist
@@ -830,54 +813,41 @@ head(immunity_dist, 10)
 ```
 
 ```{r}
-#| label: mean-immunity-estimates-dist-map
-#| warning: false
+#| label: n-samples-immunity-bar-plot
 
-shapefile %>%
-  left_join(
-    immunity_dist %>% filter(year == 2020),
-    by = c("admin2_code" = "dist_code")
-  ) %>%
-  ggplot() +
-  geom_sf(aes(fill = .mean)) +
-  facet_grid(type ~ serotype) +
-  scale_fill_gradient(
-    name = "Immunity",
-    low = color_scheme['low'],
-    high = color_scheme['high']
+immunity_dist %>%
+  filter(dist_code == .dcode) %>%
+  ggplot(aes(
+    x = year,
+    y = .mean,
+    ymin = .ci95l,
+    ymax = .ci95u,
+    fill = factor(type, levels = c("mucosal", "humoral"))
+  )) +
+  geom_col(position = "dodge2", width = 0.8) +
+  geom_errorbar(position = "dodge2", width = 0.8, color = color_scheme['high']) +
+  # geom_errorbar(width = 0.2) +
+  facet_grid(~serotype) +
+  scale_x_continuous(breaks = scales::breaks_width(2)) +
+  scale_fill_manual(
+    name = "Vaccine",
+    values = setNames(color_scheme[c("birth", "shifted")], c("mucosal", "humoral"))
+  ) +
+  guides(
+    fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
+    alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
   ) +
   theme_minimal() +
-  theme(axis.title = element_blank(), axis.text = element_blank()) +
+  theme(legend.position = "bottom", legend.box = "horizontal") +
   labs(
-    title = "District level immunity estimates (average across samples) in Fakeland",
-    subtitle = sprintf("By serotype and immunity type for %d birth cohort", 2020)
+    title = "Immunity estimates in Fakeland using multiple imputation samples",
+    subtitle = sprintf("For %s district per immunity type with 95%% CI", .dcode),
+    x = "Birth cohort",
+    y = "Immunity level"
   )
 ```
 
-```{r}
-#| label: sd-immunity-estimates-dist-map
-#| warning: false
-
-shapefile %>%
-  left_join(
-    immunity_dist %>% filter(year == 2020),
-    by = c("admin2_code" = "dist_code")
-  ) %>%
-  ggplot() +
-  geom_sf(aes(fill = .sd)) +
-  facet_grid(type ~ serotype) +
-  scale_fill_gradient(
-    name = "Immunity",
-    low = color_scheme['low'],
-    high = color_scheme['high']
-  ) +
-  theme_minimal() +
-  theme(axis.title = element_blank(), axis.text = element_blank()) +
-  labs(
-    title = "District level immunity estimates standard deviation in Fakeland",
-    subtitle = sprintf("By serotype and immunity type for %d birth cohort", 2020)
-  )
-```
+This plot shows the mean immunity estimates across multiple imputation samples for each birth cohort, along with 95% confidence intervals. The interpretation of the results is similar to @sec-immunity-by-type, but now we can also assess the uncertainty around the estimates. Wider confidence intervals indicate greater variability across samples, which may reflect uncertainty in the underlying data or model assumptions.
 
 ```{r}
 #| label: immunity-estimates-with-ci-dist
@@ -907,7 +877,7 @@ immunity_dist[
   )
 ```
 
-At province level:
+### Province level
 
 ```{r}
 #| label: n-samples-immunity-estimation-prov
@@ -926,57 +896,50 @@ head(immunity_prov, 10)
 shapefile_prov <- shapefile %>%
   group_by(admin1_code, admin1_name) %>%
   summarize()
+
+# Retrieve province code for the example district
+.pcode <- immunity_dist %>%
+  filter(dist_code == .dcode) %>%
+  pull(prov_code) %>%
+  unique()
 ```
 
 ```{r}
-#| label: mean-immunity-estimates-prov-map
-#| warning: false
+#| label: n-samples-immunity-prov-bar-plot
 
-shapefile_prov %>%
-  left_join(
-    immunity_prov %>% filter(year == 2020),
-    by = c("admin1_code" = "prov_code")
-  ) %>%
-  ggplot() +
-  geom_sf(aes(fill = .mean)) +
-  facet_grid(type ~ serotype) +
-  scale_fill_gradient(
-    name = "Immunity",
-    low = color_scheme['low'],
-    high = color_scheme['high']
+immunity_prov %>%
+  filter(prov_code == .pcode) %>%
+  ggplot(aes(
+    x = year,
+    y = .mean,
+    ymin = .ci95l,
+    ymax = .ci95u,
+    fill = factor(type, levels = c("mucosal", "humoral"))
+  )) +
+  geom_col(position = "dodge2", width = 0.8) +
+  geom_errorbar(position = "dodge2", width = 0.8, color = color_scheme['high']) +
+  # geom_errorbar(width = 0.2) +
+  facet_grid(~serotype) +
+  scale_x_continuous(breaks = scales::breaks_width(2)) +
+  scale_fill_manual(
+    name = "Vaccine",
+    values = setNames(color_scheme[c("birth", "shifted")], c("mucosal", "humoral"))
+  ) +
+  guides(
+    fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
+    alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
   ) +
   theme_minimal() +
-  theme(axis.title = element_blank(), axis.text = element_blank()) +
+  theme(legend.position = "bottom", legend.box = "horizontal") +
   labs(
-    title = "Province level immunity estimates (average across samples) in Fakeland",
-    subtitle = sprintf("By serotype and immunity type for %d birth cohort", 2020)
+    title = "Immunity estimates in Fakeland using multiple imputation samples",
+    subtitle = sprintf("For %s province per immunity type with 95%% CI", .pcode),
+    x = "Birth cohort",
+    y = "Immunity level"
   )
 ```
 
-```{r}
-#| label: sd-immunity-estimates-prov-map
-#| warning: false
-
-shapefile_prov %>%
-  left_join(
-    immunity_prov %>% filter(year == 2020),
-    by = c("admin1_code" = "prov_code")
-  ) %>%
-  ggplot() +
-  geom_sf(aes(fill = .sd)) +
-  facet_grid(type ~ serotype) +
-  scale_fill_gradient(
-    name = "Immunity",
-    low = color_scheme['low'],
-    high = color_scheme['high']
-  ) +
-  theme_minimal() +
-  theme(axis.title = element_blank(), axis.text = element_blank()) +
-  labs(
-    title = "Province level immunity estimates standard deviation in Fakeland",
-    subtitle = sprintf("By serotype and immunity type for %d birth cohort", 2020)
-  )
-```
+This plot shows the same information as the previous plot, but at the province level.
 
 ```{r}
 #| label: immunity-estimates-with-ci-prov

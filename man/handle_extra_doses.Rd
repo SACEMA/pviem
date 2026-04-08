@@ -10,8 +10,8 @@ handle_extra_doses(
   neighbors = NULL,
   max_level = 1,
   hed_assumption = "redistribute",
-  quiet = TRUE,
-  in_place = FALSE
+  in_place = FALSE,
+  quiet = TRUE
 )
 }
 \arguments{
@@ -39,12 +39,12 @@ children) to neighboring administrative units.
 assuming that the reported doses are accurate and the live births may be underestimated.
 }}
 
+\item{in_place}{\verb{[logical(1)]} If TRUE, modifies the \code{ri_data} input data in place if it is a data.table object.
+If FALSE (default), modifies its copy.}
+
 \item{quiet}{\verb{[logical(1)]} If TRUE (default), suppresses warnings during the redistribution process.
 Otherwise, the function will print information, such as the total number of doses thrown away during the
 redistribution when \code{hed_assumption = "redistribute"}.}
-
-\item{in_place}{\verb{[logical(1)]} If TRUE, modifies the \code{ri_data} input data in place if it is a data.table object.
-If FALSE (default), modifies its copy.}
 }
 \value{
 A data frame with extra doses handled. The columns are the same as the input \code{ri_data}.

@@ -7,11 +7,6 @@ test_that("get_neighbors works", {
   )
 
   expect_error(
-    get_neighbors(shapefile, c('admin1', 'admin2'), "unused"),
-    regexp = "\\bmust be empty\\b.*\\bunused\\b",
-    class = 'pviem_unused_arg_error'
-  )
-  expect_error(
     get_neighbors(shapefile, unused_arg = c('admin1', 'admin2')),
     regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
     class = 'pviem_unused_arg_error'
@@ -30,6 +25,7 @@ test_that("get_neighbors works", {
     regexp = "level"
   )
 
+  expect_no_error(get_neighbors(shapefile, 'admin1'))
   expect_snapshot(with_config(
     list(admin = c('province', 'district')),
     get_neighbors(shapefile, admin_cols = c('admin1', 'admin2'))
