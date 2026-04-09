@@ -426,25 +426,32 @@ abort_non_consecutive_time <- function(df, df_name, .call = rlang::caller_env())
     }
     yrange <- range(df[[pviem_env$col_map$year]])
 
-    # First year check
-    check_month_first_year <- df[
-      get(pviem_env$col_map$year) == yrange[1],
-      .checker(.SD, .range = c(min(.SD[[pviem_env$col_map$month]]), 12)),
-    ]
-    check_month <- check_month_last_year <- NULL
-    if (yrange[1] != yrange[2]) {
-      # Middle years check (if more than 1 year)
-      if (length(unique(df[[pviem_env$col_map$year]])) > 2) {
-        check_month <- df[
-          data.table::between(get(pviem_env$col_map$year), yrange[1], yrange[2], incbounds = FALSE),
-          .checker(.SD, .range = c(1, 12))
+    check_month_first_year <- check_month <- check_month_last_year <- NULL
+    if (yrange[1] == yrange[2]) {
+      # If only one year, check month for the whole year
+      check_month <- df[,
+        .checker(.SD, .range = range(.SD[[pviem_env$col_map$month]])),
+      ]
+    } else {
+      # First year check
+      check_month_first_year <- df[
+        get(pviem_env$col_map$year) == yrange[1],
+        .checker(.SD, .range = c(min(.SD[[pviem_env$col_map$month]]), 12)),
+      ]
+      if (yrange[1] != yrange[2]) {
+        # Middle years check (if more than 1 year)
+        if (length(unique(df[[pviem_env$col_map$year]])) > 2) {
+          check_month <- df[
+            data.table::between(get(pviem_env$col_map$year), yrange[1], yrange[2], incbounds = FALSE),
+            .checker(.SD, .range = c(1, 12))
+          ]
+        }
+        # Last year check
+        check_month_last_year <- df[
+          get(pviem_env$col_map$year) == yrange[2],
+          .checker(.SD, .range = c(1, max(.SD[[pviem_env$col_map$month]]))),
         ]
       }
-      # Last year check
-      check_month_last_year <- df[
-        get(pviem_env$col_map$year) == yrange[2],
-        .checker(.SD, .range = c(1, max(.SD[[pviem_env$col_map$month]]))),
-      ]
     }
     check_month <- data.table::rbindlist(list(check_month_first_year, check_month, check_month_last_year))[,
       .join_admin_cols(.SD, admin_cols = admin_year_cols, sep = pviem_env$JOIN_SEP, .unique = TRUE)
