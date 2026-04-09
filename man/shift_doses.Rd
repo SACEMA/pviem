@@ -2,43 +2,112 @@
 % Please edit documentation in R/shifting.R
 \name{shift_doses}
 \alias{shift_doses}
+\alias{compute_shift_prop}
 \title{Shift doses to match birth cohort}
 \usage{
-shift_doses(ri_data, shift_prop, shift_mode = "full")
+shift_doses(
+  ri_data,
+  ...,
+  shift_prop = NULL,
+  shift_mode = "full",
+  vs_info = NULL,
+  birth_seasonality = NULL
+)
+
+compute_shift_prop(
+  vs_info,
+  dist_codes = deprecated(),
+  ...,
+  admin_info = NULL,
+  birth_seasonality = NULL
+)
 }
 \arguments{
-\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
-Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
-functions, this data:
-\itemize{
-\item should contain 'live_births' column and
-\item shouldn't contain any missing values.
-}}
+\item{ri_data}{\verb{[data.frame]} Routine immunization data as required by \code{\link[=impute_missing_doses]{impute_missing_doses()}}. This data
+must not contain missing values and must conform to the structure expected by \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-\item{shift_prop}{\verb{[data.frame(1)]} Data frame containing the shift proportions for each vaccine and dose in each
-district as the return value of \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
 
-\item{shift_mode}{\verb{['full'|'partial']} A character string indicating the shift mode.
-\itemize{
-\item \code{'full'} (default): Shift doses using the full proportion. This means that if the proportion is 0.5, half of the doses
-in a given year will be shifted to the previous year. However, if the proportion is 1.25, quarter of the doses
-in a given year will be shifted to the year before the previous year.
-\item \code{'partial'}: Shift doses using the integer part of the proportion. This means that if the proportion is 0.5,
-nothing happens. In the other hand, if the proportion is 1.25, the number of doses in a given year will be
-moved to the previous year. So the difference with the "full" mode is that nothing/everything is shifted.
-}}
+\item{shift_prop}{\verb{[data.frame]} Containes the shift proportions for each vaccine dose in each
+administrative unit computed using \code{\link[=compute_shift_prop]{compute_shift_prop()}} .}
+
+\item{shift_mode}{\verb{['full' | 'partial']} Indicates the dose shifting assumption(see Shifting
+assumptions section in details).}
+
+\item{vs_info}{\verb{[data.frame]} The vaccination schedule table preprocessed with \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} which is
+structured as \link{prep_dummy_vs_info}. \link{dummy_vs_info} defines the structure of the raw format before preprocessing.}
+
+\item{birth_seasonality}{\verb{[data.frame]} Containes the birth distribution across the 12 months
+of a year for each administrative unit as defined in \link{dummy_birth_seasonality}. If \code{NULL}, a
+uniform distribution is assumed, meaning that the live births are evenly distributed across
+the 12 months.}
+
+\item{dist_codes}{\verb{[character]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Optional character vector of administrative
+unit codes. This argument is deprecated. Please use the \code{admin_info} argument instead. This agument is deprecated
+as of version 0.2.0 and will be removed in future versions. Please use the \code{admin_info} argument instead.}
+
+\item{admin_info}{\verb{[data.frame]} Optional data frame containing the administrative unit column(s) defined by \code{admin}
+argument in \code{\link[=config_pviem]{config_pviem()}}. It can be any data containing those columns (e.g., \code{ri_data} or \code{birth_seasonality}).
+Required when \code{birth_seasonality} is not provided and \code{monthly = FALSE} (meaning yearly data) in \code{\link[=config_pviem]{config_pviem()}}.}
 }
 \value{
-A data frame containing the shifted doses. The columns are the same as the input \code{ri_data}.
+\itemize{
+\item \code{shift_doses()[data.frame]}: The shifted doses with the same structure as \code{ri_data}.
+\item \code{compute_shift_prop()[data.frame]}: The shift proportions for each vaccine and dose in each
+administrative unit (see Shift proportion calculation section in details).
+}
 }
 \description{
-Shift doses based on the vaccination schedule to match the birth cohort.
+\itemize{
+\item \code{shift_doses()}: Shift doses based on the vaccination schedule to match the birth cohort.
+\item \code{compute_shift_prop()}: Calculate shift proportions based on the vaccination schedule and the
+birth distribution to accommodate the birth cohort.
 }
-\note{
-Ideally, 'ri_data' should be the output of \code{\link[=impute_missing_doses]{impute_missing_doses()}}. However, if there is no
-missing value, it is unnecessary but make sure it contains 'live_births' column.
+}
+\details{
+\subsection{Shifting assumptions}{
+
+The \code{shift_doses()} function shifts doses to match the birth cohort based on the vaccination
+schedule. The shift is performed according to the specified \code{shift_mode} which can be either:
+\itemize{
+\item \code{'full'} (default): Shift doses using the full proportion. This means that if the proportion
+is 0.5, half of the doses at a given time point (year or month) will be shifted to the previous
+time point. However, if the proportion is 1.25, the number of doses at a given time point will
+be moved to the previous time point and the same rule from the previous example applies to the
+remaining fraction (0.25) from the new time point.
+\item \code{'partial'}: Shift doses using the integer part of the proportion. This means that if the
+proportion is 0.5, nothing happens. In the other hand, if the proportion is 1.25, the number of
+doses at a given time point will be moved to the previous time point. So the difference with the
+"full" mode is that nothing/everything is shifted.
+}
+}
+
+\subsection{Shift proportion calculation}{
+
+When \code{monthly = TRUE} in \code{\link[=config_pviem]{config_pviem()}}, \code{compute_shift_prop()} calculates the shift proportions
+for each month-dose-vaccine combination by converting the age at which the dose is given in month.
+So the size of the output will be 12 (months) * number of doses * number of vaccines. The output
+format is:
+\itemize{
+\item month column: As defined \code{month} argument in \code{\link[=config_pviem]{config_pviem()}}.
+\item \code{vaccine}, \code{dose}: as in \code{vs_info}.
+\item \code{prop}: Type numeric representing the proportion of the dose to be shifted to accommodate
+the birth cohort.
+}
+
+When \code{monthly = FALSE}, it calculates the shift proportions for each admin-dose-vaccine combination
+by converting the age at which the dose is given in year. So the size of the output will be number
+of admin units * number of doses * number of vaccines. if \code{birth_seasonality} is also provided, it
+is used to adjust the calculation, othewise, the birth is assumed to be uniformly distributed across
+the 12 months of a year for all admin units. The output format is:
+\itemize{
+\item admin columns: All administrative columns as defined in \code{admin} in \code{\link[=config_pviem]{config_pviem()}}.
+\item \code{vaccine}, \code{dose}, \code{prop}: as in the previous output format.
+}
+}
 }
 \seealso{
-\code{\link[=compute_shift_prop]{compute_shift_prop()}}, \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}},
-\code{\link[=validate_ri_data]{validate_ri_data()}}
+\code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}},
+\code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=validate_vs_info]{validate_vs_info()}}, \code{\link[=validate_birth_seasonality]{validate_birth_seasonality()}}, \code{\link[=config_pviem]{config_pviem()}}
 }

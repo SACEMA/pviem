@@ -11,7 +11,7 @@ get_pattern(name, which = NULL, ..., exact = FALSE)
 
 \item{which}{\verb{[character(1)]} The specific component to retrieve (e.g., "base", "regex", "description", "alias").}
 
-\item{...}{Additional arguments passed to the \verb{[get_pattern()]}.}
+\item{...}{Additional arguments passed to the pattern regex and/or description in case they are functions.}
 
 \item{exact}{\verb{[logical(1)]} If TRUE, returns an exact match wrapped between \code{^} and \code{$}.}
 }

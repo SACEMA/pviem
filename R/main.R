@@ -1,61 +1,109 @@
-#' Compute immunity estimates
-#'
+#' @title Estimate vaccine-induced immunity levels from routine immunization data
 #' @description
-#'  * `compute_immunity_sample()`: Wrapper function that computes immunity estimates for a single imputation sample from
-#'  imputation through immunity estimation. It requires pre-computed dose ratios (using [compute_doses_ratio()]) and shift
-#' proportions (using [compute_shift_prop()]).
-#'  * `compute_immunity_samples()`: Performs the complete process across multiple imputation samples. The number of samples
-#'  depends on your chosen `imputation_mode`:
-#'    - 'deterministic': Fixed at 3 samples (minimum, mean, and maximum aggregations);
-#'    - 'stochastic': User-specified via the `n_samples` argument;
-#'    - 'custom': Specify `n_samples` if your custom function is stochastic; otherwise, all samples will yield identical results
-#'  * `summarize_immunity_samples()`: Aggregates immunity estimates across multiple samples (output of `compute_immunity_samples()`)
-#'  by computing summary statistics including mean, median, quantiles, standard deviation, and 95% confidence intervals.
+#' * `compute_immunity_sample()`: Wrapper function that estimates immunity estimates for a single imputation
+#' sample from imputation through immunity estimation.
+#' * `compute_immunity_samples()`: Performs the complete process for multiple imputation samples. The
+#' number of samples depends on your chosen `imputation_mode`:
+#'   - `'deterministic'`: Fixed at 3 samples (minimum, mean, and maximum aggregations);
+#'   - `'stochastic'`: User-specified via the `n_samples` argument;
+#'   - `'custom'`: Specify `n_samples` if your custom function is stochastic; otherwise, all samples will yield
+#'   identical results.
+#' * `summarize_immunity_samples()`: Aggregates immunity estimates across multiple samples (output of
+#' `compute_immunity_samples()`) by computing summary statistics including mean, median, quantiles, standard
+#' deviation, and 95% confidence intervals.
 #'
 #' @inheritParams commonParams
+#' @inheritParams commonParamsImpute
+#' @inheritParams commonParamsShift
+#' @inheritParams commonParamsHED
+#' @inheritParams commonParamsComputeImmunity
+#' @param ri_data As defined in [impute_missing_doses()].
 #'
 #' @return
-#'  * `compute_immunity_sample()`: A data frame representing a single immunity estimates sample as the return data of
-#'  [compute_immunity_by_type()] or [compute_immunity()] whether `per_imm_type` is `TRUE` or `FALSE`.
-#'  * `compute_immunity_samples()`: A data frame containing multiple immunity estimates samples each representing a return
-#'  data frame from `compute_immunity_sample()` and identified by the `sample` column.
-#'  * `summarize_immunity_samples()`: A data frame containing summary statistics of immunity estimates across samples by
-#'  district, year, serotype and immunity type.
+#' * `compute_immunity_sample()`: `[data.frame]` A single immunity estimates sample as the returned by
+#' [compute_immunity_by_type()] or [compute_immunity()] whether `per_imm_type` is `TRUE` or `FALSE`.
+#' * `compute_immunity_samples()`: `[data.frame]` Multiple samples of the previous function, each
+#' identified by the `sample` column.
+#' * `summarize_immunity_samples()`: `[data.frame]` Summary statistics of immunity estimates across
+#' samples by administrative unit, year (and month if applicable), serotype and immunity type.
 #'
-#' @seealso [compute_immunity()], [impute_missing_doses()], [shift_doses()], [handle_extra_doses()],
-#' [compute_doses_ratio()], [compute_shift_prop()], [get_neighbors()], [get_default_sample_pair()],
-#' [validate_ri_data()], [preprocess_efficacy()], [preprocess_vs_info()]
+#' @seealso [impute_missing_doses()], [shift_doses()], [handle_extra_doses()], [compute_immunity()],
+#' [compute_immunity_by_type()], [compute_shift_prop()], [get_neighbors()], [get_default_sample_pair()],
+#' [validate_all_data()], [preprocess_efficacy()], [preprocess_vs_info()], [config_pviem()]
 #'
 #' @export
 #'
 compute_immunity_sample <- function(
   ri_data,
-  doses_ratio,
-  shift_prop,
   efficacy,
   neighbors,
-  max_level = 1,
+  ...,
+  doses_ratio = deprecated(),
+  vs_info = NULL,
+  birth_seasonality = NULL,
+  shift_prop = NULL,
   sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
   bandwidth = 1.0,
   zero.rm = TRUE,
-  ...,
+  .sampler_args = rlang::list2(),
   shift_mode = "full",
-  hed_assumption = "redistribute",
-  dd_assumption = "organised",
+  hed_assumption = NULL,
+  max_level = 1,
+  dd_assumption = NULL,
   vax_imm_type = NULL,
-  rho = .5,
+  rho = 0,
   per_imm_type = TRUE,
   quiet = TRUE
 ) {
+  abort_unused_args()
+
   sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data)
 
+  if (lifecycle::is_present(doses_ratio)) {
+    lifecycle::deprecate_warn(
+      when = "0.2.0",
+      what = "impute_missing_doses(doses_ratio)",
+      details = sprintf(
+        "Please combine birth data with column name '%s' to 'ri_data'.",
+        pviem_env$col_map$birth
+      )
+    )
+    if (!pviem_env$col_map$birth %in% names(ri_data)) {
+      if (pviem_env$col_map$birth %in% names(doses_ratio)) {
+        ri_data <- to_dt(ri_data)[
+          to_dt(doses_ratio)[, pviem_env$col_map$non_dose_cols, with = FALSE],
+          on = pviem_env$col_map$id_cols,
+          nomatch = 0L
+        ]
+      }
+    }
+  }
+
   immunity_sample <- ri_data |>
-    impute_missing_doses(doses_ratio, sample_pair, imputation_mode, sample_mode, bandwidth, zero.rm, ...) |>
-    shift_doses(shift_prop, shift_mode) |>
-    handle_extra_doses(neighbors, max_level, hed_assumption, quiet) |>
-    compute_immunity(efficacy, dd_assumption)
+    impute_missing_doses(
+      sample_pair = sample_pair,
+      imputation_mode = imputation_mode,
+      sample_mode = sample_mode,
+      bandwidth = bandwidth,
+      zero.rm = zero.rm,
+      .sampler_args = .sampler_args
+    ) |>
+    shift_doses(
+      shift_prop = shift_prop,
+      vs_info = vs_info,
+      birth_seasonality = birth_seasonality,
+      shift_mode = shift_mode
+    ) |>
+    handle_extra_doses(
+      neighbors = neighbors,
+      max_level = max_level,
+      hed_assumption = hed_assumption,
+      quiet = quiet,
+      in_place = TRUE
+    ) |>
+    compute_immunity(efficacy = efficacy, dd_assumption = dd_assumption)
 
   if (per_imm_type) {
     immunity_sample |> compute_immunity_by_type(vax_imm_type, rho)
@@ -65,173 +113,223 @@ compute_immunity_sample <- function(
 }
 
 #' @rdname compute_immunity_sample
-#' @order 1
+#' @order 2
 #'
-#' @param n_samples `[numeric(1)]` The number of samples to compute. The default is 1. This argument is only used in 'stochastic' imputation mode.
+#' @param n_samples `[numeric(1)]` The number of samples to compute. The default is 1. This argument is
+#' only used for `imputation_mode = "stochastic"` and `imputation_mode = "custom"`.
 #' @param seed `[numeric(1)]` A seed for reproducibility as described in [furrr::furrr_options()].
 #'
 #' @note
-#' When `furrr` package is installed and `plan(multisession)` or friends is set, the `compute_immunity_samples()` will compute
-#' the samples in parallel. This makes the computation faster.
+#' When `furrr` package is installed and `plan(multisession)` or friends is set, the
+#' `compute_immunity_samples()` will compute the samples in parallel. This makes the computation faster.
 #'
 #' @export
 #'
 compute_immunity_samples <- function(
-  n_samples = 1,
   ri_data,
-  live_births,
-  birth_seasonality = NULL,
+  live_births = deprecated(),
   vs_info,
   efficacy,
   neighbors,
-  max_level = 1,
+  ...,
+  n_samples = 1,
+  birth_seasonality = NULL,
   sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
   bandwidth = 1.0,
   zero.rm = TRUE,
-  ...,
+  .sampler_args = rlang::list2(),
   shift_mode = "full",
-  hed_assumption = "redistribute",
-  dd_assumption = "organised",
+  hed_assumption = NULL,
+  max_level = 1,
+  dd_assumption = NULL,
   vax_imm_type = NULL,
-  rho = .5,
+  rho = 0,
   per_imm_type = TRUE,
   quiet = TRUE,
   seed = TRUE
 ) {
-  imputation_mode = match.arg(imputation_mode, choices = .imputation_mode_options)
+  abort_unused_args()
+
+  imputation_mode = match.arg(imputation_mode, choices = pviem_env$IMPUTATION_MODES)
+
+  use_lb <- FALSE
+  if (lifecycle::is_present(live_births)) {
+    lifecycle::deprecate_warn(
+      when = "0.2.0",
+      what = "compute_doses_ratio(live_births)",
+      details = "Please include live births data in 'ri_data' instead."
+    )
+    if (pviem_env$col_map$birth %in% names(ri_data)) {
+      rlang::inform(sprintf(
+        "birth column ('%s') already exists in 'ri_data'. The live_births argument will be ignored.",
+        pviem_env$col_map$birth
+      ))
+    } else {
+      use_lb <- TRUE
+    }
+  } else if (!pviem_env$col_map$birth %in% names(ri_data)) {
+    abort_bad_arg(
+      arg = "birth column defined in config_pviem()",
+      must = "be present in 'ri_data' when 'live_births' argument is not provided"
+    )
+  }
 
   # Data validation
-  validate_all_data(
+  # TODO: Need to be removed after the birth column is only included in ri_data
+  if (use_lb) {
+    withr::with_options(list(lifecycle_verbosity = "quiet"), {
+      validate_all_data(
+        vs_info = vs_info,
+        efficacy = efficacy,
+        ri_data = ri_data,
+        live_births = live_births,
+        birth_seasonality = birth_seasonality,
+        sample_pair = sample_pair,
+        vax_imm_type = vax_imm_type
+      )
+    })
+    ri_data <- to_dt(ri_data)[to_dt(live_births), on = pviem_env$col_map$id_cols, nomatch = 0L]
+  } else {
+    validate_all_data(
+      vs_info = vs_info,
+      efficacy = efficacy,
+      ri_data = ri_data,
+      birth_seasonality = birth_seasonality,
+      sample_pair = sample_pair,
+      vax_imm_type = vax_imm_type
+    )
+  }
+
+  # Pre-computations to avoid redundant computations across samples
+  sample_pair <- sample_pair %||%
+    get_default_sample_pair(ri_data = ri_data)
+  shift_prop <- compute_shift_prop(
     vs_info = vs_info,
-    efficacy = efficacy,
-    ri_data = ri_data,
-    live_births = live_births,
-    birth_seasonality = birth_seasonality,
-    sample_pair = sample_pair,
-    vax_imm_type = vax_imm_type
+    admin_info = ri_data,
+    birth_seasonality = birth_seasonality
   )
 
-  dose_names <- unique(vs_info$dose) %n% names(ri_data)
-  sample_pair <- sample_pair %||% get_default_sample_pair(dose_names = dose_names)
-  doses_ratio <- compute_doses_ratio(ri_data, live_births, sample_pair)
-  dist_codes <- if (is.null(birth_seasonality)) unique(ri_data$dist_code)
-  shift_prop <- compute_shift_prop(vs_info, dist_codes = dist_codes, birth_seasonality = birth_seasonality)
-
-  if (n_samples > 1 && imputation_mode != 'deterministic' && requireNamespace("furrr", quietly = TRUE)) {
-    seq_len(n_samples) |>
+  # Define mapper
+  .runner <- function(.x, .f) {
+    if (requireNamespace("furrr", quietly = TRUE)) {
       furrr::future_map(
-        \(i) {
-          compute_immunity_sample(
-            ri_data = ri_data,
-            doses_ratio = doses_ratio,
-            shift_prop = shift_prop,
-            efficacy = efficacy,
-            neighbors = neighbors,
-            max_level = max_level,
-            sample_pair = sample_pair,
-            imputation_mode = imputation_mode,
-            sample_mode = sample_mode,
-            bandwidth = bandwidth,
-            zero.rm = zero.rm,
-            ... = ...,
-            shift_mode = shift_mode,
-            hed_assumption = hed_assumption,
-            dd_assumption = dd_assumption,
-            vax_imm_type = vax_imm_type,
-            rho = rho,
-            per_imm_type = per_imm_type,
-            quiet = quiet
-          )[, sample := i]
+        .x,
+        \(x, colmap) {
+          pviem_env$col_map <- colmap
+          .f(x)
         },
-        .options = furrr::furrr_options(globals = TRUE, seed = seed)
-      ) |>
-      data.table::rbindlist()
-  } else if (imputation_mode != 'deterministic') {
-    seq_len(n_samples) |>
-      purrr::map(\(i) {
-        compute_immunity_sample(
-          ri_data = ri_data,
-          doses_ratio = doses_ratio,
-          shift_prop = shift_prop,
-          efficacy = efficacy,
-          neighbors = neighbors,
-          max_level = max_level,
-          sample_pair = sample_pair,
-          imputation_mode = imputation_mode,
-          sample_mode = sample_mode,
-          bandwidth = bandwidth,
-          zero.rm = zero.rm,
-          ... = ...,
-          shift_mode = shift_mode,
-          hed_assumption = hed_assumption,
-          dd_assumption = dd_assumption,
-          vax_imm_type = vax_imm_type,
-          rho = rho,
-          per_imm_type = per_imm_type,
-          quiet = quiet
-        )[, sample := i]
-      }) |>
-      data.table::rbindlist()
-  } else {
-    .sample_mode_options[[imputation_mode]] |>
-      purrr::map(\(sample_mode_det) {
-        compute_immunity_sample(
-          ri_data = ri_data,
-          doses_ratio = doses_ratio,
-          shift_prop = shift_prop,
-          efficacy = efficacy,
-          neighbors = neighbors,
-          max_level = max_level,
-          sample_pair = sample_pair,
-          imputation_mode = imputation_mode,
-          sample_mode = sample_mode_det,
-          # bandwidth = bandwidth,
-          zero.rm = zero.rm,
-          # ... = ...,
-          shift_mode = shift_mode,
-          hed_assumption = hed_assumption,
-          dd_assumption = dd_assumption,
-          vax_imm_type = vax_imm_type,
-          rho = rho,
-          per_imm_type = per_imm_type,
-          quiet = quiet
-        )[, sample := sample_mode_det]
-      }) |>
-      data.table::rbindlist()
+        colmap = pviem_env$col_map, # To update the col_map in each worker
+        .options = furrr::furrr_options(seed = seed)
+      )
+    } else {
+      lapply(.x, .f)
+    }
   }
+
+  # Run mapper
+  samples <- if (imputation_mode != 'deterministic') seq_len(n_samples) else pviem_env$SAMPLE_MODES[[imputation_mode]]
+  .runner(samples, \(sample_id) {
+    compute_immunity_sample(
+      ri_data = ri_data,
+      efficacy = efficacy,
+      neighbors = neighbors,
+      shift_prop = shift_prop,
+      # vs_info = vs_info,
+      # birth_seasonality = birth_seasonality,
+      sample_pair = sample_pair,
+      imputation_mode = imputation_mode,
+      sample_mode = sample_mode,
+      bandwidth = bandwidth,
+      zero.rm = zero.rm,
+      .sampler_args = .sampler_args,
+      shift_mode = shift_mode,
+      hed_assumption = hed_assumption,
+      max_level = max_level,
+      dd_assumption = dd_assumption,
+      vax_imm_type = vax_imm_type,
+      rho = rho,
+      per_imm_type = per_imm_type,
+      quiet = quiet
+    )[, sample := sample_id]
+  }) |>
+    data.table::rbindlist()
 }
 
 
 #' @rdname compute_immunity_sample
 #'
-#' @param immunity_samples `[data.frame(1)]` A data frame containing immunity estimates samples as the return
-#' value of [compute_immunity_samples()].
+#' @param immunity_samples `[data.frame]` Immunity estimates samples output from
+#' `compute_immunity_samples()`.
+#'
+#' @param by_admin `[character]` Optional character vector of administrative columns to group
+#' by when summarizing immunity samples. When provided, it must be a subset of the administrative
+#' columns defined in [config_pviem()]. By default, it groups by all administrative columns
+#' defined in [config_pviem()].
+#'
+#' @param by_time `[character]` Optional character vector of time columns to group by when
+#' summarizing immunity samples. When provided, it must be a subset of year and month (if
+#' applicable) columns defined in [config_pviem()]. By default, it groups by all time columns
+#' defined in [config_pviem()].
+#'
+#' @note
+#' Both `by_admin` and `by_time` arguments can be used together to specify the grouping variables
+#' for summarizing immunity samples. If neither is provided, the function will summarize by all
+#' administrative and time columns defined in [config_pviem()].
 #'
 #' @export
 #'
-summarize_immunity_samples <- function(immunity_samples) {
+summarize_immunity_samples <- function(
+  immunity_samples,
+  ...,
+  by_admin = NULL,
+  by_time = NULL
+) {
+  abort_unused_args()
+
+  if (!rlang::is_empty(by_admin) && !all(by_admin %in% pviem_env$col_map$admin)) {
+    abort_bad_arg(
+      arg = "'by_admin'",
+      must = sprintf(
+        "be a subset of '%s'",
+        paste(pviem_env$col_map$admin, collapse = "', '")
+      )
+    )
+  }
+  if (!rlang::is_empty(by_time) && !all(by_time %in% pviem_env$col_map$time)) {
+    abort_bad_arg(
+      arg = "'by_time'",
+      must = sprintf(
+        "be a subset of '%s'",
+        paste(pviem_env$col_map$time, collapse = "', '")
+      )
+    )
+  }
+
   group_cols <- c(
-    c("dist_code", "year", "serotype"),
-    if ("type" %in% names(immunity_samples)) "type" else "vaccine"
+    by_admin %||% pviem_env$col_map$admin,
+    by_time %||% pviem_env$col_map$time,
+    "serotype",
+    names(immunity_samples) %n% c("type", "vaccine") #, pviem_env$col_map$birth
   )
-  immunity_samples[,
+  immun <- immunity_samples[,
     {
       .mean = mean(immunity_level)
       .sd = stats::sd(immunity_level)
       .ci95 = stats::qt(0.975, df = .N - 1) * .sd / sqrt(.N)
-      list(
+      .(
         .mean = .mean,
         .sd = .sd,
         .median = stats::median(immunity_level),
         .lower = stats::quantile(immunity_level, 0.025),
         .upper = stats::quantile(immunity_level, 0.975),
         .ci95l = .mean - .ci95,
-        .ci95u = .mean + .ci95,
-        live_births = live_births[1]
+        .ci95u = .mean + .ci95
       )
     },
-    by = group_cols
+    by = c(group_cols)
   ]
+  # data.table::setcolorder(immun, pviem_env$col_map$birth, after = ncol(immun))
+  immun
 }

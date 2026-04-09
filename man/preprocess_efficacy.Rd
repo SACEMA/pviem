@@ -7,17 +7,22 @@
 preprocess_efficacy(efficacy, vs_info)
 }
 \arguments{
-\item{efficacy}{\verb{[data.frame(1)]} A data frame containing vaccine efficacy data as defined in \link{efficacy_default} data frame.}
+\item{efficacy}{\verb{[data.frame]} Vaccine doses efficacy estimates table which is structured
+as \link{efficacy_default}.}
 
-\item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value
-of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
+\item{vs_info}{\verb{[data.frame]} The raw vaccination schedule table which is structured as \link{dummy_vs_info}
+or the preprocessed table when applying \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} to the raw table, structured as
+\link{prep_dummy_vs_info}.}
 }
 \value{
-A data frame of n-doses efficacy data as defined in \link{prep_efficacy_default} data.
+\verb{[data.frame]} Vaccine doses efficacy estimates table preprocessed which is structured
+as \link{prep_dummy_efficacy}.
 }
 \description{
-Transforms the vaccine efficacy data to ensure that all vaccine efficacy values are n-doses efficacy.
+Transforms the vaccine efficacy data to ensure that all vaccine efficacy
+values are n-doses efficacy.
 }
 \seealso{
-\code{\link[=preprocess_vs_info]{preprocess_vs_info()}}
+\code{\link[=preprocess_vs_info]{preprocess_vs_info()}}, \link{efficacy_default}, \link{prep_dummy_efficacy},
+\code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
 }

@@ -3,24 +3,80 @@
 \docType{data}
 \name{dummy_vs_info}
 \alias{dummy_vs_info}
-\title{Dummy data for vaccination schedule}
+\title{Vaccination schedule dummy table}
 \format{
-A data frame with the following columns:
+A data frame with 4 rows and 4 columns:
 \describe{
-\item{vaccine}{Vaccine name (i.e 'OPV').}
-\item{dose_num}{Dose number (i.e 1).}
-\item{age}{Age the dose is given (i.e 6).}
-\item{age_unit}{Unit of the age  ('week', 'month' or 'year').}
+\item{vaccine}{\verb{[character]} Vaccine name (e.g., 'OPV', 'IPV').}
+\item{dose_num}{\verb{[integer]} Dose number (1, 2, 3, ...).}
+\item{age}{\verb{[numeric]} Age at which the dose is given.}
+\item{age_unit}{\verb{[character]} Unit of age: 'week', 'month', or 'year'.}
 }
 }
 \source{
-Generated data
+Generated data for package examples
 }
 \usage{
 dummy_vs_info
 }
 \description{
-A data frame containing dummy data for vaccination schedule in \link{fakeland} country.
-It also represents the format of the vaccination schedule data that is expected by the package functions.
+A data frame containing dummy data for the vaccination schedule in \link{fakeland}
+country in its raw format, specifying when each vaccine dose should be administered.
+}
+\details{
+\subsection{Schedule validation rules}{
+\enumerate{
+\item Dose numbers must be:
+}
+\itemize{
+\item consecutive starting from 0 or 1 for each vaccine (e.g., 0, 1, 2 or 1, 2, 3)
+\item one digit numbers (0-9) assuming that vaccination schedules rarely have more than 9
+doses per vaccine.
+}
+\enumerate{
+\item Ages should be non-decreasing with dose number
+\item Age units should be one of 'week', 'month', or 'year' case-insensitive.
+}
+
+See \strong{Validation rules} section in \code{\link[=validate_vs_info]{validate_vs_info()}} for more details on validation rules.
+}
+
+\subsection{Example Schedule}{
+
+\if{html}{\out{<div class="sourceCode md">}}\preformatted{vaccine | dose_num | age | age_unit
+--------|----------|-----|----------
+OPV     | 0        | 0   | week     (birth dose)
+OPV     | 1        | 6   | week     (6 weeks)
+OPV     | 2        | 10  | week     (10 weeks)
+IPV     | 1        | 6   | month    (6 months)
+}\if{html}{\out{</div>}}
+}
+}
+\examples{
+\donttest{
+  # View schedule
+  dummy_vs_info
+
+  # Validate the schedule
+  validate_vs_info(dummy_vs_info, preprocessed = FALSE)
+
+  # Check dose order
+  dummy_vs_info |>
+    dplyr::group_by(vaccine) |>
+    dplyr::arrange(dose_num) |>
+    dplyr::mutate(
+      age_days = dplyr::case_when(
+        age_unit == "week" ~ age * 7,
+        age_unit == "month" ~ age * 30.44,
+        age_unit == "year" ~ age * 365.25
+      ),
+      age_ok = (age_days - dplyr::lag(age_days)) >= 0
+    )
+}
+}
+\seealso{
+\link{prep_dummy_vs_info} for preprocessed version,
+\code{\link[=preprocess_vs_info]{preprocess_vs_info()}} for preprocessing function,
+\code{\link[=validate_vs_info]{validate_vs_info()}} for validation function
 }
 \keyword{datasets}

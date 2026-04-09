@@ -3,38 +3,83 @@
 \docType{data}
 \name{efficacy_default}
 \alias{efficacy_default}
-\title{Dummy data for vaccine efficacy}
+\title{Default vaccine efficacy estimates data}
 \format{
-A data frame with the following columns:
+A data frame with 10 rows and 7 columns:
 \describe{
-\item{type}{Whether the efficacy is per-dose or n-doses  ('per-dose' or 'n-dose').}
-\item{serotype}{Different serotypes of poliovirus (e.g., PV1, PV2, PV3). In the case the efficacy is the same for more
-than one serotype for a given vaccine type, the user can provide a single value with the serotype set to "PV" followed by
-the serotypes number (e.g., PV13).}
-\item{vaccine_type}{Type of vaccine. Note that the type of vaccine is not the same as the vaccine name. The types of
-vaccines are the different variant of the vaccine used in the vaccination schedule. For example, "tOPV" and "bOPV" are two
-types of OPV vaccines.}
-\item{dose_num}{Ordinal number of each vaccine dose (e.g., 1, 2, 3).}
-\item{efficacy}{Efficacy value which is a numeric value between 0 and 1, representing the probability
-of the vaccine to protect against poliovirus infection.}
-\item{from, to}{First/last year the a given vaccine type is given. This is useful especially for the case
-where a vaccine type is given during a period of time (e.g tOPV has been withdrawn in 2016 for bOPV).
-May be \code{NA} assuming 'from/until the beginning of the study'.}
+\item{serotype}{\verb{[character]} The disease serotype (Poliovirus in this case). Format: \verb{<disease><number>}
+with \verb{<disease>} being a string representing the disease (e.g., "PV" for Poliovirus) and \verb{<number>}
+being 1, 2, ..., to distinguish serotypes, \verb{<number>} can be a combination of numbers for multiple
+serotypes (e.g., "13" for PV1 and PV3).}
+\item{vaccine_type}{\verb{[character]} Vaccine variant. Format: \verb{<prefix><vaccine>} where prefix
+distinguishes variants (e.g., "tOPV", "bOPV", "mOPV1").}
+\item{dose_num}{\verb{[integer]} Dose number (1, 2, 3, ...). Must conform to the rules specified for the
+\code{dose_num} column of \link{dummy_vs_info}.}
+\item{efficacy}{\verb{[numeric]} Efficacy value between 0 and 1.}
+\item{type}{\verb{[character]} Either 'per-dose' (measured per individual dose) or 'n-dose'
+(measured per number of doses).}
+\item{from, to}{\verb{[integer]} First/last year this vaccine type was used. May be \code{NA} meaning
+'from/to anytime'. This is used to handle historical vaccine changes (e.g., Poliovirus tOPV vaccine
+withdrawal in 2016). Overlapping vaccine use (e.g., tOPV and bOPV used in the same year) is not
+currently supported.}
 }
 }
 \source{
-Retrieved from the literature.
+Retrieved from peer-reviewed literature
 }
 \usage{
 efficacy_default
 }
 \description{
-A data frame containing dummy data for vaccine efficacy in \link{fakeland} country.
-It also represents the format of the RI data that is expected by the package functions.
+A data frame containing default vaccine efficacy estimates per serotype for Poliovirus from
+published literature. Used as default when user-provided efficacy data is unavailable and
+the study is about Poliovirus's \code{OPV} and \code{IPV} vaccines. This data also shows the vaccine
+efficacy estimates in its raw format.
 }
-\note{
-It is important to note that when the \code{type} is "n-doses", the \code{efficacy} value should be given for each dose
-for the corresponding vaccine. However, if the \code{type} is "per dose", the \code{efficacy} might be given for the first
-dose only. That case assume that the per dose efficacy is the same for all doses.
+\details{
+\subsection{Efficacy interpretation}{
+\itemize{
+\item \strong{per-dose}: Efficacy applies to each individual dose. This is most of the time the same for all
+doses for the specific vaccine variant but is allowed to be different between doses as well. When the
+same, only the first dose needs to be specified.
+\item \strong{n-dose}: Efficacy applies to the cumulative number of doses received. An efficacy value should be
+given for each dose for the corresponding vaccine variant and should be \strong{non-decreasing} with the number
+of doses. For example, if the efficacy for 1 dose is 0.5, the efficacy for 2 doses should be at least
+0.5 and so on.
+}
+}
+
+\subsection{Serotype notation \verb{<disease><number>}:}{
+
+\verb{<disease>} should be consistent for all serotypes.
+\itemize{
+\item \code{PV1}: Serotype 1 specific
+\item \code{PV3}: Serotype 3 specific
+\item \code{PV13}: Same efficacy applies to both serotypes 1 and 3. This is used when the efficacy is the same for
+more than one serotype for a given vaccine variant. This spares the user from having to specify the same
+efficacy value for each serotype separately which is also fine but might be more tedious.
+}
+
+If the disease has only one serotype or dealing with a single serotype, the serotype can just be the
+\verb{<disease>} (e.g., "PV") without the number.
+}
+}
+\examples{
+\donttest{
+# View efficacy
+head(efficacy_default)
+
+# Validate efficacy estimates data
+validate_efficacy(efficacy_default, dummy_vs_info, preprocessed = FALSE)
+
+# Filter for OPV efficacy
+efficacy_default |>
+  dplyr::filter(grepl("OPV", vaccine_type))
+}
+}
+\seealso{
+\link{prep_dummy_efficacy} for the preprocessed,
+\code{\link[=preprocess_efficacy]{preprocess_efficacy()}} for preprocessing function,
+\code{\link[=validate_efficacy]{validate_efficacy()}} for validation function
 }
 \keyword{datasets}

@@ -2,34 +2,38 @@
 % Please edit documentation in R/neighbor.R
 \name{get_neighbors_per_level}
 \alias{get_neighbors_per_level}
-\title{Get a district's neighbors}
+\title{Get an administrative unit's neighbors}
 \usage{
-get_neighbors_per_level(district, l1_neighbors, level = Inf)
+get_neighbors_per_level(admin_unit, l1_neighbors, max_level = Inf)
 }
 \arguments{
-\item{district}{\verb{[character(1)]} A string representing the district (district code) which neighbors to retrieve.}
+\item{admin_unit}{\verb{[character(1)]} A string representing the administrative unit which
+neighbors to retrieve.}
 
-\item{l1_neighbors}{\verb{[character(1) = vector]} A named list of the direct (level 1 neighbors) neighbors for each district.
-The names of the list should be the district codes and the values should be vectors of neighboring district codes.}
+\item{l1_neighbors}{\verb{[character(1) = vector]} A named list of the direct (level 1 neighbors) neighbors
+for each administrative unit. The names of the list should be the administrative unit codes and the
+values should be vectors of neighboring administrative unit codes.}
 
-\item{level}{\verb{[integer(1)]} An integer representing the level to which to retrieve neighbors. Default is \code{Inf}
-meaning to the maximum level. We have the same behavior as \code{Inf} when the specified level cannot be reached for
-the given district.}
+\item{max_level}{\verb{[integer(1)]} An integer specifying the maximum neighbor distance (in levels of
+adjacency) to retrieve. Default is \code{Inf} meaning to the maximum level possible. We have the same
+behavior as \code{Inf} when the specified level cannot be reached for the given administrative unit.}
 }
 \value{
-A list where each element is a vector of district codes representing the neighbors for the given district
-up to the specified/maximum level. The nth element is the level n neighbors.
+\verb{[list<character>>]} A list where each element is a vector of administrative unit codes
+representing the neighbors for the given administrative unit  up to the specified/maximum level. The
+nth element is the level n neighbors.
 }
 \description{
-Compute the neighbors of a given district up to a certain level.
+Compute the neighbors of a given administrative unit up to a certain level.
 }
 \details{
-The function retrieves the neighbors for the given district recursively in the \code{l1_neighbors} list up to a
-specified/maximum level.
+The function retrieves the neighbors for the given administrative unit recursively in the \code{l1_neighbors}
+list up to a specified/maximum level.
 }
 \note{
-A district A is considered a level 1 neighbor of district B if they share a border. For level 2 or higher,
-the function recursively retrieves neighbors of the previous level neighbors. This is done such that a given
-district is not included in its own list of neighbors and a neighbor does not in more than one level. For each
-district, the neighbors retrieving stops when there are no more neighbors to retrieve or the maximum level is reached.
+An administrative unit A is considered a level 1 neighbor of administrative unit B if they share a border.
+For level 2 or higher, the function recursively retrieves neighbors of the previous level neighbors.
+This is done such that a given administrative unit is not included in its own list of neighbors and a
+neighbor does not in more than one level. For each administrative unit, the neighbors retrieving stops
+when there are no more neighbors to retrieve or the maximum level is reached.
 }

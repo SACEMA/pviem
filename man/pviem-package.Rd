@@ -4,9 +4,9 @@
 \name{pviem-package}
 \alias{pviem}
 \alias{pviem-package}
-\title{pviem: Make the Polio immunity estimation as easy as possible}
+\title{pviem: pviem: An R package for population level vaccine preventable disease immunity estimation}
 \description{
-What the package does (one paragraph).
+pviem is an R package that enables researchers to estimate population-level immunity to vaccine-preventable diseases in any country, at any administrative level and time scale. It provides a straightforward and flexible pipeline which components (functions) the user can easily replace or remove (not use) based on the dataset he has. It is also based on realistic and easy to understand assumptions the user can choose depending the scenario which match the most his dataset. The output can be an input to another model like dynamical models, to study an infectious disease dynamics.
 }
 \seealso{
 Useful links:

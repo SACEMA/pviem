@@ -1,25 +1,59 @@
 test_that("get_default_sample_pair works", {
   dcodes = paste0("D", 1:3)
-  doses <- data.frame(
-    dist_code = rep(dcodes, each = 4),
-    year = rep(2014:2017, times = 3),
-    dose1 = c(50, 60, NA, 70, NA, 0, 90, 100, 0, 110, NA, 40),
-    dose2 = c(30, 80, 40, NA, 50, 60, 70, 50, 0, 90, 0, 60)
+  ri_data <- tidyr::expand_grid(
+    dist_code = c('D0', 'D1', 'D2'),
+    year = 2015:2016
+  ) |>
+    dplyr::mutate(
+      VaxA0 = c(400, 200, 250, 300, 150, 200),
+      VaxA1 = c(NA, 100, 300, 400, NA, 150),
+      VaxB1 = c(300, 300, 350, 350, 200, 250),
+      VaxB2 = c(250, 350, NA, 250, 250, 350),
+      live_births = c(400, 450, 350, 400, 300, 400)
+    )
+  vs_info <- dplyr::tibble(
+    vaccine = c("VaxA", "VaxA", "VaxB", "VaxB"),
+    dose = c('VaxA0', 'VaxA1', 'VaxB1', 'VaxB2'),
+    age = c(0, .5, .2, 1.5)
   )
-  expected <- list(dose1 = 'live_births', dose2 = 'live_births')
 
-  expect_error(get_default_sample_pair(), class = 'pviem_bad_arg_error')
+  expect_error(
+    get_default_sample_pair(ri_data, c('VaxA0', 'VaxB2')),
+    regexp = "\\bmust be empty\\b.*\\bVaxA0\\b",
+    class = 'pviem_unused_arg_error'
+  )
+  expect_error(
+    get_default_sample_pair(ri_data, unused_arg = c('VaxA0', 'VaxB2')),
+    regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
+    class = 'pviem_unused_arg_error'
+  )
+  expect_error(
+    get_default_sample_pair(ri_data = NULL),
+    class = 'pviem_bad_arg_error'
+  )
   expect_warning(
-    get_default_sample_pair(ri_data = doses),
-    class = "warn_sample_pair"
+    expect_equal(
+      list(VaxA0 = pviem_env$col_map$birth, VaxB2 = pviem_env$col_map$birth),
+      get_default_sample_pair(c('VaxA0', 'VaxB2'))
+    ),
+    regexp = "\\bri_data\\b.*\\bpositional|positional\\b.*\\bri_data\\b",
+    class = 'lifecycle_warning_deprecated'
   )
   expect_equal(
-    expected,
-    get_default_sample_pair(dose_names = c('dose1', 'dose2'))
+    list(VaxA1 = pviem_env$col_map$birth, VaxB2 = pviem_env$col_map$birth),
+    get_default_sample_pair(ri_data) # Positional
   )
   expect_equal(
-    get_default_sample_pair(dose_names = c('dose1', 'dose2')),
-    get_default_sample_pair(ri_data = doses) |> suppressWarnings()
+    list(VaxA1 = pviem_env$col_map$birth, VaxB2 = pviem_env$col_map$birth),
+    get_default_sample_pair(ri_data = ri_data) # Named
+  )
+  expect_equal(
+    get_default_sample_pair(ri_data = ri_data, dose_names = c('VaxA0', 'VaxB2')),
+    get_default_sample_pair(ri_data = ri_data, dose_names = c('VaxB2'))
+  )
+  expect_equal(
+    get_default_sample_pair(ri_data = ri_data, dose_names = c('VaxA1', 'VaxB2')),
+    get_default_sample_pair(ri_data = ri_data, dose_names = names(ri_data))
   )
 })
 
@@ -53,6 +87,49 @@ test_that("is_consecutive works", {
   expect_false(
     c(1, 1, 2, 3, 4) |> is_consecutive()
   )
+})
+
+test_that("to_dt works", {
+  df <- data.frame(
+    a = 1:3,
+    b = c("x", "y", "z")
+  )
+  dt <- as.data.table(df)
+
+  expect_invisible(to_dt(data.table::copy(df), in_place = TRUE))
+
+  expect_snapshot(waldo::compare(df, to_dt(df)))
+  expect_snapshot(waldo::compare(dt, to_dt(df)))
+  expect_snapshot(waldo::compare(dt, to_dt(dt)))
+  expect_snapshot(waldo::compare(to_dt(df), to_dt(dt)))
+
+  expect_snapshot(
+    waldo::compare(df, to_dt(data.table::copy(df), in_place = TRUE)) # in place
+  )
+  expect_snapshot(
+    waldo::compare(df, to_dt(df, copy = TRUE, in_place = TRUE)) # copy
+  )
+})
+
+test_that(".join_admin_cols works", {
+  config_pviem(admin = c("admin1", "admin2"))
+
+  admin_data <- tidyr::expand_grid(
+    admin1 = paste0("P", 1:2),
+    admin2 = paste0("D", 1:3),
+    year = 2015:2016
+  )
+  expect_length(.join_admin_cols(admin_data), n = 12)
+  expect_length(.join_admin_cols(admin_data, .unique = TRUE), n = 6)
+  expect_error(.join_admin_cols(admin_data |> dplyr::select(admin1))) # Due to config_pviem admin columns
+  expect_length(.join_admin_cols(admin_data |> dplyr::select(admin1), admin_cols = "admin1"), n = 12)
+  expect_length(
+    .join_admin_cols(admin_data |> dplyr::select(admin1), , admin_cols = "admin1", .unique = TRUE),
+    n = 2
+  )
+  expect_snapshot(.join_admin_cols(admin_data, .unique = TRUE))
+
+  config_pviem() # Reset setup to avoid side effects on other tests
 })
 
 test_that("check_type works", {
@@ -181,7 +258,7 @@ test_that("check_type works", {
   expect_true(
     check_type(
       c(1, 2, 3, 4.00),
-      .patterns$integer$base,
+      pviem_env$PATTERNS$integer$base,
       check_fn = \(x) all(as.integer(x) == x),
       description = "must be integer"
     )
@@ -189,7 +266,7 @@ test_that("check_type works", {
   expect_match(
     check_type(
       c(1, 2, 3, 4.01),
-      .patterns$integer$base,
+      pviem_env$PATTERNS$integer$base,
       check_fn = \(x) all(as.integer(x) == x),
       description = "must be integer"
     ),
@@ -201,39 +278,39 @@ test_that("get check and make pattern work", {
   # get_pattern
   expect_equal(
     get_pattern("integer"),
-    .patterns$integer
+    pviem_env$PATTERNS$integer
   )
   expect_equal(
     get_pattern("integer", which = "base"),
-    .patterns$integer$base
+    pviem_env$PATTERNS$integer$base
   )
   expect_equal(
     get_pattern("integer", which = "base"),
-    .patterns$integer$base
+    pviem_env$PATTERNS$integer$base
   )
   expect_equal(
     get_pattern("efficacy_type", which = "regex", exact = FALSE),
-    .patterns$efficacy_type$regex
+    pviem_env$PATTERNS$efficacy_type$regex
   )
   expect_equal(
     get_pattern("efficacy_type", which = "regex", exact = TRUE),
-    sprintf("^(%s)$", .patterns$efficacy_type$regex)
+    sprintf("^(%s)$", pviem_env$PATTERNS$efficacy_type$regex)
   )
   expect_equal(
     # Everything but TRUE is FALSE for exact
     get_pattern("efficacy_type", exact = NULL),
-    .patterns$efficacy_type
+    pviem_env$PATTERNS$efficacy_type
   )
   expect_equal(
     # its regex in NULL
     get_pattern("numeric", exact = TRUE),
-    .patterns$numeric
+    pviem_env$PATTERNS$numeric
   )
   expect_equal(
     # For regex and description as function
     get_pattern("dose", vaccine = c("OPV", "IPV")),
     {
-      patt <- .patterns$dose
+      patt <- pviem_env$PATTERNS$dose
       patt$regex <- patt$regex(c("OPV", "IPV"))
       patt$description <- patt$description(c("OPV", "IPV"))
       patt
@@ -243,7 +320,7 @@ test_that("get check and make pattern work", {
     # For regex and description as function
     get_pattern("dose", vaccine = c("OPV", "IPV"), exact = TRUE),
     {
-      patt <- .patterns$dose
+      patt <- pviem_env$PATTERNS$dose
       patt$regex <- sprintf("^(%s)$", patt$regex(c("OPV", "IPV")))
       patt$description <- patt$description(c("OPV", "IPV"))
       patt
@@ -252,7 +329,7 @@ test_that("get check and make pattern work", {
   expect_equal(
     # For regex as function
     get_pattern("dose", which = "regex", vaccine = c("OPV", "IPV")),
-    .patterns$dose$regex(c("OPV", "IPV"))
+    pviem_env$PATTERNS$dose$regex(c("OPV", "IPV"))
   )
   expect_null(
     # check for non-existing pattern

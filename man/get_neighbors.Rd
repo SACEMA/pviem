@@ -2,33 +2,57 @@
 % Please edit documentation in R/neighbor.R
 \name{get_neighbors}
 \alias{get_neighbors}
-\title{Get all districts neighbors}
+\title{Get all administrative units neighbors}
 \usage{
-get_neighbors(shapefile, dcolname, level = Inf)
+get_neighbors(
+  shapefile,
+  admin_cols = dcolname,
+  dcolname = deprecated(),
+  ...,
+  level = deprecated(),
+  max_level = if (lifecycle::is_present(level)) level else Inf
+)
 }
 \arguments{
-\item{shapefile}{\verb{[st::sf(1)]} A shapefile object containing district geometries as a \code{sf} object.}
+\item{shapefile}{\verb{[st::sf(1)]} A shapefile object containing administrative unit geometries as a \code{sf} object.}
 
-\item{dcolname}{\verb{[character(1)]} The column name for districts code in the shapefile.}
+\item{admin_cols}{\verb{[character]} A character vector of column names in the shapefile to be used for
+identifying the administrative units. The number of columns should be the same as the number of
+administrative columns defined \code{admin} in \code{\link[=config_pviem]{config_pviem()}} and in the same order. For example,
+if the administrative columns defined in \code{\link[=config_pviem]{config_pviem()}} are \code{admin1} and \code{admin2}, then \code{admin_cols}
+should be a character vector of length 2 containing the column names in the shapefile that correspond
+to \code{admin1} and \code{admin2} respectively.}
 
-\item{level}{\verb{[integer(1)]} An integer representing the level to which to retrieve neighbors. Default is \code{Inf}
-meaning to the maximum level. We have the same behavior as \code{Inf} when the specified level cannot be reached for
-the given district.}
+\item{dcolname}{\verb{[character(1)]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}. This argument is deprecated.
+Please use the \code{admin_cols} argument instead.}
+
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
+
+\item{level}{\verb{[integer(1)]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}. This argument is deprecated.
+Please use the \code{max_level} argument instead.}
+
+\item{max_level}{\verb{[integer(1)]} An integer specifying the maximum neighbor distance (in levels of
+adjacency) to retrieve. Default is \code{Inf} meaning to the maximum level possible. We have the same
+behavior as \code{Inf} when the specified level cannot be reached for the given administrative unit.}
 }
 \value{
-A list named by the district codes where the corresponding value is a list of vectors of district codes
-representing the neighbors for the district up to the specified/maximum level.
+\verb{[list<character(1) = list<character>>]} Named list specifying the list of neighboring
+administrative units by level for each administrative unit in \code{shapefile} as a list of character
+vectors. The names of the outer list are the administrative unit identifiers (constructed by
+joining the columns specified in \code{admin_cols}) and the values are lists where each element
+is a vector of neighboring administrative unit identifiers for a specific level up to the maximum
+level defined by \code{max_level} or the maximum level possible if \code{max_level} is higher than the
+maximum level possible. The nth element of the inner list corresponds to the level n neighbors.
 }
 \description{
-Retrieve the neighbors for each district in a shapefile up to a specified level.
+Retrieve the neighbors for each administrative unit in a shapefile up to a specified level.
 }
 \details{
-The function retrieves the direct neighbors for each district in the \code{shapefile} object and then recursively retrieves
-the subsequent level neighbors recursively up to the specified/maximum level.
+The function retrieves the direct neighbors for each administrative unit in the \code{shapefile}
+object and then retrieves the subsequent level neighbors recursively up to the
+specified/maximum level.
 }
-\note{
-A district A is considered a level 1 neighbor of district B if they share a border. For level 2 or higher,
-the function recursively retrieves neighbors of the previous level neighbors. This is done such that a given
-district is not included in its own list of neighbors and a neighbor does not in more than one level. For each
-district, the neighbors retrieving stops when there are no more neighbors to retrieve or the maximum level is reached.
+\seealso{
+\code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \code{\link[=config_pviem]{config_pviem()}}
 }

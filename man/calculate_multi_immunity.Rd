@@ -7,18 +7,22 @@
 calculate_multi_immunity(immunity_vector, rho_matrix = 0)
 }
 \arguments{
-\item{immunity_vector}{\verb{[numeric]} Numeric vector. Population immunity levels from each vaccine (0-1).}
+\item{immunity_vector}{\verb{[numeric]} Numeric vector. Population immunity levels from each
+vaccine (0-1).}
 
-\item{rho_matrix}{\verb{[matrix]} Numeric matrix. Correlation matrix for immunity between vaccines.
-If a single number is provided, it is used for all pairs.
-If NULL, independence is assumed (rho = 0 for all pairs).}
+\item{rho_matrix}{\verb{[matrix]} Numeric matrix. Correlation matrix for immunity between
+vaccines.
+\itemize{
+\item If a single number is provided, it is used for all pairs.
+\item If NULL, independence is assumed (rho = 0 for all pairs).
+}}
 }
 \value{
 A numeric value representing the proportion of individuals who get a specific
 type of immunity
 }
 \description{
-This function calculates the overall probability of being immune
-from any of n vaccines, accounting for correlated immunity.
+Calculate the overall probability of being immune from any of n vaccines,
+accounting for correlated immunity.
 }
 \keyword{internal}

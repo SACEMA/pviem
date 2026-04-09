@@ -7,7 +7,7 @@
 abort_empty_data(df, df_name, .call = rlang::caller_env())
 }
 \arguments{
-\item{df}{\verb{[data.frame(1)]} The data frame to validate.}
+\item{df}{\verb{[data.table]} The data frame to validate. Should be a data.table object}
 
 \item{df_name}{\verb{[character]} The data frame name to be printed in the error message for more clarity. Might be
 \code{NULL} meaning the validation is not on data.}

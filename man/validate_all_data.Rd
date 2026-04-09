@@ -15,15 +15,16 @@ validate_all_data(
   vs_info,
   efficacy,
   ri_data,
-  live_births,
+  live_births = deprecated(),
+  ...,
   birth_seasonality = NULL,
   sample_pair = NULL,
   vax_imm_type = NULL
 )
 
-validate_vs_info(vs_info, preprocessed = FALSE)
+validate_vs_info(vs_info, ..., preprocessed = FALSE)
 
-validate_efficacy(efficacy, vs_info, preprocessed = FALSE)
+validate_efficacy(efficacy, vs_info, ..., preprocessed = FALSE)
 
 validate_ri_data(ri_data, vs_info)
 
@@ -36,58 +37,129 @@ validate_sample_pair(sample_pair, ri_data)
 validate_vax_imm_type(vax_imm_type, vs_info)
 }
 \arguments{
-\item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value
-of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
+\item{vs_info}{\verb{[data.frame]} The vaccination schedule table preprocessed with \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} which is
+structured as \link{prep_dummy_vs_info}. \link{dummy_vs_info} defines the structure of the raw format before preprocessing.}
 
-\item{efficacy}{\verb{[data.frame(1)]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
+\item{efficacy}{\verb{[data.frame]} Vaccine doses efficacy estimates table preprocessed with \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}
+which is structured as \link{prep_dummy_efficacy}. \link{efficacy_default} defines the structure of the raw format before
+preprocessing.}
 
-\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
-Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
-functions, this data:
-\itemize{
-\item should contain 'live_births' column and
-\item shouldn't contain any missing values.
-}}
+\item{ri_data}{\verb{[data.frame]} Routine immunization data as required by \code{\link[=impute_missing_doses]{impute_missing_doses()}}. This data
+must not contain missing values and must conform to the structure expected by \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-\item{live_births}{\verb{[data.frame(1)]} Data frame containing the number of babies born in a given district in a given year
-as defined in \link{dummy_live_births} data.}
+\item{live_births}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Number of babies born in a given admin unit
+in a given year. This argument is deprecated as of version 0.2.0. Please include the live births data in the
+routine immunization data (\code{ri_data}) instead with its column named according to \code{birth} argument in \code{\link[=config_pviem]{config_pviem()}}.}
 
-\item{birth_seasonality}{\verb{[data.frame(1)]} Data frame containing the distribution of births across the 12 months of a year
-for each district as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that
-the live births are uniformly distributed across the 12 months.}
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
 
-\item{sample_pair}{\verb{[character(1) = character(1)]} Named list where each name is a dose we would like to impute
-and the corresponding value is the dose we would like to use as denominator to compute the ratio used for missing dose
-imputation. The reference dose may represent live births or any other dose.}
+\item{birth_seasonality}{As defined in \code{\link[=shift_doses]{shift_doses()}}.}
 
-\item{vax_imm_type}{\verb{[character(1) = vector]} Specifies which immunity types each vaccine confers. This should be a named
-list where:
-\itemize{
-\item \strong{Keys}: Vaccine names (e.g., "OPV", "IPV"
-\item \strong{Values}: Character vectors of immunity types (e.g., \code{c("mucosal", "humoral")})
-}
+\item{sample_pair}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-If you are working exclusively with OPV and IPV, you can omit this argument. The function defaults to:
-\code{list(OPV = c("mucosal", "humoral"), IPV = "humoral")}.
-
-The function accommodates any number of immunity types and vaccine combinations, provided that (1) the immunity types are
-specified in \code{vax_imm_type}, and (2) the corresponding vaccine doses appear in both your routine immunization and
-efficacy estimates data.}
+\item{vax_imm_type}{As defined in \code{\link[=compute_immunity_by_type]{compute_immunity_by_type()}}.}
 
 \item{preprocessed}{\verb{[logical(1)]} TRUE means the data is preprocessed while FALSE means it isn't.}
 }
 \value{
-Throws an error if the validation fails, with descriptive messages or returns invisibly 'TRUE'.
+\verb{[logical(1)]} Throws an error if the validation fails, with descriptive messages or
+returns invisibly \code{TRUE}.
 }
 \description{
 \itemize{
 \item \code{validate_all_data()}: Validate all data required by the package.
-\item \code{validate_vs_info()}: Validate vaccination schedule information data frame.
-\item \code{validate_efficacy()}: Validate efficacy data frame.
-\item \code{validate_ri_data()}: Validate routine immunization data frame.
-\item \code{validate_live_births()}: Validate live births data frame.
-\item \code{validate_birth_seasonality()}: Validate birth seasonality data frame.
-\item \code{validate_sample_pair()}: Validate sample pair list.
-\item \code{validate_vax_imm_type()}: Validate vaccine immunity type list.
+}
+
+\itemize{
+\item \code{validate_vs_info()}: Validate vaccination schedule table.
+}
+
+\itemize{
+\item \code{validate_efficacy()}: Validate efficacy data.
+}
+
+\itemize{
+\item \code{validate_ri_data()}: Validate routine immunization data.
+}
+
+\itemize{
+\item \code{validate_live_births()}: \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Validate live births data. This function is
+deprecated as of version 0.2.0 as live births data should now be included in the routine immunization data.
+This function will be removed in a future version.
+}
+
+\itemize{
+\item \code{validate_birth_seasonality()}: Validate birth seasonality data.
+}
+
+\itemize{
+\item \code{validate_sample_pair()}: Validate sample pair.
+}
+
+\itemize{
+\item \code{validate_vax_imm_type()}: Validate vaccine immunity type.
 }
 }
+\section{Validation rules}{
+\subsection{General rules}{
+\itemize{
+\item All data frames must be of class \code{data.frame} (or a subclass like \code{data.table}) and not be empty.
+\item All required columns must be present and no additional columns are allowed.
+\item Columns must have the correct names and data types as specified in the respective data specifications.
+\item No duplicated rows are allowed.
+}
+
+Beyond these general rules, there are specific validation checks for each type of data frame.
+We break them down by data type in the sections below.
+}
+
+\subsection{Vaccination schedule table}{
+\itemize{
+\item Must contain the columns specified in \link{dummy_vs_info} if \code{preprocessed = FALSE} or
+\link{prep_dummy_vs_info} otherwise.
+\item Columns must conform to the rules specified in \link{dummy_vs_info} or \link{prep_dummy_vs_info},
+depending on the value of \code{preprocessed}.
+}
+}
+
+\subsection{Efficacy estimates table}{
+\itemize{
+\item Must contain the columns specified in \link{efficacy_default} if \code{preprocessed = FALSE} or
+\link{prep_dummy_efficacy} otherwise.
+\item Columns must conform to the rules specified in \link{efficacy_default} or \link{prep_dummy_efficacy},
+depending on the value of \code{preprocessed}.
+}
+}
+
+\subsection{Routine immunization data}{
+\itemize{
+\item Columns name and specifications must conform to the rules specified in \link{dummy_monthly_ri_data}
+or \link{dummy_yearly_ri_data} depending on whether the data is monthly or yearly, which is determined
+by the \code{monthly} argument in \code{\link[=config_pviem]{config_pviem()}}.
+}
+}
+
+\subsection{Birth seasonality data}{
+\itemize{
+\item Columns name and specifications must conform to the rules specified in \link{dummy_birth_seasonality}.
+}
+}
+
+\subsection{Sample pair}{
+\itemize{
+\item Must be a named list without duplicate names.
+\item All the names in the list must be part of the dose column names in \code{ri_data}.
+\item All the values in the list must be part of the dose column names and birth column name in
+\code{ri_data}.
+}
+}
+
+\subsection{Vaccine immunity type}{
+\itemize{
+\item Must be a named list without duplicate names.
+\item All the names in the list must be part of the vaccine names in \code{vs_info$vaccine}.
+}
+}
+}
+

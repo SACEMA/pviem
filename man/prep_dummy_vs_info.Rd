@@ -3,23 +3,75 @@
 \docType{data}
 \name{prep_dummy_vs_info}
 \alias{prep_dummy_vs_info}
-\title{Preprocessed dummy data for vaccination schedule}
+\title{Preprocessed vaccination schedule dummy table}
 \format{
-A data frame with the following columns:
+A data frame with 4 rows and 3
+columns:
 \describe{
-\item{vaccine}{Vaccine name (i.e 'OPV').}
-\item{dose}{Dose identifier which is the concatenation of \code{vaccine} and \code{dose_num} columns in \link{dummy_vs_info} data (i.e 'OPV1').}
-\item{age}{Age the dose is given in year.}
+\item{vaccine}{\verb{[character]} Vaccine name (e.g., 'OPV').}
+\item{dose}{\verb{[character]} Dose identifier: \verb{<vaccine><dose_num>} (e.g., 'OPV1').}
+\item{age}{\verb{[numeric]} Age the dose is given in years (converted to consistent unit).}
 }
 }
 \source{
-Preprocessed \link{dummy_vs_info} using \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} function.
+Reprocessed \link{dummy_vs_info} using \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}
 }
 \usage{
 prep_dummy_vs_info
 }
 \description{
-A data frame containing preprocessed dummy data for vaccination schedule in \link{fakeland} country using \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}
-function.
+A data frame containing dummy data for vaccination schedule in \link{fakeland}
+country in its preprocessed format, ready for use in immunity estimation.
+}
+\details{
+\subsection{Preprocessing Steps}{
+
+The \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} function performs:
+\enumerate{
+\item Validates the input (the raw schedule table) against the rules specified for \link{dummy_vs_info}.
+See \strong{Validation rules} section in \code{\link[=validate_vs_info]{validate_vs_info()}} for details on validation rules.
+\item Converts all ages to a consistent unit (years)
+\item Creates the \code{dose} with the format  \verb{<vaccine><dose_num>} (e.g., 'OPV1') from the raw
+schedule table (see \link{dummy_vs_info}). In case you are creating the preprocessed table manually,
+adding leading zeros to dose numbers is not allowed (i.e., 'VAX01' is not valid if \code{vaccine} is
+'VAX' but it is if \code{vaccine} is 'VAX0').
+\item Removes the \code{dose_num} and \code{age_unit} columns.
+}
+
+See \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} for more details about the steps.
+}
+}
+\examples{
+\donttest{
+# View preprocessed schedule
+print(prep_dummy_vs_info)
+
+# Validate the preprocessed schedule
+validate_vs_info(prep_dummy_vs_info, preprocessed = TRUE)
+
+# Check age conversion
+prep_dummy_vs_info |>
+  dplyr::left_join(
+    dummy_vs_info |>
+      dplyr::group_by(vaccine) |>
+      dplyr::mutate(
+        age_years = dplyr::case_when(
+          age_unit == "week" ~ age / 52,
+          age_unit == "month" ~ age / 12,
+          age_unit == "year" ~ age
+        ),
+        dose = paste0(vaccine, dose_num)
+      ) |>
+      dplyr::ungroup() |>
+      dplyr::select(dose, age_years),
+    by = c("dose")
+  )
+}
+}
+\seealso{
+\link{dummy_vs_info} for raw format,
+\code{\link[=preprocess_vs_info]{preprocess_vs_info()}} for preprocessing function,
+\link{prep_dummy_efficacy} for related preprocessed efficacy data,
+\code{\link[=validate_vs_info]{validate_vs_info()}} for validation function
 }
 \keyword{datasets}

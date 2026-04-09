@@ -13,7 +13,7 @@ abort_bad_col_type(
 )
 }
 \arguments{
-\item{df}{\verb{[data.frame(1)]} The data frame to validate.}
+\item{df}{\verb{[data.table]} The data frame to validate. Should be a data.table object}
 
 \item{req_cols_type}{\verb{[character(1) = vector]} Named list containing the data required columns as name and a
 character vector of the possible types for that column as value}

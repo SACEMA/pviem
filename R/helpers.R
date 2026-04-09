@@ -1,12 +1,13 @@
-#' Calculate Population Immunity from Multiple Vaccines
+#' @title Calculate Population Immunity from Multiple Vaccines
+#' @description Calculate the overall probability of being immune from any of n vaccines,
+#' accounting for correlated immunity.
 #'
-#' This function calculates the overall probability of being immune
-#' from any of n vaccines, accounting for correlated immunity.
-#'
-#' @param immunity_vector `[numeric]` Numeric vector. Population immunity levels from each vaccine (0-1).
-#' @param rho_matrix `[matrix]` Numeric matrix. Correlation matrix for immunity between vaccines.
-#'                   If a single number is provided, it is used for all pairs.
-#'                   If NULL, independence is assumed (rho = 0 for all pairs).
+#' @param immunity_vector `[numeric]` Numeric vector. Population immunity levels from each
+#' vaccine (0-1).
+#' @param rho_matrix `[matrix]` Numeric matrix. Correlation matrix for immunity between
+#' vaccines.
+#'   * If a single number is provided, it is used for all pairs.
+#'   * If NULL, independence is assumed (rho = 0 for all pairs).
 #'
 #' @return A numeric value representing the proportion of individuals who get a specific
 #' type of immunity
@@ -81,7 +82,9 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
   overall_immunity
 }
 
-#' Calculate Joint Probability for Multiple Events
+#' @title Calculate Joint Probability for Multiple Events
+#' @description Calculate the joint probability of multiple events given their individual
+#' probabilities and a correlation matrix.
 #'
 #' @inheritParams calculate_multi_immunity
 #' @param probs `[numeric]` A numeric vector of probabilities, each value for an event
@@ -117,9 +120,8 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
 }
 
 
-#' Calculate Joint Probability of Two Correlated Events
-#'
-#' This internal function calculates P(A ∩ B) for two events with correlation as follows:
+#' @title Calculate Joint Probability of Two Correlated Events
+#' @description Calculate P(A ∩ B) for two events with correlation as follows:
 #' P(A ∩ B) = P(A)P(B) + ρ sqrt(P(A)(1 - P(A))P(B)(1 - P(B)))
 #'
 #' @param p_a `[numeric]` Probability of event A.
@@ -158,7 +160,8 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
   pmin(pmax(p_a_and_b, max(0, p_a + p_b - 1)), min(p_a, p_b))
 }
 
-#' Create Correlation Matrix from Vector
+#' @title Create Correlation Matrix from Vector
+#' @description Create a correlation matrix from a vector of correlations.
 #'
 #' @param rho_vector `[numeric]` A numeric vector of correlation matrix upper triagular matrix columnwise.
 #' Its length should be equal to the total number of unique pairs of `n` events which is `n(n-1)/2`.

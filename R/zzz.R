@@ -1,3 +1,5 @@
+.datatable.aware <- TRUE
+
 .onLoad <- function(libname, pkgname) {
   utils::globalVariables(
     c(
@@ -7,4 +9,12 @@
       c(".median", "upper", ".se", "lower", ".ci95l", ".ci95u", "ok", "len", "first_idx")
     )
   )
+  # Set default column mappings
+  config_pviem()
+
+  invisible()
+}
+.onAttach <- function(libname, pkgname) {
+  # Optional startup message
+  packageStartupMessage("pviem loaded. Use config_pviem() to configure column mappings.")
 }

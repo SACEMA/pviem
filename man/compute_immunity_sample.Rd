@@ -4,28 +4,29 @@
 \alias{compute_immunity_samples}
 \alias{compute_immunity_sample}
 \alias{summarize_immunity_samples}
-\title{Compute immunity estimates}
+\title{Estimate vaccine-induced immunity levels from routine immunization data}
 \usage{
 compute_immunity_samples(
-  n_samples = 1,
   ri_data,
-  live_births,
-  birth_seasonality = NULL,
+  live_births = deprecated(),
   vs_info,
   efficacy,
   neighbors,
-  max_level = 1,
+  ...,
+  n_samples = 1,
+  birth_seasonality = NULL,
   sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
   bandwidth = 1,
   zero.rm = TRUE,
-  ...,
+  .sampler_args = rlang::list2(),
   shift_mode = "full",
-  hed_assumption = "redistribute",
-  dd_assumption = "organised",
+  hed_assumption = NULL,
+  max_level = 1,
+  dd_assumption = NULL,
   vax_imm_type = NULL,
-  rho = 0.5,
+  rho = 0,
   per_imm_type = TRUE,
   quiet = TRUE,
   seed = TRUE
@@ -33,234 +34,147 @@ compute_immunity_samples(
 
 compute_immunity_sample(
   ri_data,
-  doses_ratio,
-  shift_prop,
   efficacy,
   neighbors,
-  max_level = 1,
+  ...,
+  doses_ratio = deprecated(),
+  vs_info = NULL,
+  birth_seasonality = NULL,
+  shift_prop = NULL,
   sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
   bandwidth = 1,
   zero.rm = TRUE,
-  ...,
+  .sampler_args = rlang::list2(),
   shift_mode = "full",
-  hed_assumption = "redistribute",
-  dd_assumption = "organised",
+  hed_assumption = NULL,
+  max_level = 1,
+  dd_assumption = NULL,
   vax_imm_type = NULL,
-  rho = 0.5,
+  rho = 0,
   per_imm_type = TRUE,
   quiet = TRUE
 )
 
-summarize_immunity_samples(immunity_samples)
+summarize_immunity_samples(
+  immunity_samples,
+  ...,
+  by_admin = NULL,
+  by_time = NULL
+)
 }
 \arguments{
-\item{n_samples}{\verb{[numeric(1)]} The number of samples to compute. The default is 1. This argument is only used in 'stochastic' imputation mode.}
+\item{ri_data}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
-Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
-functions, this data:
-\itemize{
-\item should contain 'live_births' column and
-\item shouldn't contain any missing values.
-}}
+\item{live_births}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Number of babies born in a given admin unit
+in a given year. This argument is deprecated as of version 0.2.0. Please include the live births data in the
+routine immunization data (\code{ri_data}) instead with its column named according to \code{birth} argument in \code{\link[=config_pviem]{config_pviem()}}.}
 
-\item{live_births}{\verb{[data.frame(1)]} Data frame containing the number of babies born in a given district in a given year
-as defined in \link{dummy_live_births} data.}
+\item{vs_info}{\verb{[data.frame]} The vaccination schedule table preprocessed with \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} which is
+structured as \link{prep_dummy_vs_info}. \link{dummy_vs_info} defines the structure of the raw format before preprocessing.}
 
-\item{birth_seasonality}{\verb{[data.frame(1)]} Data frame containing the distribution of births across the 12 months of a year
-for each district as defined in \link{dummy_birth_seasonality} data. If \code{NULL}, a uniform distribution is assumed, meaning that
-the live births are uniformly distributed across the 12 months.}
+\item{efficacy}{\verb{[data.frame]} Vaccine doses efficacy estimates table preprocessed with \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}
+which is structured as \link{prep_dummy_efficacy}. \link{efficacy_default} defines the structure of the raw format before
+preprocessing.}
 
-\item{vs_info}{\verb{[data.frame(1)]} Data frame containing the vaccination schedule information as the return value
-of \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}.}
+\item{neighbors}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
 
-\item{efficacy}{\verb{[data.frame(1)]} Data frame containing vaccine efficacy as the return value of \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.}
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
 
-\item{neighbors}{\verb{[character(1) = [character(1)]]} Named list specifying neighbors of each district by level as the
-return value of \code{\link[=get_neighbors]{get_neighbors()}}.}
+\item{n_samples}{\verb{[numeric(1)]} The number of samples to compute. The default is 1. This argument is
+only used for \code{imputation_mode = "stochastic"} and \code{imputation_mode = "custom"}.}
 
-\item{max_level}{\verb{[numeric(1)]} Controls how far extra doses can be redistributed, specifying the maximum neighbor
-distance (in levels of adjacency) to consider.}
+\item{birth_seasonality}{As defined in \code{\link[=shift_doses]{shift_doses()}}.}
 
-\item{sample_pair}{\verb{[character(1) = character(1)]} Named list where each name is a dose we would like to impute
-and the corresponding value is the dose we would like to use as denominator to compute the ratio used for missing dose
-imputation. The reference dose may represent live births or any other dose.}
+\item{sample_pair}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-\item{imputation_mode}{\verb{['stochastic'|'deterministic'|'custom']} Indicates the imputation mode.
-\itemize{
-\item \code{'stochastic'} (default): Impute missing values using the bootstrapping approach.
-\item \code{'deterministic'}: Impute missing values using the mean, the minimum and the maximum ratios.
-\item \code{'custom'}: Impute missing values using a custom sampling function.
-}}
+\item{imputation_mode}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-\item{sample_mode}{\verb{[character(1)|function(1)]} A string indicating the sampling mode. The options
-to choose from, depend on the \code{imputation_mode} value.
-\itemize{
-\item For \code{imputation_mode = stochastic}, options are:
-\itemize{
-\item \code{'uniform'} (default for this imputation mode): Assumes equal probability of sampling from any non-missing year within
-a district. All observed years are treated identically regardless of their temporal distance from the missing value.
-\item \code{'position'}: Assigns higher sampling probability to non-missing values that are temporally closer to the missing year.
-Observations near the gap receive more weight.
-\item \code{'gaussian'}: Similar to \code{'position'} but applies a Gaussian-shaped weighting function, providing a smooth decay in
-probability as temporal distance increases.
-}
-\item For \code{imputation_mode = deterministic}, options are:
-\itemize{
-\item \code{'mean'} (default for this imputation mode): Impute missing values using the mean of all non-null ratios for each missing value.
-\item \code{'min'}: Impute missing values using the minimum of all non-null ratios for each missing value.
-\item \code{'max'}: Impute missing values using the maximum of all non-null ratios for each missing value.
-}
-\item For \code{imputation_mode = custom}, \code{sample_mode} should be a function like \code{fun(r, na_idx, notnull_idx, ...)} where:
-\itemize{
-\item \code{r}: is a numeric vector of ratios.
-\item \code{na_idx}: is an integer vector of indices of missing values in \code{r}.
-\item \code{notnull_idx}: is an integer vector of indices of non-missing and non-zero (if \code{zero.rm} is \code{TRUE}) values in \code{r}.
-\item \code{...}: additional arguments passed to the function.
-}
-}
+\item{sample_mode}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-Note that the imputation is done by district and vaccine dose.}
+\item{bandwidth}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-\item{bandwidth}{\verb{[numeric(1)]} Indicates the bandwidth to use when \code{sample_mode} is "gaussian". The value has to be chosen carefully.
-\itemize{
-\item Small bandwidth (0.5-1): Very local imputation
-\item Medium bandwidth (1-2): Balanced imputation
-\item Large bandwidth (2+): Approaches simple bootstrap (when \code{sample_mode} is 'uniform')
-}}
+\item{zero.rm}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-\item{zero.rm}{\verb{[logical(1)]} If TRUE (default), zeros are removed when sampling during the imputation of missing doses.}
+\item{.sampler_args}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-\item{...}{Additional arguments to the sampling function when \code{imputation_mode} is "custom".}
+\item{shift_mode}{As defined in \code{\link[=shift_doses]{shift_doses()}}.}
 
-\item{shift_mode}{\verb{['full'|'partial']} A character string indicating the shift mode.
-\itemize{
-\item \code{'full'} (default): Shift doses using the full proportion. This means that if the proportion is 0.5, half of the doses
-in a given year will be shifted to the previous year. However, if the proportion is 1.25, quarter of the doses
-in a given year will be shifted to the year before the previous year.
-\item \code{'partial'}: Shift doses using the integer part of the proportion. This means that if the proportion is 0.5,
-nothing happens. In the other hand, if the proportion is 1.25, the number of doses in a given year will be
-moved to the previous year. So the difference with the "full" mode is that nothing/everything is shifted.
-}}
+\item{hed_assumption}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
 
-\item{hed_assumption}{\verb{['redistribute'|'discard'|'scale']} Indicates the assumption to use to deal with extra doses.
-Options are:
-\itemize{
-\item \code{'redistribute'} (default): Extra doses are redistributed proportionally (based on the numberof unvaccinated children)
-to neighboring districts
-\item \code{'discard'}: Extra doses are discarded if they exceed the reference dose.
-\item \code{'scale'}: The number of live births is increased to match the number of available doses, assuming that the reported
-doses are accurate and live birth data may be underestimated.
-}}
+\item{max_level}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
 
-\item{dd_assumption}{\verb{['organised'|'random']} Indicates assumptions about dose receipt patterns when computing immunity.
-\itemize{
-\item \code{'organised'} (default): Ideally, the number of children receiving the \emph{n}th dose of a vaccine in a given district-year
-should not exceed those who received the *(n-1)*th dose (or the birth cohort size for first doses). However,
-real-world data often violates this logical constraint due to migration, mortality, or reporting inconsistencies.
-}
+\item{dd_assumption}{As defined in \code{\link[=compute_immunity]{compute_immunity()}}.}
 
-The \code{'organised'} assumption enforces sequential consistency in dose receipt. The algorithm works as follows:
-\enumerate{
-\item For each district-year, identify the dose with the smallest count across the vaccine series (doses 1 through \emph{n})
-\item This minimum count represents the number of children who received \strong{all} \emph{n} doses
-\item Remove this dose count from the list an substract \emph{n}-doses count from each of the remaining count
-\item The minimum count from the new list represents the number of children who received \emph{n-1} doses
-\item Repeat this process iteratively for \emph{n-2}, \emph{n-3}, down to 0 dose.
-}
+\item{vax_imm_type}{As defined in \code{\link[=compute_immunity_by_type]{compute_immunity_by_type()}}.}
 
-This process ensures no child is counted as receiving dose \emph{k} without having received all preceding doses. The resulting
-dose-specific populations are then combined with dose-specific efficacy estimates to calculate immunity levels by district,
-year, serotype, and vaccine.
-\itemize{
-\item \code{'random'}: Represents a bounding case with extreme assumptions: dose numbers are recorded based solely on the child's
-age, independent of vaccination history. Under this scenario, receiving doses at older ages is uncorrelated with
-receiving doses at younger ages.
-}}
+\item{rho}{As defined in \code{\link[=compute_immunity_by_type]{compute_immunity_by_type()}}.}
 
-\item{vax_imm_type}{\verb{[character(1) = vector]} Specifies which immunity types each vaccine confers. This should be a named
-list where:
-\itemize{
-\item \strong{Keys}: Vaccine names (e.g., "OPV", "IPV"
-\item \strong{Values}: Character vectors of immunity types (e.g., \code{c("mucosal", "humoral")})
-}
+\item{per_imm_type}{\verb{[logical(1)]} If TRUE (default), computes immunity per immunity type. If FALSE,
+computes immunity per vaccine.}
 
-If you are working exclusively with OPV and IPV, you can omit this argument. The function defaults to:
-\code{list(OPV = c("mucosal", "humoral"), IPV = "humoral")}.
-
-The function accommodates any number of immunity types and vaccine combinations, provided that (1) the immunity types are
-specified in \code{vax_imm_type}, and (2) the corresponding vaccine doses appear in both your routine immunization and
-efficacy estimates data.}
-
-\item{rho}{\verb{[numeric(1)|matrix]} Controls the correlation between different vaccines when calculating immunity
-at the population level. This parameter is crucial when multiple vaccines contribute to the same immunity type:
-\itemize{
-\item \code{rho = 0}: Assumes independence between vaccines (no correlation), meaning that taking one vaccine does not tell
-you anything about taking another.
-\item \code{rho = 1}: Assumes perfect correlation (dependence), meaning that if a child receives one vaccine, they are
-guaranteed to receive the other.
-\item \verb{0 < rho < 1}: Assumes partial correlation, indicating some level of association between vaccine uptake.
-}
-
-If more than two vaccines contribute to the same immunity type, \code{rho} can be:
-\itemize{
-\item a single value applied uniformly across all vaccine pairs, or
-\item a correlation matrix specifying pairwise correlations between each vaccine.
-}
-
-This parameter reflects assumptions about whether individuals who receive and respond to one vaccine are
-more or less likely to receive and respond to another vaccine that confers the same immunity type.}
-
-\item{per_imm_type}{\verb{[logical(1)]} If TRUE (default), computes immunity per immunity type. If FALSE (default), computes
-per vaccine immunity.}
-
-\item{quiet}{\verb{[logical(1)]} If TRUE (default), suppresses warnings during the redistribution process.}
+\item{quiet}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
 
 \item{seed}{\verb{[numeric(1)]} A seed for reproducibility as described in \code{\link[furrr:furrr_options]{furrr::furrr_options()}}.}
 
-\item{doses_ratio}{\verb{[data.frame(1)]} Data frame containing the ratios for the missing doese imputation. The columns are
-the same as in \code{ri_data} with the addition of \code{live_births} column. It is typically the output of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}.}
+\item{doses_ratio}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} This argument is deprecated as of version
+0.2.0 and will be removed in future versions. Ratios are now computed internally within the imputation functions
+(\code{\link[=impute_missing_doses]{impute_missing_doses()}}), so there is no need to compute them separately and pass them as an argument.}
 
-\item{shift_prop}{\verb{[data.frame(1)]} Data frame containing the shift proportions for each vaccine and dose in each
-district as the return value of \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
+\item{shift_prop}{As defined in \code{\link[=shift_doses]{shift_doses()}}.}
 
-\item{immunity_samples}{\verb{[data.frame(1)]} A data frame containing immunity estimates samples as the return
-value of \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}.}
+\item{immunity_samples}{\verb{[data.frame]} Immunity estimates samples output from
+\code{compute_immunity_samples()}.}
+
+\item{by_admin}{\verb{[character]} Optional character vector of administrative columns to group
+by when summarizing immunity samples. When provided, it must be a subset of the administrative
+columns defined in \code{\link[=config_pviem]{config_pviem()}}. By default, it groups by all administrative columns
+defined in \code{\link[=config_pviem]{config_pviem()}}.}
+
+\item{by_time}{\verb{[character]} Optional character vector of time columns to group by when
+summarizing immunity samples. When provided, it must be a subset of year and month (if
+applicable) columns defined in \code{\link[=config_pviem]{config_pviem()}}. By default, it groups by all time columns
+defined in \code{\link[=config_pviem]{config_pviem()}}.}
 }
 \value{
 \itemize{
-\item \code{compute_immunity_sample()}: A data frame representing a single immunity estimates sample as the return data of
+\item \code{compute_immunity_sample()}: \verb{[data.frame]} A single immunity estimates sample as the returned by
 \code{\link[=compute_immunity_by_type]{compute_immunity_by_type()}} or \code{\link[=compute_immunity]{compute_immunity()}} whether \code{per_imm_type} is \code{TRUE} or \code{FALSE}.
-\item \code{compute_immunity_samples()}: A data frame containing multiple immunity estimates samples each representing a return
-data frame from \code{compute_immunity_sample()} and identified by the \code{sample} column.
-\item \code{summarize_immunity_samples()}: A data frame containing summary statistics of immunity estimates across samples by
-district, year, serotype and immunity type.
+\item \code{compute_immunity_samples()}: \verb{[data.frame]} Multiple samples of the previous function, each
+identified by the \code{sample} column.
+\item \code{summarize_immunity_samples()}: \verb{[data.frame]} Summary statistics of immunity estimates across
+samples by administrative unit, year (and month if applicable), serotype and immunity type.
 }
 }
 \description{
 \itemize{
-\item \code{compute_immunity_sample()}: Wrapper function that computes immunity estimates for a single imputation sample from
-imputation through immunity estimation. It requires pre-computed dose ratios (using \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}) and shift
-proportions (using \code{\link[=compute_shift_prop]{compute_shift_prop()}}).
-\item \code{compute_immunity_samples()}: Performs the complete process across multiple imputation samples. The number of samples
-depends on your chosen \code{imputation_mode}:
+\item \code{compute_immunity_sample()}: Wrapper function that estimates immunity estimates for a single imputation
+sample from imputation through immunity estimation.
+\item \code{compute_immunity_samples()}: Performs the complete process for multiple imputation samples. The
+number of samples depends on your chosen \code{imputation_mode}:
 \itemize{
-\item 'deterministic': Fixed at 3 samples (minimum, mean, and maximum aggregations);
-\item 'stochastic': User-specified via the \code{n_samples} argument;
-\item 'custom': Specify \code{n_samples} if your custom function is stochastic; otherwise, all samples will yield identical results
+\item \code{'deterministic'}: Fixed at 3 samples (minimum, mean, and maximum aggregations);
+\item \code{'stochastic'}: User-specified via the \code{n_samples} argument;
+\item \code{'custom'}: Specify \code{n_samples} if your custom function is stochastic; otherwise, all samples will yield
+identical results.
 }
-\item \code{summarize_immunity_samples()}: Aggregates immunity estimates across multiple samples (output of \code{compute_immunity_samples()})
-by computing summary statistics including mean, median, quantiles, standard deviation, and 95\% confidence intervals.
+\item \code{summarize_immunity_samples()}: Aggregates immunity estimates across multiple samples (output of
+\code{compute_immunity_samples()}) by computing summary statistics including mean, median, quantiles, standard
+deviation, and 95\% confidence intervals.
 }
 }
 \note{
-When \code{furrr} package is installed and \code{plan(multisession)} or friends is set, the \code{compute_immunity_samples()} will compute
-the samples in parallel. This makes the computation faster.
+When \code{furrr} package is installed and \code{plan(multisession)} or friends is set, the
+\code{compute_immunity_samples()} will compute the samples in parallel. This makes the computation faster.
+
+Both \code{by_admin} and \code{by_time} arguments can be used together to specify the grouping variables
+for summarizing immunity samples. If neither is provided, the function will summarize by all
+administrative and time columns defined in \code{\link[=config_pviem]{config_pviem()}}.
 }
 \seealso{
-\code{\link[=compute_immunity]{compute_immunity()}}, \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=shift_doses]{shift_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}},
-\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_shift_prop]{compute_shift_prop()}}, \code{\link[=get_neighbors]{get_neighbors()}}, \code{\link[=get_default_sample_pair]{get_default_sample_pair()}},
-\code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}, \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}
+\code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=shift_doses]{shift_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity]{compute_immunity()}},
+\code{\link[=compute_immunity_by_type]{compute_immunity_by_type()}}, \code{\link[=compute_shift_prop]{compute_shift_prop()}}, \code{\link[=get_neighbors]{get_neighbors()}}, \code{\link[=get_default_sample_pair]{get_default_sample_pair()}},
+\code{\link[=validate_all_data]{validate_all_data()}}, \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}, \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}, \code{\link[=config_pviem]{config_pviem()}}
 }

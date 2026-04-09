@@ -5,90 +5,42 @@
 \title{Sample missing values from a ratio}
 \usage{
 sampler(
-  r,
-  x,
-  den,
+  target,
+  reference,
   imputation_mode,
   sample_mode,
   bandwidth = 1,
   zero.rm = TRUE,
-  ...
+  .sampler_args = rlang::list2()
 )
 }
 \arguments{
-\item{r}{\verb{[numeric]} A vector of ratios. It might contains \code{NA} as it is supposed to be computed as \code{ r = x / den}.
+\item{target}{\verb{[numeric]} A vector with missing values to be filled (dose count).
 However, it should contains at least one non-null value.}
 
-\item{x}{\verb{[numeric]} A vector with missing values to be filled (dose count).}
+\item{reference}{\verb{[numeric]} A vector with the same length as \code{target} used as the denominator.}
 
-\item{den}{\verb{[numeric]} A vector of denominators such that \code{x = r * den}. It is supposed to be the denominator used
-to compute the\code{ r}.}
+\item{imputation_mode}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-\item{imputation_mode}{\verb{['stochastic'|'deterministic'|'custom']} Indicates the imputation mode.
-\itemize{
-\item \code{'stochastic'} (default): Impute missing values using the bootstrapping approach.
-\item \code{'deterministic'}: Impute missing values using the mean, the minimum and the maximum ratios.
-\item \code{'custom'}: Impute missing values using a custom sampling function.
-}}
+\item{sample_mode}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-\item{sample_mode}{\verb{[character(1)|function(1)]} A string indicating the sampling mode. The options
-to choose from, depend on the \code{imputation_mode} value.
-\itemize{
-\item For \code{imputation_mode = stochastic}, options are:
-\itemize{
-\item \code{'uniform'} (default for this imputation mode): Assumes equal probability of sampling from any non-missing year within
-a district. All observed years are treated identically regardless of their temporal distance from the missing value.
-\item \code{'position'}: Assigns higher sampling probability to non-missing values that are temporally closer to the missing year.
-Observations near the gap receive more weight.
-\item \code{'gaussian'}: Similar to \code{'position'} but applies a Gaussian-shaped weighting function, providing a smooth decay in
-probability as temporal distance increases.
-}
-\item For \code{imputation_mode = deterministic}, options are:
-\itemize{
-\item \code{'mean'} (default for this imputation mode): Impute missing values using the mean of all non-null ratios for each missing value.
-\item \code{'min'}: Impute missing values using the minimum of all non-null ratios for each missing value.
-\item \code{'max'}: Impute missing values using the maximum of all non-null ratios for each missing value.
-}
-\item For \code{imputation_mode = custom}, \code{sample_mode} should be a function like \code{fun(r, na_idx, notnull_idx, ...)} where:
-\itemize{
-\item \code{r}: is a numeric vector of ratios.
-\item \code{na_idx}: is an integer vector of indices of missing values in \code{r}.
-\item \code{notnull_idx}: is an integer vector of indices of non-missing and non-zero (if \code{zero.rm} is \code{TRUE}) values in \code{r}.
-\item \code{...}: additional arguments passed to the function.
-}
-}
+\item{bandwidth}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-Note that the imputation is done by district and vaccine dose.}
+\item{zero.rm}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-\item{bandwidth}{\verb{[numeric(1)]} Indicates the bandwidth to use when \code{sample_mode} is "gaussian". The value has to be chosen carefully.
-\itemize{
-\item Small bandwidth (0.5-1): Very local imputation
-\item Medium bandwidth (1-2): Balanced imputation
-\item Large bandwidth (2+): Approaches simple bootstrap (when \code{sample_mode} is 'uniform')
-}}
-
-\item{zero.rm}{\verb{[logical(1)]} If TRUE (default), zeros are removed when sampling during the imputation of missing doses.}
-
-\item{...}{Additional arguments to the sampling function when \code{imputation_mode} is "custom".}
+\item{.sampler_args}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 }
 \value{
-A vector \code{x} with missing values filled.
+\verb{[numeric]} \code{target} with missing values filled.
 }
 \description{
-Fill missing values in a vector \code{x} based on the ratio \code{r} and the denominator \code{den}.
-}
-\note{
-\code{r}, \code{x}, and \code{den} should be of the same length.
-
-Normal sampling is not implemented yet.
+Fill missing values in a vector \code{target} by sampling from the ratio of \code{target}
+to the denominator \code{reference}.
 }
 \examples{
-\dontrun{
-  x <- c(10, 12, NA, 24, NA, 20)
-  den <- c(15, NA, 30, 16, 40, 25)
-  r <- x / den
-  sampler(r, x, den)
-}
+target <- c(10, 12, NA, 24, NA, 20)
+reference <- c(15, NA, 30, 16, 40, 25)
+pviem:::sampler(target, reference, "stochastic", "uniform")
 
 }
 \keyword{internal}

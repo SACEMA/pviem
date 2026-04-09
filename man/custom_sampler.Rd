@@ -2,14 +2,11 @@
 % Please edit documentation in R/sampler.R
 \name{custom_sampler}
 \alias{custom_sampler}
-\title{Sample missing values from non-null values}
+\title{Sample missing values from observed values}
 \usage{
 custom_sampler(r, na_idx, notnull_idx, fun, ...)
 }
 \arguments{
-\item{r}{\verb{[numeric]} A vector of ratios. It might contains \code{NA} as it is supposed to be computed as \code{ r = x / den}.
-However, it should contains at least one non-null value.}
-
 \item{na_idx}{\verb{[numeric]} A vector of indices of missing values in \code{r}.}
 
 \item{notnull_idx}{\verb{[numeric]} A vector of indices of non-null (exclude 0) values in \code{r}.}

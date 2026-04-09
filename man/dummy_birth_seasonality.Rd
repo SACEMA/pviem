@@ -3,24 +3,74 @@
 \docType{data}
 \name{dummy_birth_seasonality}
 \alias{dummy_birth_seasonality}
-\title{Dummy data for live births seasonality}
+\title{Births seasonality dummy data}
 \format{
-A data frame with the following columns:
+A data frame with 480 rows and
+4 columns:
 \describe{
-\item{dist_code}{Each district unique identifier (code). Should match the district codes in the shapefile.}
-\item{month}{Month number in a year (1 to 12)}
-\item{births}{Number of live births or proportion of live births in each month of a year representing the birth
-seasonality.}
+\item{prov_code, dist_code}{\verb{[character]} As defined in \link{dummy_monthly_ri_data}.}
+\item{month}{\verb{[integer]} As defined in \link{dummy_monthly_ri_data}.}
+\item{live_births}{\verb{[numeric]} As defined in \link{dummy_monthly_ri_data}.}
 }
 }
 \source{
-Generated data
+Generated data for package examples
 }
 \usage{
 dummy_birth_seasonality
 }
 \description{
-A data frame containing dummy data for live births distribution across the 12 months of a year in \link{fakeland} country.
-It also represents the format of the births seasonality data that is expected by the package functions.
+A data frame containing dummy data for live births distribution across the
+12 months of a single year for \link{fakeland} administrative units.
+}
+\details{
+\subsection{Seasonality Patterns}{
+
+The \code{live_births} column can represent either:
+\itemize{
+\item \strong{Counts}: Actual monthly birth numbers
+\item \strong{Proportions}: Relative birth distribution per administrative unit
+}
+}
+
+\subsection{Assumptions}{
+\itemize{
+\item Birth seasonality pattern is consistent across all years
+\item Pattern repeats annually
+}
+}
+
+\subsection{Important notes}{
+
+This dataset is not required, but if provided, it should contains 12 rows per administrative unit
+(one for each month). It is used to adjust the shifting in \code{\link[=shift_doses]{shift_doses()}} for better seasonality
+representation when monthly routine immunization data is not available.
+}
+}
+\examples{
+\donttest{
+  # View the data
+  head(dummy_birth_seasonality)
+
+  # Validate the data
+  ## Set admin to tell the package to expect the corresponding admin unit columns in
+  ## the data for validation
+  with_config(list(admin = c('prov_code', 'dist_code')), {
+    validate_birth_seasonality(dummy_birth_seasonality)
+  })
+
+  # Plot seasonality pattern
+  dummy_birth_seasonality |>
+    ggplot2::ggplot(
+      ggplot2::aes(x = month, y = live_births, color = dist_code, group = dist_code)
+    ) +
+    ggplot2::geom_line() +
+    ggplot2::labs(title = "Birth Seasonality by District") +
+    ggplot2::theme_minimal()
+}
+}
+\seealso{
+\link{dummy_monthly_ri_data}, \link{dummy_yearly_ri_data}, \code{\link[=shift_doses]{shift_doses()}}, \code{\link[=compute_shift_prop]{compute_shift_prop()}},
+\code{\link[=validate_birth_seasonality]{validate_birth_seasonality()}}, \code{\link[=config_pviem]{config_pviem()}}
 }
 \keyword{datasets}
