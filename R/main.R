@@ -179,7 +179,7 @@ compute_immunity_samples <- function(
   # Data validation
   # TODO: Need to be removed after the birth column is only included in ri_data
   if (use_lb) {
-    withr::with_options(lifecycle_verbosity = "quiet", {
+    withr::with_options(list(lifecycle_verbosity = "quiet"), {
       validate_all_data(
         vs_info = vs_info,
         efficacy = efficacy,
