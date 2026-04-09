@@ -53,9 +53,18 @@ test_that("vaccination schedule validation works", {
     class = 'pviem_bad_col_type_error'
   )
   expect_error(
-    # dose_num should be positive one digit
+    # dose number should be positive one digit
     validate_vs_info(
       preprocess_vs_info(vs_info) |> dplyr::mutate(dose = c('VaxA01', 'VaxA1', 'VaxB1', 'VaxB2')),
+      preprocessed = TRUE
+    ),
+    regexp = "\\bBad column type\\b.*\\bpositive one digit\\b",
+    class = 'pviem_bad_col_type_error'
+  )
+  expect_error(
+    # dose should be present
+    validate_vs_info(
+      preprocess_vs_info(vs_info) |> dplyr::mutate(dose = c('VaxA', 'VaxA1', 'VaxB1', 'VaxB2')),
       preprocessed = TRUE
     ),
     regexp = "\\bBad column type\\b.*\\bpositive one digit\\b",
@@ -84,6 +93,25 @@ test_that("vaccination schedule validation works", {
     regexp = "\\bvs_info\\b.*\\bduplicated|duplicated\\b.*\\bvs_info\\b",
     class = 'pviem_duplicated_rows_error'
   )
+  expect_error(
+    # Must be unique by vaccine and dose_num
+    validate_vs_info(vs_info |> dplyr::mutate(dose_num = c(0, 0, 1, 2))),
+    regexp = "\\bvs_info\\b.*\\bduplicated|duplicated\\b.*\\bvs_info\\b",
+    class = 'pviem_duplicated_rows_error'
+  )
+  expect_error(
+    # Must be unique by dose
+    validate_vs_info(
+      preprocess_vs_info(vs_info) |>
+        dplyr::mutate(dose = {
+          dose[1] <- dose[2]
+          dose
+        }),
+      preprocessed = TRUE
+    ),
+    regexp = "\\bvs_info\\b.*\\bduplicated|duplicated\\b.*\\bvs_info\\b",
+    class = 'pviem_duplicated_rows_error'
+  )
 
   # Consistency check -- This is also done for efficacy data
   expect_error(
@@ -94,7 +122,7 @@ test_that("vaccination schedule validation works", {
   )
   expect_error(
     # Non-consecutive doses (should be 0, 1, 1, 2)
-    validate_vs_info(vs_info |> dplyr::mutate(dose_num = c(0, 0, 1, 2))),
+    validate_vs_info(vs_info |> dplyr::mutate(dose_num = c(0, 2, 1, 2))),
     regexp = "\\bInvalid vaccination schedule checks\\b.*\\bNCD\\b",
     class = 'pviem_condition_fail_error'
   )
@@ -102,10 +130,7 @@ test_that("vaccination schedule validation works", {
     # Invalid first dose number (should be 0 or 1)
     validate_vs_info(
       preprocess_vs_info(vs_info) |>
-        dplyr::mutate(dose = {
-          dose[1] <- dose[2]
-          dose
-        }),
+        dplyr::mutate(dose = dplyr::if_else(dose == 'VaxA1', 'VaxA2', dose)),
       preprocessed = TRUE
     ),
     regexp = "\\bInvalid vaccination schedule checks\\b.*\\bNCD\\b",
@@ -118,7 +143,7 @@ test_that("vaccination schedule validation works", {
     class = 'pviem_condition_fail_error'
   )
   expect_error(
-    # Invalid first dose number (should be 0 or 1)
+    # Unordered age values (Due to swapping the first 2 dose numbers)
     validate_vs_info(
       preprocess_vs_info(vs_info) |>
         dplyr::mutate(dose = {
@@ -136,8 +161,8 @@ test_that("vaccination schedule validation works", {
 
 test_that("efficacy estimates validation works", {
   efficacy <- dplyr::tibble(
-    vaccine_type = rep(c("VaxA-type1", "VaxA-type2", "VaxB-type1", "VaxB-type2"), times = c(3, 1, 2, 2)),
     serotype = rep(c("Sero1", "Sero2", "Sero12", "Sero2"), times = c(2, 1, 3, 2)),
+    vaccine_type = rep(c("VaxA-type1", "VaxA-type2", "VaxB-type1", "VaxB-type2"), times = c(3, 1, 2, 2)),
     type = c("n-doses", "n doses", "per_dose", "per-dose", "n~doses", "ndoses", "Per dose", "perdose"),
     dose_num = c(0, 1, 0, 0, 1, 2, 1, 2),
     efficacy = c(0.45, 0.7, 0.6, 0.5, 0.6, 0.9, 0.6, 0.5),
@@ -198,7 +223,7 @@ test_that("efficacy estimates validation works", {
     class = 'pviem_bad_col_type_error'
   )
   expect_error(
-    # Unordered efficacy values (I swapped the first 2 dose numbers)
+    # The vaccine name is incomplete (VaxA-type1 not Vax-type2)
     validate_efficacy(
       efficacy |>
         dplyr::mutate(vaccine_type = {
@@ -212,6 +237,26 @@ test_that("efficacy estimates validation works", {
   )
   expect_error(
     validate_efficacy(efficacy |> dplyr::add_row(efficacy[1, ]), vs_info),
+    regexp = "\\befficacy\\b.*\\bduplicated|duplicated\\b.*\\befficacy\\b",
+    class = 'pviem_duplicated_rows_error'
+  )
+  expect_error(
+    # Must be unique by serotype, vaccine_type and dose_num
+    # (for non-preprocessed) or dose (for preprocessed)
+    validate_efficacy(efficacy |> dplyr::mutate(dose_num = c(0, 1, 0, 0, 1, 2, 1, 1)), vs_info),
+    regexp = "\\befficacy\\b.*\\bduplicated|duplicated\\b.*\\befficacy\\b",
+    class = 'pviem_duplicated_rows_error'
+  )
+  expect_error(
+    validate_efficacy(
+      preprocess_efficacy(efficacy, vs_info) |>
+        dplyr::mutate(dose = {
+          dose[2] <- 'VaxA0'
+          dose
+        }),
+      vs_info,
+      preprocessed = TRUE
+    ),
     regexp = "\\befficacy\\b.*\\bduplicated|duplicated\\b.*\\befficacy\\b",
     class = 'pviem_duplicated_rows_error'
   )
@@ -236,7 +281,7 @@ test_that("efficacy estimates validation works", {
   )
   expect_error(
     # Non-consecutive dose numbers (for non-preprocessed (dose_num))
-    validate_efficacy(efficacy |> dplyr::mutate(dose_num = c(0, 1, 0, 0, 1, 2, 1, 1)), vs_info),
+    validate_efficacy(efficacy |> dplyr::mutate(dose_num = c(0, 1, 0, 0, 1, 2, 1, 3)), vs_info),
     regexp = "\\bInvalid efficacy checks\\b.*\\bNCD\\b",
     class = 'pviem_condition_fail_error'
   )
@@ -245,7 +290,7 @@ test_that("efficacy estimates validation works", {
     validate_efficacy(
       preprocess_efficacy(efficacy, vs_info) |>
         dplyr::mutate(dose = {
-          dose[2] <- 'VaxA0'
+          dose[2] <- 'VaxA3'
           dose
         }),
       vs_info,
@@ -291,8 +336,8 @@ test_that("routine immunization data validation works", {
       VaxA0 = c(400, 200, 250, 300, 150, 200),
       VaxA1 = c(150, 100, 300, 400, 200, 150),
       VaxB1 = c(300, 300, 350, 350, 200, 250),
-      VaxB2 = c(250, 350, 200, 250, 250, 350) #,
-      # live_births = c(400, 450, 350, 400, 300, 400)
+      VaxB2 = c(250, 350, 200, 250, 250, 350),
+      live_births = c(400, 450, 350, 400, 300, 400)
     )
   vs_info <- dplyr::tibble(
     vaccine = c("VaxA", "VaxA", "VaxB", "VaxB"),
@@ -301,7 +346,7 @@ test_that("routine immunization data validation works", {
   )
   expect_true(validate_ri_data(ri_data, vs_info))
   expect_true(validate_ri_data(
-    ri_data |> dplyr::mutate(live_births = c(400, 450, 350, 400, 300, 400)),
+    ri_data |> dplyr::select(-live_births),
     vs_info
   ))
 
@@ -348,9 +393,19 @@ test_that("routine immunization data validation works", {
     regexp = "\\bri_data\\b.*\\bduplicated|duplicated\\b.*\\bri_data\\b",
     class = 'pviem_duplicated_rows_error'
   )
+  #--- Should be unique by dist_code and year
   expect_error(
     validate_ri_data(ri_data |> dplyr::mutate(year = dplyr::if_else(dist_code == 'D1', 2015, year)), vs_info),
-    regexp = "\\btime\\b.*\\bnon-consecutive\\b|\\bnon-consecutive\\b.*\\btime\\b",
+    regexp = "\\bri_data\\b.*\\bduplicated|duplicated\\b.*\\bri_data\\b",
+    class = 'pviem_duplicated_rows_error'
+  )
+  expect_error(
+    validate_ri_data(
+      ri_data |>
+        dplyr::mutate(year = dplyr::if_else(dist_code == 'D1' & year == 2015, 2014, year)),
+      vs_info
+    ),
+    regexp = "[nN]on-consecutive\\b.*\\byear",
     class = 'pviem_non_consecutive_time_error'
   )
   expect_error(
@@ -423,9 +478,17 @@ test_that("live births data validation works", {
     regexp = "\\blive_births\\b.*\\bduplicated|duplicated\\b.*\\blive_births\\b",
     class = 'pviem_duplicated_rows_error'
   )
+  #-- Should be unique by dist_code and year
   expect_error(
     validate_live_births(live_births |> dplyr::mutate(year = dplyr::if_else(dist_code == 'D1', 2015, year))),
-    regexp = "\\btime\\b.*\\bnon-consecutive\\b|\\bnon-consecutive\\b.*\\btime\\b",
+    regexp = "\\blive_births\\b.*\\bduplicated|duplicated\\b.*\\blive_births\\b",
+    class = 'pviem_duplicated_rows_error'
+  )
+  expect_error(
+    validate_live_births(
+      live_births |> dplyr::mutate(year = dplyr::if_else(dist_code == 'D1' & year == 2015, 2014, year))
+    ),
+    regexp = "[nN]on-consecutive\\b.*\\byear",
     class = 'pviem_non_consecutive_time_error'
   )
 })
@@ -466,20 +529,35 @@ test_that("birth seasonality data validation works", {
   )
   expect_error(
     validate_birth_seasonality(
+      birth_seasonality |>
+        dplyr::mutate(month = dplyr::if_else(dist_code %in% c('D1', 'D2') & month == 2, 1, month))
+    ),
+    regexp = "\\bbirth_seasonality\\b.*\\bduplicated|duplicated\\b.*\\bbirth_seasonality\\b",
+    class = 'pviem_duplicated_rows_error'
+  )
+  expect_error(
+    validate_birth_seasonality(
       birth_seasonality |> dplyr::mutate(month = dplyr::if_else(dist_code == 'D1' & month == 1, 0, month))
     ),
     regexp = "between 1 and 12",
     class = 'pviem_out_of_range_error'
   )
   expect_error(
+    validate_birth_seasonality(birth_seasonality[-1, ]),
+    regexp = "\\bmonth\\b.*\\bduplicated\\b|\\bduplicated\\b.*\\bmonth\\b",
+    class = 'pviem_condition_fail_error'
+  )
+  expect_error(
     validate_birth_seasonality(
-      birth_seasonality |> dplyr::mutate(month = dplyr::if_else(dist_code %in% c('D1', 'D2') & month == 2, 1, month))
+      birth_seasonality |> dplyr::filter(!(dist_code == 'D1' & month == 1))
     ),
     regexp = "\\bmonth\\b.*\\bduplicated\\b|\\bduplicated\\b.*\\bmonth\\b",
     class = 'pviem_condition_fail_error'
   )
   expect_error(
-    validate_birth_seasonality(birth_seasonality[-1, ]),
+    validate_birth_seasonality(
+      birth_seasonality |> dplyr::filter(!(dist_code == 'D2' & month == 4))
+    ),
     regexp = "\\bmonth\\b.*\\bduplicated\\b|\\bduplicated\\b.*\\bmonth\\b",
     class = 'pviem_condition_fail_error'
   )

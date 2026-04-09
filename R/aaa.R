@@ -7,7 +7,7 @@ pviem_env <- new.env(parent = emptyenv())
 pviem_env$col_map <- list()
 
 pviem_env$ADMIN_SEP <- "__"
-pviem_env$JOIN_SEP <- "__"
+pviem_env$JOIN_SEP <- "->"
 
 ## Missing doses imputation
 pviem_env$IMPUTATION_MODES <- c("stochastic", "deterministic", "custom")
@@ -394,6 +394,8 @@ get_data_specs <- function(col_map = pviem_env$col_map) {
             age = list(class = 'numeric'),
             age_unit = list(class = 'age_unit')
           ),
+          id_cols = c('dose'),
+          id_cols_raw = c('vaccine', 'dose_num'),
           req_cols = c('vaccine', 'dose', 'age'),
           raw_cols = c('vaccine', 'dose_num', 'age', 'age_unit')
         ),
@@ -409,21 +411,26 @@ get_data_specs <- function(col_map = pviem_env$col_map) {
             from = list(class = 'integer', allow.na = TRUE),
             to = list(class = 'integer', allow.na = TRUE)
           ),
-          req_cols = c('vaccine', 'vaccine_type', 'serotype', 'dose', 'efficacy', 'from', 'to'),
-          raw_cols = c('vaccine_type', 'serotype', 'type', 'dose_num', 'efficacy', 'from', 'to')
+          id_cols = c('serotype', 'vaccine_type', 'dose'),
+          id_cols_raw = c('serotype', 'vaccine_type', 'dose_num'),
+          req_cols = c('serotype', 'vaccine', 'vaccine_type', 'dose', 'efficacy', 'from', 'to'),
+          raw_cols = c('serotype', 'vaccine_type', 'type', 'dose_num', 'efficacy', 'from', 'to')
         ),
         ri_data = list(
           type = cm_types[non_dose_cols],
           type_fn = \(dose_cols) dose_cols |> sapply(\(col) list(class = 'numeric', allow.na = TRUE), simplify = FALSE),
+          id_cols = id_cols,
           req_cols = id_cols #, # TODO: Should be non_dose_cols when birth column is required in ri_data.
           # opt_cols = birth
         ),
         live_births = list(
           type = cm_types[non_dose_cols],
+          id_cols = id_cols,
           req_cols = non_dose_cols
         ),
         birth_seasonality = list(
           type = cm_types[c(admin, month, birth)],
+          id_cols = c(admin, month),
           req_cols = c(admin, month, birth)
         )
       )

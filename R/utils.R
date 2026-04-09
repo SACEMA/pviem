@@ -58,12 +58,22 @@ is_consecutive <- function(x) {
 #' @description Truncate a vector to a specified number of elements for concise printing.
 #' @param x `[vector]` A vector to be truncated.
 #' @param n `[numeric(1)]` The maximum number of elements to display before truncation (default is 5).
+#' @param enclose `[logical(1)]` Whether to enclose each element in single quotes (default is FALSE).
 #' @return `[character(1)]` A string representation of the truncated vector.
 #'
 #' @keywords internal
 #'
-.truncate <- function(x, n = 5) {
-  paste(if (length(x) > n) c(x[1:n], "...") else x, collapse = ", ")
+.truncate <- function(x, n = 5, enclose = FALSE) {
+  .trunc <- ""
+  if (length(x) > n) {
+    x <- x[1:n]
+    .trunc <- ", ..."
+  }
+  if (enclose) {
+    sprintf("'%s'%s", paste(x, collapse = "', '"), .trunc)
+  } else {
+    sprintf("%s%s", paste(x, collapse = ", "), .trunc)
+  }
 }
 
 #' @title Convert data frame to data.table

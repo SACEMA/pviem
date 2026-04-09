@@ -144,17 +144,25 @@ validate_all_data <- function(
 #'
 validate_vs_info <- function(vs_info, ..., preprocessed = FALSE) {
   df_name <- 'vs_info' #|> rlang::enexpr() |> rlang::as_label()
-  req_cols_type <- pviem_env$DATA_SPECS$vs_info |> with(if (preprocessed) type[req_cols] else type[raw_cols])
+  req_cols_type <- pviem_env$DATA_SPECS$vs_info |>
+    with(if (preprocessed) type[req_cols] else type[raw_cols])
+  id_cols = if (preprocessed) {
+    pviem_env$DATA_SPECS$vs_info$id_cols
+  } else {
+    pviem_env$DATA_SPECS$vs_info$id_cols_raw
+  }
 
   abort_unused_args()
   abort_bad_arg_type(vs_info, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(vs_info, df_name = df_name, .call = rlang::current_call())
   abort_bad_col_set(vs_info, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(vs_info, req_cols_type, df_name = df_name, .call = rlang::current_call())
-  abort_duplicated_rows(vs_info, df_name = df_name, .call = rlang::current_call())
 
   #! Convert vs_info to data.table if not already
   vs_info <- to_dt(vs_info)
+
+  abort_duplicated_rows(vs_info, id_cols = id_cols, df_name = df_name, .call = rlang::current_call())
+
   # Consistency check -- This is also done for efficacy data
   check_vs_ok <- vs_info[
     order(if (preprocessed) dose else dose_num),
@@ -199,9 +207,9 @@ validate_vs_info <- function(vs_info, ..., preprocessed = FALSE) {
   if (n > 0) {
     legends <- c(
       "OK" = "All checks passed",
-      "IFD" = "Inconsistent first dose number - First dose number should be either 0 or 1 for each vaccine",
-      "NCD" = "Non-consecutive doses - Dose numbers should be consecutive",
-      "UOA" = "Unordered age values - Age values must be in the same order as the dose numbers"
+      "IFD" = "Inconsistent first dose number - First dose number should be either 0 or 1 for each vaccine.",
+      "NCD" = "Non-consecutive doses - Dose numbers should be consecutive for each vaccine.",
+      "UOA" = "Unordered age values - Age values must be in the same order as the dose numbers."
     )
     legend <- Filter(
       \(name) {
@@ -220,13 +228,13 @@ validate_vs_info <- function(vs_info, ..., preprocessed = FALSE) {
   abort_on_condition_fail(
     n == 0,
     c(
-      "Invalid vaccination schedule checks",
-      "Some checks have failed. See the table below for details:",
+      "Invalid vaccination schedule checks:",
+      "x" = "Some checks have failed. See the table below for details:",
       "#--------------#",
       utils::capture.output(as.data.frame(check_vs_ok)),
       "#--------------#",
       # "",
-      "The meaning of the check codes are given in the legend below:",
+      "i" = "The meaning of the check codes are given in the legend below:",
       "#--------------#",
       "# Legend",
       "#--------",
@@ -261,7 +269,13 @@ validate_efficacy <- function(efficacy, vs_info, ..., preprocessed = FALSE) {
   validate_vs_info(vs_info, preprocessed = is_vs_prep)
 
   df_name <- 'efficacy' #|> rlang::enexpr() |> rlang::as_label()
-  req_cols_type <- pviem_env$DATA_SPECS$efficacy |> with(if (preprocessed) type[req_cols] else type[raw_cols])
+  req_cols_type <- pviem_env$DATA_SPECS$efficacy |>
+    with(if (preprocessed) type[req_cols] else type[raw_cols])
+  id_cols = if (preprocessed) {
+    pviem_env$DATA_SPECS$efficacy$id_cols
+  } else {
+    pviem_env$DATA_SPECS$efficacy$id_cols_raw
+  }
 
   abort_unused_args()
   abort_bad_arg_type(efficacy, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
@@ -274,10 +288,12 @@ validate_efficacy <- function(efficacy, vs_info, ..., preprocessed = FALSE) {
     vaccine = vs_info$vaccine,
     .call = rlang::current_call()
   )
-  abort_duplicated_rows(efficacy, df_name = df_name, .call = rlang::current_call())
 
   #! Convert efficacy to data.table if not already or make a copy to avoid modifying the original data frame
   efficacy <- to_dt(efficacy, copy = TRUE)
+
+  abort_duplicated_rows(efficacy, id_cols = id_cols, df_name = df_name, .call = rlang::current_call())
+
   #  Consistency check -- This is also done for vs_info data
   if (!preprocessed) {
     efficacy[,
@@ -495,11 +511,13 @@ validate_ri_data <- function(ri_data, vs_info) {
   # dose_cols <- c(dose_cols, birth_col_)
   req_cols_type <- pviem_env$DATA_SPECS$ri_data |>
     with(c(type[c(req_cols, birth_col_)], type_fn(dose_cols)))
+  id_cols <- pviem_env$DATA_SPECS$ri_data$id_cols
 
   abort_bad_col_set(ri_data, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(ri_data, req_cols_type, df_name = df_name, .call = rlang::current_call())
-  abort_duplicated_rows(ri_data, df_name = df_name, .call = rlang::current_call())
-  abort_non_consecutive_time(to_dt(ri_data), df_name = df_name, .call = rlang::current_call())
+  ri_data <- to_dt(ri_data)
+  abort_duplicated_rows(ri_data, id_cols = id_cols, df_name = df_name, .call = rlang::current_call())
+  abort_non_consecutive_time(ri_data, df_name = df_name, .call = rlang::current_call())
 
   invisible(TRUE)
 }
@@ -524,13 +542,15 @@ validate_live_births <- function(live_births) {
   )
   df_name <- 'live_births' #|> rlang::enexpr() |> rlang::as_label()
   req_cols_type <- pviem_env$DATA_SPECS$live_births |> with(type[req_cols])
+  id_cols <- pviem_env$DATA_SPECS$live_births$id_cols
 
   abort_bad_arg_type(live_births, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(live_births, df_name = df_name, .call = rlang::current_call())
   abort_bad_col_set(live_births, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
   abort_bad_col_type(live_births, req_cols_type, df_name = df_name, .call = rlang::current_call())
-  abort_duplicated_rows(live_births, df_name = df_name, .call = rlang::current_call())
-  abort_non_consecutive_time(to_dt(live_births), df_name = df_name, .call = rlang::current_call())
+  live_births <- to_dt(live_births)
+  abort_duplicated_rows(live_births, id_cols = id_cols, df_name = df_name, .call = rlang::current_call())
+  abort_non_consecutive_time(live_births, df_name = df_name, .call = rlang::current_call())
 
   invisible(TRUE)
 }
@@ -552,6 +572,7 @@ validate_live_births <- function(live_births) {
 validate_birth_seasonality <- function(birth_seasonality) {
   df_name <- 'birth_seasonality' #|> rlang::enexpr() |> rlang::as_label()
   req_cols_type <- pviem_env$DATA_SPECS$birth_seasonality |> with(type[req_cols])
+  id_cols <- pviem_env$DATA_SPECS$birth_seasonality$id_cols
 
   abort_bad_arg_type(birth_seasonality, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
   abort_empty_data(birth_seasonality, df_name = df_name, .call = rlang::current_call())
@@ -563,7 +584,6 @@ validate_birth_seasonality <- function(birth_seasonality) {
     .call = rlang::current_call()
   )
   abort_bad_col_type(birth_seasonality, req_cols_type, df_name = df_name, .call = rlang::current_call())
-  abort_duplicated_rows(birth_seasonality, df_name = df_name, .call = rlang::current_call())
   abort_out_of_range(
     unique(birth_seasonality[[pviem_env$col_map$month]]),
     1,
@@ -576,12 +596,16 @@ validate_birth_seasonality <- function(birth_seasonality) {
   #! Convert birth_seasonality to data.table if not already or make a copy
   #! to avoid modifying the original data frame (e.g., setorderv)
   birth_seasonality <- to_dt(birth_seasonality, copy = TRUE)
+
+  abort_duplicated_rows(birth_seasonality, id_cols = id_cols, df_name = df_name, .call = rlang::current_call())
+
   # Check for duplicated or missing months for each admin unit
   #? if monthly is FALSE because shift_prop is computed based on month column in this case
   #* This is to make sure the month column is in the correct order for the next check
   data.table::setorderv(birth_seasonality, pviem_env$col_map$month)
   admin_dup_month <- birth_seasonality[,
-    .(ok = .N == 12 && all(get(pviem_env$col_map$month) == 1:12)),
+    .(ok = .N == 12 && all(.SD[[1]] == 1:12)),
+    .SDcols = pviem_env$col_map$month,
     by = c(pviem_env$col_map$admin)
   ][ok == FALSE, .join_admin_cols(.SD, sep = pviem_env$JOIN_SEP, .unique = TRUE)]
 

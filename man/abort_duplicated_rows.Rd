@@ -4,7 +4,12 @@
 \alias{abort_duplicated_rows}
 \title{Abort with a duplicated rows error}
 \usage{
-abort_duplicated_rows(df, df_name = NULL, .call = rlang::caller_env())
+abort_duplicated_rows(
+  df,
+  id_cols = NULL,
+  df_name = NULL,
+  .call = rlang::caller_env()
+)
 }
 \arguments{
 \item{df}{\verb{[data.table]} The data frame to validate. Should be a data.table object}

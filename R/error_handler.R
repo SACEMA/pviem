@@ -319,19 +319,31 @@ abort_mismatch <- function(
 #'
 #' @keywords internal
 #'
-abort_duplicated_rows <- function(df, df_name = NULL, .call = rlang::caller_env()) {
+abort_duplicated_rows <- function(df, id_cols = NULL, df_name = NULL, .call = rlang::caller_env()) {
   df_name <- df_name %||% (df |> rlang::enexpr() |> rlang::as_label())
-  dup_rows <- df[duplicated(df), ]
-  n <- nrow(dup_rows)
+  dup_rows <- which(if (is.null(id_cols)) duplicated(df) else duplicated(df[, id_cols, with = FALSE]))
+  n <- length(dup_rows)
   if (n > 0) {
-    row_nums <- rownames(dup_rows)
-    msg <- sprintf(
-      "%d duplicated row(s) found in '%s' data at row number(s): %s",
-      n,
-      df_name,
-      paste(row_nums, collapse = ", ")
+    cols_str <- c(" combination of", "all", "s")
+    if (!is.null(id_cols)) {
+      cols_str[2] <- sprintf("'%s'", paste(id_cols, collapse = "', '"))
+      if (n == 1) {
+        cols_str[1] <- cols_str[3] <- ""
+      }
+    }
+    msg <- c(
+      "Duplicated rows:",
+      "x" = sprintf("%d duplicated row(s) found in '%s' data.", n, df_name),
+      "i" = sprintf("Rows should be unique by the%s %s column%s.", cols_str[1], cols_str[2], cols_str[3]),
+      "i" = sprintf("Duplicated row number(s): %s", .truncate(dup_rows, n = 5))
     )
-    rlang::abort("pviem_duplicated_rows_error", message = msg, call = .call, dup_rows = dup_rows, df_name = df_name)
+    rlang::abort(
+      "pviem_duplicated_rows_error",
+      message = msg,
+      call = .call,
+      dup_rows = df[dup_rows, ],
+      df_name = df_name
+    )
   }
   invisible(TRUE)
 }
@@ -388,46 +400,85 @@ abort_out_of_range <- function(arg, lower, upper, arg_name = NULL, df_name = NUL
 #' @keywords internal
 #'
 abort_non_consecutive_time <- function(df, df_name, .call = rlang::caller_env()) {
-  msg <- "Non-consective time"
-  # Check if each time column is consecutive by admin unit
-  check_time <- sapply(
-    pviem_env$col_map$time,
-    function(time_col) {
-      df[,
-        .(ok = is_consecutive(.SD[[time_col]])),
-        .SDcols = time_col,
-        by = c(pviem_env$col_map$admin, setdiff(pviem_env$col_map$time, time_col))
-      ][ok == FALSE, .join_admin_cols(.SD, sep = pviem_env$JOIN_SEP, .unique = TRUE)]
-    },
-    simplify = FALSE,
-    USE.NAMES = TRUE
-  )
-  check_time <- Filter(\(x) length(x) > 0, check_time)
+  msg <- sprintf("Non-consective time detected in '%s' data:", df_name)
+  df <- df[, pviem_env$col_map$id_cols, with = FALSE]
+  data.table::setorderv(df, pviem_env$col_map$time)
 
-  n = length(check_time)
-  if (n > 0) {
-    msg <- sapply(names(check_time), \(time_col) {
-      admin_not_ok <- check_time[[time_col]]
-      k <- length(admin_not_ok)
-      sp <- if (k == 1) c('', 'has') else c('s', 'have')
-      sprintf(
-        "%d admin unit%s (%s) %s non-consecutive and/or duplicated time (%s) in %s data",
-        k,
-        sp[1],
-        .truncate(admin_not_ok, n = 5),
-        sp[2],
-        time_col,
-        df_name
-      )
-    })
+  # Check if year is consecutive
+  check_year <- df[,
+    unique(.SD),
+    .SDcols = pviem_env$col_map$year,
+    by = c(pviem_env$col_map$admin)
+  ][,
+    .(ok = is_consecutive(.SD[[1]])),
+    by = c(pviem_env$col_map$admin)
+  ][ok == FALSE, .join_admin_cols(.SD, sep = pviem_env$JOIN_SEP, .unique = TRUE)]
+
+  # Check if month is consecutive
+  check_month <- character()
+  if (pviem_env$col_map$monthly) {
+    admin_year_cols <- with(pviem_env$col_map, c(admin, year))
+    .checker <- function(dt, .range) {
+      dt[,
+        .(ok = .N == (.range[2] - .range[1] + 1) && all(.SD[[1]] == .range[1]:.range[2])),
+        by = c(admin_year_cols)
+      ][ok == FALSE, ]
+    }
+    yrange <- range(df[[pviem_env$col_map$year]])
+
+    # First year check
+    check_month_first_year <- df[
+      get(pviem_env$col_map$year) == yrange[1],
+      .checker(.SD, .range = c(min(.SD[[pviem_env$col_map$month]]), 12)),
+    ]
+    check_month <- check_month_last_year <- NULL
+    if (yrange[1] != yrange[2]) {
+      # Middle years check (if more than 1 year)
+      if (length(unique(df[[pviem_env$col_map$year]])) > 2) {
+        check_month <- df[
+          data.table::between(get(pviem_env$col_map$year), yrange[1], yrange[2], incbounds = FALSE),
+          .checker(.SD, .range = c(1, 12))
+        ]
+      }
+      # Last year check
+      check_month_last_year <- df[
+        get(pviem_env$col_map$year) == yrange[2],
+        .checker(.SD, .range = c(1, max(.SD[[pviem_env$col_map$month]]))),
+      ]
+    }
+    check_month <- data.table::rbindlist(list(check_month_first_year, check_month, check_month_last_year))[,
+      .join_admin_cols(.SD, admin_cols = admin_year_cols, sep = pviem_env$JOIN_SEP, .unique = TRUE)
+    ]
+  }
+
+  ny = length(check_year)
+  nm = length(check_month)
+  if (ny > 0 || nm > 0) {
+    msg_body <- c(
+      if (ny > 0) {
+        "x" = sprintf(
+          "Non-consecutive year(s) for %d admin unit(s): %s.",
+          ny,
+          .truncate(check_year, n = 5)
+        )
+      },
+      if (nm > 0) {
+        "x" = sprintf(
+          "Non-consecutive month(s) for %d admin unit-year pair(s): %s.",
+          nm,
+          .truncate(check_month, n = 5)
+        )
+      }
+    )
     rlang::abort(
       "pviem_non_consecutive_time_error",
-      message = msg,
-      admin = check_time,
+      message = c(msg, msg_body),
+      admin = stats::setNames(list(check_year, check_month), with(pviem_env$col_map, c(year, month))),
       df_name = df_name,
       call = .call
     )
   }
+
   invisible(TRUE)
 }
 
