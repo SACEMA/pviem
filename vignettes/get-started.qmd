@@ -27,7 +27,11 @@ At a high level the workflow is:
 library(pviem)
 library(ggplot2)
 library(furrr)
-plan(multisession, workers = 4) # parallel sampling
+
+# Configure parallel processing (adjust workers for your system)
+plan(multisession, workers = 4)
+seed <- 42
+set.seed(seed)
 ```
 
 ```{r}
@@ -45,17 +49,31 @@ config_pviem(
 
 ```{r}
 #| label: load-data
+#
+# Vaccination schedule and efficacy estimates
 vs_table <- preprocess_vs_info(dummy_vs_info)
 efficacy <- preprocess_efficacy(efficacy_default, vs_table)
+
+# Routine immunization and birth data
 ri_data <- dummy_yearly_ri_data
 birth_seasonality <- dummy_birth_seasonality
-neighbors <- get_neighbors(fakeland, admin_cols = c("admin1_code", "admin2_code"))
+
+# Spatial neighbors
+neighbors <- get_neighbors(
+  fakeland,
+  admin_cols = c("admin1_code", "admin2_code")
+)
+
+# Sample pair for imputation (target and reference columns)
 sample_pair <- get_default_sample_pair(ri_data)
+
+# Vaccine immunity types (customize as needed)
 vaccine_immunity_type <- list(
   OPV = c("mucosal", "humoral"),
   IPV = "humoral"
 )
 
+# Validate all inputs
 validate_all_data(
   vs_info = vs_table,
   efficacy = efficacy,
@@ -101,7 +119,7 @@ Summarize samples to obtain means and uncertainty intervals at district or provi
 ```{r}
 #| label: summarize-immunity-dist
 district_immunity <- summarize_immunity_samples(immunity_samples)
-head(district_immunity)
+head(district_immunity, n = 10)
 ```
 
 ```{r}
@@ -130,7 +148,7 @@ Summarize at province level:
 ```{r}
 #| label: summarize-immunity-prov
 province_immunity <- summarize_immunity_samples(immunity_samples, by_admin = "prov_code")
-head(province_immunity)
+head(province_immunity, n = 10)
 ```
 
 ```{r}

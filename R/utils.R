@@ -280,7 +280,7 @@ check_type <- function(
 #' @keywords internal
 #'
 get_pattern <- function(name, which = NULL, ..., exact = FALSE) {
-  patt <- pviem_env$PATTERNS[[name]]
+  patt <- pviem_env$TYPES[[name]]
   if (is.null(which)) {
     if (is.function(patt$regex)) {
       patt$regex <- patt$regex(...)

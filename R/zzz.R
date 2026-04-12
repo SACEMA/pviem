@@ -16,5 +16,5 @@
 }
 .onAttach <- function(libname, pkgname) {
   # Optional startup message
-  packageStartupMessage("pviem loaded. Use config_pviem() to configure column mappings.")
+  packageStartupMessage("pviem loaded. Use config_pviem() to configure global settings.")
 }

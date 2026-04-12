@@ -195,7 +195,7 @@ test_that("impute_missing_doses works", {
       imputation_mode = "custom"
     ),
     regexp = "\\bcustom\\b.*\\bsample_mode\\b.*\\bfunction\\b",
-    class = 'pviem_bad_arg_error'
+    class = 'pviem_bad_arg_type_error'
   )
   expect_error(
     impute_missing_doses(
@@ -205,7 +205,7 @@ test_that("impute_missing_doses works", {
       sample_mode = "mean"
     ),
     regexp = "\\bcustom\\b.*\\bsample_mode\\b.*\\bfunction\\b",
-    class = 'pviem_bad_arg_error'
+    class = 'pviem_bad_arg_type_error'
   )
   expect_error(
     impute_missing_doses(

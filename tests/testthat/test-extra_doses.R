@@ -174,7 +174,7 @@ test_that("handle_extra_doses works", {
       hed_assumption = 'redistribute'
     ),
     regexp = 'neighbors',
-    class = 'pviem_bad_arg_error'
+    class = 'pviem_bad_arg_type_error'
   )
 
   expect_snapshot(waldo::compare(

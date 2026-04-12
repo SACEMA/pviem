@@ -648,7 +648,7 @@ validate_birth_seasonality <- function(birth_seasonality) {
 #' @export
 #'
 validate_sample_pair <- function(sample_pair, ri_data) {
-  abort_bad_arg_type(sample_pair, 'list', .call = rlang::current_call())
+  abort_bad_arg_type(sample_pair, 'list', null.ok = TRUE, .call = rlang::current_call())
   abort_bad_named_list(sample_pair, uniq_names = TRUE, .call = rlang::current_call())
   sp_names <- names(sample_pair)
   unknown <- c(sp_names, unname(unlist(sample_pair))) %//%
@@ -684,7 +684,7 @@ validate_sample_pair <- function(sample_pair, ri_data) {
 #' @export
 #'
 validate_vax_imm_type <- function(vax_imm_type, vs_info) {
-  abort_bad_arg_type(vax_imm_type, 'list', .call = rlang::current_call())
+  abort_bad_arg_type(vax_imm_type, 'list', null.ok = TRUE, .call = rlang::current_call())
   abort_bad_named_list(vax_imm_type, uniq_names = TRUE, .call = rlang::current_call())
   vit_names <- names(vax_imm_type)
   unknown <- names(vax_imm_type) %//% (vs_info$vaccine)

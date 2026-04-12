@@ -129,8 +129,8 @@ test_that("calculate_multi_immunity works", {
   )
   expect_error(
     calculate_multi_immunity(c(.2, .3), data.frame(ab = .2, ac = .3, bc = .5)),
-    regexp = "\\brho_matrix\\b.*\\bnumeric matrix or vector\\b",
-    class = 'pviem_bad_arg_error'
+    regexp = "\\brho_matrix\\b.*\\bcorrelation matrix or a single numeric value\\b",
+    class = 'pviem_bad_arg_type_error'
   )
   expect_error(
     calculate_multi_immunity(c(.2, .3), matrix(c(1, .2, .3, .2, 1, .4))),

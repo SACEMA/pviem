@@ -32,21 +32,21 @@ pviem_env$DATA_SPECS <- list() # To be generated based on column mappings throug
 # Data type checks specifications
 pviem_env$EFFICACY_TYPE_PATT <- list(per_dose = "per[\\s\\W_]*dose", n_doses = "n[\\s\\W_]*doses")
 # split_patt <- "[^a-zA-Z0-9.]+"
+
 #----------
-pviem_env$PATTERNS <- list(
+
+pviem_env$TYPES <- list(
   numeric = list(
     base = c("numeric", "integer"),
     description = "be numeric"
   ),
   integer = list(
     base = c("integer", "numeric"),
-    # regex = "\\d+\\.?0*",
-    check_fn = \(x) is.integer(x) || all(floor(x) == x),
+    check_fn = \(x, ...) rlang::is_integerish(x, ...),
     description = "be integer"
   ),
   unit_interval = list(
     base = c("numeric", "integer"),
-    # regex = "0*(0(\\.\\d+)?|1(\\.0+)?)",
     check_fn = \(x) all(data.table::between(x, 0, 1)),
     description = "be numeric value between 0 and 1"
   ),
@@ -266,7 +266,7 @@ get_pviem_config <- function() {
     warning("config_pviem() hasn't been called yet. Using defaults.", call. = FALSE)
     return(NULL)
   }
-  pviem_env$col_map
+  pviem_env$col_map[.formal_args(config_pviem)]
 }
 
 

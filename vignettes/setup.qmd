@@ -74,9 +74,9 @@ The previous configuration is equivalent to the default settings, so you can omi
 ```{r}
 #| label: setup-monthly
 
-# Enable monthly data handling (adds `month` to time columns)
-get_pviem_config()
+# Enable monthly data handling
 config_pviem(monthly = TRUE)
+
 get_pviem_config()
 ```
 
@@ -84,18 +84,17 @@ get_pviem_config()
 #| label: setup-multiple-admin
 
 # Use multiple administrative columns (hierarchical IDs)
-get_pviem_config()
 config_pviem(admin = c("prov_code", "dist_code"))
+
 get_pviem_config()
 ```
 
-Note: calling `config_pviem()` updates the global configuration and will overwrite prior values. Use the scoped helpers when you need temporary or local changes.
+Note: `config_pviem()` updates the global configuration and resets any unspecified parameters to their default values. Use `with_config()` or `local_config()` when you need temporary or scoped changes.
 
 ```{r}
 #| label: setup-temporary-with
 
 # Temporarily override settings with with_config()
-get_pviem_config()
 with_config(
   list(year = "record_year"),
   {
@@ -103,6 +102,7 @@ with_config(
     # run analyses using the temporary configuration here
   }
 )
+
 get_pviem_config() # original configuration restored
 ```
 
@@ -110,12 +110,12 @@ get_pviem_config() # original configuration restored
 #| label: setup-temporary-local
 
 # Temporarily override settings within a local scope
-get_pviem_config()
 local({
   local_config(list(birth = "births"))
   get_pviem_config()
   # run analyses using the temporary configuration here
 })
+
 get_pviem_config() # original configuration restored
 
 # Example use inside a function
@@ -125,7 +125,8 @@ my_analysis_function <- function() {
   # scoped analysis here
 }
 my_analysis_function()
+
 get_pviem_config()
 ```
 
-Scoped configuration functions replace only the parameters you provide and leave all other settings unchanged. If the active configuration is incomplete or invalid, downstream functions will raise validation errors — see `vignette("data-requirements")` for troubleshooting and examples.
+Scoped configuration functions modify only the parameters you specify and leave the rest unchanged. If the active configuration is incomplete or invalid, downstream functions will fail, including data validation, which is essential for ensuring that inputs are correctly formatted (see `vignette("data-requirements")`).

@@ -1,6 +1,6 @@
 ---
 title: Polio Immunity Estimation Workflow
-date: April 08, 2026
+date: April 10, 2026
 vignette: >
   %\VignetteIndexEntry{Polio Immunity Estimation Workflow}
   %\VignetteEngine{quarto::html}
@@ -33,7 +33,6 @@ library(pviem)
 library(dplyr)
 library(tidyr)
 library(ggplot2)
-library(stringi)
 library(furrr)
 
 # Configure parallel processing (adjust workers for your system)
@@ -103,8 +102,10 @@ ri_data <- dummy_yearly_ri_data
 birth_seasonality <- dummy_birth_seasonality
 
 # Spatial neighbors
-shapefile <- fakeland
-neighbors <- get_neighbors(shapefile, admin_cols = c("admin1_code", "admin2_code"))
+neighbors <- get_neighbors(
+  fakeland,
+  admin_cols = c("admin1_code", "admin2_code")
+)
 
 # Sample pair for imputation (target and reference columns)
 sample_pair <- get_default_sample_pair(ri_data)
@@ -129,14 +130,23 @@ validate_all_data(
 ```{r}
 #| label: data-overview
 
+# Summary of the RI data
+summary(ri_data)
+```
+
+```{r}
+#| label: plotting-setup
+
 # For later use in plotting
+
 ## Dose columns
 dose_cols <- intersect(names(ri_data), vs_table$dose)
+
 ## Get a dist_code which contains NAs
 .dcode <- ri_data %>%
   filter(OPV0 < OPV1 | IPV1 < IPV2) %>%
   pivot_longer(
-    cols = dose_cols,
+    cols = all_of(dose_cols),
     names_to = "dose",
     values_to = "doses"
   ) %>%
@@ -146,8 +156,20 @@ dose_cols <- intersect(names(ri_data), vs_table$dose)
   unique() %>%
   sample(1)
 
-# Summary of the RI data
-summary(ri_data)
+## Corresponding RI data for the selected district (used in later plots)
+ri_data_dcode <- ri_data %>%
+  filter(dist_code == .dcode) %>%
+  pivot_longer(
+    cols = all_of(dose_cols),
+    names_to = "dose",
+    values_to = "doses"
+  ) %>%
+  left_join(vs_table %>% select(vaccine, dose), by = "dose") %>%
+  mutate(
+    source = if_else(is.na(doses), "imputed", "known"),
+    vaccine = factor(vaccine, levels = unique(vs_table$vaccine))
+  ) %>%
+  select(all_of(c(admin_cols, "year", "vaccine", "dose", "source")))
 ```
 
 # Immunity estimation workflow {#sec-immunity-workflow}
@@ -166,7 +188,7 @@ knitr::include_graphics(system.file(
 ))
 ```
 
-While **{{<meta params.pkg.name>}}** provides automated functions that handle these steps seamlessly (detailed in @sec-all-in-one), understanding the underlying methodology ensures proper interpretation of results and informed analytical decisions.
+While **{{<meta params.pkg.name>}}** provides automated functions that handle these steps seamlessly (detailed in @sec-wrapper), understanding the underlying methodology ensures proper interpretation of results and informed analytical decisions.
 
 The following subsections break down each component with detailed explanations and illustrative examples.
 
@@ -258,22 +280,16 @@ anyNA(imputed_doses)
 
 ```{r}
 #| label: imputed-doses-bar-plot
-ri_data_source <<- ri_data %>%
-  filter(dist_code == .dcode) %>%
-  pivot_longer(cols = dose_cols, names_to = "dose", values_to = "doses") %>%
-  left_join(vs_table %>% select(vaccine, dose), by = "dose") %>%
-  mutate(
-    source = if_else(is.na(doses), "imputed", "known"),
-    vaccine = factor(vaccine, levels = unique(vs_table$vaccine))
-  ) %>%
-  select(all_of(c(admin_cols, "year", "vaccine", "dose", "source")))
 
 imputed_doses %>%
   filter(dist_code == .dcode) %>%
-  pivot_longer(cols = dose_cols, names_to = "dose", values_to = "doses") %>%
-  left_join(ri_data_source, by = c(admin_cols, "year", "dose")) %>%
+  pivot_longer(
+    cols = all_of(dose_cols),
+    names_to = "dose",
+    values_to = "doses"
+  ) %>%
+  left_join(ri_data_dcode, by = c(admin_cols, "year", "dose")) %>%
   mutate(dose = factor(dose, levels = dose_cols)) %>%
-  # ggplot(aes(x = factor(year), y = doses, alpha = dose, fill = source)) +
   ggplot(aes(x = year, y = doses, alpha = dose, fill = source)) +
   geom_col(position = "dodge2", width = 0.8) +
   facet_wrap(~vaccine, ncol = 2) +
@@ -283,10 +299,6 @@ imputed_doses %>%
     values = color_scheme[c("known", "imputed")],
     labels = legend_labels[c("known", "imputed")]
   ) +
-  # scale_fill_discrete(
-  #   name = "Source",
-  #   palette = scales::pal_viridis(option = "plasma", begin = 0, end = 0.2)(2)
-  # ) +
   scale_alpha_ordinal(name = "Dose", range = c(1, 0.7)) +
   guides(
     fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
@@ -299,35 +311,6 @@ imputed_doses %>%
     subtitle = sprintf("For %s district per vaccination year", .dcode),
     x = "Vaccination year",
     y = "Number of doses"
-  )
-```
-
-```{r}
-#| label: imputed-doses-map
-#| warning: false
-
-shapefile %>%
-  left_join(
-    imputed_doses %>%
-      mutate(
-        source = if_else(is.na(ri_data[[dose_eg]]), "imputed", "known")
-      ) %>%
-      filter(year == year_eg),
-    by = c("admin2_code" = "dist_code")
-  ) %>%
-  ggplot() +
-  geom_sf(aes(fill = !!sym(dose_eg))) +
-  geom_sf_text(aes(label = admin2_code), size = 3, color = "gray30") +
-  scale_fill_gradient(
-    name = "Dose count",
-    low = color_scheme['low'],
-    high = color_scheme['high']
-  ) +
-  theme_minimal() +
-  theme(axis.title = element_blank(), axis.text = element_blank()) +
-  labs(
-    title = "Imputed RI in Fakeland",
-    subtitle = sprintf("For %s doses in %d vaccination year", dose_eg, year_eg)
   )
 ```
 
@@ -374,18 +357,33 @@ head(shifted_doses, 10)
 
 shifted_doses %>%
   filter(dist_code == .dcode) %>%
-  pivot_longer(cols = dose_cols, names_to = "dose", values_to = "shifted") %>%
-  left_join(ri_data_source, by = c(admin_cols, "year", "dose")) %>%
+  pivot_longer(
+    cols = all_of(dose_cols),
+    names_to = "dose",
+    values_to = "shifted"
+  ) %>%
+  left_join(ri_data_dcode, by = c(admin_cols, "year", "dose")) %>%
   left_join(
     imputed_doses %>%
       filter(dist_code == .dcode) %>%
-      pivot_longer(cols = dose_cols, names_to = "dose", values_to = "imputed"),
+      pivot_longer(
+        cols = all_of(dose_cols),
+        names_to = "dose",
+        values_to = "imputed"
+      ),
     by = c(admin_cols, "year", "dose")
   ) %>%
-  pivot_longer(cols = c(imputed, shifted), names_to = "source_type", values_to = "doses") %>%
+  pivot_longer(
+    cols = c(imputed, shifted),
+    names_to = "source_type",
+    values_to = "doses"
+  ) %>%
   mutate(
     plot_source = if_else(source_type == "shifted", "shifted", source),
-    plot_source = factor(plot_source, levels = c("known", "imputed", "shifted")),
+    plot_source = factor(
+      plot_source,
+      levels = c("known", "imputed", "shifted")
+    ),
     dose = factor(dose, levels = dose_cols)
   ) %>%
   ggplot(aes(x = year, y = doses, fill = plot_source)) +
@@ -481,25 +479,34 @@ head(hed_doses, 10)
 
 hed_doses %>%
   filter(dist_code == .dcode) %>%
-  pivot_longer(cols = dose_cols, names_to = "dose", values_to = "redist") %>%
-  # left_join(ri_data_source, by = c(admin_cols, "year", "dose")) %>%
+  pivot_longer(
+    cols = all_of(dose_cols),
+    names_to = "dose",
+    values_to = "redist"
+  ) %>%
   left_join(
     shifted_doses %>%
       filter(dist_code == .dcode) %>%
-      pivot_longer(cols = dose_cols, names_to = "dose", values_to = "shifted"),
+      pivot_longer(
+        cols = all_of(dose_cols),
+        names_to = "dose",
+        values_to = "shifted"
+      ),
     by = c(admin_cols, "year", "dose", "live_births")
   ) %>%
   pivot_longer(
     cols = c(redist, shifted, live_births),
-    names_to = "source_type",
+    names_to = "source",
     values_to = "doses"
   ) %>%
   mutate(
-    plot_source = if_else(source_type == "live_births", "birth", source_type),
-    plot_source = factor(plot_source, levels = c("birth", "shifted", "redist")),
+    source = factor(
+      if_else(source == "live_births", "birth", source),
+      levels = c("birth", "shifted", "redist")
+    ),
     dose = factor(dose, levels = dose_cols)
   ) %>%
-  ggplot(aes(x = year, y = doses, fill = plot_source)) +
+  ggplot(aes(x = year, y = doses, fill = source)) +
   geom_col(position = "dodge2", width = 0.8) +
   facet_wrap(~dose, ncol = 2) +
   scale_x_continuous(breaks = scales::breaks_width(2)) +
@@ -580,8 +587,10 @@ immunity %>%
   scale_x_continuous(breaks = scales::breaks_width(2)) +
   scale_fill_manual(
     name = "Vaccine",
-    values = setNames(color_scheme[c("birth", "shifted")], unique(vs_table$vaccine)) #,
-    # labels = legend_labels[c("birth", "shifted")]
+    values = setNames(
+      color_scheme[c("birth", "shifted")],
+      unique(vs_table$vaccine)
+    )
   ) +
   guides(
     fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
@@ -671,7 +680,10 @@ immunity_by_type %>%
   scale_x_continuous(breaks = scales::breaks_width(2)) +
   scale_fill_manual(
     name = "Vaccine",
-    values = setNames(color_scheme[c("birth", "shifted")], c("mucosal", "humoral"))
+    values = setNames(
+      color_scheme[c("birth", "shifted")],
+      c("mucosal", "humoral")
+    )
   ) +
   guides(
     fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
@@ -689,7 +701,7 @@ immunity_by_type %>%
 
 Here, humoral immunity levels are generally higher than mucosal immunity levels. This is expected because both `OPV` and `IPV` contribute to humoral immunity, whereas only `OPV` contributes to mucosal immunity. The decline in humoral immunity for `PV2` after 2015 reflects the switch from `tOPV` to `bOPV`, which removed the `PV2` component from the vaccine schedule. Accordingly, mucosal immunity for `PV2` is not estimated after 2015.
 
-## Wrapper functions {#sec-all-in-one}
+## Wrapper functions {#sec-wrapper}
 
 The **pviem** package provides three convenience functions that execute the entire pipeline described above in a streamlined workflow:
 
@@ -751,7 +763,10 @@ immunity_1 %>%
   scale_x_continuous(breaks = scales::breaks_width(2)) +
   scale_fill_manual(
     name = "Vaccine",
-    values = setNames(color_scheme[c("birth", "shifted")], c("mucosal", "humoral"))
+    values = setNames(
+      color_scheme[c("birth", "shifted")],
+      c("mucosal", "humoral")
+    )
   ) +
   guides(
     fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
@@ -825,13 +840,19 @@ immunity_dist %>%
     fill = factor(type, levels = c("mucosal", "humoral"))
   )) +
   geom_col(position = "dodge2", width = 0.8) +
-  geom_errorbar(position = "dodge2", width = 0.8, color = color_scheme['high']) +
-  # geom_errorbar(width = 0.2) +
+  geom_errorbar(
+    position = "dodge2",
+    width = 0.8,
+    color = color_scheme['high']
+  ) +
   facet_grid(~serotype) +
   scale_x_continuous(breaks = scales::breaks_width(2)) +
   scale_fill_manual(
     name = "Vaccine",
-    values = setNames(color_scheme[c("birth", "shifted")], c("mucosal", "humoral"))
+    values = setNames(
+      color_scheme[c("birth", "shifted")],
+      c("mucosal", "humoral")
+    )
   ) +
   guides(
     fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
@@ -840,8 +861,11 @@ immunity_dist %>%
   theme_minimal() +
   theme(legend.position = "bottom", legend.box = "horizontal") +
   labs(
-    title = "Immunity estimates in Fakeland using multiple imputation samples",
-    subtitle = sprintf("For %s district per immunity type with 95%% CI", .dcode),
+    title = "Immunity estimates in Fakeland for multiple samples",
+    subtitle = sprintf(
+      "For %s district per immunity type with 95%% CI",
+      .dcode
+    ),
     x = "Birth cohort",
     y = "Immunity level"
   )
@@ -852,14 +876,24 @@ This plot shows the mean immunity estimates across multiple imputation samples f
 ```{r}
 #| label: immunity-estimates-with-ci-dist
 
-color_sch <- c(mucosal = color_scheme[['known']], humoral = color_scheme[['high']])
+color_sch <- setNames(
+  color_scheme[c("known", "high")],
+  c("mucosal", "humoral")
+)
 
 immunity_dist[
   dist_code %in%
     c('A01', 'B01', 'C01', 'D01') &
     serotype == serotype_eg,
 ] |>
-  ggplot(aes(x = year, y = .mean, ymin = .ci95l, ymax = .ci95u, color = type, fill = type)) +
+  ggplot(aes(
+    x = year,
+    y = .mean,
+    ymin = .ci95l,
+    ymax = .ci95u,
+    color = type,
+    fill = type
+  )) +
   geom_line() +
   geom_point() +
   geom_ribbon(alpha = 0.5, color = NA) +
@@ -868,7 +902,10 @@ immunity_dist[
   scale_fill_manual(values = color_sch) +
   theme_minimal() +
   labs(
-    title = sprintf("%s immunity estimates in some districts in Fakeland", serotype_eg),
+    title = sprintf(
+      "%s immunity estimates in some districts in Fakeland",
+      serotype_eg
+    ),
     subtitle = "Mean and 95% CI per district and birth cohort",
     x = "Birth year",
     y = "Immunity",
@@ -892,11 +929,6 @@ head(immunity_prov, 10)
 ```{r}
 #| label: shapefile-prov
 
-# Province level shapefile
-shapefile_prov <- shapefile %>%
-  group_by(admin1_code, admin1_name) %>%
-  summarize()
-
 # Retrieve province code for the example district
 .pcode <- immunity_dist %>%
   filter(dist_code == .dcode) %>%
@@ -918,7 +950,6 @@ immunity_prov %>%
   )) +
   geom_col(position = "dodge2", width = 0.8) +
   geom_errorbar(position = "dodge2", width = 0.8, color = color_scheme['high']) +
-  # geom_errorbar(width = 0.2) +
   facet_grid(~serotype) +
   scale_x_continuous(breaks = scales::breaks_width(2)) +
   scale_fill_manual(
@@ -943,8 +974,6 @@ This plot shows the same information as the previous plot, but at the province l
 
 ```{r}
 #| label: immunity-estimates-with-ci-prov
-
-color_sch <- c(mucosal = color_scheme[['known']], humoral = color_scheme[['high']])
 
 immunity_prov[
   prov_code %in%
@@ -972,7 +1001,10 @@ immunity_prov[
 # Migration from version 0.1.x to 0.2.0
 If you are migrating from version 0.1.x to 0.2.0, please note the following breaking changes:
 
+- The package now requires `R >= 4.4.0`.
+- Use `config_pviem()` to set global configuration options especially for column names in your dataset. This function allows you to specify the column names for live births, administrative levels, time, and other key variables, ensuring that the package functions can correctly identify and process your data.
 - Birth seasonality birth column name has changed from `births` to the column name specified in the `birth` argument of `config_pviem()`, which defaults to `live_births` to have a  consistent naming convention across datasets.
+- `get_default_sample_pair()` function signature has changed.
 - Optional arguments (arguments with default values) in all functions should now be named. For example, instead of `compute_immunity(ri_data, efficacy, "organised")`, you should now use `compute_immunity(ri_data, efficacy, dd_assumption = "organised")`. This change was made to improve code readability and reduce the likelihood of errors when using functions with many arguments. We recommend using named arguments for all function calls to enhance clarity, even for required arguments.
 - There are several deprecations the user will need to address when migrating to version 0.2.0, which are detailed in the documentation of the respective functions.
 
