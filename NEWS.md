@@ -1,6 +1,21 @@
 # pviem (development version)
 
-- Fixed [#21](https://github.com/SACEMA/pviem/issues/21) -- Monthly RI data validation failing for single year with incomplete months starting from January.
+## Bug fixes
+
+- **Monthly RI data validation:** Fixed issue [#21](https://github.com/SACEMA/pviem/issues/21) where validation incorrectly failed for datasets containing only one year with incomplete but consecutive months (e.g., months 1-6 only, months 7-12 only, or any consecutive sequence within 1-12). The validation now properly allows single-year data to start and end at any month as long as the sequence is consecutive.
+
+## Documentation improvements
+
+### Vignettes
+
+- Removed unnecessary code blocks across all vignettes (`setup`, `data-requirements`, `get-started`, and `workflow`) for a cleaner reading experience.
+- Fixed warnings throughout vignettes, particularly those related to using external variables in tidyverse functions without wrapping them in `dplyr::all_of()`.
+
+### Migration guide
+
+- Enhanced the migration guide in the `workflow` vignette with:
+  - Clearer instructions for upgrading old code
+  - More detailed explanations of key changes (named arguments, R version requirement, `config_pviem()` setup, etc.)
 
 # pviem 0.2.0
 
