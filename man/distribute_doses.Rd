@@ -10,37 +10,14 @@ distribute_doses(doses, pop_size = NULL, dd_assumption = "organised")
 \item{doses}{\verb{[numeric]} A vector of doses to be distributed. The nth element represents the number of babies who
 received the nth dose.}
 
-\item{pop_size}{\verb{[numeric(1)]} A numeric value representing the population size. This value is typically the live births
-(number of babies born in a given year). This is only used if \code{dd_assumption} is "random".}
+\item{pop_size}{\verb{[numeric(1)]} A numeric value representing the population size. This value is typically the
+live births (number of babies born in a given year or month). This is only used if \code{dd_assumption} is "random".}
 
-\item{dd_assumption}{\verb{['organised'|'random']} Indicates assumptions about dose receipt patterns when computing immunity.
-\itemize{
-\item \code{'organised'} (default): Ideally, the number of children receiving the \emph{n}th dose of a vaccine in a given district-year
-should not exceed those who received the *(n-1)*th dose (or the birth cohort size for first doses). However,
-real-world data often violates this logical constraint due to migration, mortality, or reporting inconsistencies.
-}
-
-The \code{'organised'} assumption enforces sequential consistency in dose receipt. The algorithm works as follows:
-\enumerate{
-\item For each district-year, identify the dose with the smallest count across the vaccine series (doses 1 through \emph{n})
-\item This minimum count represents the number of children who received \strong{all} \emph{n} doses
-\item Remove this dose count from the list an substract \emph{n}-doses count from each of the remaining count
-\item The minimum count from the new list represents the number of children who received \emph{n-1} doses
-\item Repeat this process iteratively for \emph{n-2}, \emph{n-3}, down to 0 dose.
-}
-
-This process ensures no child is counted as receiving dose \emph{k} without having received all preceding doses. The resulting
-dose-specific populations are then combined with dose-specific efficacy estimates to calculate immunity levels by district,
-year, serotype, and vaccine.
-\itemize{
-\item \code{'random'}: Represents a bounding case with extreme assumptions: dose numbers are recorded based solely on the child's
-age, independent of vaccination history. Under this scenario, receiving doses at older ages is uncorrelated with
-receiving doses at younger ages.
-}}
+\item{dd_assumption}{As defined in \code{\link[=compute_immunity]{compute_immunity()}}.}
 }
 \value{
-A vector of distributed doses. The nth element represents the number of babies who have received
-exactly n doses.
+\verb{[numeric]} A vector of distributed doses. The nth element represents the number of babies who have
+received exactly n doses.
 }
 \description{
 Distribute doses by allocating the number of babies who have received exactly a given number of doses.

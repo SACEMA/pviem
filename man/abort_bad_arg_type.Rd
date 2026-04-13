@@ -2,12 +2,13 @@
 % Please edit documentation in R/error_handler.R
 \name{abort_bad_arg_type}
 \alias{abort_bad_arg_type}
-\title{Abort with a bad argument error}
+\title{Abort with a wrong argument type error}
 \usage{
 abort_bad_arg_type(
   arg,
-  must,
-  null.ok = TRUE,
+  classes,
+  null.ok = FALSE,
+  must_msg = NULL,
   arg_name = NULL,
   .call = rlang::caller_env()
 )
@@ -15,7 +16,7 @@ abort_bad_arg_type(
 \arguments{
 \item{arg}{\verb{[any(1)]} The argument to validate.}
 
-\item{must}{\verb{[character]} Class names to check for inheritance with \code{inherits.}
+\item{classes}{\verb{[character]} Class names to check for inheritance with \code{inherits.}
 \code{arg} must inherit from any of the specified classes.}
 
 \item{null.ok}{\verb{[logical(1)]} Whether \code{arg} might be 'NULL' if  'TRUE' or not. Default to 'TRUE'}
@@ -29,6 +30,6 @@ meaning the argument name will be retrieved from arg itself.}
 Throws an error if any validation fails, with descriptive messages or returns invisibly 'TRUE'.
 }
 \description{
-Abort with a bad argument error
+Abort with a wrong argument type error
 }
 \keyword{internal}

@@ -1,9 +1,10 @@
 test_that("Efficacy conversion from per-dose to n-doses works", {
   expect_equal(compute_ndoses_efficacy(0.5), 0.5)
-  expect_equal(compute_ndoses_efficacy(0.5, 3), c(0.5, 0.75, 0.875))
+  expect_equal(compute_ndoses_efficacy(0.5, n_doses = 3), c(0.5, 0.75, 0.875))
   expect_equal(compute_ndoses_efficacy(c(0.6, 0.5)), c(0.6, 0.8))
-  expect_equal(compute_ndoses_efficacy(c(0.6, 0.5), 2), c(0.6, 0.8))
-  expect_error(compute_ndoses_efficacy(c(0.4, 0.5), 3), class = "pviem_bad_arg_error")
+  expect_equal(compute_ndoses_efficacy(c(0.6, 0.5), n_doses = 2), c(0.6, 0.8))
+  expect_error(compute_ndoses_efficacy(c(0.4, 0.5), 3), class = "pviem_unused_arg_error")
+  expect_error(compute_ndoses_efficacy(c(0.4, 0.5), n_doses = 3), class = "pviem_bad_arg_error")
 })
 
 test_that("Efficacy preprocessing works", {

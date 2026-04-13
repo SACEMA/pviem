@@ -13,7 +13,7 @@ abort_bad_col_set(
 )
 }
 \arguments{
-\item{df}{\verb{[data.frame(1)]} The data frame to validate.}
+\item{df}{\verb{[data.table]} The data frame to validate. Should be a data.table object}
 
 \item{req_cols}{\verb{[character]} Contains the data required column names.}
 

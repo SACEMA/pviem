@@ -36,8 +36,8 @@ test_that("distribute_doses works", {
 test_that("immunity estimation (by vaccine or immunity type) works", {
   withr::local_seed(42)
 
-  ri_data <- tidyr::expand_grid(dist_code = c("D0", "D1", "D2"), year = 2015:2016) %>%
-    mutate(
+  ri_data <- tidyr::expand_grid(dist_code = c("D0", "D1", "D2"), year = 2015:2016) |>
+    dplyr::mutate(
       VaxA0 = c(400, 200, 250, 300, 150, 200),
       VaxA1 = c(150, 100, 300, 400, 200, 150),
       VaxB1 = c(300, 300, 350, 350, 200, 250),
@@ -58,6 +58,17 @@ test_that("immunity estimation (by vaccine or immunity type) works", {
     efficacy = c(0.45, 0.7, 0.6, 0.84, 0.5, 0.75, 0.5, 0.75, 0.6, 0.9, .95, 0.6, 0.9, .95, 0.6, 0.8, .9),
     from = c(rep(NA, 4), rep(2016, 4), rep(NA, 9)),
     to = c(rep(2015, 4), rep(NA, 13))
+  )
+
+  expect_error(
+    compute_immunity(ri_data, efficacy, 'organised'),
+    regexp = "\\bmust be empty\\b.*\\borganised\\b",
+    class = 'pviem_unused_arg_error'
+  )
+  expect_error(
+    compute_immunity(ri_data, efficacy, unused_arg = 'organised'),
+    regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
+    class = 'pviem_unused_arg_error'
   )
 
   expect_false(all(c(

@@ -3,25 +3,48 @@
 \docType{data}
 \name{dummy_ri_data}
 \alias{dummy_ri_data}
-\title{Dummy data for Routine Immunization (RI)}
+\title{Dummy Routine Immunization (RI) data}
 \format{
-A data frame with the following columns:
+A data frame with 600 rows and 6 columns:
 \describe{
-\item{dist_code}{Each district unique identifier (code).}
-\item{year}{Year the doses distributed have been recorded.}
-\item{OPV0, OPV1, IPV1, IPV2}{A set of columns representing the doses distributed in a given district in a given year.
-Each column name is in the format \verb{<vaccine><dose number>}, where \verb{<vaccine>} is either "OPV" or "IPV" other vaccine
-and \verb{<dose number>} is an integer indicating the dose number as in \link{dummy_vs_info} data frame.}
+\item{dist_code}{\verb{[character]} District unique identifier.}
+\item{year}{\verb{[integer]} Year doses were recorded.}
+\item{OPV0, OPV1, IPV1, IPV2}{\verb{[integer]} Number of doses distributed.}
 }
 }
 \source{
-Generated data.
+Generated data (deprecated)
 }
 \usage{
 dummy_ri_data
 }
 \description{
-A data frame containing dummy data for Routine Immunization (RI) in \link{fakeland} country.
-It also represents the format of the RI data that is expected by the package functions.
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+This dataset is \strong{deprecated} as of version 0.2.0 and will be removed in future versions.
+Please use \code{\link[=dummy_monthly_ri_data]{dummy_monthly_ri_data()}} or \code{\link[=dummy_yearly_ri_data]{dummy_yearly_ri_data()}} instead.
+}
+\details{
+\subsection{Migration Guide}{
+\itemize{
+\item \strong{Setup}: Use \code{\link[=config_pviem]{config_pviem()}} to specify column mappings and data structure (monthly vs yearly).
+\item \strong{For monthly analysis}: Use \code{dummy_monthly_ri_data} (includes \code{month} column)
+\item \strong{For yearly analysis}: Use \code{dummy_yearly_ri_data} (yearly aggregates)
+\item \strong{Live births}: Now included in RI data, not separate
+}
+}
+
+\subsection{Why Deprecated?}{
+
+The new format provides:
+\enumerate{
+\item Clearer distinction between monthly and yearly data
+\item Province-level codes for hierarchical analysis
+\item Integrated live births column
+}
+}
+}
+\seealso{
+\code{\link[=dummy_monthly_ri_data]{dummy_monthly_ri_data()}}, \code{\link[=dummy_yearly_ri_data]{dummy_yearly_ri_data()}}, \code{\link[=config_pviem]{config_pviem()}}
 }
 \keyword{datasets}

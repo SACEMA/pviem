@@ -6,75 +6,115 @@
 \usage{
 handle_extra_doses(
   ri_data,
+  ...,
   neighbors = NULL,
   max_level = 1,
   hed_assumption = "redistribute",
+  in_place = FALSE,
   quiet = TRUE
 )
 }
 \arguments{
-\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
-Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
-functions, this data:
+\item{ri_data}{\verb{[data.frame]} Routine immunization data as required by \code{\link[=impute_missing_doses]{impute_missing_doses()}}. This data
+must not contain missing values and must conform to the structure expected by \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
+
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
+
+\item{neighbors}{\verb{[list<character(1) = list<character>>]} Named list specifying the list of neighboring
+administrative units by level for each administrative unit in the country shapefile. It is computed using
+\code{\link[=get_neighbors]{get_neighbors()}}.}
+
+\item{max_level}{\verb{[numeric(1)]} Controls how far extra doses can be redistributed, specifying the maximum
+neighbor distance (in levels of adjacency) to consider. For example, if \code{max_level = 1}, only immediate
+neighbors are considered for redistribution. If \code{max_level = 2}, neighbors up to two levels away are considered.}
+
+\item{hed_assumption}{\verb{['redistribute' | 'discard' | 'scale']} Indicates the assumption to use to deal with extra
+doses. Options are:
 \itemize{
-\item should contain 'live_births' column and
-\item shouldn't contain any missing values.
+\item \code{'redistribute'} (default): Extra doses are redistributed proportionally (based on the number of unvaccinated
+children) to neighboring administrative units.
+\item \code{'discard'}: Extra doses are discarded if they exceed the number of live births in the birth cohort.
+\item \code{'scale'}: The number of live births is increased to match the number of available doses in case it is lower,
+assuming that the reported doses are accurate and the live births may be underestimated.
 }}
 
-\item{neighbors}{\verb{[character(1) = [character(1)]]} Named list specifying neighbors of each district by level as the
-return value of \code{\link[=get_neighbors]{get_neighbors()}}.}
+\item{in_place}{\verb{[logical(1)]} If TRUE, modifies the \code{ri_data} input data in place if it is a data.table object.
+If FALSE (default), modifies its copy.}
 
-\item{max_level}{\verb{[numeric(1)]} Controls how far extra doses can be redistributed, specifying the maximum neighbor
-distance (in levels of adjacency) to consider.}
-
-\item{hed_assumption}{\verb{['redistribute'|'discard'|'scale']} Indicates the assumption to use to deal with extra doses.
-Options are:
-\itemize{
-\item \code{'redistribute'} (default): Extra doses are redistributed proportionally (based on the numberof unvaccinated children)
-to neighboring districts
-\item \code{'discard'}: Extra doses are discarded if they exceed the reference dose.
-\item \code{'scale'}: The number of live births is increased to match the number of available doses, assuming that the reported
-doses are accurate and live birth data may be underestimated.
-}}
-
-\item{quiet}{\verb{[logical(1)]} If TRUE (default), suppresses warnings during the redistribution process.}
+\item{quiet}{\verb{[logical(1)]} If TRUE (default), suppresses warnings during the redistribution process.
+Otherwise, the function will print information, such as the total number of doses thrown away during the
+redistribution when \code{hed_assumption = "redistribute"}.}
 }
 \value{
 A data frame with extra doses handled. The columns are the same as the input \code{ri_data}.
 }
 \description{
-Manage extra doses across all years and districts based on surplus doses.
+Manage extra doses across all administrative units across all the time periods (years or months).
 }
 \details{
-For each year and each specified dose, it computes the extra-doses as \code{extra_doses = focus_dose - birth_cohort} with
-\code{birth_cohort}, a numeric vector representing the number of babies born in a specific year (birth cohort) and district.
+For each time point (year or month) and each specified dose, it computes the extra-doses as
+\code{extra_doses = focus_dose - birth_cohort} with \code{birth_cohort}, a numeric vector representing the number of babies
+born in a specific administrative unit and time.
 
 The function handles extra doses based on the specified \code{hed_assumption}:
 \itemize{
-\item For \code{hed_assumption = "redistribute"}, this function redistributes extra doses based to neighboring districts. To do that,
-extra doses are distributed to neighboring districts level by level:
+\item For \code{hed_assumption = "redistribute"}, this function redistributes extra doses based to neighboring administrative
+units. To do that, extra doses are distributed to neighboring administrative units level by level:
 \itemize{
-\item Districts with surplus doses first attempt to allocate them to their immediate (first-level) neighbors.
+\item Administrative units with surplus doses first attempt to allocate them to their immediate (first-level) neighbors.
 \item If a neighbor cannot receive the full allocated share (e.g., the number of babies is insufficient), the maximum
 feasible number of doses is assigned, and the remaining surplus is carried forward to the next neighbor level.
 }
 
-For each year and each vaccine dose, the redistribution process continues until one of the following conditions is met:
+For each time point and vaccine dose, the redistribution process continues until one of the following conditions is met:
 \enumerate{
 \item All extra doses have been redistributed.
-\item No districts have remaining extra doses.
-\item No eligible recipient districts are available.
+\item No administrative units have remaining extra doses.
+\item No eligible recipient administrative units are available.
 \item The maximum neighbor level has been reached.
 }
 
-This approach assumes the extra doses are due to migration of babies from neighboring districts.
-\item For \code{hed_assumption = "discard"}, this function discards extra doses that exceed for each district and year. This
+This approach assumes the extra doses are due to migration of babies from neighboring administrative units.
+\item For \code{hed_assumption = "discard"}, this function discards extra doses for each administrative unit and time. This
 assumes that the reported doses are accurate and live birth data may be overestimated.
 \item For \code{hed_assumption = "scale"}, this function scales the number of live births to match the maximum number of doses
-across all vaccine doses for each district and year. This assumes that the reported doses are accurate and live birth
-data may be underestimated.
+across all vaccine doses for each administrative unit and time. This assumes that the reported doses are accurate and
+live birth data may be underestimated.
 }
+}
+\examples{
+# Routine immunization data
+ri_data <- tidyr::expand_grid(dist_code = c("D0", "D1", "D2", "D3", "D4"), year = 2015:2016) |>
+  dplyr::mutate(
+    VaxA0 = c(200, 500, 100, 400, 100, 300, 300, 500, 500, 500),
+    VaxA1 = c(400, 400, 400, 400, 500, 500, 200, 100, 100, 100),
+    VaxB1 = c(100, 500, 500, 200, 500, 100, 200, 300, 100, 300),
+    VaxB2 = c(300, 100, 300, 500, 500, 200, 400, 400, 400, 100),
+    live_births = c(100, 300, 200, 200, 200, 400, 400, 200, 100, 300)
+  )
+# Neighbourhood named list
+neighbors <- list(
+  D0 = list(c('D1', 'D2', 'D3'), 'D4'),
+  D1 = list('D0', c('D2', 'D3'), 'D4'),
+  D2 = list(c('D0', 'D4'), c('D1', 'D3')),
+  D3 = list('D0', c('D1', 'D2'), 'D4'),
+  D1 = list('D2', 'D0', c('D1', 'D3'))
+)
+## Neighbourhood is constructed from the following configuration
+##    D1
+##    D0 D3
+## D4 D2
+
+#' Deal with extra doses
+handle_extra_doses(
+  ri_data = ri_data,
+  neighbors = neighbors,
+  max_level = 3,
+  hed_assumption = 'redistribute'
+)
 }
 \seealso{
-\code{\link[=shift_doses]{shift_doses()}}, \code{\link[=compute_immunity]{compute_immunity()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}}, \code{\link[=get_neighbors]{get_neighbors()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}
+\code{\link[=shift_doses]{shift_doses()}}, \code{\link[=compute_immunity]{compute_immunity()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \code{\link[=get_neighbors]{get_neighbors()}}, \code{\link[=validate_ri_data]{validate_ri_data()}},
+\code{\link[=config_pviem]{config_pviem()}}
 }

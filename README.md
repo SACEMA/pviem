@@ -40,53 +40,49 @@ details, please see the package
 library(pviem)
 library(dplyr)
 
+config_pviem(admin = c("prov_code", "dist_code"))
+
 immunity_n <- compute_immunity_samples(
-  n_samples = 2,
-  ri_data = dummy_ri_data,
-  live_births = dummy_live_births,
-  birth_seasonality = dummy_birth_seasonality,
+  n_samples = 5,
+  ri_data = dummy_yearly_ri_data,
   vs_info = prep_dummy_vs_info,
-  efficacy = prep_efficacy_default,
-  neighbors = get_neighbors(fakeland, "admin2_code"),
+  efficacy = prep_dummy_efficacy,
+  birth_seasonality = dummy_birth_seasonality,
+  neighbors = get_neighbors(fakeland, admin_cols = c("admin1_code", "admin2_code")),
   max_level = 3,
   imputation_mode = "stochastic",
   sample_mode = "uniform",
-  per_imm_type = TRUE,
-  quiet = TRUE,
   seed = 42
 ) %>%
   summarize_immunity_samples() %>%
   mutate(type = factor(type, levels = c("mucosal", "humoral")))
 ```
 
-We can visualize the immunity estimates using a shapefile also provided
-in the package.
+We can visualize the immunity estimates for selected districts.
 
 ``` r
 library(ggplot2)
 
-fakeland %>%
-  left_join(
-    immunity_n %>% filter(year == 2015),
-    by = c("admin2_code" = "dist_code")
-  ) %>%
-  ggplot() +
-  geom_sf(aes(fill = .mean)) +
-  facet_grid(type ~ serotype) +
-  scale_fill_gradient(
-    name = "Immunity",
-    low = "#fee5d9",
-    high = "#a50f15"
-  ) +
+immunity_n[
+  dist_code %in% c("A01", "B01", "C01", "D01") & serotype == "PV1"
+] |>
+  ggplot(aes(x = year, y = .mean, color = type, fill = type)) +
+  geom_line() +
+  geom_point() +
+  geom_ribbon(aes(ymin = .ci95l, ymax = .ci95u), alpha = 0.5) +
+  facet_wrap(~dist_code, scales = "free_y") +
   theme_minimal() +
-  theme(axis.title = element_blank(), axis.text = element_blank()) +
   labs(
-    title = "Immunity estimates in Fakeland",
-    subtitle = "By serotype and immunity type for 2015 birth cohort"
+    title = "PV1 immunity estimates (selected districts)",
+    subtitle = "Mean and 95% CI by birth cohort",
+    x = "Birth year",
+    y = "Immunity",
+    color = "Immunity type",
+    fill = "Immunity type"
   )
 ```
 
-<img src="man/figures/README-plot-1.png" width="100%" />
+<img src="man/figures/README-plot-1.png" alt="" width="100%" />
 
 ## Getting help
 

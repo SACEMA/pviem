@@ -1,0 +1,279 @@
+---
+title: PVIEM data requirements
+author: SACEMA
+date: April 08, 2026
+vignette: >
+  %\VignetteIndexEntry{PVIEM data requirements}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+# Introduction {#sec:intro}
+
+This vignette lists and explains the data inputs required to run the **{{<meta params.pkg.name>}}** package. It describes required formats and columns, common pitfalls, and the package helper functions for validating and preprocessing each input.
+
+Read the vignettes in this order: `vignette("setup")` to configure the package, `vignette("get-started")` for basic usage, and `vignette("workflow")` for end-to-end examples showing how the inputs connect through the analysis pipeline.
+
+Each dataset section below gives: required columns, an example dataset shipped with the package, and the corresponding `validate_*()` and eventually `preprocess_*()` helpers you should run before analysis.
+
+```{r}
+#| label: setup
+library(pviem)
+library(ggplot2)
+
+config_pviem(
+  admin = c("prov_code", "dist_code"),
+  year = "year",
+  month = "month",
+  birth = "live_births",
+  monthly = FALSE
+)
+```
+
+# Summary of required datasets {#sec:data-reqs}
+
+```{r}
+#| label: data-list
+#| echo: false
+
+data_reqs <- c(
+  vs_info = "vaccination schedule",
+  efficacy = "efficacy estimates",
+  ri_data = "routine immunization",
+  live_birth = "live birth",
+  birth_seasonality = "birth seasonality"
+)
+```
+
+The **{{<meta params.pkg.name>}}** package relies on `r length(data_reqs)` key datasets to perform its analyses which are: `r paste(data_reqs[-length(data_reqs)], collapse = ", ")` and `r data_reqs[length(data_reqs)]`. Each dataset has specific requirements regarding its format and content. The package provides synthetic example dataset and a validation function for each required data input which documentation guides you on how to structure yours. So if you need more guidance on how to structure a specific dataset, check the documentation for the corresponding example dataset and validation function (e.g. `?dummy_vs_info` and `?validate_vs_info` for the vaccination schedule). In the following sections, we will detail these requirements to help you prepare your data accordingly.
+
+## General Data Requirements {#sec:data-reqs-general}
+
+To ensure consistency and compatibility with the **{{<meta params.pkg.name>}}** package, please ensure that your datasets meet the following general requirements where applicable:
+- **Setup**: Properly set up the package using `config_pviem()` before running any functions. This step is crucial for defining key parameters and ensuring consistent data handling throughout the workflow. Refer to the function documentation for detailed setup instructions.
+
+- **Data format:**
+  All datasets should be in a tidy format, where each row represents a single observation and each column represents a variable. This structure facilitates data manipulation and analysis within the package. Moreover, `r paste(data_reqs[c("ri_data", "live_birth")], collapse = " and ")` data should be in a single data frame.
+
+- **Column names and data types:**
+  Column names and data types must be consistent with the specifications provided in the corresponding example datasets which are briefly described in this vignette.
+
+- **Missing values:**
+  Missing values are only allowed in the following places:
+
+  - the dose columns of the `r data_reqs["ri_data"]` dataset
+  - the `from` and `to` columns of the `r data_reqs["efficacy"]` table
+
+  All other datasets should be complete and contain no missing values.
+
+  Missing values in the `r data_reqs["ri_data"]` dose columns will be imputed by the package. Provide these values as `NA`, not as zero or any other placeholder.
+
+  Use `NA` only when the value is truly missing. If the correct value is known to be zero, record it as zero rather than `NA`. For example, if a vaccine dose has not started being administered in a particular year, it should be recorded as zero.
+
+- **Vaccine variants:**
+  Vaccine variants naming must follow the pattern `<prefix><vaccine>`, where:
+
+  - `<vaccine>` is the **core vaccine name** (e.g., `OPV` or `IPV` for Polio),
+  - `<prefix>` is **optional**, may contain any non-whitespace characters, and is used to distinguish vaccine variants (e.g., `tOPV`, `IPV`, etc.).
+
+- **Dose names:**
+  Dose names must follow the pattern `<vaccine><dose_num>`, where `<vaccine>` is the vaccine name (e.g., `OPV` or `IPV` for Polio) and `<dose_num>` is a **one-digit integer** indicating the ordinal number of the dose (e.g., 1, 2, 3).
+
+  - Valid examples: `OPV1`, `IPV3`
+  - Invalid examples: `OPV01`, `OPV10`
+
+  This rule assumes that the number of doses in the vaccination schedule for any vaccine is unlikely to exceed 9, and leading zeros are unnecessary. However if the vaccine name ends with a number (e.g., `VAX1`), then `VAX11` is a valid dose name which dose number is 1.
+
+- **Dose numbering:**
+  Dose numbers must always be **one-digit integers**.
+
+- **Disease serotypes:**
+  Disease serotypes naming must follow the pattern `<disease><serotype_id>`, where:
+
+  - `<disease>` is the core disease name (e.g., `PV` for Polio),
+  - `<serotype_id>` is the identifier to distinguish serotypes (e.g., 1, 2, 3).
+  - Example: `PV1`
+
+- **Documentation:**
+  Carefully read each dataset's documentation to ensure proper understanding and usage and format.
+
+- **Validation:**
+  Use the package’s validation functions to ensure your datasets are properly formatted before use.
+
+## Vaccination schedule {#sec:data-vs}
+
+The vaccination schedule defines the timing and sequence of vaccines administered to children for a specific disease. The package's example dataset related to vaccination schedules is `dummy_vs_info`. Required columns:
+
+- `vaccine`: Core vaccine types (e.g., "OPV", "IPV")
+- `dose_num`: Ordinal dose number starting from 0 or 1 (e.g., 1, 2, 3);
+- `age`: A number indicating the age at which the dose is administered (e.g., 0, 6, 14);
+- `age_unit`: Age unit. Must be one of "week", "month", or "year".
+
+Use `validate_vs_info()` to check formatting and `preprocess_vs_info()` to standardize the dataset for downstream use. See `?dummy_vs_info` and `?prep_dummy_vs_info` for more details on the format.
+
+**Code example:**
+
+```{r}
+#| label: vs-table
+
+dummy_vs_info
+validate_vs_info(dummy_vs_info)
+preprocess_vs_info(dummy_vs_info)
+```
+
+## Efficacy estimates {#sec:data-efficacy}
+
+Efficacy estimates represent vaccine protection probabilities. The package's example dataset related to this is `efficacy_default`. This dataset contains efficacy estimates for Polio `OPV` (`tOPV` and `bOPV`), and `IPV` vaccines. If the user is working on Polio and does not have the efficacy estimates for the country of study, they can use the default values provided. Required columns:
+
+- `serotype`: As defined in @sec:data-reqs-general, but it is possible to combine multiple serotypes if the same efficacy applies to all for a given vaccine variant. The rule to follow is to put all the serotype ids (should be numbers) together (e.g., "PV13" for Polio serotypes 1, and 3). This will be improved in the future to allow more flexible serotype naming and grouping.
+- `vaccine_type`: Vaccine variant (e.g., "tOPV", "bOPV", "IPV", etc.)
+- `dose_num`: Ordinal dose number
+- `efficacy`: Numeric in [0, 1]
+- `type`: Either "per-dose" or "n-doses" indicating whether the efficacy estimate is for each dose or for cumulative doses.
+- `from`, `to`: From when to when (in years) the vaccine variant was used (e.g., 2000, 2020). Can be missing (`NA`) meaning the from or to anytime. This is used to handle historical vaccine changes (e.g., Poliovirus tOPV vaccine withdrawal in 2016 and replacement by bOPV). Overlapping vaccine use (e.g., tOPV and bOPV used in the same year) is not currently supported.
+
+Use `validate_efficacy()` to validate the dataset and `preprocess_efficacy()` to standardize the dataset for downstream use. See `?efficacy_default` and `?prep_dummy_efficacy` for more details on the format.
+
+**Code example:**
+
+```{r}
+#| label: efficacy-table
+
+efficacy_default
+validate_efficacy(efficacy_default, dummy_vs_info)
+preprocess_efficacy(efficacy_default, dummy_vs_info)
+```
+
+## Administrative boundaries and neighbourhood structure {#sec:data-neighbors}
+
+Provide the country’s administrative boundaries as an `sf` object. The shapefile must include columns that correspond to the administrative identifier column names specified in the `admin` argument of `config_pviem()`. Column names do not need to match exactly—for example, a column named `admin2_code` in the shapefile can correspond to `dist_code` column name defined in the `admin` argument of `config_pviem()`.
+
+The package includes an example dataset, `fakeland`, illustrating the expected structure.
+
+Although the shapefile is not directly used in the core computations, it is required to derive the neighbourhood structure of administrative units. This structure is used when redistributing extra doses to neighbouring units (see `vignette("workflow")`).
+
+The neighbourhood structure is defined as a named list:
+
+- Each element corresponds to an administrative unit (e.g., a district).
+- Each element contains a list of vectors representing neighbours at increasing levels of adjacency:
+
+  - The first vector contains first-order neighbours (directly adjacent units).
+  - The second vector contains second-order neighbours (neighbours of neighbours), and so on.
+
+```text
+Neighbourhood structure example:
+│
+├── D1
+│   ├── Level 1 neighbours (e.g., D2, D3)
+│   ├── Level 2 neighbours (e.g., D4, D5)
+│   └── Level 3 neighbours (e.g., D6)
+├── D2
+│   ├── Level 1 neighbours (e.g., D1, D3)
+│   └── Level 2 neighbours (e.g., D4, D5)
+└── ...
+```
+The package provides a helper function, `get_neighbors()`, to compute this structure from the shapefile. For more details, see `?fakeland` and `?get_neighbors`.
+
+**Code example:**
+
+```{r}
+#| label: shapefile
+
+fakeland |>
+  ggplot() +
+  geom_sf(aes(fill = admin1_code)) +
+  theme_minimal()
+```
+
+```{r}
+#| label: neighbors
+
+get_neighbors(fakeland, admin_cols = c("admin1_code", "admin2_code"))[[1]]
+```
+
+When multiple administrative columns are used (e.g., province and district), the shapefile geometry must be for the lowest-level administrative unit. For example, if the `admin` argument of `config_pviem()` is set to `c("prov_code", "dist_code")`, the shapefile should contain geometries for districts, and the `prov_code` column should indicate the province each district belongs to. `get_neighbors()` will then use the district geometries to derive the neighbourhood structure and the name of each unit in the neighbourhood structure will be based on the combination of the province and district codes seperated by `r pviem:::pviem_env$ADMIN_SEP` (e.g., `r paste0("P1", pviem:::pviem_env$ADMIN_SEP, "D1")` for district D1 in province P1).
+
+```{r}
+#| label: neighbors-error
+
+# Error when admin_cols does not define the same number of columns as admin argument
+# of config_pviem()
+try(get_neighbors(fakeland, admin_cols = "admin2_code"))
+
+# It works when config_pviem() is changed to expect one admin column
+with_config(list(admin = "dist_code"), {
+  get_neighbors(fakeland, admin_cols = "admin2_code")[[1]]
+})
+# NOTE: with_config() is a helper function to temporarily change the setup for testing
+# purposes. It works as withr package's with_*() functions.
+```
+
+## Routine immunization and Birth data {#sec:data-ri-birth}
+
+Routine immunization data and live births data are very important for the immunity estimation. These datasets must be in a single data frame with the following required columns:
+
+- `admin columns`: One or more columns that together uniquely identify each administrative unit which names are defined in the `admin` argument of `config_pviem()`.
+- `year column`: Year of the record which name is defined in the `year` argument of `config_pviem()`.
+- `month column`: Month of the record which name is defined in the `month` argument of `config_pviem()`. Required when using monthly data (`monthly = TRUE` in `config_pviem()`).
+- `birth column`: The counts of live births for the administrative unit and time (year and month if applicable). The name of this column is defined in the `birth` argument of `config_pviem()`.
+- `dose columns`: One or more columns representing the number of doses administered for each vaccine dose. The names of these columns must match the `dose` identifiers in the preprocessed vaccination schedule table (see @sec:data-vs).
+
+The package provides two example datasets, `dummy_yearly_ri_data` and `dummy_monthly_ri_data`, illustrating the expected structure for yearly and monthly data, respectively.
+
+Use `validate_ri_data()` to validate the dataset format. See `?dummy_yearly_ri_data`, `?dummy_monthly_ri_data`, and `?validate_ri_data` for more details.
+
+**Code example:**
+
+```{r}
+#| label: ri-data
+
+head(dummy_yearly_ri_data)
+validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
+
+head(dummy_monthly_ri_data)
+with_config(list(monthly = TRUE), {
+  validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
+})
+```
+
+## Birth seasonality (optional) {#sec:data-birth-seasonality}
+
+When available, birth seasonality data describes how births are distributed across months within each administrative unit. This data is used to align children receiving a vaccine dose at a given age (as defined in the vaccination schedule) with their corresponding birth cohort. This is particularly important when working with yearly `r data_reqs["ri_data"]` data, as it ensures consistency between the timing of vaccination and the underlying population at risk (i.e., avoids denominator misalignment). Required columns:
+
+- `admin month and birth columns`: As defined in @sec:data-ri-birth.
+- `birth column`: As named in @sec:data-ri-birth, representing the number or proportion of births for each administrative unit and month.
+
+  - If monthly live birth data are available, values may correspond to average monthly births across years or a linear interpolation.
+
+The package provides an example dataset, `dummy_birth_seasonality`, illustrating the expected structure.
+
+Use `validate_birth_seasonality()` to check that the data meets the required format. See `?dummy_birth_seasonality` and `?validate_birth_seasonality` for more details on the format.
+
+**Code example:**
+
+```{r}
+#| label: birth-seasonality
+
+head(dummy_birth_seasonality)
+validate_birth_seasonality(dummy_birth_seasonality)
+```
+
+## Quick validation {#sec:data-validation}
+
+All the data required by the package can be quickly validated using `validate_all_data()` which runs all the individual validation functions and cross-checks. This function expects preprocessed vaccination schedule and efficacy data, so make sure to preprocess them first if you want to use this function.
+
+**Code example:**
+
+```{r}
+#| label: validate-all
+
+validate_all_data(
+  vs_info = prep_dummy_vs_info,
+  efficacy = prep_dummy_efficacy,
+  ri_data = dummy_yearly_ri_data,
+  birth_seasonality = dummy_birth_seasonality
+)
+```
+
+For runnable examples and visual checks, see `vignette("workflow")` which demonstrates how to load, validate and visualise the example datasets.
+

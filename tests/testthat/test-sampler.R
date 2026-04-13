@@ -44,53 +44,53 @@ test_that("Sampler works", {
   notnull_idx2 <- which(is.finite(r2) & x != 0)
   notna_idx <- which(is.finite(r))
 
-  sampler_test <- function(r, den, imp_mode, sp_mode, bw = 1.0, z.rm = TRUE, ...) {
-    sampler(r, x, den, imputation_mode = imp_mode, sample_mode = sp_mode, bandwidth = bw, zero.rm = z.rm, ...)
+  sampler_test <- function(den, imp_mode, sp_mode, bw = 1.0, z.rm = TRUE, ...) {
+    sampler(x, den, imputation_mode = imp_mode, sample_mode = sp_mode, bandwidth = bw, zero.rm = z.rm, ...)
   }
 
   expect_error(
-    sampler_test(r1, den1, "stochastic", "uniform"),
+    sampler_test(den1, "stochastic", "uniform"),
     regexp = "numerator and denominator are missing",
     class = "pviem_condition_fail_error"
   )
   expect_error(
-    sampler_test(r2, den2, "stochastic", "uniform"),
+    sampler_test(den2, "stochastic", "uniform"),
     regexp = "No valid ratio",
     class = "pviem_condition_fail_error"
   )
-  expect_no_error(sampler_test(r2, den2, "stochastic", "uniform", z.rm = FALSE))
-  # expect_equal(sampler_test(r2, den2, "stochastic", "uniform", z.rm=FALSE)[na_idx], rep(0, length(na_idx)))
-  expect_equal(sampler_test(r, den, "stochastic", "uniform")[notnull_idx], x[notnull_idx])
+  expect_no_error(sampler_test(den2, "stochastic", "uniform", z.rm = FALSE))
+  # expect_equal(sampler_test(den2, "stochastic", "uniform", z.rm=FALSE)[na_idx], rep(0, length(na_idx)))
+  expect_equal(sampler_test(den, "stochastic", "uniform")[notnull_idx], x[notnull_idx])
   expect_equal(
-    sampler_test(r, den, "deterministic", "mean"),
-    sampler_test(r, den, "custom", \(r, na_idx, notnull_idx) mean(r[notnull_idx]))
+    sampler_test(den, "deterministic", "mean"),
+    sampler_test(den, "custom", \(r, na_idx, notnull_idx) mean(r[notnull_idx]))
   )
   expect_equal(
-    sampler_test(r, den, "deterministic", "mean")[na_idx],
+    sampler_test(den, "deterministic", "mean")[na_idx],
     (mean(r[notnull_idx]) * den[na_idx]) |> round()
   )
   # expect_error(sampler_test(r, den, "stochastic", "gaussian", bandwidth=-1), "bandwidth should be a positive value")
 
   expect_in(
-    sampler_test(r, den, "stochastic", "uniform")[na_idx],
+    sampler_test(den, "stochastic", "uniform")[na_idx],
     (r[notnull_idx] %o% den[na_idx]) |> as.list() |> unlist() |> round() |> unique()
   )
   expect_in(
-    sampler_test(r, den, "stochastic", "gaussian")[na_idx],
+    sampler_test(den, "stochastic", "gaussian")[na_idx],
     (r[notnull_idx] %o% den[na_idx]) |> as.list() |> unlist() |> round() |> unique()
   )
 
   expect_error(
-    sampler_test(r, den, "stochastic", "mean"),
+    sampler_test(den, "stochastic", "mean"),
     regexp = "\\bstochastic\\b.*\\bone of\\b",
     class = 'pviem_bad_arg_error'
   )
   expect_error(
-    sampler_test(r, den, "deterministic", "uniform"),
+    sampler_test(den, "deterministic", "uniform"),
     regexp = "\\bdeterministic\\b.*\\bone of\\b",
     class = 'pviem_bad_arg_error'
   )
-  expect_error(sampler_test(r, den, "custom", mean)) # mean is not a function of the right form
-  expect_error(sampler_test(r, den, "custom", "mean")) # mean is not a function
-  expect_error(sampler_test(r, den, "unknown", "unknown")) # unknown imputation mode
+  expect_error(sampler_test(den, "custom", mean)) # mean is not a function of the right form
+  expect_error(sampler_test(den, "custom", "mean")) # mean is not a function
+  expect_error(sampler_test(den, "unknown", "unknown")) # unknown imputation mode
 })

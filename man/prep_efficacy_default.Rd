@@ -5,35 +5,20 @@
 \alias{prep_efficacy_default}
 \title{Preprocessed vaccine efficacy dummy data}
 \format{
-A data frame with the following columns:
-\describe{
-\item{serotype}{Different serotypes of poliovirus (e.g., PV1, PV2, PV3). In the case the efficacy is the same for more
-than one serotype for a given vaccine type, the user can provide a single value with the serotype set to "PV" followed by
-the serotypes number (e.g., PV13).}
-\item{vaccine}{Vaccine name (i.e 'OPV').}
-\item{vaccine_type}{Type of vaccine. Note that the type of vaccine is not the same as the vaccine name. The types of
-vaccines are the different variant of the vaccine used in the vaccination schedule. For example, "tOPV" and "bOPV" are two
-types of OPV vaccines.}
-\item{dose}{Dose identifier which is the concatenation of \code{vaccine} and \code{dose_num} columns in \link{dummy_vs_info} data (i.e 'OPV1').}
-\item{efficacy}{n-doses efficacy of each vaccine dose. This is a numeric value between 0 and 1, representing the probability
-of the vaccine to protect against poliovirus infection after getting n doses of the vaccine.}
-\item{from, to}{First/last year the a given vaccine type is given. This is useful especially for the case
-where a vaccine type is given during a period of time (e.g tOPV has been withdrawn in 2016 for bOPV).
-May be \code{NA} assuming 'from/until the beginning of the study'.}
-}
+An object of class \code{data.frame} with 14 rows and 7 columns.
 }
 \source{
-Preprocessed \link{efficacy_default} using \code{\link[=preprocess_efficacy]{preprocess_efficacy()}} function and \link{prep_dummy_vs_info} data.
+Preprocessed \link{efficacy_default} using \code{\link[=preprocess_efficacy]{preprocess_efficacy()}} function and
+\link{dummy_vs_info} data.
 }
 \usage{
 prep_efficacy_default
 }
 \description{
-A data frame containing preprocessed dummy data for vaccine efficacy in \link{fakeland} country using \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} This dataset is deprecated and will be
+removed in future versions. Use \link{prep_dummy_efficacy} instead.
 }
-\note{
-It is important to note that when the \code{type} is "n-doses", the \code{efficacy} value should be given for each dose
-for the corresponding vaccine. However, if the \code{type} is "per dose", the \code{efficacy} might be given for the first
-dose only. That case assume that the per dose efficacy is the same for all doses.
+\seealso{
+\link{prep_dummy_efficacy} for the updated preprocessed efficacy data
 }
 \keyword{datasets}

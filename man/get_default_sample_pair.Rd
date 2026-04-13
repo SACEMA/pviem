@@ -2,24 +2,39 @@
 % Please edit documentation in R/utils.R
 \name{get_default_sample_pair}
 \alias{get_default_sample_pair}
-\title{Get the default sample pair for bootstrapping}
+\title{Get the default sample pair for ratio computation}
 \usage{
-get_default_sample_pair(dose_names = NULL, ri_data = NULL)
+get_default_sample_pair(ri_data, ..., dose_names = NULL)
 }
 \arguments{
-\item{dose_names}{\verb{[character]} Dose names.}
+\item{ri_data}{\verb{[data.frame]} Routine immunization data as required by \code{\link[=impute_missing_doses]{impute_missing_doses()}}. This data
+must not contain missing values and must conform to the structure expected by \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
 
-\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
-Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
-functions, this data:
-\itemize{
-\item should contain 'live_births' column and
-\item shouldn't contain any missing values.
-}}
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
+
+\item{dose_names}{\verb{[character]} Character vector of dose names.}
 }
 \value{
-A named list where each name is a dose id and the corresponding value is "live_births".
+\verb{[list(dose = birth column)]} A named list where each name is a dose id and the value
+is the birth column defined in \code{\link[=config_pviem]{config_pviem()}}. The function returns the mapping only for dose
+columns which contain missing values in \code{ri_data} (dose columns to be imputed) among the dose
+columns \code{dose_names} if provided otherwise among all dose columns. If none of the dose columns
+contain missing values, the function returns an empty list.
 }
 \description{
-Get the default sample pair for bootstrapping doses.
+Create a named list mapping dose to the denominator for dose ratio computation.
+}
+\details{
+The default sample pair is determined based on the \code{dose_names} argument if provided, otherwise
+it is determined based on the column names in \code{ri_data}. When using \code{ri_data} to determine the
+default sample pair, it is recommended to validate it (\code{ri_data}) through \code{\link[=validate_ri_data]{validate_ri_data()}}
+or \code{\link[=validate_all_data]{validate_all_data()}} if not done yet to avoid potential issues with missing or misnamed
+columns. This is because the function assumes that \code{ri_data} contains only dose columns (as
+defined in the vaccination schedule data) and admin + time + birth columns (as defined in
+\code{\link[=config_pviem]{config_pviem()}} by \code{admin}, \code{year}, \code{month} if \code{monthly = TRUE} and \code{birth}).
+}
+\seealso{
+\code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}},
+\code{\link[=config_pviem]{config_pviem()}}
 }

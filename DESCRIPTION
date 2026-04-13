@@ -1,37 +1,32 @@
 Package: pviem
-Title: Make the Polio immunity estimation as easy as possible
-Version: 0.1.2.9000
+Title: pviem: An R package for population level vaccine preventable disease immunity estimation
+Version: 0.2.1.9000
 Authors@R:
     person("Olivier M.", "Adjagba",
       email = "olivieradjagba@sun.ac.za",
       role = c("aut", "cre"),
       comment = c(ORCID = "0009-0004-0861-4637"))
-Description: What the package does (one paragraph).
+Description: pviem is an R package that enables researchers to estimate population-level immunity to vaccine-preventable diseases in any country, at any administrative level and time scale. It provides a straightforward and flexible pipeline which components (functions) the user can easily replace or remove (not use) based on the dataset he has. It is also based on realistic and easy to understand assumptions the user can choose depending the scenario which match the most his dataset. The output can be an input to another model like dynamical models, to study an infectious disease dynamics.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 Imports:
-    dplyr,
-    stringr,
-    tidyr,
-    purrr,
-    spdep,
-    lifecycle,
-    rlang,
-    methods,
     data.table,
-    S7
+    rlang,
+    stringi,
+    withr,
+    sf,
+    lifecycle
 Suggests:
     furrr,
-    knitr,
-    bookdown,
+    dplyr,
+    tidyr,
     ggplot2,
-    sf,
-    patchwork,
+    scales,
+    knitr,
     testthat (>= 3.0.0),
     waldo,
-    withr,
     quarto,
     rmarkdown,
     checkmate
@@ -40,6 +35,6 @@ BugReports: https://github.com/SACEMA/pviem/issues
 Config/Needs/website: rmarkdown, quarto
 Config/testthat/edition: 3
 Depends:
-    R (>= 4.1.0)
+    R (>= 4.4.0)
 LazyData: true
 VignetteBuilder: knitr, quarto

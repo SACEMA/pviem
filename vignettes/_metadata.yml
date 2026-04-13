@@ -1,0 +1,42 @@
+title: Title of the vignette
+author: SACEMA
+date: April 06, 2026
+format:
+  html:
+    theme: united # cerulean, united, litera, cosmo, spacelab, yeti, darkly, flatly
+      # - style/style.css # Your custom CSS file
+    respect-user-color-scheme: true
+    # html-math-method: katex
+    # code-fold: true
+    # code-summary: "Show the code"
+    highlight-style: github
+    number-sections: true
+    page-layout: full
+    max-width: 600px
+    df-print: paged
+    fig-caption: true
+    lightbox: true
+    toc-title: Table of Contents
+    toc: true
+    toc-depth: 2
+    toc-location: right
+    # css: !expr system.file("style", "style.css", package = "pviem")
+vignette: >
+  %\VignetteIndexEntry{Title of the vignette}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: '#>'
+    # fig.width: 10
+    # fig.height: 4
+    out.width: "97%"
+params:
+  pkg:
+    name: pviem
+    version: 0.2.0
+
+# Shared bibliography
+# bibliography: references.bib
+# csl: apa.csl

@@ -1,3 +1,5 @@
+.datatable.aware <- TRUE
+
 .onLoad <- function(libname, pkgname) {
   S7::methods_register()
   utils::globalVariables(
@@ -8,4 +10,12 @@
       c(".median", "upper", ".se", "lower", ".ci95l", ".ci95u", "ok", "len", "first_idx")
     )
   )
+  # Set default column mappings
+  config_pviem()
+
+  invisible()
+}
+.onAttach <- function(libname, pkgname) {
+  # Optional startup message
+  packageStartupMessage("pviem loaded. Use config_pviem() to configure global settings.")
 }

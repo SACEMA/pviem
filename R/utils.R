@@ -1,7 +1,3 @@
-# get_patterns <- \(pattern, start = TRUE, end = TRUE) {
-#   patterns |> vapply(\(x) paste0(if (start) "^", x, if (end) "$"), character(1))
-# }
-
 #' Check if a vector (of integer) contains consecutive values
 #'
 #' @param x `[numeric]` A numeric vector
@@ -21,6 +17,7 @@ is_consecutive <- function(x) {
 #' @return The intersection of `a` and `b`
 #'
 #' @keywords internal
+#'
 `%n%` <- function(a, b) {
   intersect(a, b)
 }
@@ -30,6 +27,7 @@ is_consecutive <- function(x) {
 #' @return The union of `a` and `b`
 #'
 #' @keywords internal
+#'
 `%u%` <- function(a, b) {
   union(a, b)
 }
@@ -39,43 +37,161 @@ is_consecutive <- function(x) {
 #' @return The difference of `a` and `b` (i.e., elements in `a` not in `b`)
 #'
 #' @keywords internal
+#'
 `%//%` <- function(a, b) {
   setdiff(a, b)
 }
 
-#' Get the default sample pair for bootstrapping
+#' @title Get function formal arguments
+#' @description Get the formal arguments of a function, excluding `...`.
 #'
-#' Get the default sample pair for bootstrapping doses.
+#' @param fun `[function(1)]` A function to get the formal arguments from.
+#' @return A character vector of the formal argument names, excluding `...`.
 #'
+#' @keywords internal
+#'
+.formal_args <- function(fun) {
+  rlang::fn_fmls_names(fun) |> setdiff("...")
+}
+
+#' @title Truncate vector
+#' @description Truncate a vector to a specified number of elements for concise printing.
+#' @param x `[vector]` A vector to be truncated.
+#' @param n `[numeric(1)]` The maximum number of elements to display before truncation (default is 5).
+#' @param enclose `[logical(1)]` Whether to enclose each element in single quotes (default is FALSE).
+#' @return `[character(1)]` A string representation of the truncated vector.
+#'
+#' @keywords internal
+#'
+.truncate <- function(x, n = 5, enclose = FALSE) {
+  .trunc <- ""
+  if (length(x) > n) {
+    x <- x[1:n]
+    .trunc <- ", ..."
+  }
+  if (enclose) {
+    sprintf("'%s'%s", paste(x, collapse = "', '"), .trunc)
+  } else {
+    sprintf("%s%s", paste(x, collapse = ", "), .trunc)
+  }
+}
+
+#' @title Convert data frame to data.table
+#' @description Convert a data frame to a data.table in place or by creating a copy.
+#' @param df `[data.frame]` A data frame to be converted.
+#' @param copy `[logical(1)]` If TRUE, forces creating a copy of the data frame as a data.table
+#' even if the input is already a data.table (default is FALSE).
+#' @param in_place `[logical(1)]` If TRUE, convert the data frame to a data.table in place if
+#' `copy` is FALSE;
+#' @return `[data.table]` A data.table representation of the input data frame.
+#'
+#' @details
+#' A data.table copy is created if `copy` is TRUE or if `in_place` is FALSE and the input is not
+#' already a data.table. If `in_place` is TRUE but the input is not a data.table, it converts it
+#' to a data.table in place. In any these cases, the original data.table is returned as it is.
+#'
+#' @keywords internal
+#'
+to_dt <- function(df, copy = FALSE, in_place = FALSE) {
+  if (copy || !(in_place || data.table::is.data.table(df))) {
+    as.data.table(df)
+  } else if (in_place) {
+    data.table::setDT(df)
+  } else {
+    df
+  }
+}
+
+#' @title Join admin columns
+#' @description Join admin columns to create a unique identifier.
+#' @param dt `[data.table]` A data.table containing the administrative columns.
+#' @param admin_cols `[character]` A vector of column names to join (default to all admin columns set in
+#' [config_pviem()]).
+#' @param sep `[character(1)]` A separator to use when joining the columns (default is `r pviem_env$ADMIN_SEP`).
+#' @param .unique `[logical(1)]` If TRUE, only unique combinations of the admin columns will be joined
+#' (default is FALSE).
+#' @return A character vector representing the unique identifier for each row.
+#'
+#' @keywords internal
+#'
+.join_admin_cols <- function(
+  dt,
+  admin_cols = pviem_env$col_map$admin,
+  sep = pviem_env$ADMIN_SEP,
+  .unique = FALSE
+) {
+  if (length(admin_cols) > 1) {
+    to_dt(dt)[,
+      do.call(paste, c(if (.unique) unique(.SD) else .SD, sep = sep)),
+      .SDcols = admin_cols
+    ]
+  } else if (.unique) {
+    unique(dt[[admin_cols]])
+  } else {
+    dt[[admin_cols]]
+  }
+}
+
+#' @title Get the default sample pair for ratio computation
+#' @description Create a named list mapping dose to the denominator for dose ratio computation.
+#'
+#' @inheritParams commonParamsImpute
 #' @inheritParams commonParams
+#' @param dose_names `[character]` Character vector of dose names.
 #'
-#' @return A named list where each name is a dose id and the corresponding value is "live_births".
+#' @return `[list(dose = birth column)]` A named list where each name is a dose id and the value
+#' is the birth column defined in [config_pviem()]. The function returns the mapping only for dose
+#' columns which contain missing values in `ri_data` (dose columns to be imputed) among the dose
+#' columns `dose_names` if provided otherwise among all dose columns. If none of the dose columns
+#' contain missing values, the function returns an empty list.
+#'
+#' @details
+#' The default sample pair is determined based on the `dose_names` argument if provided, otherwise
+#' it is determined based on the column names in `ri_data`. When using `ri_data` to determine the
+#' default sample pair, it is recommended to validate it (`ri_data`) through [validate_ri_data()]
+#' or [validate_all_data()] if not done yet to avoid potential issues with missing or misnamed
+#' columns. This is because the function assumes that `ri_data` contains only dose columns (as
+#' defined in the vaccination schedule data) and admin + time + birth columns (as defined in
+#' [config_pviem()] by `admin`, `year`, `month` if `monthly = TRUE` and `birth`).
+#'
+#' @seealso [impute_missing_doses()], [validate_ri_data()], [compute_immunity_samples()],
+#' [config_pviem()]
 #'
 #' @export
 #'
-get_default_sample_pair <- function(dose_names = NULL, ri_data = NULL) {
-  if (is.null(dose_names) & is.null(ri_data)) {
-    abort_bad_arg(
-      arg = "Either 'dose_names' or 'ri_data'",
-      must = 'be provided'
+get_default_sample_pair <- function(ri_data, ..., dose_names = NULL) {
+  abort_unused_args()
+
+  # FIXME: ri_data is now required and comes to the front of the arg list (Not backward compatible)
+  if (!missing(ri_data) && is.character(ri_data)) {
+    lifecycle::deprecate_warn(
+      when = "0.2.0",
+      what = "get_default_sample_pair(dose_names = 'is now a named argument')", # What is deprecated
+      details = "The first positional argument is now reserved for 'ri_data'." # What to use instead
+      # details = "Please pass 'ri_data' as the first positional or named argument as it is now required." # What to use instead
     )
+    # Swap them back internally to handle the legacy call (For backward compatibility)
+    dose_names <- ri_data
+    ri_data <- if (...length() > 0) ..1 else NULL
   }
-  if (is.null(dose_names)) {
-    rlang::warn(
-      paste(
-        "It is important to know that when 'sample_pair'/'dose_names isn't provided, doses data column names",
-        "will be used to retrieve the dose names of the different vaccine to get the default sample pair",
-        "(see documentation about sample_pair for more details). So make sure that in your doses",
-        "data you only have dose columns (i.e OPV0, IPV1) and all/any subset of the following columns:",
-        paste(.non_dose_cols, collapse = ', ')
-      ),
-      'warn_sample_pair'
-    )
-    dose_names <- names(ri_data) %//% .non_dose_cols
+  if (is.null(dose_names) && (missing(ri_data) || is.null(ri_data))) {
+    abort_bad_arg(arg = "At least 'ri_data'", must = 'be provided')
+  } else if (is.null(dose_names)) {
+    dose_names <- names(ri_data)
   }
-  rep("live_births", length(dose_names)) |>
-    as.list() |>
-    stats::setNames(dose_names)
+
+  dose_names <- dose_names %//% pviem_env$col_map$non_dose_cols
+  if (!(missing(ri_data) || is.null(ri_data))) {
+    dose_names <- to_dt(ri_data)[, dose_names, with = FALSE][, names(.SD), .SDcols = anyNA] # Old data.table syntax
+    # dose_names <- to_dt(ri_data)[, ..dose_names][, names(.SD), .SDcols = anyNA] # More modern data.table syntax
+  }
+  n <- length(dose_names)
+  sample_pair <- vector("list", n)
+  if (n) {
+    sample_pair[] <- list(pviem_env$col_map$birth)
+    names(sample_pair) <- dose_names
+  }
+  sample_pair
 }
 
 #' Check the type and properties of a variable
@@ -156,7 +272,7 @@ check_type <- function(
 #'
 #' @param name `[character(1)]` The name of the pattern to retrieve.
 #' @param which `[character(1)]` The specific component to retrieve (e.g., "base", "regex", "description", "alias").
-#' @param ... Additional arguments passed to the `[get_pattern()]`.
+#' @param ... Additional arguments passed to the pattern regex and/or description in case they are functions.
 #' @param exact `[logical(1)]` If TRUE, returns an exact match wrapped between `^` and `$`.
 #'
 #' @return The requested pattern.
@@ -164,7 +280,7 @@ check_type <- function(
 #' @keywords internal
 #'
 get_pattern <- function(name, which = NULL, ..., exact = FALSE) {
-  patt <- .patterns[[name]]
+  patt <- pviem_env$TYPES[[name]]
   if (is.null(which)) {
     if (is.function(patt$regex)) {
       patt$regex <- patt$regex(...)

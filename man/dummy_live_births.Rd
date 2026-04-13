@@ -5,21 +5,45 @@
 \alias{dummy_live_births}
 \title{Dummy data for live births}
 \format{
-A data frame with the following columns:
+A data frame with 600 rows and 3 columns:
 \describe{
-\item{dist_code}{Each district unique identifier (code). Should match the district codes in the shapefile.}
-\item{year}{Year the live births have been recorded.}
-\item{live_births}{Number of live births in a given district in a given year.}
+\item{dist_code}{\verb{[character]} District unique identifier.}
+\item{year}{\verb{[integer]} Year live births were recorded.}
+\item{live_births}{\verb{[integer]} Number of live births.}
 }
 }
 \source{
-Generated data
+Generated data (deprecated)
 }
 \usage{
 dummy_live_births
 }
 \description{
-A data frame containing dummy data for live births in a given district in a given year in \link{fakeland} country.
-It also represents the format of the live births data that is expected by the package functions.
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+This dataset is \strong{deprecated} as of version 0.2.0 and will be removed in future versions.
+Live births data is now integrated directly in RI datasets:
+\itemize{
+\item \code{\link[=dummy_monthly_ri_data]{dummy_monthly_ri_data()}} for monthly births
+\item \code{\link[=dummy_yearly_ri_data]{dummy_yearly_ri_data()}} for yearly births
+}
+}
+\details{
+\subsection{Migration Guide}{
+
+For backward compatibility, you can still use this dataset with \code{\link[=config_pviem]{config_pviem()}},
+but consider updating to the new format:
+
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{# Old approach (deprecated)
+ri_data <- dummy_ri_data
+births_data <- dummy_live_births
+
+# New approach (recommended)
+ri_data <- dummy_yearly_ri_data  # includes live_births column
+}\if{html}{\out{</div>}}
+}
+}
+\seealso{
+\code{\link[=dummy_monthly_ri_data]{dummy_monthly_ri_data()}}, \code{\link[=dummy_yearly_ri_data]{dummy_yearly_ri_data()}}
 }
 \keyword{datasets}

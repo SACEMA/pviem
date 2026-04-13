@@ -6,90 +6,113 @@
 \usage{
 impute_missing_doses(
   ri_data,
-  doses_ratio,
+  ...,
+  doses_ratio = deprecated(),
   sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
   bandwidth = 1,
   zero.rm = TRUE,
-  ...
+  .sampler_args = rlang::list2()
 )
 }
 \arguments{
-\item{ri_data}{\verb{[data.frame(1)]} Data frame containing Routine immunization data as defined in \link{dummy_ri_data}.
-Except for \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=compute_immunity_sample]{compute_immunity_sample()}} and \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
-functions, this data:
-\itemize{
-\item should contain 'live_births' column and
-\item shouldn't contain any missing values.
-}}
+\item{ri_data}{\verb{[data.frame]} Containes the Routine Immunization data as defined in \link{dummy_yearly_ri_data}
+or \link{dummy_monthly_ri_data} (see \strong{RI data section in details}).}
 
-\item{doses_ratio}{\verb{[data.frame(1)]} Data frame containing the ratios for the missing doese imputation. The columns are
-the same as in \code{ri_data} with the addition of \code{live_births} column. It is typically the output of \code{\link[=compute_doses_ratio]{compute_doses_ratio()}}.}
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
 
-\item{sample_pair}{\verb{[character(1) = character(1)]} Named list where each name is a dose we would like to impute
-and the corresponding value is the dose we would like to use as denominator to compute the ratio used for missing dose
-imputation. The reference dose may represent live births or any other dose.}
+\item{doses_ratio}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} This argument is deprecated as of version
+0.2.0 and will be removed in future versions. Ratios are now computed internally within this functions, so
+there is no need to compute them separately.}
 
-\item{imputation_mode}{\verb{['stochastic'|'deterministic'|'custom']} Indicates the imputation mode.
-\itemize{
-\item \code{'stochastic'} (default): Impute missing values using the bootstrapping approach.
-\item \code{'deterministic'}: Impute missing values using the mean, the minimum and the maximum ratios.
-\item \code{'custom'}: Impute missing values using a custom sampling function.
-}}
+\item{sample_pair}{\verb{[list<character(1) = character(1)>]} Named list where each name is a the dose (i.e. 'OPV1')
+we would like to impute (we see as target) and the corresponding value is the reference (i.e. 'OPV0') we would
+like to use as denominator (we see as reference) to compute the ratios (target/reference) during the missing
+doses imputation. The reference may represent live births or any other dose. When \code{NULL}, the default value is
+computed using the \code{\link[=get_default_sample_pair]{get_default_sample_pair()}}.}
 
-\item{sample_mode}{\verb{[character(1)|function(1)]} A string indicating the sampling mode. The options
-to choose from, depend on the \code{imputation_mode} value.
-\itemize{
-\item For \code{imputation_mode = stochastic}, options are:
-\itemize{
-\item \code{'uniform'} (default for this imputation mode): Assumes equal probability of sampling from any non-missing year within
-a district. All observed years are treated identically regardless of their temporal distance from the missing value.
-\item \code{'position'}: Assigns higher sampling probability to non-missing values that are temporally closer to the missing year.
-Observations near the gap receive more weight.
-\item \code{'gaussian'}: Similar to \code{'position'} but applies a Gaussian-shaped weighting function, providing a smooth decay in
-probability as temporal distance increases.
+\item{imputation_mode}{\verb{['stochastic' | 'deterministic' | 'custom']} Indicates the imputation assumption to use
+when imputing missing doses (see \strong{Imputation assumptions section in details}).}
+
+\item{sample_mode}{\verb{[character(1) | function(1)]} Indicates the sampling approach to use. The options
+to choose from, depend on the \code{imputation_mode} value (see \strong{Imputation assumptions section in details}).}
+
+\item{bandwidth}{\verb{[numeric(1)]} Indicates the standard deviation of the Gaussian kernel to use when
+\code{sample_mode = "gaussian"}. The value has to be chosen carefully. Too small values might lead to very localised
+sampling and thus less accurate imputation, while too large values might lead to almost uniform sampling and thus
+less accurate imputation as well. So chose a value that is large enough to allow sampling from a reasonable range
+of years or months but not too large to be close to uniform sampling. The default value is 1.}
+
+\item{zero.rm}{\verb{[logical(1)]} If TRUE (default), zeros are removed during the imputation of missing doses.}
+
+\item{.sampler_args}{\verb{[list]} A list of additional arguments to pass to the custom sampling function when
+\code{imputation_mode = "custom"}. This allows users to provide extra parameters required by their custom
+sampling function without modifying the main function signature.}
 }
-\item For \code{imputation_mode = deterministic}, options are:
+\value{
+\verb{[data.frame]} \code{ri_data} with missing values filled.
+}
+\description{
+Impute missing doses based on the observed doses in \code{ri_data} with respect to the target-reference
+pairs defined in \code{sample_pair} argument. The imputation can be performed using different assumptions.
+}
+\details{
+\subsection{RI data structure}{
+
+The column names for administrative units, year, month (if applicable) and birth
+cohort should match those defined in \code{admin}, \code{year}, \code{month} (if \code{monthly = TRUE} in \code{\link[=config_pviem]{config_pviem()}}) and \code{birth}
+arguments in \code{\link[=config_pviem]{config_pviem()}} respectively. For instance, if \code{admin = c("province", "district")}, then \code{ri_data}
+should contain two administrative unit columns named \code{province} and \code{district}. \code{year}, \code{month} and \code{birth} columns
+should also be named according to the corresponding arguments in \code{\link[=config_pviem]{config_pviem()}}. In addition to these columns,
+\code{ri_data} should contain columns for each vaccine dose followind the naming convention defined in \code{vs_info}
+(e.g., "OPV0", "IPV1", etc.). Each of these columns should contain the number of doses administered for that
+vaccine dose in each admin unit-year (or admin unit-year-month if \code{monthly = TRUE}  in \code{\link[=config_pviem]{config_pviem()}}).
+
+This data is allowed to have missing values (NA) only for vaccine dose columns.
+}
+
+\subsection{Imputation assumptions}{
+
+The imputation can be performed using different assumptions defined in \code{imputation_mode} argument. The options are:
 \itemize{
-\item \code{'mean'} (default for this imputation mode): Impute missing values using the mean of all non-null ratios for each missing value.
+\item \code{'stochastic'} (default): Impute missing values using the bootstrapping approach. The \code{sample_mode} argument
+options for this imputation assumption are:
+\itemize{
+\item \code{'uniform'} (default for this imputation assumption): Assumes equal probability of sampling a missing value
+from any observed value across the time period for a given administrative unit and vaccine dose.
+\item \code{'position'}: Assigns higher sampling probability to observed values that are temporally closer to the
+missing value. This approach assumes that the vaccination patterns are more similar in closer years or months.
+\item \code{'gaussian'}: Similar to \code{'position'} but applies a Gaussian-shaped weightes with mean 0 and standard deviation
+equal to \code{bandwidth}, providing a smooth decay in probability as temporal distance increases.
+}
+\item \code{'deterministic'}: Impute missing values using the mean, the median, the minimum or the maximum of the
+observed values. The \code{sample_mode} argument options for this imputation assumption are:
+\itemize{
+\item \code{'mean'} (default for this imputation mode): Impute missing values using the mean of all non-null ratios
+for each missing value.
 \item \code{'min'}: Impute missing values using the minimum of all non-null ratios for each missing value.
 \item \code{'max'}: Impute missing values using the maximum of all non-null ratios for each missing value.
 }
-\item For \code{imputation_mode = custom}, \code{sample_mode} should be a function like \code{fun(r, na_idx, notnull_idx, ...)} where:
+\item \code{'custom'}: Impute missing values using a custom function. In this case, the \code{sample_mode} argument should be a
+function with the format \code{fun(r, na_idx, notnull_idx, ...)} where:
 \itemize{
-\item \code{r}: is a numeric vector of ratios.
+\item \code{r}: is a numeric vector of ratios (computed based on \code{sample_pair}) of a specific vaccine dose in a specific
+administrative unit.
 \item \code{na_idx}: is an integer vector of indices of missing values in \code{r}.
-\item \code{notnull_idx}: is an integer vector of indices of non-missing and non-zero (if \code{zero.rm} is \code{TRUE}) values in \code{r}.
+\item \code{notnull_idx}: is an integer vector of indices of non-missing and non-zero (if \code{zero.rm} is \code{TRUE}) values
+in \code{r}.
 \item \code{...}: additional arguments passed to the function.
 }
 }
-
-Note that the imputation is done by district and vaccine dose.}
-
-\item{bandwidth}{\verb{[numeric(1)]} Indicates the bandwidth to use when \code{sample_mode} is "gaussian". The value has to be chosen carefully.
-\itemize{
-\item Small bandwidth (0.5-1): Very local imputation
-\item Medium bandwidth (1-2): Balanced imputation
-\item Large bandwidth (2+): Approaches simple bootstrap (when \code{sample_mode} is 'uniform')
-}}
-
-\item{zero.rm}{\verb{[logical(1)]} If TRUE (default), zeros are removed when sampling during the imputation of missing doses.}
-
-\item{...}{Additional arguments to the sampling function when \code{imputation_mode} is "custom".}
 }
-\value{
-A data frame containing the \code{ri_data} with missing values filled.
-}
-\description{
-Impute missing doses based on the ratios in \code{doses_ratio} and the doses count in \code{ri_data} with respect to the pair of doses
-in \code{sample_pair}.
 }
 \note{
-By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and the dose number concatenated
-as described in the \code{ri_data} argument.
+The imputation is not done directly on the dose counts but rather on the ratios between target-reference pairs
+defined in \code{sample_pair} and the result is multiplied by the reference value to obtain the imputed dose count.
 }
 \seealso{
-\code{\link[=compute_doses_ratio]{compute_doses_ratio()}}, \code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=get_default_sample_pair]{get_default_sample_pair()}}, \code{\link[=shift_doses]{shift_doses()}},
-\code{\link[=compute_immunity_sample]{compute_immunity_sample()}}
+\code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=validate_sample_pair]{validate_sample_pair()}}, \code{\link[=get_default_sample_pair]{get_default_sample_pair()}}, \code{\link[=shift_doses]{shift_doses()}},
+\code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \code{\link[=config_pviem]{config_pviem()}}
 }

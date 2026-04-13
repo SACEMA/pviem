@@ -3,10 +3,14 @@ test_that("doses shifting on vector works (shift_dose)", {
   n = length(doses)
   expect_equal(shift_dose(doses, rep(0, n)), doses)
   expect_equal(shift_dose(doses, rep(1, n)), c(doses[2:n], 0))
-  expect_equal(shift_dose(doses, rep(.5, n)), (doses + c(doses[2:n], 0)) * .5)
+  expect_equal(shift_dose(doses, rep(.25, n)), doses * .75 + c(doses[-1], 0) * .25)
   expect_equal(shift_dose(doses, rep(1, n)), shift_dose(doses, rep(1, n), "full")) # Make sure full is the default
   expect_equal(shift_dose(doses, rep(1, n), 'full'), shift_dose(doses, rep(1, n), "partial"))
   expect_equal(shift_dose(doses, rep(1.5, n), "partial"), shift_dose(doses, rep(1, n), "partial"))
+
+  expect_equal(shift_dose(doses, .5), shift_dose(doses, rep(.5, n)))
+  expect_error(shift_dose(doses, .5, shift_mode = "invalid"), class = "pviem_invalid_shift_mode")
+  expect_error(shift_dose(doses, 10.5), class = "pviem_shift_prop_too_large")
 })
 
 
@@ -14,6 +18,17 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
   withr::local_seed(123)
   dcodes <- c("D1", "D2")
 
+  doses <- tidyr::expand_grid(
+    dist_code = dcodes,
+    year = 2014:2017
+  ) |>
+    dplyr::mutate(
+      VaxA0 = c(200, 220, 250, 270, 180, 200, 230, 250),
+      VaxA1 = c(150, 160, 300, 180, 130, 140, 150, 260),
+      VaxB1 = c(310, 320, 330, 340, 280, 290, 300, 310),
+      VaxB2 = c(260, 370, 280, 250, 240, 350, 260, 270),
+      live_births = c(400, 420, 450, 470, 380, 400, 430, 450)
+    )
   vs_info <- dplyr::tibble(
     vaccine = c("VaxA", "VaxA", "VaxB", "VaxB"),
     dose = c("VaxA0", "VaxA1", "VaxB1", "VaxB2"),
@@ -22,8 +37,8 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
   birth_seasonality <- tidyr::expand_grid(
     dist_code = dcodes,
     month = seq_len(12)
-  ) %>%
-    mutate(births = c(seq_len(12), 12.5 - seq_len(6), 6.1 + seq_len(6)))
+  ) |>
+    dplyr::mutate(live_births = c(1:12, 12.5 - seq_len(6), 6.1 + seq_len(6)))
 
   #--- Uniform birth distribution
   expected <- dplyr::tibble(
@@ -34,19 +49,26 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
     prop = c(0, .5, .6, 1.5, 0, .5, .6, 1.5)
   )
 
+  expect_error(
+    compute_shift_prop(vs_info, unused_arg = "unused"),
+    regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
+    class = 'pviem_unused_arg_error'
+  )
+
   expect_snapshot({
     waldo::compare(
       expected,
-      compute_shift_prop(vs_info, dist_codes = dcodes)
+      # compute_shift_prop(vs_info, dist_codes = dcodes)
+      compute_shift_prop(vs_info, admin_info = doses)
     )
   })
   #--- When birth_seasonality is provided
-  expected <- expected %>%
-    mutate(prop = {
-      birth_props <- birth_seasonality %>%
-        group_by(dist_code) %>%
-        mutate(birth_prop = births / sum(births)) %>%
-        ungroup()
+  expected <- expected |>
+    dplyr::mutate(prop = {
+      birth_props <- birth_seasonality |>
+        dplyr::group_by(dist_code) |>
+        dplyr::mutate(birth_prop = live_births / sum(live_births)) |>
+        dplyr::ungroup()
       c(
         0,
         sum(birth_props$birth_prop[7:12]),
@@ -62,7 +84,8 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
   expect_snapshot({
     waldo::compare(
       expected,
-      compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)
+      compute_shift_prop(vs_info, birth_seasonality = birth_seasonality),
+      tolerance = 1e-6
     )
   })
   #--- birth_seasonality is prioritized over dist_codes
@@ -72,12 +95,66 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
       compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)
     )
   })
-  #--- Error when neither dist_codes nor birth_seasonality is provided
+  #--- Error when neither admin_info nor birth_seasonality is provided
   expect_error(
     compute_shift_prop(vs_info),
-    regexp = "\\bbirth_seasonality\\b.*\\bdist_codes|dist_codes\\b.*\\bbirth_seasonality\\b",
+    regexp = "\\bbirth_seasonality\\b.*\\badmin_info|admin_info\\b.*\\bbirth_seasonality\\b",
     class = "pviem_bad_arg_error"
   )
+  #--- Warning when dist_codes is provided without birth_seasonality
+  expect_warning(
+    compute_shift_prop(vs_info, dist_codes = dcodes),
+    regexp = "\\bdist_codes\\b.*\\bdeprecated\\b"
+  )
+  #--- Error when admin length in `config_pviem()` > 1 when using dist_codes
+  config_pviem(admin = c("province", "district"))
+  expect_error(
+    expect_warning(
+      compute_shift_prop(vs_info, dist_codes = dcodes),
+      regexp = "\\bdist_codes\\b.*\\bdeprecated\\b"
+    ),
+    regexp = "\\badmin\\b.*\\bmust have only one column name\\b",
+    class = "pviem_bad_arg_error"
+  )
+  config_pviem() # Reset setup to avoid side effects on other tests
+  #--- No warning when either admin_info or birth_seasonality is provided
+  expect_silent(
+    compute_shift_prop(vs_info, dist_codes = dcodes, admin_info = doses)
+  )
+  expect_silent(
+    compute_shift_prop(vs_info, dist_codes = dcodes, birth_seasonality = birth_seasonality)
+  )
+  #--- Different results when month column is set in config_pviem
+  expect_snapshot(
+    waldo::compare(
+      compute_shift_prop(vs_info, admin_info = doses) |> colnames(),
+      {
+        config_pviem(monthly = TRUE)
+        compute_shift_prop(vs_info, admin_info = doses) |> colnames()
+      }
+    )
+  )
+  config_pviem() # Reset setup to avoid side effects on other tests
+
+  #--- When fraction of years to shift is less than a month to fix #14
+  expect_snapshot({
+    waldo::compare(
+      expected |>
+        dplyr::filter(dist_code == "D1") |>
+        dplyr::mutate(
+          prop = dplyr::if_else(
+            dose == "VaxB2",
+            1 + birth_seasonality$live_births[12] / sum(birth_seasonality$live_births[1:12]) * 0.05 * 12,
+            prop
+          )
+        ),
+      compute_shift_prop(
+        vs_info |> dplyr::mutate(age = dplyr::if_else(dose == "VaxB2", 1.05, age)),
+        birth_seasonality = birth_seasonality |> dplyr::filter(dist_code == "D1")
+      ),
+      tolerance = 1e-6
+    )
+  })
 })
 
 
@@ -95,8 +172,8 @@ test_that("doses shifting computation works (shift_doses)", {
   doses <- tidyr::expand_grid(
     dist_code = dcodes,
     year = 2014:2017
-  ) %>%
-    mutate(
+  ) |>
+    dplyr::mutate(
       VaxA0 = c(200, 220, 250, 270, 180, 200, 230, 250),
       VaxA1 = c(150, 160, 300, 180, 130, 140, 150, 260),
       VaxB1 = c(310, 320, 330, 340, 280, 290, 300, 310),
@@ -116,26 +193,69 @@ test_that("doses shifting computation works (shift_doses)", {
     temp[5:7] <- temp[5:7] + p[5] * vax_doses[6:8]
     temp
   }
-  expected_full <- doses %>%
-    mutate(
+  expected_full <- doses |>
+    dplyr::mutate(
       VaxA1 = shift_fn(VaxA1, 2),
       VaxB1 = shift_fn(VaxB1, 3),
       VaxB2 = shift_fn(VaxB2, 4)
     )
+
+  expect_error(
+    shift_doses(doses, shift_props),
+    regexp = "\\bmust be empty\\b.*\\bshift_props\\b",
+    class = 'pviem_unused_arg_error'
+  )
+  expect_error(
+    compute_shift_prop(vs_info, unused_arg = "unused"),
+    regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
+    class = 'pviem_unused_arg_error'
+  )
+
   expect_snapshot({
     waldo::compare(
       expected_full,
-      shift_doses(doses, shift_props),
+      shift_doses(doses, shift_prop = shift_props),
       tolerance = 1e-6
     )
   })
   #--- Partial shift
-  expected_partial <- doses %>%
-    mutate(VaxB2 = c(VaxB2[2:4], 0, VaxB2[6:8], 0))
+  expected_partial <- doses |>
+    dplyr::mutate(VaxB2 = c(VaxB2[2:4], 0, VaxB2[6:8], 0))
   expect_snapshot({
     waldo::compare(
       expected_partial,
-      shift_doses(doses, shift_props, shift_mode = "partial")
+      shift_doses(doses, shift_prop = shift_props, shift_mode = "partial")
+    )
+  })
+  #--- Shift when shift_prop isn't provided
+  vs_info <- dplyr::tibble(
+    vaccine = c("VaxA", "VaxA", "VaxB", "VaxB"),
+    dose = c("VaxA0", "VaxA1", "VaxB1", "VaxB2"),
+    age = c(0, .5, .6, 1.5)
+  )
+  birth_seasonality <- tidyr::expand_grid(
+    dist_code = dcodes,
+    month = seq_len(12)
+  ) |>
+    dplyr::mutate(live_births = c(1:12, 12.5 - seq_len(6), 6.1 + seq_len(6)))
+  expect_error(
+    shift_doses(doses),
+    regexp = "'shift_prop' or 'vs_info'",
+    class = "pviem_bad_arg_error"
+  )
+  expect_error(
+    shift_doses(doses, birth_seasonality = birth_seasonality),
+    regexp = "'shift_prop' or 'vs_info'",
+    class = "pviem_bad_arg_error"
+  )
+  expect_no_error(
+    shift_doses(doses, vs_info = vs_info)
+  )
+  expect_snapshot({
+    waldo::compare(
+      shift_doses(doses, shift_prop = compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)),
+      shift_doses(doses, vs_info = vs_info, birth_seasonality = birth_seasonality),
+      tolerance = 1e-6
     )
   })
 })

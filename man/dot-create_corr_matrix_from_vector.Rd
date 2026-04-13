@@ -18,6 +18,6 @@ for \code{n = 4} we should have \verb{rho_vector = [corr12, corr13, corr14, corr
 A correlation matrix of dimension \verb{n x n}.
 }
 \description{
-Create Correlation Matrix from Vector
+Create a correlation matrix from a vector of correlations.
 }
 \keyword{internal}

@@ -1,4 +1,4 @@
-#' @param df `[data.frame(1)]` The data frame to validate.
+#' @param df `[data.table]` The data frame to validate. Should be a data.table object
 #' @param req_cols_type `[character(1) = vector]` Named list containing the data required columns as name and a
 #' character vector of the possible types for that column as value
 #' @param req_cols `[character]` Contains the data required column names.
@@ -34,6 +34,72 @@ abort_bad_arg <- function(arg, must, not = NULL, .call = rlang::caller_env()) {
   rlang::abort("pviem_bad_arg_error", message = msg, call = .call, arg = arg, must = must, not = not)
 }
 
+#' Abort with a wrong argument type error
+#'
+#' @inherit handlerParams
+#' @param classes `[character]` Class names to check for inheritance with `inherits.`
+#' `arg` must inherit from any of the specified classes.
+#' @param null.ok `[logical(1)]` Whether `arg` might be 'NULL' if  'TRUE' or not. Default to 'TRUE'
+#'
+#' @keywords internal
+#'
+abort_bad_arg_type <- function(
+  arg,
+  classes,
+  null.ok = FALSE,
+  must_msg = NULL,
+  arg_name = NULL,
+  .call = rlang::caller_env()
+) {
+  arg_name <- arg_name %||% (arg |> rlang::enexpr() |> rlang::as_label())
+  check_fn <- if (rlang::is_installed("checkmate")) {
+    checkmate::test_multi_class
+  } else {
+    \(..., null.ok = TRUE) inherits(...) || null.ok && is.null(..1)
+  }
+  if (!check_fn(arg, classes, null.ok = null.ok)) {
+    classes <- paste0(unique(classes), collapse = "'/'")
+    must_msg <- must_msg %||% sprintf("be of type '%s'", classes)
+    not <- paste0(class(arg), collapse = "'/'")
+    msg <- sprintf("%s must %s; not '%s'", arg_name, must_msg, not)
+
+    rlang::abort(
+      "pviem_bad_arg_type_error",
+      message = c("Bad argument type:", msg),
+      call = .call,
+      classes = classes,
+      not = not,
+      null.ok = null.ok,
+      arg_name = arg_name
+    )
+  }
+}
+
+#' Abort if ... contains unused arguments
+#'
+#' @inherit handlerParams
+#'
+#' @keywords internal
+#'
+abort_unused_args <- function(.call = rlang::caller_env()) {
+  rlang::check_dots_empty(
+    env = .call, # Look for ... in the parent function
+    call = .call, # Blame the parent function in errors
+    error = function(cnd) {
+      rlang::abort(
+        message = c(
+          cnd$message,
+          cnd$body,
+          "i" = "Be aware that all arguments after '...' must be named.",
+          "i" = "See documentation for valid arguments."
+        ),
+        class = "pviem_unused_arg_error",
+        call = .call
+      )
+    }
+  )
+}
+
 #' Abort with an empty data error
 #'
 #' @inherit handlerParams
@@ -46,39 +112,6 @@ abort_empty_data <- function(df, df_name, .call = rlang::caller_env()) {
       "pviem_empty_data_error",
       message = c("Empty data:", sprintf("'%s' data must not be empty", df_name)),
       call = .call
-    )
-  }
-}
-
-#' Abort with a bad argument error
-#'
-#' @inherit handlerParams
-#' @param must `[character]` Class names to check for inheritance with `inherits.`
-#' `arg` must inherit from any of the specified classes.
-#' @param null.ok `[logical(1)]` Whether `arg` might be 'NULL' if  'TRUE' or not. Default to 'TRUE'
-#'
-#' @keywords internal
-#'
-abort_bad_arg_type <- function(arg, must, null.ok = TRUE, arg_name = NULL, .call = rlang::caller_env()) {
-  arg_name <- arg_name %||% (arg |> rlang::enexpr() |> rlang::as_label())
-  check_fn <- if (rlang::is_installed("checkmate")) {
-    checkmate::test_multi_class
-  } else {
-    \(..., null.ok = TRUE) inherits(...) || null.ok && is.null(..1)
-  }
-  if (!check_fn(arg, must, null.ok = null.ok)) {
-    must <- paste0(unique(must), collapse = "'/'")
-    not <- paste0(class(arg), collapse = "'/'")
-    msg <- sprintf("%s must be of class '%s'; not '%s'", arg_name, must, not)
-
-    rlang::abort(
-      "pviem_bad_arg_type_error",
-      message = c("Bad argument type:", msg),
-      call = .call,
-      must = must,
-      not = not,
-      null.ok = null.ok,
-      arg_name = arg_name
     )
   }
 }
@@ -123,10 +156,10 @@ abort_bad_col_set <- function(
     unlist()
 
   if (!is.null(msg)) {
-    error_header <- stringr::str_to_sentence(paste(
-      paste(is, collapse = ' and/or '),
-      sprintf("column(s) in '%s' data frame", df_name)
-    ))
+    error_header <- stringi::stri_trans_totitle(
+      sprintf("%s column(s) in '%s' data frame:", paste(is, collapse = ' and/or '), df_name),
+      opts_brkiter = stringi::stri_opts_brkiter(type = "sentence")
+    )
     names(msg) <- rep('*', length(msg))
     rlang::abort(
       "pviem_bad_col_set_error",
@@ -151,7 +184,7 @@ abort_bad_col_set <- function(
 abort_bad_col_type <- function(df, req_cols_type, df_name = NULL, ..., .call = rlang::caller_env()) {
   df_name <- df_name %||% (df |> rlang::enexpr() |> rlang::as_label())
   cols <- names(req_cols_type)
-  mcols = list() # m for mismatch
+  mcols <- list() # m for mismatch
   mtypes <- NULL
   # actual_types <- df[, cols, with = F] |> sapply(class)
   msg <- sprintf("Bad column type(s) in '%s' data:", df_name)
@@ -266,7 +299,7 @@ abort_mismatch <- function(
 ) {
   arg_name <- arg_name %||% (arg |> rlang::enexpr() |> rlang::as_label())
   arg <- unique(arg)
-  mismatch <- arg[!grepl(patt, arg, perl = TRUE, ignore.case = ignore.case)]
+  mismatch <- arg[!grepl(patt, arg, perl = TRUE, ignore.case = isTRUE(ignore.case))]
   if (length(mismatch) > 0) {
     msg <- sprintf(
       "%s'%s' has invalid value(s): %s; must %s",
@@ -294,19 +327,31 @@ abort_mismatch <- function(
 #'
 #' @keywords internal
 #'
-abort_duplicated_rows <- function(df, df_name = NULL, .call = rlang::caller_env()) {
+abort_duplicated_rows <- function(df, id_cols = NULL, df_name = NULL, .call = rlang::caller_env()) {
   df_name <- df_name %||% (df |> rlang::enexpr() |> rlang::as_label())
-  dup_rows <- df[duplicated(df), ]
-  n <- nrow(dup_rows)
+  dup_rows <- which(if (is.null(id_cols)) duplicated(df) else duplicated(df[, id_cols, with = FALSE]))
+  n <- length(dup_rows)
   if (n > 0) {
-    row_nums <- rownames(dup_rows)
-    msg <- sprintf(
-      "%d duplicated row(s) found in '%s' data at row number(s): %s",
-      n,
-      df_name,
-      paste(row_nums, collapse = ", ")
+    cols_str <- c(" combination of", "all", "s")
+    if (!is.null(id_cols)) {
+      cols_str[2] <- sprintf("'%s'", paste(id_cols, collapse = "', '"))
+      if (n == 1) {
+        cols_str[1] <- cols_str[3] <- ""
+      }
+    }
+    msg <- c(
+      "Duplicated rows:",
+      "x" = sprintf("%d duplicated row(s) found in '%s' data.", n, df_name),
+      "i" = sprintf("Rows should be unique by the%s %s column%s.", cols_str[1], cols_str[2], cols_str[3]),
+      "i" = sprintf("Duplicated row number(s): %s", .truncate(dup_rows, n = 5))
     )
-    rlang::abort("pviem_duplicated_rows_error", message = msg, call = .call, dup_rows = dup_rows, df_name = df_name)
+    rlang::abort(
+      "pviem_duplicated_rows_error",
+      message = msg,
+      call = .call,
+      dup_rows = df[dup_rows, ],
+      df_name = df_name
+    )
   }
   invisible(TRUE)
 }
@@ -356,36 +401,99 @@ abort_out_of_range <- function(arg, lower, upper, arg_name = NULL, df_name = NUL
   invisible(TRUE)
 }
 
-#' Abort if years in a data frame are not consecutive by dist_code
+#' Abort if time in a data frame are not consecutive by admin unit
 #'
 #' @inherit handlerParams
 #'
 #' @keywords internal
 #'
-abort_non_consecutive_years <- function(df, df_name, .call = rlang::caller_env()) {
-  check_year <- df[, .(ok = is_consecutive(year)), by = 'dist_code'][ok == FALSE, dist_code]
+abort_non_consecutive_time <- function(df, df_name, .call = rlang::caller_env()) {
+  msg <- sprintf("Non-consective time detected in '%s' data:", df_name)
+  df <- df[, pviem_env$col_map$id_cols, with = FALSE]
+  data.table::setorderv(df, pviem_env$col_map$time)
 
-  n = length(check_year)
-  if (n > 0) {
-    msg = ""
-    sp <- c('', 'has')
-    if (n > 1) {
-      msg <- sprintf("%s' and '", paste(check_year[-n], collapse = "', '"))
-      sp <- c('s', 'have')
+  # Check if year is consecutive
+  check_year <- df[,
+    unique(.SD),
+    .SDcols = pviem_env$col_map$year,
+    by = c(pviem_env$col_map$admin)
+  ][,
+    .(ok = is_consecutive(.SD[[1]])),
+    by = c(pviem_env$col_map$admin)
+  ][ok == FALSE, .join_admin_cols(.SD, sep = pviem_env$JOIN_SEP, .unique = TRUE)]
+
+  # Check if month is consecutive
+  check_month <- character()
+  if (pviem_env$col_map$monthly) {
+    admin_year_cols <- with(pviem_env$col_map, c(admin, year))
+    .checker <- function(dt, .range) {
+      dt[,
+        .(ok = .N == (.range[2] - .range[1] + 1) && all(.SD[[1]] == .range[1]:.range[2])),
+        by = c(admin_year_cols)
+      ][ok == FALSE, ]
     }
-    msg <- c(
-      "Non-consective year(s)",
-      sprintf(
-        "District%s '%s%s', %s non-consecutive and/or dupplicated year(s) in %s data",
-        sp[1],
-        msg,
-        sp[2],
-        check_year[n],
-        df_name
-      )
-    )
-    rlang::abort("pviem_non_consecutive_years_error", message = msg, call = .call, df_name = df_name)
+    yrange <- range(df[[pviem_env$col_map$year]])
+
+    check_month_first_year <- check_month <- check_month_last_year <- NULL
+    if (yrange[1] == yrange[2]) {
+      # If only one year, check month for the whole year
+      check_month <- df[,
+        .checker(.SD, .range = range(.SD[[pviem_env$col_map$month]])),
+      ]
+    } else {
+      # First year check
+      check_month_first_year <- df[
+        get(pviem_env$col_map$year) == yrange[1],
+        .checker(.SD, .range = c(min(.SD[[pviem_env$col_map$month]]), 12)),
+      ]
+      if (yrange[1] != yrange[2]) {
+        # Middle years check (if more than 1 year)
+        if (length(unique(df[[pviem_env$col_map$year]])) > 2) {
+          check_month <- df[
+            data.table::between(get(pviem_env$col_map$year), yrange[1], yrange[2], incbounds = FALSE),
+            .checker(.SD, .range = c(1, 12))
+          ]
+        }
+        # Last year check
+        check_month_last_year <- df[
+          get(pviem_env$col_map$year) == yrange[2],
+          .checker(.SD, .range = c(1, max(.SD[[pviem_env$col_map$month]]))),
+        ]
+      }
+    }
+    check_month <- data.table::rbindlist(list(check_month_first_year, check_month, check_month_last_year))[,
+      .join_admin_cols(.SD, admin_cols = admin_year_cols, sep = pviem_env$JOIN_SEP, .unique = TRUE)
+    ]
   }
+
+  ny = length(check_year)
+  nm = length(check_month)
+  if (ny > 0 || nm > 0) {
+    msg_body <- c(
+      if (ny > 0) {
+        "x" = sprintf(
+          "Non-consecutive year(s) for %d admin unit(s): %s.",
+          ny,
+          .truncate(check_year, n = 5)
+        )
+      },
+      if (nm > 0) {
+        "x" = sprintf(
+          "Non-consecutive month(s) for %d admin unit-year pair(s): %s.",
+          nm,
+          .truncate(check_month, n = 5)
+        )
+      }
+    )
+    rlang::abort(
+      "pviem_non_consecutive_time_error",
+      message = c(msg, msg_body),
+      admin = stats::setNames(list(check_year, check_month), with(pviem_env$col_map, c(year, month))),
+      df_name = df_name,
+      call = .call
+    )
+  }
+
   invisible(TRUE)
 }
 
@@ -412,7 +520,7 @@ abort_bad_function_signature <- function(
   }
 
   # Extract the formal arguments of the user-provided function
-  fun_args <- methods::formalArgs(fun)
+  fun_args <- rlang::fn_fmls_names(fun)
   msg <- NULL
 
   # Check if the required arguments are present
