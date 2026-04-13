@@ -62,8 +62,10 @@ get_neighbors <- function(
     abort_bad_arg(
       arg = "'admin_cols'",
       must = sprintf(
-        "have the same length as the number of administrative columns defined in 'admin'
-        in config_pviem() which is %d; not %d.",
+        paste(
+          "have the same length as the number of administrative columns defined in 'admin'",
+          "argument of config_pviem() which is %d; not %d."
+        ),
         length(pviem_env$col_map$admin),
         length(admin_cols)
       )

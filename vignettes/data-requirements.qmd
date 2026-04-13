@@ -23,7 +23,7 @@ library(ggplot2)
 
 config_pviem(
   admin = c("prov_code", "dist_code"),
-  year  = "year",
+  year = "year",
   month = "month",
   birth = "live_births",
   monthly = FALSE
@@ -125,7 +125,7 @@ preprocess_vs_info(dummy_vs_info)
 
 Efficacy estimates represent vaccine protection probabilities. The package's example dataset related to this is `efficacy_default`. This dataset contains efficacy estimates for Polio `OPV` (`tOPV` and `bOPV`), and `IPV` vaccines. If the user is working on Polio and does not have the efficacy estimates for the country of study, they can use the default values provided. Required columns:
 
-- `serotype`: As defined in @sec:data-reqs-general, but it is possible to combine multiple serotypes if the same efficacy applies to all for a given vaccine variant. The rule to follow is to separate them by a comma (e.g., "PV1,3" for Polio serotypes 1, and 3).
+- `serotype`: As defined in @sec:data-reqs-general, but it is possible to combine multiple serotypes if the same efficacy applies to all for a given vaccine variant. The rule to follow is to put all the serotype ids (should be numbers) together (e.g., "PV13" for Polio serotypes 1, and 3). This will be improved in the future to allow more flexible serotype naming and grouping.
 - `vaccine_type`: Vaccine variant (e.g., "tOPV", "bOPV", "IPV", etc.)
 - `dose_num`: Ordinal dose number
 - `efficacy`: Numeric in [0, 1]
@@ -160,6 +160,7 @@ The neighbourhood structure is defined as a named list:
   - The first vector contains first-order neighbours (directly adjacent units).
   - The second vector contains second-order neighbours (neighbours of neighbours), and so on.
 
+```text
 Neighbourhood structure example:
 │
 ├── D1
@@ -170,20 +171,30 @@ Neighbourhood structure example:
 │   ├── Level 1 neighbours (e.g., D1, D3)
 │   └── Level 2 neighbours (e.g., D4, D5)
 └── ...
-
+```
 The package provides a helper function, `get_neighbors()`, to compute this structure from the shapefile. For more details, see `?fakeland` and `?get_neighbors`.
 
 **Code example:**
 
 ```{r}
-#| label: neighbors
+#| label: shapefile
 
 fakeland |>
   ggplot() +
   geom_sf(aes(fill = admin1_code)) +
   theme_minimal()
+```
+
+```{r}
+#| label: neighbors
 
 get_neighbors(fakeland, admin_cols = c("admin1_code", "admin2_code"))[[1]]
+```
+
+When multiple administrative columns are used (e.g., province and district), the shapefile geometry must be for the lowest-level administrative unit. For example, if the `admin` argument of `config_pviem()` is set to `c("prov_code", "dist_code")`, the shapefile should contain geometries for districts, and the `prov_code` column should indicate the province each district belongs to. `get_neighbors()` will then use the district geometries to derive the neighbourhood structure and the name of each unit in the neighbourhood structure will be based on the combination of the province and district codes seperated by `r pviem:::pviem_env$ADMIN_SEP` (e.g., `r paste0("P1", pviem:::pviem_env$ADMIN_SEP, "D1")` for district D1 in province P1).
+
+```{r}
+#| label: neighbors-error
 
 # Error when admin_cols does not define the same number of columns as admin argument
 # of config_pviem()

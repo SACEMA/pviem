@@ -32,8 +32,12 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
   if (n_vaccines == 1) {
     return(immunity_vector)
   }
-
   # Validate the correlation matrix
+  abort_bad_arg_type(
+    arg = rho_matrix,
+    classes = c("numeric", "matrix", "array"),
+    must_msg = "be a named correlation matrix or a single numeric value for all pairs"
+  )
   if (any(rho_matrix < 0 | rho_matrix > 1)) {
     abort_bad_arg(
       arg = "rho_matrix",
@@ -48,12 +52,6 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
   } else if (is.vector(rho_matrix)) {
     # If vector, convert to symmetric matrix (more complex handling)
     rho_matrix <- .create_corr_matrix_from_vector(rho_matrix, n_vaccines)
-  } else if (!is.matrix(rho_matrix)) {
-    abort_bad_arg(
-      arg = "rho_matrix",
-      must = "be a numeric matrix or vector",
-      not = rho_matrix
-    )
   } else if (any(dim(rho_matrix) != n_vaccines) | !isSymmetric(rho_matrix)) {
     abort_bad_arg(
       arg = "rho_matrix",

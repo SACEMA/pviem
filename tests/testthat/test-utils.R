@@ -258,7 +258,7 @@ test_that("check_type works", {
   expect_true(
     check_type(
       c(1, 2, 3, 4.00),
-      pviem_env$PATTERNS$integer$base,
+      pviem_env$TYPES$integer$base,
       check_fn = \(x) all(as.integer(x) == x),
       description = "must be integer"
     )
@@ -266,7 +266,7 @@ test_that("check_type works", {
   expect_match(
     check_type(
       c(1, 2, 3, 4.01),
-      pviem_env$PATTERNS$integer$base,
+      pviem_env$TYPES$integer$base,
       check_fn = \(x) all(as.integer(x) == x),
       description = "must be integer"
     ),
@@ -278,39 +278,39 @@ test_that("get check and make pattern work", {
   # get_pattern
   expect_equal(
     get_pattern("integer"),
-    pviem_env$PATTERNS$integer
+    pviem_env$TYPES$integer
   )
   expect_equal(
     get_pattern("integer", which = "base"),
-    pviem_env$PATTERNS$integer$base
+    pviem_env$TYPES$integer$base
   )
   expect_equal(
     get_pattern("integer", which = "base"),
-    pviem_env$PATTERNS$integer$base
+    pviem_env$TYPES$integer$base
   )
   expect_equal(
     get_pattern("efficacy_type", which = "regex", exact = FALSE),
-    pviem_env$PATTERNS$efficacy_type$regex
+    pviem_env$TYPES$efficacy_type$regex
   )
   expect_equal(
     get_pattern("efficacy_type", which = "regex", exact = TRUE),
-    sprintf("^(%s)$", pviem_env$PATTERNS$efficacy_type$regex)
+    sprintf("^(%s)$", pviem_env$TYPES$efficacy_type$regex)
   )
   expect_equal(
     # Everything but TRUE is FALSE for exact
     get_pattern("efficacy_type", exact = NULL),
-    pviem_env$PATTERNS$efficacy_type
+    pviem_env$TYPES$efficacy_type
   )
   expect_equal(
     # its regex in NULL
     get_pattern("numeric", exact = TRUE),
-    pviem_env$PATTERNS$numeric
+    pviem_env$TYPES$numeric
   )
   expect_equal(
     # For regex and description as function
     get_pattern("dose", vaccine = c("OPV", "IPV")),
     {
-      patt <- pviem_env$PATTERNS$dose
+      patt <- pviem_env$TYPES$dose
       patt$regex <- patt$regex(c("OPV", "IPV"))
       patt$description <- patt$description(c("OPV", "IPV"))
       patt
@@ -320,7 +320,7 @@ test_that("get check and make pattern work", {
     # For regex and description as function
     get_pattern("dose", vaccine = c("OPV", "IPV"), exact = TRUE),
     {
-      patt <- pviem_env$PATTERNS$dose
+      patt <- pviem_env$TYPES$dose
       patt$regex <- sprintf("^(%s)$", patt$regex(c("OPV", "IPV")))
       patt$description <- patt$description(c("OPV", "IPV"))
       patt
@@ -329,7 +329,7 @@ test_that("get check and make pattern work", {
   expect_equal(
     # For regex as function
     get_pattern("dose", which = "regex", vaccine = c("OPV", "IPV")),
-    pviem_env$PATTERNS$dose$regex(c("OPV", "IPV"))
+    pviem_env$TYPES$dose$regex(c("OPV", "IPV"))
   )
   expect_null(
     # check for non-existing pattern

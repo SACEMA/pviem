@@ -76,11 +76,11 @@ handle_extra_doses <- function(
 
   hed_assumption <- match.arg(hed_assumption, choices = pviem_env$HED_ASSUMPTIONS)
 
-  if (hed_assumption == "redistribute" && !is.list(neighbors)) {
-    abort_bad_arg(
-      arg = 'neighbors',
-      must = 'be a list of neighborhood by level per administrative unit',
-      not = neighbors
+  if (hed_assumption == "redistribute") {
+    abort_bad_arg_type(
+      arg = neighbors,
+      classes = 'list',
+      must_msg = 'be a named list of neighborhood by level per administrative unit gotten using get_neighbors()'
     )
   }
 

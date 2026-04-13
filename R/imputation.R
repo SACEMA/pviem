@@ -134,13 +134,12 @@ impute_missing_doses <- function(
 
   # Handle sample_mode validation based on imputation_mode
   if (imputation_mode == "custom") {
-    if (!is.function(sample_mode)) {
-      abort_bad_arg(
-        arg = "For imputation_mode = 'custom' , sample_mode",
-        must = "be provided as a function",
-        not = sample_mode
-      )
-    }
+    abort_bad_arg_type(
+      arg = sample_mode,
+      classes = "function",
+      arg_name = "For imputation_mode = 'custom', sample_mode",
+      must_msg = "be provided as a function",
+    )
     abort_bad_function_signature(
       fun = sample_mode,
       required_args = c('r', 'na_idx', 'notnull_idx'),

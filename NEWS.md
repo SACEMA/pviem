@@ -1,71 +1,90 @@
+# pviem (development version)
+
+## Bug fixes
+
+- **Monthly RI data validation:** Fixed issue [#21](https://github.com/SACEMA/pviem/issues/21) where validation incorrectly failed for datasets containing only one year with incomplete but consecutive months (e.g., months 1-6 only, months 7-12 only, or any consecutive sequence within 1-12). The validation now properly allows single-year data to start and end at any month as long as the sequence is consecutive.
+
+## Documentation improvements
+
+### Vignettes
+
+- Removed unnecessary code blocks across all vignettes (`setup`, `data-requirements`, `get-started`, and `workflow`) for a cleaner reading experience.
+- Fixed warnings throughout vignettes, particularly those related to using external variables in tidyverse functions without wrapping them in `dplyr::all_of()`.
+
+### Migration guide
+
+- Enhanced the migration guide in the `workflow` vignette with:
+  - Clearer instructions for upgrading old code
+  - More detailed explanations of key changes (named arguments, R version requirement, `config_pviem()` setup, etc.)
+
 # pviem 0.2.0
 
 ## Breaking Changes
 
-* **R Version Requirement:** The package now requires R >= 4.4.0 to leverage the built-in `%||%` (NULL coalescing) operator.
-* **Strict Argument Naming:** All optional arguments across all functions are now strictly required to be named.
-* **Function Signatures & Arguments:**
-  * In `impute_missing_doses()`, `ri_data` is now the only positional argument; all other arguments must be explicitly named.
-  * In `get_default_sample_pair()`, `ri_data` is now a required positional argument (signature changed to `ri_data, ..., dose_names = NULL`). It returns an empty list if no missing values are found among the specified (or all) dose columns.
-* **Default Values:** The default value for `rho` in `compute_immunity_by_type()`, `compute_immunity_sample()`, and `compute_immunity_samples()` has been changed from `0.5` to `0`.
-* **Output Modifications:** `summarize_immunity_samples()` output no longer contains the birth column.
-* **Data Requirements:** The birth column in the birth seasonality data must now be renamed to strictly match the `birth` argument specified in `config_pviem()`.
+- **R Version Requirement:** The package now requires R >= 4.4.0 to leverage the built-in `%||%` (NULL coalescing) operator.
+- **Strict Argument Naming:** All optional arguments across all functions are now strictly required to be named.
+- **Function Signatures & Arguments:**
+  - In `impute_missing_doses()`, `ri_data` is now the only positional argument; all other arguments must be explicitly named.
+  - In `get_default_sample_pair()`, `ri_data` is now a required positional argument (signature changed to `ri_data, ..., dose_names = NULL`). It returns an empty list if no missing values are found among the specified (or all) dose columns.
+- **Default Values:** The default value for `rho` in `compute_immunity_by_type()`, `compute_immunity_sample()`, and `compute_immunity_samples()` has been changed from `0.5` to `0`.
+- **Output Modifications:** `summarize_immunity_samples()` output no longer contains the birth column.
+- **Data Requirements:** The birth column in the birth seasonality data must now be renamed to strictly match the `birth` argument specified in `config_pviem()`.
 
 ## New Features & Capabilities
 
-* **Global Configuration (#13):** Introduced the `config_pviem()` function for initial setup. This major feature gives users centralized control over data column configurations (Admin, time, birth) and allows toggling between monthly or yearly computations at various administrative levels.
-* **Scoped Configuration:** Added `with_config()` and `local_config()` (inspired by `withr`) to temporarily alter configuration settings for specific code blocks without affecting the global environment. Also added `get_pviem_config()` to easily retrieve the active configuration.
-* **Enhanced Aggregation:** `summarize_immunity_samples()` now supports aggregating immunity samples across different administrative levels and time periods.
-* **Streamlined Workflow:** `shift_doses()` now accepts `vs_info` and `birth_seasonality` arguments directly, eliminating the need to separately pre-compute shift proportions with `compute_shift_prop()`.
-* **New Vignettes:** Added three new comprehensive guides to assist users: `setup`, `data-requirements`, and `get-started`, alongside updates to the existing `workflow` vignette.
+- **Global Configuration (#13):** Introduced the `config_pviem()` function for initial setup. This major feature gives users centralized control over data column configurations (Admin, time, birth) and allows toggling between monthly or yearly computations at various administrative levels.
+- **Scoped Configuration:** Added `with_config()` and `local_config()` (inspired by `withr`) to temporarily alter configuration settings for specific code blocks without affecting the global environment. Also added `get_pviem_config()` to easily retrieve the active configuration.
+- **Enhanced Aggregation:** `summarize_immunity_samples()` now supports aggregating immunity samples across different administrative levels and time periods.
+- **Streamlined Workflow:** `shift_doses()` now accepts `vs_info` and `birth_seasonality` arguments directly, eliminating the need to separately pre-compute shift proportions with `compute_shift_prop()`.
+- **New Vignettes:** Added three new comprehensive guides to assist users: `setup`, `data-requirements`, and `get-started`, alongside updates to the existing `workflow` vignette.
 
 ## Deprecations & API Changes
 
-* **Live Births Data:** Standalone live births data (including `dummy_live_births`) is now deprecated. Live births must be included directly in the routine immunization data (`ri_data`), with the column named according to `config_pviem()`. Consequently, `validate_live_births()` has been updated to reflect and enforce this new data structure requirement.
-* **Deprecated Functions & Arguments:**
-  * `compute_doses_ratio()` and its `dose_ratios` argument are deprecated. Imputations and ratio calculations are now handled internally by `impute_missing_doses()`.
-  * In `get_neighbors()`, `dcolname` and `level` are deprecated and replaced by `admin_cols` and `max_level` respectively. The `admin_cols` provided must be the actual administrative column names in the spatial data, corresponding element-wise to the admin columns configured globally via the `admin` argument in `config_pviem()` (as used in related datasets like RI and birth seasonality data). The number of columns in `admin_cols` must strictly match the length of the `admin` configuration, otherwise an error is raised.
-  * In `compute_shift_prop()`, `dist_codes` is deprecated in favor of `admin_info`.
-* **Internal Datasets Updated:** `dummy_ri_data` is deprecated and replaced by `dummy_monthly_ri_data` and `dummy_yearly_ri_data` (which include live births). `prep_efficacy_default` has been renamed to `prep_dummy_efficacy`.
+- **Live Births Data:** Standalone live births data (including `dummy_live_births`) is now deprecated. Live births must be included directly in the routine immunization data (`ri_data`), with the column named according to `config_pviem()`. Consequently, `validate_live_births()` has been updated to reflect and enforce this new data structure requirement.
+- **Deprecated Functions & Arguments:**
+  - `compute_doses_ratio()` and its `dose_ratios` argument are deprecated. Imputations and ratio calculations are now handled internally by `impute_missing_doses()`.
+  - In `get_neighbors()`, `dcolname` and `level` are deprecated and replaced by `admin_cols` and `max_level` respectively. The `admin_cols` provided must be the actual administrative column names in the spatial data, corresponding element-wise to the admin columns configured globally via the `admin` argument in `config_pviem()` (as used in related datasets like RI and birth seasonality data). The number of columns in `admin_cols` must strictly match the length of the `admin` configuration, otherwise an error is raised.
+  - In `compute_shift_prop()`, `dist_codes` is deprecated in favor of `admin_info`.
+- **Internal Datasets Updated:** `dummy_ri_data` is deprecated and replaced by `dummy_monthly_ri_data` and `dummy_yearly_ri_data` (which include live births). `prep_efficacy_default` has been renamed to `prep_dummy_efficacy`.
 
 ## Bug Fixes
 
-* **#18:** Fixed an out-of-bounds error in `handle_extra_doses()` that occurred when `max_level` exceeded the available administrative unit levels.
-* **#15:** `compute_doses_ratio()` now exclusively outputs the ratio for doses defined in `sample_pair`, resulting in a much cleaner output.
-* **#14:** Fixed incorrect shift proportion calculations for doses involving fractional ages < 1 month.
+- **#18:** Fixed an out-of-bounds error in `handle_extra_doses()` that occurred when `max_level` exceeded the available administrative unit levels.
+- **#15:** `compute_doses_ratio()` now exclusively outputs the ratio for doses defined in `sample_pair`, resulting in a much cleaner output.
+- **#14:** Fixed incorrect shift proportion calculations for doses involving fractional ages < 1 month.
 
 ## Performance & Internal Polish
 
-* **Performance:** Significant speed optimizations achieved by utilizing `data.table` features and removing unnecessary data conversions and computations.
-* **Documentation:** Improved overall package documentation for clarity and consistency.
-* **Testing:** Updated and expanded unit tests to account for the new configuration system and API changes.
-* Various other minor internal improvements.
+- **Performance:** Significant speed optimizations achieved by utilizing `data.table` features and removing unnecessary data conversions and computations.
+- **Documentation:** Improved overall package documentation for clarity and consistency.
+- **Testing:** Updated and expanded unit tests to account for the new configuration system and API changes.
+- Various other minor internal improvements.
 
 # pviem 0.1.2
 
 ## Bug Fixes
 
-* Fixed numeric validation that incorrectly rejected scientific notation and large numbers
-* Improved integer validation to accept double values with zero decimal part (e.g., 5.0, 10.00)
-* Enhanced unit interval checking to properly handle boundary values (0 and 1)
+- Fixed numeric validation that incorrectly rejected scientific notation and large numbers
+- Improved integer validation to accept double values with zero decimal part (e.g., 5.0, 10.00)
+- Enhanced unit interval checking to properly handle boundary values (0 and 1)
 
 ## Internal Changes
 
-* Replaced regex-based type validation with functional approach
-* Added `check_type()` function for unified validation logic
-* Expanded test coverage for numeric edge cases and validation scenarios
+- Replaced regex-based type validation with functional approach
+- Added `check_type()` function for unified validation logic
+- Expanded test coverage for numeric edge cases and validation scenarios
 
 # pviem 0.1.1
 
 ## Bug Fixes
 
-* **Corrected join logic for `data.table` operations.** (Fixes #8) The package now uses `inner join` where appropriate to prevent the accidental introduction of `NA` values. This corrects an issue where `left join` was used incorrectly in some areas, leading to inaccurate data integration.
+- **Corrected join logic for `data.table` operations.** (Fixes #8) The package now uses `inner join` where appropriate to prevent the accidental introduction of `NA` values. This corrects an issue where `left join` was used incorrectly in some areas, leading to inaccurate data integration.
 
 ## Improvements
 
-* **Improved data validation.** All validation tests have been updated to reflect new, stricter data validation rules. The error messages for validation failures, particularly those related to the complex structure of efficacy data, are now more informative and user-friendly.
-* All internal tests have been updated to align with the new data validation standards.
-* The package's overall stability and robustness have been enhanced through these changes.
+- **Improved data validation.** All validation tests have been updated to reflect new, stricter data validation rules. The error messages for validation failures, particularly those related to the complex structure of efficacy data, are now more informative and user-friendly.
+- All internal tests have been updated to align with the new data validation standards.
+- The package's overall stability and robustness have been enhanced through these changes.
 
 # pviem 0.1.0
 
@@ -77,101 +96,101 @@ This first public release provides a comprehensive pipeline for polio immunity e
 
 The package implements a complete workflow for immunity estimation:
 
-* **Missing Data Handling**: `impute_missing_doses()` with multiple imputation strategies ('stochastic', 'deterministic', 'custom') using `sample_mode` for sampling behavior
-* **Dose Timing Adjustment**: `shift_doses()` aligns dose counts with birth cohorts using shift proportions from `compute_shift_prop()`
-* **Data Consistency Enforcement**: `handle_extra_doses()` manages logical inconsistencies in dose counts
-* **Immunity Calculation**:
-  * `compute_immunity()` estimates immunity by vaccine
-  * `compute_immunity_by_type()` aggregates across vaccines by immunity type
-* **Uncertainty Quantification**:
-  * `compute_immunity_samples()` generates multiple estimation samples
-  * `summarize_immunity_samples()` provides summary statistics
+- **Missing Data Handling**: `impute_missing_doses()` with multiple imputation strategies ('stochastic', 'deterministic', 'custom') using `sample_mode` for sampling behavior
+- **Dose Timing Adjustment**: `shift_doses()` aligns dose counts with birth cohorts using shift proportions from `compute_shift_prop()`
+- **Data Consistency Enforcement**: `handle_extra_doses()` manages logical inconsistencies in dose counts
+- **Immunity Calculation**:
+  - `compute_immunity()` estimates immunity by vaccine
+  - `compute_immunity_by_type()` aggregates across vaccines by immunity type
+- **Uncertainty Quantification**:
+  - `compute_immunity_samples()` generates multiple estimation samples
+  - `summarize_immunity_samples()` provides summary statistics
 
 ### Comprehensive Data Validation Framework
 
 Complete data validation system with `validate_*()` functions:
 
-* **Core Data Types:**
-  * `validate_ri_data()` - Routine immunization data
-  * `validate_vs_info()` - Vaccination schedule information
-  * `validate_live_births()` - Birth count data
-  * `validate_birth_seasonality()` - Monthly birth distributions
-* **Parameter Validation:**
-  * `validate_sample_pair()` - Dose pairs for imputation
-  * `validate_vax_imm_type()` - Vaccine immunity type mappings
-* **Complete Workflow Validation:**
-  * `validate_all_data()` - Validates all inputs and parameters together
+- **Core Data Types:**
+  - `validate_ri_data()` - Routine immunization data
+  - `validate_vs_info()` - Vaccination schedule information
+  - `validate_live_births()` - Birth count data
+  - `validate_birth_seasonality()` - Monthly birth distributions
+- **Parameter Validation:**
+  - `validate_sample_pair()` - Dose pairs for imputation
+  - `validate_vax_imm_type()` - Vaccine immunity type mappings
+- **Complete Workflow Validation:**
+  - `validate_all_data()` - Validates all inputs and parameters together
 
 ### Flexible Modeling Assumptions
 
 Key parameters allow users to specify different methodological assumptions:
 
-* **Data Imputation:**
-  * `imputation_mode`: Strategies for handling missing dose data ('stochastic', 'deterministic', 'custom')
-  * `sample_mode`: Sampling behavior within each imputation mode
-* **Dose Management:**
-  * `hed_assumption`: Approaches for handling extra doses ('redistribute', 'discard', 'scale')
-  * `dd_assumption`: Dose receipt patterns ('organised', 'random')
-* **Immunity Modeling:**
-  * `vax_imm_type` & `rho`: Vaccine immunity types and correlation structures
+- **Data Imputation:**
+  - `imputation_mode`: Strategies for handling missing dose data ('stochastic', 'deterministic', 'custom')
+  - `sample_mode`: Sampling behavior within each imputation mode
+- **Dose Management:**
+  - `hed_assumption`: Approaches for handling extra doses ('redistribute', 'discard', 'scale')
+  - `dd_assumption`: Dose receipt patterns ('organised', 'random')
+- **Immunity Modeling:**
+  - `vax_imm_type` & `rho`: Vaccine immunity types and correlation structures
 
 ## New Functions
 
 ### Main Pipeline Functions
 
-* `impute_missing_doses()` - Flexible missing dose imputation with multiple modes and sampling options
-* `shift_doses()` - Aligns dose counts with birth cohorts based on vaccination schedules
-* `handle_extra_doses()` - Ensures dose count consistency
-* `compute_immunity()` - Estimates immunity levels by vaccine
-* `compute_immunity_by_type()` - Aggregates immunity by type (mucosal/humoral)
-* `compute_immunity_sample()` - Single pipeline execution
-* `compute_immunity_samples()` - Multiple sample generation
-* `summarize_immunity_samples()` - Results aggregation
+- `impute_missing_doses()` - Flexible missing dose imputation with multiple modes and sampling options
+- `shift_doses()` - Aligns dose counts with birth cohorts based on vaccination schedules
+- `handle_extra_doses()` - Ensures dose count consistency
+- `compute_immunity()` - Estimates immunity levels by vaccine
+- `compute_immunity_by_type()` - Aggregates immunity by type (mucosal/humoral)
+- `compute_immunity_sample()` - Single pipeline execution
+- `compute_immunity_samples()` - Multiple sample generation
+- `summarize_immunity_samples()` - Results aggregation
 
 ### Supporting Functions
 
-* `compute_doses_ratio()` - Calculates ratios for imputation
-* `compute_shift_prop()` - Computes dose shifting proportions for birth cohort alignment
-* `get_default_sample_pair()` - Determines default dose pairs
-* `get_neighbors()` - Defines district adjacency for redistribution
-* `preprocess_efficacy()` - Prepares vaccine efficacy data
-* `preprocess_vs_info()` - Processes vaccination schedule information
+- `compute_doses_ratio()` - Calculates ratios for imputation
+- `compute_shift_prop()` - Computes dose shifting proportions for birth cohort alignment
+- `get_default_sample_pair()` - Determines default dose pairs
+- `get_neighbors()` - Defines district adjacency for redistribution
+- `preprocess_efficacy()` - Prepares vaccine efficacy data
+- `preprocess_vs_info()` - Processes vaccination schedule information
 
 ### Data Validation Suite
 
-* `validate_ri_data()`, `validate_vs_info()`, `validate_live_births()`, `validate_birth_seasonality()`
-* `validate_sample_pair()`, `validate_vax_imm_type()`
-* `validate_all_data()` - Comprehensive validation of entire workflow inputs
+- `validate_ri_data()`, `validate_vs_info()`, `validate_live_births()`, `validate_birth_seasonality()`
+- `validate_sample_pair()`, `validate_vax_imm_type()`
+- `validate_all_data()` - Comprehensive validation of entire workflow inputs
 
 ## Data Resources
 
-* **Example Datasets:**
-  * `dummy_ri_data` - Example routine immunization data
-  * `dummy_vs_info` - Vaccination schedule information
-  * `dummy_live_births` - Birth count data
-  * `dummy_birth_seasonality` - Monthly birth distributions
-  * `fakeland` - Complete fake country dataset for demonstration
-* **Default Efficacy Estimates:**
-  * `efficacy_default` - Default vaccine efficacy estimates for when country-specific data is unavailable
-* **Preprocessed Data:**
-  * `prep_dummy_vs_info` - Preprocessed vaccination schedule
-  * `prep_efficacy_default` - Preprocessed default efficacy data
+- **Example Datasets:**
+  - `dummy_ri_data` - Example routine immunization data
+  - `dummy_vs_info` - Vaccination schedule information
+  - `dummy_live_births` - Birth count data
+  - `dummy_birth_seasonality` - Monthly birth distributions
+  - `fakeland` - Complete fake country dataset for demonstration
+- **Default Efficacy Estimates:**
+  - `efficacy_default` - Default vaccine efficacy estimates for when country-specific data is unavailable
+- **Preprocessed Data:**
+  - `prep_dummy_vs_info` - Preprocessed vaccination schedule
+  - `prep_efficacy_default` - Preprocessed default efficacy data
 
 ## Technical Implementation
 
-* **Performance**: All core functions use `data.table` for efficient data manipulation
-* **Documentation**: Comprehensive vignettes demonstrating complete workflows
-* **Testing**: Full test coverage ensuring method consistency
-* **User Experience**: Sensible defaults with flexible parameterization
-* **Data Integrity**: Robust validation system ensures input data quality
+- **Performance**: All core functions use `data.table` for efficient data manipulation
+- **Documentation**: Comprehensive vignettes demonstrating complete workflows
+- **Testing**: Full test coverage ensuring method consistency
+- **User Experience**: Sensible defaults with flexible parameterization
+- **Data Integrity**: Robust validation system ensures input data quality
 
 ## Key Methodological Features
 
-* **Birth Cohort Alignment**: Dose shifting ensures children receiving specific doses are properly assigned to their birth cohorts
-* **Flexible Imputation**: Multiple strategies for handling missing data with customizable sampling
-* **Uncertainty Propagation**: Full quantification of uncertainty through multiple sampling approaches
-* **Real-world Adaptability**: Handles common data issues like extra doses and missing values
-* **Beyond Polio**: Framework designed for adaptability to other vaccine-preventable diseases
+- **Birth Cohort Alignment**: Dose shifting ensures children receiving specific doses are properly assigned to their birth cohorts
+- **Flexible Imputation**: Multiple strategies for handling missing data with customizable sampling
+- **Uncertainty Propagation**: Full quantification of uncertainty through multiple sampling approaches
+- **Real-world Adaptability**: Handles common data issues like extra doses and missing values
+- **Beyond Polio**: Framework designed for adaptability to other vaccine-preventable diseases
 
 ## Notes for Users
 

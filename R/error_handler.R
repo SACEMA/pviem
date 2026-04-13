@@ -37,29 +37,37 @@ abort_bad_arg <- function(arg, must, not = NULL, .call = rlang::caller_env()) {
 #' Abort with a wrong argument type error
 #'
 #' @inherit handlerParams
-#' @param must `[character]` Class names to check for inheritance with `inherits.`
+#' @param classes `[character]` Class names to check for inheritance with `inherits.`
 #' `arg` must inherit from any of the specified classes.
 #' @param null.ok `[logical(1)]` Whether `arg` might be 'NULL' if  'TRUE' or not. Default to 'TRUE'
 #'
 #' @keywords internal
 #'
-abort_bad_arg_type <- function(arg, must, null.ok = TRUE, arg_name = NULL, .call = rlang::caller_env()) {
+abort_bad_arg_type <- function(
+  arg,
+  classes,
+  null.ok = FALSE,
+  must_msg = NULL,
+  arg_name = NULL,
+  .call = rlang::caller_env()
+) {
   arg_name <- arg_name %||% (arg |> rlang::enexpr() |> rlang::as_label())
   check_fn <- if (rlang::is_installed("checkmate")) {
     checkmate::test_multi_class
   } else {
     \(..., null.ok = TRUE) inherits(...) || null.ok && is.null(..1)
   }
-  if (!check_fn(arg, must, null.ok = null.ok)) {
-    must <- paste0(unique(must), collapse = "'/'")
+  if (!check_fn(arg, classes, null.ok = null.ok)) {
+    classes <- paste0(unique(classes), collapse = "'/'")
+    must_msg <- must_msg %||% sprintf("be of type '%s'", classes)
     not <- paste0(class(arg), collapse = "'/'")
-    msg <- sprintf("%s must be of class '%s'; not '%s'", arg_name, must, not)
+    msg <- sprintf("%s must %s; not '%s'", arg_name, must_msg, not)
 
     rlang::abort(
       "pviem_bad_arg_type_error",
       message = c("Bad argument type:", msg),
       call = .call,
-      must = must,
+      classes = classes,
       not = not,
       null.ok = null.ok,
       arg_name = arg_name
@@ -426,25 +434,32 @@ abort_non_consecutive_time <- function(df, df_name, .call = rlang::caller_env())
     }
     yrange <- range(df[[pviem_env$col_map$year]])
 
-    # First year check
-    check_month_first_year <- df[
-      get(pviem_env$col_map$year) == yrange[1],
-      .checker(.SD, .range = c(min(.SD[[pviem_env$col_map$month]]), 12)),
-    ]
-    check_month <- check_month_last_year <- NULL
-    if (yrange[1] != yrange[2]) {
-      # Middle years check (if more than 1 year)
-      if (length(unique(df[[pviem_env$col_map$year]])) > 2) {
-        check_month <- df[
-          data.table::between(get(pviem_env$col_map$year), yrange[1], yrange[2], incbounds = FALSE),
-          .checker(.SD, .range = c(1, 12))
+    check_month_first_year <- check_month <- check_month_last_year <- NULL
+    if (yrange[1] == yrange[2]) {
+      # If only one year, check month for the whole year
+      check_month <- df[,
+        .checker(.SD, .range = range(.SD[[pviem_env$col_map$month]])),
+      ]
+    } else {
+      # First year check
+      check_month_first_year <- df[
+        get(pviem_env$col_map$year) == yrange[1],
+        .checker(.SD, .range = c(min(.SD[[pviem_env$col_map$month]]), 12)),
+      ]
+      if (yrange[1] != yrange[2]) {
+        # Middle years check (if more than 1 year)
+        if (length(unique(df[[pviem_env$col_map$year]])) > 2) {
+          check_month <- df[
+            data.table::between(get(pviem_env$col_map$year), yrange[1], yrange[2], incbounds = FALSE),
+            .checker(.SD, .range = c(1, 12))
+          ]
+        }
+        # Last year check
+        check_month_last_year <- df[
+          get(pviem_env$col_map$year) == yrange[2],
+          .checker(.SD, .range = c(1, max(.SD[[pviem_env$col_map$month]]))),
         ]
       }
-      # Last year check
-      check_month_last_year <- df[
-        get(pviem_env$col_map$year) == yrange[2],
-        .checker(.SD, .range = c(1, max(.SD[[pviem_env$col_map$month]]))),
-      ]
     }
     check_month <- data.table::rbindlist(list(check_month_first_year, check_month, check_month_last_year))[,
       .join_admin_cols(.SD, admin_cols = admin_year_cols, sep = pviem_env$JOIN_SEP, .unique = TRUE)

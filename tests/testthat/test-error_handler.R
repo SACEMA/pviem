@@ -16,25 +16,25 @@ test_that("abort_non_consecutive_time works", {
   expect_true(abort_non_consecutive_time(data[!(year == max(year) & month > 6)], "ri_data"))
   # Years in between must be complete
   expect_error(
-    data.table::copy(data)[!(year == 2016 & month < 6)] |>
+    data[!(year == 2016 & month < 6)] |>
       abort_non_consecutive_time("ri_data"),
     regexp = "[nN]on-consecutive\\b.*\\byear",
     class = "pviem_non_consecutive_time_error"
   )
   expect_error(
-    data.table::copy(data)[!(year == 2016 & month > 6)] |>
+    data[!(year == 2016 & month > 6)] |>
       abort_non_consecutive_time("ri_data"),
     regexp = "[nN]on-consecutive\\b.*\\byear",
     class = "pviem_non_consecutive_time_error"
   )
   expect_error(
-    data.table::copy(data)[year != 2017] |>
+    data[year != 2017] |>
       abort_non_consecutive_time("ri_data"),
     regexp = "[nN]on-consecutive\\b.*\\byear",
     class = "pviem_non_consecutive_time_error"
   )
   expect_error(
-    data.table::copy(data)[month != 7] |>
+    data[month != 7] |>
       abort_non_consecutive_time("ri_data"),
     regexp = "[nN]on-consecutive\\b.*\\bmonth",
     class = "pviem_non_consecutive_time_error"
@@ -50,5 +50,30 @@ test_that("abort_non_consecutive_time works", {
       abort_non_consecutive_time("ri_data"),
     regexp = "[nN]on-consecutive\\b.*\\bmonth",
     class = "pviem_non_consecutive_time_error"
+  )
+  # What happens if it is one year monthly data
+  expect_true(
+    # This works as it is validated as the first year
+    abort_non_consecutive_time(data[year == 2016 & month > 6], "ri_data")
+  )
+  expect_true(
+    # When complete, it works
+    abort_non_consecutive_time(data[year == 2016], "ri_data")
+  )
+  expect_true(
+    # This works as it is two years of monthly which respect the first and last year rule
+    abort_non_consecutive_time(data[year == 2016 & month > 6 | year == 2017 & month < 6], "ri_data")
+  )
+  expect_true(
+    # This wasn't working as it is validated as the first year and month 1-6 are missing
+    # Fixed in #21
+    data[year == 2016 & month < 6] |>
+      abort_non_consecutive_time("ri_data")
+  )
+  expect_true(
+    # This wasn't working as it is validated as the first year and month 1-6 are missing
+    # Fixed in #21
+    data[year == 2016 & data.table::between(month, 3, 8)] |>
+      abort_non_consecutive_time("ri_data")
   )
 })
