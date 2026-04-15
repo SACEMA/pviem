@@ -14,7 +14,7 @@ RoxygenNote: 7.3.3
 Imports:
     data.table,
     rlang,
-    S7,
+    S7 (>= 0.2.0),
     stringi,
     withr,
     sf,
