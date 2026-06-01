@@ -21,6 +21,10 @@ code. Must be empty.}
 
 \item{dose}{\verb{[character(1)]} The name of the dose being shifted. This is used for informative warning
 messages when the shift proportion is too large relative to the number of time points.}
+
+\item{admin}{\verb{[character]} The name of the administrative unit corresponding to the doses being
+shifted. This is used for informative warning messages when the shift proportion is too large relative
+to the number of time points.}
 }
 \value{
 \verb{[numeric]} The shifted doses.

@@ -2,20 +2,14 @@
 
 ## BUG FIXES
 
-- Fixed [#26](https://github.com/SACEMA/pviem/issues/26): `shift_doses()` now issues a descriptive warning instead of an error when the admin unit time range is shorter than the dose age, allowing execution to continue.
-- Fixed [#25](https://github.com/SACEMA/pviem/issues/25): `compute_shift_prop()` no longer incorrectly requires `admin_info` or `birth_seasonality` arguments when `monthly = TRUE` in `config_pviem()` setup.
+- [#25](https://github.com/SACEMA/pviem/issues/25): Link to "vignettes" in readme is broken. The link has just been removed.
+- [#26](https://github.com/SACEMA/pviem/issues/26): `shift_doses()` now issues a descriptive warning instead of an error when the admin unit time range is shorter than the dose age, allowing execution to continue.
+- [#25](https://github.com/SACEMA/pviem/issues/25): `compute_shift_prop()` no longer incorrectly requires `admin_info` or `birth_seasonality` arguments when `monthly = TRUE` in `config_pviem()` setup.
 
-## NEW FEATURES
-
-## IMPROVEMENTS
-
-- Replaced `match.arg()` with `rlang::arg_match()` in `shifting.r` functions for clearer argument validation error messages (will be extended to other functions in future updates).
-
-### DOCUMENTATION & TESTING
+## DOCUMENTATION & TESTING
 
 - Updated function documentation to reflect changes.
 - Updated unit tests to cover changes.
-- Improved test isolation by using `with_config()` / `local_config()` instead of directly mutating global configuration with `config_pviem()`.
 
 # pviem 0.2.1
 

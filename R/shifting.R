@@ -233,6 +233,10 @@ compute_shift_prop <- function(
 #' @param dose `[character(1)]` The name of the dose being shifted. This is used for informative warning
 #' messages when the shift proportion is too large relative to the number of time points.
 #'
+#' @param admin `[character]` The name of the administrative unit corresponding to the doses being
+#' shifted. This is used for informative warning messages when the shift proportion is too large relative
+#' to the number of time points.
+#'
 #' @return `[numeric]` The shifted doses.
 #'
 #' @keywords internal
