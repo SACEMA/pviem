@@ -1,5 +1,17 @@
 # pviem (development version)
 
+## BUG FIXES
+
+- Fixed #25: `compute_shift_prop()` no longer incorrectly requires `admin_info` or `birth_seasonality` arguments when `monthly = TRUE` in `config_pviem()` setup.
+
+## REFACTORING
+
+- Replaced `match.arg()` with `rlang::arg_match()` in `shifting.r` functions for clearer argument validation error messages (will be extended to other functions in future updates).
+
+## TESTING
+
+- Improved test isolation by using `with_config()` / `local_config()` instead of directly mutating global configuration with `config_pviem()`.
+
 # pviem 0.2.1
 
 ## Bug fixes

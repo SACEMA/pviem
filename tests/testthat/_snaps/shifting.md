@@ -27,10 +27,9 @@
 ---
 
     Code
-      waldo::compare(colnames(compute_shift_prop(vs_info, admin_info = doses)), {
-        config_pviem(monthly = TRUE)
-        colnames(compute_shift_prop(vs_info, admin_info = doses))
-      })
+      waldo::compare(colnames(compute_shift_prop(vs_info, admin_info = doses)),
+      with_config(list(monthly = TRUE), colnames(compute_shift_prop(vs_info,
+        admin_info = doses))))
     Output
       `old`: "dist_code" "vaccine" "dose" "prop"
       `new`: "month"     "vaccine" "dose" "prop"

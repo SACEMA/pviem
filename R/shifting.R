@@ -74,7 +74,7 @@ shift_doses <- function(
 ) {
   abort_unused_args()
 
-  shift_mode <- match.arg(shift_mode, choices = pviem_env$SHIFT_MODES)
+  shift_mode <- rlang::arg_match0(shift_mode, values = pviem_env$SHIFT_MODES)
 
   # dose_cols <- names(ri_data) %//% pviem_env$col_map$non_dose_cols
   if (rlang::is_empty(shift_prop) && rlang::is_empty(vs_info)) {
@@ -160,10 +160,10 @@ compute_shift_prop <- function(
     admin_info <- data.table::data.table(dist_codes)
     names(admin_info) <- pviem_env$col_map$admin
   }
-  if (is.null(admin_info) && is.null(birth_seasonality)) {
+  if (!pviem_env$col_map$monthly && rlang::is_empty(admin_info) && rlang::is_empty(birth_seasonality)) {
     abort_bad_arg(
       arg = "either 'admin_info' or 'birth_seasonality'",
-      must = "be provided"
+      must = "be provided when 'monthly = FALSE' in config_pviem() setup"
     )
   }
 
@@ -228,16 +228,7 @@ compute_shift_prop <- function(
 #' @keywords internal
 #'
 shift_dose <- function(doses, prop, shift_mode = 'full') {
-  if (!shift_mode %in% pviem_env$SHIFT_MODES) {
-    rlang::abort(
-      sprintf(
-        "Invalid shift mode: '%s'. Valid options are: '%s'.",
-        shift_mode,
-        paste(pviem_env$SHIFT_MODES, collapse = "', '")
-      ),
-      class = "pviem_invalid_shift_mode"
-    )
-  }
+  shift_mode <- rlang::arg_match0(shift_mode, values = pviem_env$SHIFT_MODES)
 
   n <- length(doses)
   res <- numeric(n)
