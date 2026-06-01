@@ -2,7 +2,7 @@
 
 ## Bug fixes
 
-- [#25](https://github.com/SACEMA/pviem/issues/25): Link to "vignettes" in readme is broken. The link has just been removed.
+- [#23](https://github.com/SACEMA/pviem/issues/23): Link to "vignettes" in readme is broken. The link has just been removed.
 - [#26](https://github.com/SACEMA/pviem/issues/26): `shift_doses()` now issues a descriptive warning instead of an error when the admin unit time range is shorter than the dose age, allowing execution to continue.
 - [#25](https://github.com/SACEMA/pviem/issues/25): `compute_shift_prop()` no longer incorrectly requires `admin_info` or `birth_seasonality` arguments when `monthly = TRUE` in `config_pviem()` setup.
 
