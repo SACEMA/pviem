@@ -1,6 +1,6 @@
 Package: pviem
 Title: pviem: An R package for population level vaccine preventable disease immunity estimation
-Version: 0.2.1.9000
+Version: 0.2.2
 Authors@R:
     person("Olivier M.", "Adjagba",
       email = "olivieradjagba@sun.ac.za",
