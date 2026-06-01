@@ -4,17 +4,24 @@ test_that("doses shifting on vector works (shift_dose)", {
   expect_equal(shift_dose(doses, rep(0, n)), doses)
   expect_equal(shift_dose(doses, rep(1, n)), c(doses[2:n], 0))
   expect_equal(shift_dose(doses, rep(.25, n)), doses * .75 + c(doses[-1], 0) * .25)
-  expect_equal(shift_dose(doses, rep(1, n)), shift_dose(doses, rep(1, n), "full")) # Make sure full is the default
-  expect_equal(shift_dose(doses, rep(1, n), 'full'), shift_dose(doses, rep(1, n), "partial"))
-  expect_equal(shift_dose(doses, rep(1.5, n), "partial"), shift_dose(doses, rep(1, n), "partial"))
-
-  expect_equal(shift_dose(doses, .5), shift_dose(doses, rep(.5, n)))
-  expect_error(
-    shift_dose(doses, .5, shift_mode = "invalid"),
-    regexp = "^(?=.*\\bshift_mode\\b)(?=.*\\bone of\\b)(?=.*\\bfull\\b)(?=.*\\bnot\\b)(?=.*\\binvalid\\b).+$",
-    perl = TRUE
+  expect_equal(shift_dose(doses, rep(1, n)), shift_dose(doses, rep(1, n), shift_mode = "full")) # Make sure full is the default
+  expect_equal(shift_dose(doses, rep(1, n), shift_mode = "full"), shift_dose(doses, rep(1, n), shift_mode = "partial"))
+  expect_equal(
+    shift_dose(doses, rep(1.5, n), shift_mode = "partial"),
+    shift_dose(doses, rep(1, n), shift_mode = "partial")
   )
-  expect_error(shift_dose(doses, 10.5), class = "pviem_shift_prop_too_large")
+  expect_equal(shift_dose(doses, .5), shift_dose(doses, rep(.5, n)))
+  # --- Warning when shift_prop is too large
+  expect_warning(
+    shift_dose(doses, 10.5),
+    regexp = "\\b[Ii]nsufficient time points\\b",
+    class = "pviem_shift_prop_too_large"
+  )
+  expect_warning(
+    shift_dose(doses, 10.5, dose = "VaxA0", admin = c("D1", "D2")), # More informative
+    regexp = "\\b[Ii]nsufficient time points\\b.*\\bVaxA0\\b.*\\bD1->D2\\b",
+    class = "pviem_shift_prop_too_large"
+  )
 })
 
 
@@ -105,7 +112,7 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
     regexp = "\\bbirth_seasonality\\b.*\\badmin_info|admin_info\\b.*\\bbirth_seasonality\\b",
     class = "pviem_bad_arg_error"
   )
-  #--- No error when neither admin_info nor birth_seasonality is provided for monthly data
+  #--- Fine when neither admin_info nor birth_seasonality is provided for monthly data
   expect_silent(
     with_config(list(monthly = TRUE), compute_shift_prop(vs_info))
   )
@@ -126,7 +133,7 @@ test_that("dose shifting proportion computation works (compute_shift_prop)", {
     regexp = "\\badmin\\b.*\\bmust have only one column name\\b",
     class = "pviem_bad_arg_error"
   )
-  #--- No warning when either admin_info or birth_seasonality is provided
+  #--- Fine when either admin_info or birth_seasonality is provided
   expect_silent(
     compute_shift_prop(vs_info, dist_codes = dcodes, admin_info = doses)
   )
@@ -167,13 +174,6 @@ test_that("doses shifting computation works (shift_doses)", {
   withr::local_seed(123)
   dcodes <- c("D1", "D2")
 
-  shift_props <- dplyr::tibble(
-    # vs_info expanded by dist_code and prop = age (in year)
-    dist_code = c("D1", "D1", "D1", "D1", "D2", "D2", "D2", "D2"),
-    vaccine = c("VaxA", "VaxA", "VaxB", "VaxB", "VaxA", "VaxA", "VaxB", "VaxB"),
-    dose = c("VaxA0", "VaxA1", "VaxB1", "VaxB2", "VaxA0", "VaxA1", "VaxB1", "VaxB2"),
-    prop = c(0, .5, .6, 1.5, 0, .4, .6, 1.8)
-  )
   doses <- tidyr::expand_grid(
     dist_code = dcodes,
     year = 2014:2017
@@ -185,6 +185,13 @@ test_that("doses shifting computation works (shift_doses)", {
       VaxB2 = c(260, 370, 280, 250, 240, 350, 260, 270),
       live_births = c(400, 420, 450, 470, 380, 400, 430, 450)
     )
+  shift_props <- data.frame(
+    # vs_info expanded by dist_code and prop = age (in year)
+    dist_code = c("D1", "D1", "D1", "D1", "D2", "D2", "D2", "D2"),
+    vaccine = c("VaxA", "VaxA", "VaxB", "VaxB", "VaxA", "VaxA", "VaxB", "VaxB"),
+    dose = c("VaxA0", "VaxA1", "VaxB1", "VaxB2", "VaxA0", "VaxA1", "VaxB1", "VaxB2"),
+    prop = c(0, 0.5, 0.6, 1.5, 0, 0.4, 0.6, 1.8)
+  )
 
   #--- No Full shift
   shift_fn <- function(vax_doses, prop_idx) {
@@ -205,6 +212,7 @@ test_that("doses shifting computation works (shift_doses)", {
       VaxB2 = shift_fn(VaxB2, 4)
     )
 
+  #--- Error when unused arguments are provided
   expect_error(
     shift_doses(doses, shift_props),
     regexp = "\\bmust be empty\\b.*\\bshift_props\\b",
@@ -215,7 +223,13 @@ test_that("doses shifting computation works (shift_doses)", {
     regexp = "\\bmust be empty\\b.*\\bunused_arg\\b",
     class = 'pviem_unused_arg_error'
   )
-
+  #--- Error when shift_mode is invalid
+  expect_error(
+    shift_doses(doses, shift_mode = "invalid"),
+    regexp = "^(?=.*\\bshift_mode\\b)(?=.*\\bone of\\b)(?=.*\\bfull\\b)(?=.*\\bnot\\b)(?=.*\\binvalid\\b).+$",
+    perl = TRUE
+  )
+  #--- Full shift
   expect_snapshot({
     waldo::compare(
       expected_full,
@@ -243,19 +257,30 @@ test_that("doses shifting computation works (shift_doses)", {
     month = seq_len(12)
   ) |>
     dplyr::mutate(live_births = c(1:12, 12.5 - seq_len(6), 6.1 + seq_len(6)))
+
+  #--- Error when neither shift_prop nor vs_info is provided
   expect_error(
     shift_doses(doses),
-    regexp = "'shift_prop' or 'vs_info'",
+    regexp = "\\bvs_info\\b.*\\must be provided\\b.*\\bshift_prop\\b.*\\is not\\b",
     class = "pviem_bad_arg_error"
   )
   expect_error(
     shift_doses(doses, birth_seasonality = birth_seasonality),
-    regexp = "'shift_prop' or 'vs_info'",
+    regexp = "\\bvs_info\\b.*\\must be provided\\b.*\\bshift_prop\\b.*\\is not\\b",
     class = "pviem_bad_arg_error"
   )
+  #--- Fine when vs_info is provided when shift_prop is not
   expect_no_error(
     shift_doses(doses, vs_info = vs_info)
   )
+  #--- Warning when age at dose is greater than the time range
+  expect_warning(
+    shift_doses(doses |> dplyr::filter(year == 2015, dist_code == "D1"), vs_info = vs_info),
+    regexp = "\\b[Ii]nsufficient time points\\b.*\\bVaxB2\\b",
+    class = "pviem_shift_prop_too_large",
+    perl = TRUE
+  )
+  #--- Shift proportions is computed internally when shift_prop is not provided
   expect_snapshot({
     waldo::compare(
       shift_doses(doses, shift_prop = compute_shift_prop(vs_info, birth_seasonality = birth_seasonality)),
