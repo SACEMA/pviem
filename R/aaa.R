@@ -33,7 +33,112 @@ pviem_env$DATA_SPECS <- list() # To be generated based on column mappings throug
 pviem_env$EFFICACY_TYPE_PATT <- list(per_dose = "per[\\s\\W_]*dose", n_doses = "n[\\s\\W_]*doses")
 # split_patt <- "[^a-zA-Z0-9.]+"
 
-#----------
+#---------- TYPES
+pviem_env$BASE_TYPES <- list(
+  # Base types
+  # vec = list(
+  #   description = quote(sprintf("a %s", size_type))
+  # ),
+  num = list(parent = 'vec', description = quote(sprintf("be a numeric %s", size_type))),
+  int = list(parent = 'vec', description = quote(sprintf("be an integer %s", size_type))),
+  chr = list(parent = 'vec', description = quote(sprintf("be a character %s", size_type))),
+  list_ = list(description = "be a list"),
+  df = list(parent = 'dict', description = "be a data.frame"),
+  # )
+  # COMP_TYPES <- list(
+  # Composite types
+  dict = list(parent = 'list_', description = "be a dictionary-like list"),
+  subset = list(
+    parent = 'vec',
+    base = c("chr", "int"),
+    description = quote(sprintf("be a subset of {%s}", paste(unique(set), collapse = ", ")))
+  ),
+  pattern = list(
+    parent = 'vec',
+    base = 'chr',
+    description = quote(sprintf(
+      "match the %s '%s'",
+      if (!is.null(pattern)) "regex pattern" else "fixed string",
+      pattern %||% fixed
+    ))
+  )
+)
+
+pviem_env$BASE_TYPES <- sapply(
+  names(pviem_env$BASE_TYPES),
+  \(type) {
+    type_info <- pviem_env$BASE_TYPES[[type]]
+    .class <- type
+    if (!is.null(type_info$parent)) {
+      .class <- c(.class, type_info$parent)
+      type_info$parent <- NULL
+    }
+    class(type_info) <- .class
+    type_info
+  },
+  USE.NAMES = TRUE,
+  simplify = FALSE
+)
+pviem_env$BASE_TYPES <- lapply(pviem_env$BASE_TYPES, \(type) {
+  if (!is.null(type$base)) {
+    type$base <- pviem_env$BASE_TYPES[type$base]
+  }
+  type
+})
+
+set_type <- function(type, ..., .base = NULL, description = NULL) {
+  type <- pviem_env$BASE_TYPES[[type]]
+  if (!is.null(description)) {
+    type$description <- description
+  }
+  if (!is.null(.base)) {
+    .base <- list(base = pviem_env$BASE_TYPES[[.base]])
+    class(type) <- c('custom', class(type))
+  }
+  return(
+    c(list(type = type), .base, list(...))
+  )
+}
+get_type <- function(type) {
+  return(pviem_env$BASE_TYPES[[type]])
+}
+
+pviem_env$TYPES2 <- list(
+  numeric = set_type("num"),
+  integer = set_type("int"),
+  character = set_type("chr"),
+  # list = set_type("list_"),
+  # data.frame = set_type("df"),
+  # subset = set_type("subset", base = c("chr", "int")),
+  # pattern = set_type("pattern", base = 'chr')
+  proba = set_type(
+    type = "num",
+    .base = "num",
+    .args = list(lower = 0, upper = 1),
+    description = "be between 0 and 1"
+  ),
+  dose_num = list(
+    type = "num",
+    .base = "num",
+    .args = list(lower = 1, upper = 9),
+    description = "be between 1 and 9"
+    # TODO: Change stringi::stri_extract_last_charclass to stringi::stri_extract_last_regex in the code
+    # in case the dose number can be more than one digit in the future, and update the regex accordingly
+  ),
+  dose = list(
+    base = c("character", "factor"),
+    regex = \(vaccine) sprintf("(%s)\\d", paste(unique(vaccine), collapse = "|")),
+    description = \(vaccine) {
+      sprintf(
+        paste(
+          "match <vaccine><dose_num> pattern with <vaccine>, one of [%s].",
+          "<dose_num> is a positive one digit integer indicating the dose number"
+        ),
+        paste(unique(vaccine), collapse = ", ")
+      )
+    }
+  )
+)
 
 pviem_env$TYPES <- list(
   numeric = list(

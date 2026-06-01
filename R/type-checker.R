@@ -1,56 +1,3 @@
-# Constants and environments that other files need
-
-BASE_TYPES <- list(
-  # Base types
-  # vec = list(
-  #   check_fn = checkmate::test_atomic_vector,
-  #   description = quote(sprintf("a %s", size_type))
-  # ),
-  num = list(parent = 'vec'),
-  int = list(parent = 'vec'),
-  chr = list(parent = 'vec'),
-  list_ = list(),
-  df = list(parent = 'dict'),
-  # )
-  # COMP_TYPES <- list(
-  # Composite types
-  dict = list(parent = 'list_'),
-  subset = list(parent = 'vec', base = c("chr", "int")),
-  pattern = list(parent = 'vec', base = 'chr')
-)
-
-TYPES <- sapply(
-  names(BASE_TYPES),
-  \(type) {
-    type_info <- BASE_TYPES[[type]]
-    .class <- type
-    if (!is.null(type_info$parent)) {
-      .class <- c(.class, type_info$parent)
-      type_info$parent <- NULL
-    }
-    class(type_info) <- .class
-    type_info
-  },
-  USE.NAMES = TRUE,
-  simplify = FALSE
-)
-TYPES <- lapply(TYPES, \(type) {
-  if (!is.null(type$base)) {
-    type$base <- TYPES[type$base]
-  }
-  type
-})
-
-set_type <- function(name, type, ..., args = NULL, description = NULL) {
-  base_type <- BASE_TYPES[[type]]
-  return(structure(c(base_type, list(...)), class = c(name, class(base_type))))
-}
-
-get_type <- function(name) {
-  return(TYPES[[name]])
-}
-
-# Generic
 #' @title Check if an object meets the specified type requirements
 #' @description Check if an object meets the specified type requirements defined in the BASE_TYPES
 #' list. It dispatches to specific methods based on the type of the object being checked.
@@ -125,7 +72,7 @@ checker.vec <- function(
   .args = NULL,
   x_name = NULL,
   na.ok = TRUE,
-  is_base = FALSE
+  is_base = TRUE
 ) {
   x_name <- x_name %||% "Argument"
 
@@ -134,11 +81,11 @@ checker.vec <- function(
   na_ok <- na.ok || rlang::is_empty(x)
 
   # EMPTY CHECK AND ALL NA CHECK
-  if (is_base && (rlang::is_empty(x) || all(is.na(x)))) {
-    check <- is.logical(x) || do.call(check_fn, c(list(x, typed.missing = TRUE), .args))
+  check <- if (is_base && (rlang::is_empty(x) || all(is.na(x)))) {
+    is.logical(x) || check_fn(x, typed.missing = TRUE)
   } else {
     # NON-EMPTY CHECK AND NOT ALL NA CHECK
-    check <- do.call(check_fn, c(list(x), .args))
+    do.call(check_fn, c(list(x), .args))
   }
   tryCatch(
     {
@@ -154,7 +101,7 @@ checker.vec <- function(
         not <- sprintf("; not %s", paste(class(x), collapse = "/"))
       }
 
-      description <- eval(description %||% paste(c("a", size_type), collapse = " "))
+      description <- eval(type$description %||% paste(c("a", size_type), collapse = " "))
 
       if (check && (!is_base || len_ok && na_ok)) {
         return(invisible(TRUE))
@@ -186,8 +133,13 @@ checker.vec <- function(
 #'
 #' @export
 #'
-checker.num <- function(type, x, ..., description = quote(sprintf("be a numeric %s", size_type))) {
-  NextMethod(check_fn = checkmate::test_numeric, description = description, is_base = TRUE)
+checker.num <- function(
+  type,
+  x,
+  ...,
+  is_base = TRUE
+) {
+  NextMethod(check_fn = checkmate::test_numeric)
 }
 
 #' @rdname checker
@@ -195,17 +147,33 @@ checker.num <- function(type, x, ..., description = quote(sprintf("be a numeric 
 #'
 #' @export
 #'
-checker.int <- function(type, x, ..., description = quote(sprintf("be an integer %s", size_type))) {
-  NextMethod(check_fn = checkmate::test_integerish, description = description, is_base = TRUE)
+checker.int <- function(
+  type,
+  x,
+  ...,
+  is_base = TRUE
+) {
+  NextMethod(check_fn = checkmate::test_integerish)
 }
 
 #' @rdname checker
 #' @method checker chr
 #'
+#' @param factor.ok `[logical(1)]` Whether to allow factors. If TRUE, factors will be converted to characters
+#' before the check; if FALSE, factors will be treated as their underlying original type (e.g., integer) and
+#' will not pass the check if they are not character vectors. This is used to provide flexibility in how
+#' factors are handled in character checks, depending on the specific requirements of the check being performed.
+#'
 #' @export
 #'
-checker.chr <- function(type, x, ..., description = quote(sprintf("be a character %s", size_type))) {
-  NextMethod(check_fn = checkmate::test_character, description = description, is_base = TRUE)
+checker.chr <- function(
+  type,
+  x,
+  ...,
+  factor.ok = TRUE,
+  is_base = TRUE
+) {
+  NextMethod(x = .unfactor(x, convert = !factor.ok), check_fn = checkmate::test_character)
 }
 
 #' @rdname checker
@@ -225,19 +193,20 @@ checker.subset <- function(
   x,
   set,
   ...,
-  .args = NULL,
   base = c("chr", "int"),
-  description = sprintf("be a subset of {%s}", paste(unique(set), collapse = ", "))
+  .args = NULL
 ) {
   base_check <- checker(type$base[[match.arg(base)]], x, ...)
   if (!isTRUE(base_check)) {
     return(base_check)
   }
+  type$description <- eval(type$description)
   NextMethod(
+    type = type,
     check_fn = checkmate::test_subset,
     x = x[!is.na(x)],
     .args = c(list(choices = set), .args),
-    description = description
+    is_base = FALSE
   )
 }
 
@@ -258,22 +227,19 @@ checker.pattern <- function(
   pattern = NULL,
   fixed = NULL,
   ignore.case = FALSE,
-  .args = NULL,
-  description = sprintf(
-    "match the %s '%s'",
-    if (!is.null(pattern)) "regex pattern" else "fixed string",
-    pattern %||% fixed
-  )
+  .args = NULL
 ) {
   base_check <- checker(type$base[['chr']], x, ...)
   if (!isTRUE(base_check)) {
     return(base_check)
   }
+  type$description <- eval(type$description)
   NextMethod(
+    type = type,
     check_fn = checkmate::test_character,
     x = x[!is.na(x)],
     .args = c(list(pattern = pattern, fixed = fixed, ignore.case = ignore.case), .args),
-    description = description
+    is_base = FALSE
   )
 }
 
@@ -286,14 +252,22 @@ checker.pattern <- function(
 #'
 #' @export
 #'
-checker.list_ <- function(type, x, ..., .args = NULL, x_name = NULL, description = "be a list", empty.ok = TRUE) {
+checker.list_ <- function(
+  type,
+  x,
+  ...,
+  .args = NULL,
+  x_name = NULL,
+  empty.ok = TRUE
+) {
+  x_name <- x_name %||% "Argument"
   if (do.call(checkmate::test_list, c(list(x), .args))) {
     if (empty.ok || !rlang::is_empty(x)) {
       return(invisible(TRUE))
     }
-    return(sprintf("%s must not be empty.", x_name %||% "Argument"))
+    return(sprintf("%s must not be empty.", x_name))
   }
-  sprintf("%s must %s", x_name %||% "Argument", description)
+  sprintf("%s must %s", x_name, type$description)
 }
 
 # data.frame checker
@@ -306,77 +280,25 @@ checker.df <- function(
   type,
   x,
   ...,
-  description = "be a data.frame",
+  description = NULL,
   reqs = NULL,
   .args = NULL,
   x_name = NULL,
   empty.ok = TRUE
 ) {
+  x_name <- x_name %||% "Argument"
   if (do.call(checkmate::test_data_frame, c(list(x), .args))) {
     if (rlang::is_empty(x)) {
       if (empty.ok) {
         return(invisible(TRUE))
       }
-      return(sprintf("%s must not be empty.", x_name %||% "Argument"))
+      return(sprintf("%s must not be empty.", x_name))
     }
     NextMethod(is_df = TRUE)
   } else {
-    sprintf("%s must %s.", x_name %||% "Argument", description)
+    sprintf("%s must %s.", x_name, type$description)
   }
 }
-
-# # dict checker
-# #' @rdname checker
-# #' @method checker dict
-# #'
-# #' @param name_type,value_type `[list]` Type requirements for the names and values of the
-# #' dictionary. This is passed to the checker function for validating the names and values
-# #' of the list when the type is 'dict'. It allows for flexible checks on the names and values,
-# #' such as ensuring they are unique, non-empty, or match a specific pattern, depending on the
-# #' requirements of the dictionary being validated.
-# #'
-# #' It should contain all the necessary information for the checker function to perform the validation
-# #' , such as the type object as from BASE_TYPES, any additional arguments needed for the check.
-# #'
-# checker.dict <- function(type, x, ..., name_type = NULL, value_type = NULL, is_df = FALSE, x_name = NULL) {
-#   check <- if (is_df) TRUE else NextMethod()
-#   name_check <- value_check <- TRUE
-
-#   if (isTRUE(check)) {
-#     check <- NULL
-#     if (!is.null(name_type)) {
-#       if (!is_df) {
-#         name_type$x_name <- paste0("Names of the", sprintf(" '%s'", x_name), " list")
-#       } else if (is.null(name_type$x_name)) {
-#         name_type$x_name <- paste0("Column names of the", sprintf(" '%s'", x_name), " data.frame")
-#       }
-#       name_check <- do.call(checker, c(list(x = names(x)), name_type))
-#       if (is.character(name_check)) {
-#         check <- c("x" = name_check)
-#       }
-#     }
-#     if (!is.null(value_type)) {
-#       if (!is_df) {
-#         value_type$x_name <- paste0("Values of the", sprintf(" '%s'", x_name), " list")
-#       }
-#       value_check <- sapply(x, \(value) {
-#         do.call(checker, c(list(x = value), value_type))
-#       }) |>
-#         Filter(is.character, x = _)
-#       if (length(value_check) > 0) {
-#         check <- c(
-#           check,
-#           "x" = value_check[[1]],
-#           "i" = sprintf("Problematic value for: %s.", paste(names(value_check), collapse = ", "))
-#         )
-#       }
-#     }
-#     if (is.null(check)) {
-#       return(invisible(TRUE))
-#     }
-#   }
-#   check
-# }
 
 # dict checker
 #' @rdname checker
@@ -425,17 +347,12 @@ checker.dict <- function(
   x,
   ...,
   reqs = NULL,
-  description = if (is_df) "be a data.frame" else "be a dictionary-like list",
   x_name = NULL,
   .args = NULL,
   is_df = FALSE,
   partial = FALSE
 ) {
-  checks <- if (is_df) {
-    TRUE
-  } else {
-    NextMethod(.args = c(if (!is_df) list(names = "unique"), .args), description = description)
-  }
+  checks <- if (is_df) TRUE else NextMethod(.args = c(list(names = 'unique'), .args))
   name_check <- value_check <- TRUE
 
   if (isTRUE(checks) && !rlang::is_empty(reqs)) {
@@ -570,6 +487,19 @@ checker.dict <- function(
   #   )
   # }
   checks
+}
+
+#' @rdname checker
+#' @method checker custom
+#'
+#' @export
+#'
+checker.custom <- function(type, x, base, ..., .args = NULL) {
+  base_check <- checker(base, x, ...)
+  if (!isTRUE(base_check)) {
+    return(base_check)
+  }
+  NextMethod(x = x[!is.na(x)], is_base = FALSE)
 }
 
 # # Make reqs

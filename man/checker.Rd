@@ -12,6 +12,7 @@
 \alias{checker.list_}
 \alias{checker.df}
 \alias{checker.dict}
+\alias{checker.custom}
 \title{Check if an object meets the specified type requirements}
 \usage{
 checker(type, x, ..., x_name = NULL, null.ok = FALSE)
@@ -28,39 +29,16 @@ checker(type, x, ..., x_name = NULL, null.ok = FALSE)
   .args = NULL,
   x_name = NULL,
   na.ok = TRUE,
-  is_base = FALSE
+  is_base = TRUE
 )
 
-\method{checker}{num}(
-  type,
-  x,
-  ...,
-  description = quote(sprintf("be a numeric \%s", size_type))
-)
+\method{checker}{num}(type, x, ..., is_base = TRUE)
 
-\method{checker}{int}(
-  type,
-  x,
-  ...,
-  description = quote(sprintf("be an integer \%s", size_type))
-)
+\method{checker}{int}(type, x, ..., is_base = TRUE)
 
-\method{checker}{chr}(
-  type,
-  x,
-  ...,
-  description = quote(sprintf("be a character \%s", size_type))
-)
+\method{checker}{chr}(type, x, ..., factor.ok = TRUE, is_base = TRUE)
 
-\method{checker}{subset}(
-  type,
-  x,
-  set,
-  ...,
-  .args = NULL,
-  base = c("chr", "int"),
-  description = sprintf("be a subset of {\%s}", paste(unique(set), collapse = ", "))
-)
+\method{checker}{subset}(type, x, set, ..., base = c("chr", "int"), .args = NULL)
 
 \method{checker}{pattern}(
   type,
@@ -69,26 +47,16 @@ checker(type, x, ..., x_name = NULL, null.ok = FALSE)
   pattern = NULL,
   fixed = NULL,
   ignore.case = FALSE,
-  .args = NULL,
-  description = sprintf("match the \%s '\%s'", if (!is.null(pattern)) "regex pattern"
-    else "fixed string", pattern \%||\% fixed)
+  .args = NULL
 )
 
-\method{checker}{list_}(
-  type,
-  x,
-  ...,
-  .args = NULL,
-  x_name = NULL,
-  description = "be a list",
-  empty.ok = TRUE
-)
+\method{checker}{list_}(type, x, ..., .args = NULL, x_name = NULL, empty.ok = TRUE)
 
 \method{checker}{df}(
   type,
   x,
   ...,
-  description = "be a data.frame",
+  description = NULL,
   reqs = NULL,
   .args = NULL,
   x_name = NULL,
@@ -100,12 +68,13 @@ checker(type, x, ..., x_name = NULL, null.ok = FALSE)
   x,
   ...,
   reqs = NULL,
-  description = if (is_df) "be a data.frame" else "be a dictionary-like list",
   x_name = NULL,
   .args = NULL,
   is_df = FALSE,
   partial = FALSE
 )
+
+\method{checker}{custom}(type, x, base, ..., .args = NULL)
 }
 \arguments{
 \item{type}{\verb{[list]} The type requirements, typically defined in the BASE_TYPES list.}
@@ -139,6 +108,11 @@ in the check; if FALSE, NA values will cause the check to fail.}
 
 \item{is_base}{\verb{[logical(1)]} Whether this is a base type check. This is used to determine how to
 handle empty vectors and vectors that are all NA, as well as to adjust the error messages accordingly.}
+
+\item{factor.ok}{\verb{[logical(1)]} Whether to allow factors. If TRUE, factors will be converted to characters
+before the check; if FALSE, factors will be treated as their underlying original type (e.g., integer) and
+will not pass the check if they are not character vectors. This is used to provide flexibility in how
+factors are handled in character checks, depending on the specific requirements of the check being performed.}
 
 \item{set}{\verb{[atomic]} The set of allowed values for the subset check. This is used to dynamically
 substitute into the type's args and description to ensure that the error messages accurately reflect

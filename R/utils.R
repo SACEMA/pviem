@@ -42,6 +42,22 @@ is_consecutive <- function(x) {
   setdiff(a, b)
 }
 
+#' @title Unfactor a factor variable
+#' @description Convert a factor variable to its corresponding original type
+#' @param x `[factor]` A factor variable to be converted
+#' @param convert `[logical(1)]` Whether to attempt conversion to the original type (default is TRUE)
+#' @return Unfactored `x` as a character vector or converted to the original type if `convert` is TRUE
+#'
+#' @keywords internal
+.unfactor <- function(x, convert = TRUE) {
+  # Get the character labels and let R guess the best fit (numeric, logical, etc.)
+  if (is.factor(x)) {
+    if (convert) utils::type.convert(levels(x)[x], as.is = TRUE) else levels(x)[x]
+  } else {
+    x
+  }
+}
+
 #' @title Get function formal arguments
 #' @description Get the formal arguments of a function, excluding `...`.
 #'

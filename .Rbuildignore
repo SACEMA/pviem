@@ -8,6 +8,7 @@
 ^vignettes/articles/\.quarto$
 ^vignettes/articles/*_files$
 ^\.quarto$
+^_quarto\.yaml$
 ^\.qodo$
 ^doc$
 ^Meta$

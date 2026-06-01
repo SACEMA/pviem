@@ -45,7 +45,6 @@ Configure the package (for detailed options, see `vignette("setup")`):
 
 ```{r}
 #| label: config-pviem
-
 admin_cols <- c("prov_code", "dist_code")
 config_pviem(
   admin = admin_cols,
@@ -60,7 +59,6 @@ Define visualization parameters for this workflow:
 
 ```{r}
 #| label: analysis-parameters
-
 alpha_ <- 0.75
 color_scheme <- c(
   birth = "#8B5CF6",
@@ -129,14 +127,12 @@ validate_all_data(
 
 ```{r}
 #| label: data-overview
-
 # Summary of the RI data
 summary(ri_data)
 ```
 
 ```{r}
 #| label: plotting-setup
-
 # For later use in plotting
 
 ## Dose columns
@@ -180,7 +176,6 @@ This section provides a comprehensive overview of the methodological steps for e
 #| label: fig-imm-est-pipeline
 #| echo: false
 #| fig-cap: Imputation process' pipeline
-
 knitr::include_graphics(system.file(
   "illustrations",
   "immunity-model.jpg",
@@ -202,7 +197,6 @@ The imputation process estimates missing values in the routine immunization data
 #| echo: false
 #| fig-cap: Imputation process' illustration
 #| include: false
-
 knitr::include_graphics(system.file(
   "illustrations",
   "bootstrapping.png",
@@ -227,7 +221,6 @@ The stochastic imputation method uses bootstrapping to estimate missing dose val
 #| label: fig-imp-stochastic
 #| echo: false
 #| fig-cap: Stchastic imputation (bootstrapping) sampling strategies
-
 knitr::include_graphics(system.file(
   "illustrations",
   "imp-stochastic.png",
@@ -260,7 +253,6 @@ The `impute_missing_doses()` function generates a new dataset with imputed value
 
 ```{r}
 #| label: missing-doses-imputation
-
 imputation_mode <- "stochastic"
 sample_mode <- "uniform"
 # bandwidth <- 1.0 # Used only for the Gaussian sampling mode.
@@ -280,7 +272,6 @@ anyNA(imputed_doses)
 
 ```{r}
 #| label: imputed-doses-bar-plot
-
 imputed_doses %>%
   filter(dist_code == .dcode) %>%
   pivot_longer(
@@ -326,7 +317,6 @@ To address this temporal misalignment, we shift doses backward proportionally ba
 #| label: fig-shifting-illustration
 #| echo: false
 #| fig-cap: Shifting process
-
 knitr::include_graphics(system.file(
   "illustrations",
   "shifting.png",
@@ -342,7 +332,6 @@ The shift proportion no longer needs to be computed separately and passed to `sh
 
 ```{r}
 #| label: shifting
-
 shifted_doses <- shift_doses(
   ri_data = imputed_doses,
   vs_info = vs_table,
@@ -354,7 +343,6 @@ head(shifted_doses, 10)
 
 ```{r}
 #| label: shifted-doses-bar-plot
-
 shifted_doses %>%
   filter(dist_code == .dcode) %>%
   pivot_longer(
@@ -426,7 +414,6 @@ The `handle_extra_doses()` function implements three scenarios via the `hed_assu
 #| label: fig-redist-discard
 #| echo: false
 #| fig-cap: "Handling extra doses process: 'redistribute'/'discard' assumption"
-
 knitr::include_graphics(system.file(
   "illustrations",
   "redistribution_birth.png",
@@ -439,7 +426,6 @@ knitr::include_graphics(system.file(
 #| echo: false
 #| fig-cap: "Handling extra doses process: 'redistribute' assumption with 'previous' option / 'discard' assumption"
 #| include: false
-
 knitr::include_graphics(system.file(
   "illustrations",
   "redistribution_previous.png",
@@ -451,7 +437,6 @@ knitr::include_graphics(system.file(
 #| label: fig-birth-scaling
 #| echo: false
 #| fig-cap: "Handling extra doses process: live births scaling ('scale' assumption)"
-
 knitr::include_graphics(system.file(
   "illustrations",
   "birth_scaling.png",
@@ -463,7 +448,6 @@ When using the "redistribute" assumption, the `max_level` argument controls how 
 
 ```{r}
 #| label: extra-doses-handling
-
 hed_doses <- handle_extra_doses(
   ri_data = shifted_doses,
   neighbors = neighbors,
@@ -476,7 +460,6 @@ head(hed_doses, 10)
 
 ```{r}
 #| label: hed-doses-bar-plot
-
 hed_doses %>%
   filter(dist_code == .dcode) %>%
   pivot_longer(
@@ -547,7 +530,6 @@ The "organised" assumption enforces sequential consistency in dose receipt and e
 #| echo: false
 #| fig-cap: "The way the number of babies who received exactly n doses is computed"
 #| out-width: "60%"
-
 knitr::include_graphics(system.file(
   "illustrations",
   "dose_distribution.png",
@@ -567,14 +549,12 @@ The code snippets below show how to use this function:
 
 ```{r}
 #| label: estimating-immunity
-
 immunity <- compute_immunity(hed_doses, efficacy, dd_assumption = "organised")
 head(immunity, 10)
 ```
 
 ```{r}
 #| label: immunity-estimates-bar-plot
-
 immunity %>%
   filter(dist_code == .dcode) %>%
   ggplot(aes(
@@ -654,7 +634,6 @@ For detailed documentation, run `?compute_immunity_by_type`. The code snippet be
 
 ```{r}
 #| label: computing-immunity-by-type
-
 immunity_by_type <- compute_immunity_by_type(
   immunity,
   vax_imm_type = vaccine_immunity_type,
@@ -667,7 +646,6 @@ head(immunity_by_type, 10)
 
 ```{r}
 #| label: immunity-by-type-bar-plot
-
 immunity_by_type %>%
   filter(dist_code == .dcode) %>%
   ggplot(aes(
@@ -722,7 +700,6 @@ For complete documentation on these functions, run `?compute_immunity_samples`.
 
 ```{r}
 #| label: one-sample-immunity-estimation
-
 immunity_1 <- compute_immunity_sample(
   ri_data = ri_data,
   efficacy = efficacy,
@@ -750,7 +727,6 @@ head(immunity_1, 10)
 
 ```{r}
 #| label: one-sample-immunity-bar-plot
-
 immunity_1 %>%
   filter(dist_code == .dcode) %>%
   ggplot(aes(
@@ -788,7 +764,6 @@ This result can be interpreted as in @sec-immunity-by-type.
 
 ```{r}
 #| label: n-samples-immunity-estimation
-
 immunity_n <- compute_immunity_samples(
   n_samples = 5,
   ri_data = ri_data,
@@ -819,7 +794,6 @@ head(immunity_n, 10)
 
 ```{r}
 #| label: n-samples-immunity-estimation-dist
-
 immunity_dist <- immunity_n %>%
   summarize_immunity_samples() %>%
   mutate(type = factor(type, levels = c("mucosal", "humoral")))
@@ -829,7 +803,6 @@ head(immunity_dist, 10)
 
 ```{r}
 #| label: n-samples-immunity-bar-plot
-
 immunity_dist %>%
   filter(dist_code == .dcode) %>%
   ggplot(aes(
@@ -875,7 +848,6 @@ This plot shows the mean immunity estimates across multiple imputation samples f
 
 ```{r}
 #| label: immunity-estimates-with-ci-dist
-
 color_sch <- setNames(
   color_scheme[c("known", "high")],
   c("mucosal", "humoral")
@@ -918,7 +890,6 @@ immunity_dist[
 
 ```{r}
 #| label: n-samples-immunity-estimation-prov
-
 immunity_prov <- immunity_n %>%
   summarize_immunity_samples(by_admin = "prov_code") %>%
   mutate(type = factor(type, levels = c("mucosal", "humoral")))
@@ -928,7 +899,6 @@ head(immunity_prov, 10)
 
 ```{r}
 #| label: shapefile-prov
-
 # Retrieve province code for the example district
 .pcode <- immunity_dist %>%
   filter(dist_code == .dcode) %>%
@@ -938,7 +908,6 @@ head(immunity_prov, 10)
 
 ```{r}
 #| label: n-samples-immunity-prov-bar-plot
-
 immunity_prov %>%
   filter(prov_code == .pcode) %>%
   ggplot(aes(
@@ -974,7 +943,6 @@ This plot shows the same information as the previous plot, but at the province l
 
 ```{r}
 #| label: immunity-estimates-with-ci-prov
-
 immunity_prov[
   prov_code %in%
     c('PR_A', 'PR_B', 'PR_C', 'PR_D') &
