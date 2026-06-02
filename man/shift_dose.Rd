@@ -4,7 +4,7 @@
 \alias{shift_dose}
 \title{Shift doses to match birth cohort}
 \usage{
-shift_dose(doses, prop, shift_mode = "full")
+shift_dose(doses, prop, ..., shift_mode = "full", dose = NULL, admin = NULL)
 }
 \arguments{
 \item{doses}{\verb{[numeric]} A vector of doses of a specific vaccine given to babies in a given
@@ -14,7 +14,17 @@ the ascending order of the time.}
 \item{prop}{\verb{[numeric]} A vector of dose proportions to shift. It corresponds to \code{prop} column of the
 output of \code{\link[=compute_shift_prop]{compute_shift_prop()}}.}
 
+\item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
+code. Must be empty.}
+
 \item{shift_mode}{As defined in \code{\link[=shift_doses]{shift_doses()}}.}
+
+\item{dose}{\verb{[character(1)]} The name of the dose being shifted. This is used for informative warning
+messages when the shift proportion is too large relative to the number of time points.}
+
+\item{admin}{\verb{[character]} The name of the administrative unit corresponding to the doses being
+shifted. This is used for informative warning messages when the shift proportion is too large relative
+to the number of time points.}
 }
 \value{
 \verb{[numeric]} The shifted doses.
