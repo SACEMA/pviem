@@ -74,13 +74,13 @@ shift_doses <- function(
 ) {
   abort_unused_args()
 
-  shift_mode <- match.arg(shift_mode, choices = pviem_env$SHIFT_MODES)
+  shift_mode <- rlang::arg_match0(shift_mode, values = pviem_env$SHIFT_MODES)
 
   # dose_cols <- names(ri_data) %//% pviem_env$col_map$non_dose_cols
-  if (rlang::is_empty(shift_prop) && rlang::is_empty(vs_info)) {
-    abort_bad_arg(arg = "either 'shift_prop' or 'vs_info'", must = "be provided")
-  }
   if (rlang::is_empty(shift_prop)) {
+    if (rlang::is_empty(vs_info)) {
+      abort_bad_arg(arg = "'vs_info'", must = "be provided when 'shift_prop' is not, to compute the shift proportions.")
+    }
     shift_prop <- compute_shift_prop(vs_info, admin_info = ri_data, birth_seasonality = birth_seasonality)
   } else {
     shift_prop <- to_dt(shift_prop)
@@ -104,7 +104,13 @@ shift_doses <- function(
   ]
   data.table::setorderv(out, pviem_env$col_map$time)
   out <- out[,
-    doses := round(shift_dose(doses, prop, shift_mode = shift_mode)),
+    doses := round(shift_dose(
+      doses,
+      prop,
+      shift_mode = shift_mode,
+      dose = dose[1],
+      admin = .BY[1:length(pviem_env$col_map$admin)]
+    )),
     by = c(pviem_env$col_map$admin, "vaccine", "dose")
   ][, dcast(
     .SD,
@@ -160,10 +166,10 @@ compute_shift_prop <- function(
     admin_info <- data.table::data.table(dist_codes)
     names(admin_info) <- pviem_env$col_map$admin
   }
-  if (is.null(admin_info) && is.null(birth_seasonality)) {
+  if (!pviem_env$col_map$monthly && rlang::is_empty(admin_info) && rlang::is_empty(birth_seasonality)) {
     abort_bad_arg(
       arg = "either 'admin_info' or 'birth_seasonality'",
-      must = "be provided"
+      must = "be provided when 'monthly = FALSE' in config_pviem() setup"
     )
   }
 
@@ -215,6 +221,7 @@ compute_shift_prop <- function(
 #' @description Shift doses to match birth cohort based on the vaccination schedule
 #'
 #' @inheritParams commonParamsShift
+#' @inheritParams commonParams
 #'
 #' @param doses `[numeric]` A vector of doses of a specific vaccine given to babies in a given
 #' administrative unit. Each element corresponds to a specific time point. The values are assumed to be in
@@ -223,38 +230,55 @@ compute_shift_prop <- function(
 #' @param prop `[numeric]` A vector of dose proportions to shift. It corresponds to `prop` column of the
 #' output of [compute_shift_prop()].
 #'
+#' @param dose `[character(1)]` The name of the dose being shifted. This is used for informative warning
+#' messages when the shift proportion is too large relative to the number of time points.
+#'
+#' @param admin `[character]` The name of the administrative unit corresponding to the doses being
+#' shifted. This is used for informative warning messages when the shift proportion is too large relative
+#' to the number of time points.
+#'
 #' @return `[numeric]` The shifted doses.
 #'
 #' @keywords internal
 #'
-shift_dose <- function(doses, prop, shift_mode = 'full') {
-  if (!shift_mode %in% pviem_env$SHIFT_MODES) {
-    rlang::abort(
-      sprintf(
-        "Invalid shift mode: '%s'. Valid options are: '%s'.",
-        shift_mode,
-        paste(pviem_env$SHIFT_MODES, collapse = "', '")
-      ),
-      class = "pviem_invalid_shift_mode"
-    )
-  }
+shift_dose <- function(doses, prop, ..., shift_mode = 'full', dose = NULL, admin = NULL) {
+  # shift_mode <- rlang::arg_match0(shift_mode, values = pviem_env$SHIFT_MODES)
 
   n <- length(doses)
   res <- numeric(n)
-  p = prop[1]
-  z <- floor(p)
+  p = prop[1] # prop is the same for all time points, so we can take the first element
+  z <- as.integer(p)
   r <- p - z
 
   if (z >= n) {
-    rlang::abort(
-      sprintf("The shift proportion is too large (%.2f) for the number of time (%d).", p, n),
-      class = "pviem_shift_prop_too_large"
+    .step <- if (pviem_env$col_map$monthly) "month(s)" else "year(s)"
+    dose <- if (is.null(dose)) "dose" else sprintf("'%s' dose", dose)
+    admin_msg <- if (!is.null(admin)) sprintf(" for the admin unit '%s'", paste0(admin, collapse = "->")) else ""
+    msg <- c(
+      sprintf("Insufficient time points to shift %s counts%s.", dose, admin_msg),
+      x = sprintf(
+        "The number of time points (%d) should be greater than the number of full %s to shift (%d).",
+        n,
+        .step,
+        z
+      ),
+      i = sprintf("Therefore, all %s counts will be zero for all time points.", dose),
+      i = sprintf(
+        "This is likely due to a large age (in %s) at which the %s is given in the vaccination schedule and/or a small time range.",
+        .step,
+        dose
+      ),
+      i = sprintf(
+        "Please (i) ensure that all your data have been validated and (ii) check the vaccination schedule and the time range%s.",
+        if (nchar(admin_msg)) admin_msg else " for all the admin units in your data"
+      )
     )
-  }
-
-  res[1:(n - z)] <- doses[(z + 1):n]
-  if (shift_mode == 'full' && r > 0) {
-    res <- res * (1 - r) + c(res[-1], 0) * r
+    rlang::warn(msg, class = "pviem_shift_prop_too_large")
+  } else {
+    res[1:(n - z)] <- doses[(z + 1):n]
+    if (shift_mode == 'full' && r > 0) {
+      res <- res * (1 - r) + c(res[-1], 0) * r
+    }
   }
   res
 }

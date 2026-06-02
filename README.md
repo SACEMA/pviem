@@ -25,16 +25,15 @@ You can install the development version of pviem from
 [GitHub](https://github.com/SACEMA/pviem) with:
 
 ``` r
-# install.packages("pak")
-pak::pak("SACEMA/pviem")
+# install.packages("devtools")
+devtools::install_github("SACEMA/pviem", build_vignettes = TRUE, dependencies = TRUE)
 ```
 
 ## Example
 
 This is a basic example which shows you how to estimate population
 immunity based on simulated data provided in the package. For more
-details, please see the package
-[vignettes](https://sacema.github.io/pviem/).
+details, please see the package vignettes.
 
 ``` r
 library(pviem)
