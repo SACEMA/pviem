@@ -1,11 +1,12 @@
 Package: pviem
 Title: pviem: An R package for population level vaccine preventable disease immunity estimation
 Version: 0.2.2.9000
-Authors@R:
-    person("Olivier M.", "Adjagba",
-      email = "olivieradjagba@sun.ac.za",
-      role = c("aut", "cre"),
-      comment = c(ORCID = "0009-0004-0861-4637"))
+Authors@R: c(
+    person("Olivier M.", "Adjagba", , "olivieradjagba@sun.ac.za", role = c("aut", "cre"),
+           comment = c(ORCID = "0009-0004-0861-4637")),
+    person("Jeremy", "Bingham", , "jeremyb@sun.ac.za", role = "aut"),
+    person("Cari", "van Schalkwyk", , "carivs@sun.ac.za", role = "aut")
+  )
 Description: pviem is an R package that enables researchers to estimate population-level immunity to vaccine-preventable diseases in any country, at any administrative level and time scale. It provides a straightforward and flexible pipeline which components (functions) the user can easily replace or remove (not use) based on the dataset he has. It is also based on realistic and easy to understand assumptions the user can choose depending the scenario which match the most his dataset. The output can be an input to another model like dynamical models, to study an infectious disease dynamics.
 License: MIT + file LICENSE
 Encoding: UTF-8

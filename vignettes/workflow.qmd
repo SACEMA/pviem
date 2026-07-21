@@ -1,6 +1,6 @@
 ---
 title: Polio Immunity Estimation Workflow
-date: April 10, 2026
+date: June 21, 2026
 vignette: >
   %\VignetteIndexEntry{Polio Immunity Estimation Workflow}
   %\VignetteEngine{quarto::html}
@@ -176,17 +176,7 @@ ri_data_dcode <- ri_data %>%
 
 This section provides a comprehensive overview of the methodological steps for estimating population immunity levels. The pipeline comprises several interconnected components, each playing a crucial role in the overall estimation process.
 
-```{r}
-#| label: fig-imm-est-pipeline
-#| echo: false
-#| fig-cap: Imputation process' pipeline
-
-knitr::include_graphics(system.file(
-  "illustrations",
-  "immunity-model.jpg",
-  package = 'pviem'
-))
-```
+![Imputation process.](illustrations/immunity-model.jpg){#fig-imm-est-pipeline max-width="5em"}
 
 While **{{<meta params.pkg.name>}}** provides automated functions that handle these steps seamlessly (detailed in @sec-wrapper), understanding the underlying methodology ensures proper interpretation of results and informed analytical decisions.
 
@@ -197,18 +187,7 @@ The following subsections break down each component with detailed explanations a
 <!-- The imputation process is a crucial step in the analysis, as it allows us to estimate missing values in the routine immunization data. This is particularly important when working with large datasets, where missing values can significantly impact the results. The imputation process (shown by @fig--imputation) is performed by `impute_missing_doses()` function through its `imputation_mode` argument with three options: *'stochastic', 'deterministic' and 'custom'*. -->
 The imputation process estimates missing values in the routine immunization data, which is crucial for maintaining analytical integrity with incomplete datasets. The `impute_missing_doses()` function provides three imputation approaches via its `imputation_mode` argument: *stochastic*, *deterministic*, and *custom*. We will give more details about each later in this section.
 
-```{r}
-#| label: fig-imputation
-#| echo: false
-#| fig-cap: Imputation process' illustration
-#| include: false
-
-knitr::include_graphics(system.file(
-  "illustrations",
-  "bootstrapping.png",
-  package = 'pviem'
-))
-```
+![Imputation process.](illustrations/bootstrapping.png){#fig-imputation style="display: none;"}
 
 Missing doses are imputed through dose-to-dose ratios rather than directly on dose counts. The ratio is computed by dividing the number of children who received the target dose by the reference dose used as the denominator. For imputation to work properly, both the target and reference doses must have at least one non-missing value in each administrative unit across the available time period.
 
@@ -223,17 +202,7 @@ The pair of columns related to the target and reference in the routine immunizat
 
 The stochastic imputation method uses bootstrapping to estimate missing dose values. Bootstrapping is a statistical resampling technique that estimates the distribution of a statistic by sampling with replacement from observed data.
 
-```{r}
-#| label: fig-imp-stochastic
-#| echo: false
-#| fig-cap: Stchastic imputation (bootstrapping) sampling strategies
-
-knitr::include_graphics(system.file(
-  "illustrations",
-  "imp-stochastic.png",
-  package = 'pviem'
-))
-```
+![Stchastic imputation (bootstrapping) sampling strategies.](illustrations/imp-stochastic.png){#fig-imp-stochastic}
 
 This method offers three sampling strategies via the `sample_mode` argument, each based on different assumptions as shown on @fig-imp-stochastic:
 
@@ -322,17 +291,7 @@ The dose shifting process adjusts vaccine dose counts to align with birth cohort
 
 To address this temporal misalignment, we shift doses backward proportionally based on the age at administration and the birth seasonality. This process can be visualized in the figure below.
 
-```{r}
-#| label: fig-shifting-illustration
-#| echo: false
-#| fig-cap: Shifting process
-
-knitr::include_graphics(system.file(
-  "illustrations",
-  "shifting.png",
-  package = 'pviem'
-))
-```
+![Shifting process.](illustrations/shifting.png){#fig-shifting}
 
 Shifting is based on the proportion of administered doses that should be reassigned for each administrative unit and vaccine dose. This is computed by `compute_shift_prop()` using the vaccination schedule and, optionally, birth seasonality. When birth seasonality data is not provided, the function assumes a uniform birth distribution across all 12 months. For detailed documentation, run `?compute_shift_prop`.
 
@@ -422,42 +381,9 @@ The `handle_extra_doses()` function implements three scenarios via the `hed_assu
 - **Scenario 2 ("discard")**: Removes extra doses from the dataset (see @fig-redist-discard). This assumes extra doses result from overreporting or data quality issues.
 - **Scenario 3 ("scale")**: Adjusts live birth counts upward to match the maximum dose count observed across all vaccine doses in each district-year (see @fig-birth-scaling). This assumes extra doses indicate underreporting of live births.
 
-```{r}
-#| label: fig-redist-discard
-#| echo: false
-#| fig-cap: "Handling extra doses process: 'redistribute'/'discard' assumption"
+![Handling extra doses process: 'redistribute'/'discard' assumption.](illustrations/redistribution_birth.png){#fig-redist-discard}
 
-knitr::include_graphics(system.file(
-  "illustrations",
-  "redistribution_birth.png",
-  package = 'pviem'
-))
-```
-
-```{r}
-#| label: fig-redistribute-previous
-#| echo: false
-#| fig-cap: "Handling extra doses process: 'redistribute' assumption with 'previous' option / 'discard' assumption"
-#| include: false
-
-knitr::include_graphics(system.file(
-  "illustrations",
-  "redistribution_previous.png",
-  package = 'pviem'
-))
-```
-
-```{r}
-#| label: fig-birth-scaling
-#| echo: false
-#| fig-cap: "Handling extra doses process: live births scaling ('scale' assumption)"
-
-knitr::include_graphics(system.file(
-  "illustrations",
-  "birth_scaling.png",
-  package = 'pviem'
-))
-```
+![Handling extra doses process: live births scaling ('scale' assumption).](illustrations/birth_scaling.png){#fig-birth-scaling}
 
 When using the "redistribute" assumption, the `max_level` argument controls how far extra doses can be redistributed, specifying the maximum neighbor distance (in levels of adjacency) to consider. For complete documentation, run `?handle_extra_doses`. The code snippet below shows how to use this function:
 
@@ -536,24 +462,13 @@ We can see that after redistribution, the number of doses in some districts is r
 
 The immunity estimation process represents the final step in the analytical pipeline, where population immunity levels are calculated based on vaccination coverage data (after redistribution) and vaccine efficacy estimates. This process is performed using the `compute_immunity()` function. This function implements two approaches via the `dd_assumption` argument to estimate immunity levels based on different assumptions about dose receipt patterns:
 
-### "organised" assumption (default)
+### `organised` assumption (default)
 
 Ideally, the number of children receiving the $n^{th}$ dose of a vaccine in a given district-year should not exceed those who received the $(n-1)^{th}$ dose (or the birth cohort size for first doses). However, real-world data often violates this logical constraint due to migration, mortality, or reporting inconsistencies.
 
 The "organised" assumption enforces sequential consistency in dose receipt and ensures that no child is counted as receiving dose *k* without having received all preceding doses. The resulting dose-specific populations are then combined with dose-specific efficacy estimates to calculate immunity levels by administrative unit, year, serotype, and vaccine.
 
-```{r}
-#| label: fig-dose-distribution
-#| echo: false
-#| fig-cap: "The way the number of babies who received exactly n doses is computed"
-#| out-width: "60%"
-
-knitr::include_graphics(system.file(
-  "illustrations",
-  "dose_distribution.png",
-  package = 'pviem'
-))
-```
+![The way the number of babies who received exactly n doses is computed.](illustrations/dose_distribution.png){#fig-dose-distribution style="max-width: 500px;"}
 
 ### "random" assumption
 
@@ -998,7 +913,7 @@ immunity_prov[
   )
 ```
 
-# Migration from version 0.1.x to 0.2.0
+# Migration from version 0.1.x to 0.2.x
 If you are migrating from version 0.1.x to 0.2.0, please note the following breaking changes:
 
 - The package now requires `R >= 4.4.0`.

@@ -4,7 +4,6 @@ date: April 06, 2026
 format:
   html:
     theme: united # cerulean, united, litera, cosmo, spacelab, yeti, darkly, flatly
-      # - style/style.css # Your custom CSS file
     respect-user-color-scheme: true
     # html-math-method: katex
     # code-fold: true
@@ -20,7 +19,7 @@ format:
     toc: true
     toc-depth: 2
     toc-location: right
-    # css: !expr system.file("style", "style.css", package = "pviem")
+    css: illustrations/style.css
 vignette: >
   %\VignetteIndexEntry{Title of the vignette}
   %\VignetteEngine{quarto::html}

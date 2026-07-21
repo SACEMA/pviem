@@ -1,5 +1,8 @@
 # pviem (development version)
 
+- Updated DESCRIPTION with additional authors
+- Improved figures rendering in vignettes
+
 # pviem 0.2.2
 
 ## Bug fixes
