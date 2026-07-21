@@ -12,12 +12,18 @@ pviem is an R package that enables researchers to estimate population-level immu
 Useful links:
 \itemize{
   \item \url{https://github.com/SACEMA/pviem}
+  \item \url{http://github.sacema.org/pviem/}
   \item Report bugs at \url{https://github.com/SACEMA/pviem/issues}
 }
 
 }
 \author{
 \strong{Maintainer}: Olivier M. Adjagba \email{olivieradjagba@sun.ac.za} (\href{https://orcid.org/0009-0004-0861-4637}{ORCID})
+
+Authors:
+\itemize{
+  \item Olivier M. Adjagba \email{olivieradjagba@sun.ac.za} (\href{https://orcid.org/0009-0004-0861-4637}{ORCID})
+}
 
 }
 \keyword{internal}
