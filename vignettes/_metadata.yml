@@ -5,21 +5,30 @@ format:
   html:
     theme: united # cerulean, united, litera, cosmo, spacelab, yeti, darkly, flatly
     respect-user-color-scheme: true
-    # html-math-method: katex
-    # code-fold: true
-    # code-summary: "Show the code"
-    highlight-style: github
-    number-sections: true
-    page-layout: full
-    max-width: 600px
-    df-print: paged
-    fig-caption: true
-    lightbox: true
+
     toc-title: Table of Contents
     toc: true
     toc-depth: 2
     toc-location: right
+    number-sections: true
+
+    highlight-style: github
+    # html-math-method: katex
+    # code-fold: true
+    # code-summary: "Show the code"
+
+    page-layout: full
+    max-width: 600px
+    df-print: kable
+    fig-caption: true
+    fig-align: center
+    fig-cap-location: bottom
+    tbl-cap-location: top
+    lightbox: true
+
+    link-external-newwindow: true
     css: illustrations/style.css
+
 vignette: >
   %\VignetteIndexEntry{Title of the vignette}
   %\VignetteEngine{quarto::html}
@@ -35,6 +44,9 @@ params:
   pkg:
     name: pviem
     version: 0.2.0
+
+execute:
+  message: false
 
 # Shared bibliography
 # bibliography: references.bib

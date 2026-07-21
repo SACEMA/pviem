@@ -1,4 +1,8 @@
-url: ~
+url: http://github.sacema.org/pviem/
 template:
   bootstrap: 5
-
+  light-switch: true
+  theme: github-light
+  theme-dark: github-dark
+  bslib:
+    primary: "#4054A4"

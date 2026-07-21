@@ -1,8 +1,10 @@
 ---
-title: Polio Immunity Estimation Workflow
+title: Polio immunity estimation workflow
+description: >
+  A practical guide to estimating population immunity using pviem.
 date: June 21, 2026
 vignette: >
-  %\VignetteIndexEntry{Polio Immunity Estimation Workflow}
+  %\VignetteIndexEntry{Polio immunity estimation workflow}
   %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
@@ -13,9 +15,9 @@ This vignette provides complete, end-to-end worked examples demonstrating how to
 
 **Read these vignettes first** (in order):
 
-1. `vignette("setup")` — Package configuration and column mapping
-2. `vignette("data-requirements")` — Data formats, structures, and validation
-3. `vignette("get-started")` — Minimal quick-start example
+1. `vignette("setup")` — Package configuration and column mapping,
+2. `vignette("data")` — Data formats, structures, and validation,
+3. `vignette("pviem")` — Minimal quick-start example.
 
 This vignette builds on those foundations with practical end-to-end examples, advanced workflows, visualization techniques, and customization patterns.
 
@@ -29,6 +31,7 @@ Load required packages and configure parallel processing:
 
 ```{r}
 #| label: pviem-load
+#| message: false
 library(pviem)
 library(dplyr)
 library(tidyr)
@@ -59,9 +62,9 @@ config_pviem(
 Define visualization parameters for this workflow:
 
 ```{r}
-#| label: analysis-parameters
+#| label: plot-setup
 
-alpha_ <- 0.75
+alpha_ <- 0.5
 color_scheme <- c(
   birth = "#8B5CF6",
   known = "#155853",
@@ -70,6 +73,12 @@ color_scheme <- c(
   redist = "#836720",
   low = "#fee5d9",
   high = "#a50f15"
+)
+imm_color_scheme <- c(
+  mucosal = "#0072B2",
+  humoral = "#D55E00"
+  # mucosal = "#66a61e",
+  # humoral = "#7570b3"
 )
 
 legend_labels <- c(
@@ -87,7 +96,7 @@ serotype_eg <- "PV1"
 
 # Data preparation {#sec-data-preparation}
 
-The package includes synthetic datasets (prefixed with `dummy_*`) that demonstrate expected input structures. For comprehensive data format documentation, validation rules, and troubleshooting, see `vignette("data-requirements")`.
+The package includes synthetic datasets (prefixed with `dummy_*`) that demonstrate expected input structures. For comprehensive data format documentation, validation rules, and troubleshooting, see `vignette("data")`.
 
 This section focuses on loading and preprocessing these data within an end-to-end workflow context.
 
@@ -191,7 +200,7 @@ The imputation process estimates missing values in the routine immunization data
 
 Missing doses are imputed through dose-to-dose ratios rather than directly on dose counts. The ratio is computed by dividing the number of children who received the target dose by the reference dose used as the denominator. For imputation to work properly, both the target and reference doses must have at least one non-missing value in each administrative unit across the available time period.
 
-The selection of a denominator should be guided by known correlations between doses. For example, *If children who receive OPV1 are highly likely to receive IPV1 (such as when doses are administered at similar ages), consider using IPV1 as the denominator for OPV1 ratio calculation (and vice versa)*. The general principle: if you expect a strong correlation between two doses, use them as denominators for each other in ratio calculations.
+The selection of a denominator should be guided by known correlations between doses. For example, *If children who receive `OPV1` are highly likely to receive `IPV1` (such as when doses are administered at similar ages), consider using `IPV1` as the denominator for `OPV1` ratio calculation (and vice versa)*. The general principle: if you expect a strong correlation between two doses, use them as denominators for each other in ratio calculations.
 
 The pair of columns related to the target and reference in the routine immunization data is defined by the `sample_pair` argument of `impute_missing_doses()` function. Helper functions are available to streamline this process:
 
@@ -240,9 +249,7 @@ imputed_doses <- impute_missing_doses(
   imputation_mode = imputation_mode,
   sample_mode = sample_mode
 )
-
 head(imputed_doses, 10)
-
 # Check if there is any NA
 anyNA(imputed_doses)
 ```
@@ -369,7 +376,7 @@ shifted_doses %>%
   )
 ```
 
-We observe that shifting does not affect birth doses (e.g., OPV0) because those are administered at birth and are already aligned with the birth cohort. Shifting redistributes vaccinations given in later calendar years back into the child’s birth year according to the scheduled age at vaccination and the birth-seasonality profile. Therefore, doses given at older ages are most affected. The impact is strongest at the end of the time series: children born in the most recent years have had less time to receive older-age doses within the observation window, so a larger proportion of those doses is shifted from later years into earlier birth cohorts.
+We observe that shifting does not affect birth doses (e.g., `OPV0`) because those are administered at birth and are already aligned with the birth cohort. Shifting redistributes vaccinations given in later calendar years back into the child’s birth year according to the scheduled age at vaccination and the birth-seasonality profile. Therefore, doses given at older ages are most affected. The impact is strongest at the end of the time series: children born in the most recent years have had less time to receive older-age doses within the observation window, so a larger proportion of those doses is shifted from later years into earlier birth cohorts.
 
 ## Handling extra-doses {#sec-hed-doses}
 
@@ -396,7 +403,6 @@ hed_doses <- handle_extra_doses(
   max_level = 4,
   hed_assumption = "redistribute"
 )
-
 head(hed_doses, 10)
 ```
 
@@ -470,7 +476,7 @@ The "organised" assumption enforces sequential consistency in dose receipt and e
 
 ![The way the number of babies who received exactly n doses is computed.](illustrations/dose_distribution.png){#fig-dose-distribution style="max-width: 500px;"}
 
-### "random" assumption
+### `random` assumption
 
 This assumption represents a bounding case with extreme assumptions: dose numbers are recorded based solely on the child's age, independent of vaccination history. Under this scenario, receiving doses at older ages is uncorrelated with receiving doses at younger ages.
 
@@ -483,7 +489,11 @@ The code snippets below show how to use this function:
 ```{r}
 #| label: estimating-immunity
 
-immunity <- compute_immunity(hed_doses, efficacy, dd_assumption = "organised")
+immunity <- compute_immunity(
+  hed_doses,
+  efficacy,
+  dd_assumption = "organised"
+)
 head(immunity, 10)
 ```
 
@@ -495,7 +505,7 @@ immunity %>%
   ggplot(aes(
     x = year,
     y = immunity_level,
-    fill = factor(vaccine, levels = unique(vs_table$vaccine))
+    fill = factor(vaccine, levels = c("OPV", "IPV"))
   )) +
   geom_col(position = "dodge2", width = 0.8) +
   facet_grid(~serotype) +
@@ -503,8 +513,8 @@ immunity %>%
   scale_fill_manual(
     name = "Vaccine",
     values = setNames(
-      color_scheme[c("birth", "shifted")],
-      unique(vs_table$vaccine)
+      imm_color_scheme[c("mucosal", "humoral")],
+      c("OPV", "IPV")
     )
   ) +
   guides(
@@ -521,7 +531,7 @@ immunity %>%
   )
 ```
 
-Immunity levels generally track with vaccine efficacy (see the efficacy table below) and coverage levels (see @sec-hed-doses). In this example using two doses of IPV and OPV, both `tOPV` (pre-2016) and `bOPV` (post-2016) exhibit higher efficacy against `PV1` than `IPV`, which is reflected in the resulting immunity estimates. Conversely, `IPV` provides higher efficacy against `PV2` than `tOPV`. Since `bOPV` does not target `PV2`, OPV-derived immunity for this serotype doesn't have values after 2015. Additionally, the slightly higher dose counts for OPV compared to IPV seen in @sec-hed-doses further contribute to the observed differences in immunity levels.
+Immunity levels generally track with vaccine efficacy (see the efficacy table below) and coverage levels (see @sec-hed-doses). In this example using two doses of `IPV` and `OPV`, both `tOPV` (pre-2016) and `bOPV` (post-2016) exhibit higher efficacy against `PV1` than `IPV`, which is reflected in the resulting immunity estimates. Conversely, `IPV` provides higher efficacy against `PV2` than `tOPV`. Since `bOPV` does not target `PV2`, `OPV`-derived immunity for this serotype doesn't have values after 2015. Additionally, the slightly higher dose counts for `OPV` compared to `IPV` seen in @sec-hed-doses further contribute to the observed differences in immunity levels.
 
 ```{r}
 #| label: efficacy-table
@@ -530,7 +540,7 @@ efficacy
 
 ## Immunity estimation by immunity type {#sec-immunity-by-type}
 
-While `compute_immunity()` estimates immunity levels by vaccine, the epidemiologically relevant metric is often the **type** of immunity conferred. Different vaccines provide distinct immune responses: for example, OPV confers both mucosal and humoral immunity, while IPV provides only humoral immunity.
+While `compute_immunity()` estimates immunity levels by vaccine, the epidemiologically relevant metric is often the **type** of immunity conferred. Different vaccines provide distinct immune responses: for example, `OPV` confers both mucosal and humoral immunity, while `IPV` provides only humoral immunity.
 
 The `compute_immunity_by_type()` function disaggregates vaccine-level immunity estimates into immunity type-level estimates. This requires two key inputs:
 
@@ -541,7 +551,7 @@ The `vax_imm_type` argument specifies which immunity types each vaccine confers.
 - **Keys**: Vaccine names (e.g., "OPV", "IPV")
 - **Values**: Character vectors of immunity types (e.g., `c("mucosal", "humoral")`)
 
-**Default for polio vaccines**: If you are working exclusively with OPV and IPV, you can omit this argument. The function defaults to:
+**Default for polio vaccines**: If you are working exclusively with `OPV` and `IPV`, you can omit this argument. The function defaults to:
 ```r
 list(OPV = c("mucosal", "humoral"), IPV = "humoral")
 ```
@@ -595,10 +605,7 @@ immunity_by_type %>%
   scale_x_continuous(breaks = scales::breaks_width(2)) +
   scale_fill_manual(
     name = "Vaccine",
-    values = setNames(
-      color_scheme[c("birth", "shifted")],
-      c("mucosal", "humoral")
-    )
+    values = imm_color_scheme
   ) +
   guides(
     fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
@@ -645,7 +652,7 @@ immunity_1 <- compute_immunity_sample(
   vs_info = vs_table,
   birth_seasonality = birth_seasonality,
   sample_pair = sample_pair,
-  imputation_mode = "stochastic", # stochastic or "deterministic"
+  imputation_mode = "stochastic",
   sample_mode = "gaussian",
   bandwidth = 1.0, # Only used if sample_mode is "gaussian"
   zero.rm = TRUE,
@@ -673,16 +680,10 @@ immunity_1 %>%
     y = immunity_level,
     fill = factor(type, levels = c("mucosal", "humoral"))
   )) +
-  geom_col(position = "dodge2", width = 0.8) +
+  geom_col(position = position_dodge(width = 0.9), width = 0.8) +
   facet_grid(~serotype) +
   scale_x_continuous(breaks = scales::breaks_width(2)) +
-  scale_fill_manual(
-    name = "Vaccine",
-    values = setNames(
-      color_scheme[c("birth", "shifted")],
-      c("mucosal", "humoral")
-    )
-  ) +
+  scale_fill_manual(name = "Vaccine", values = imm_color_scheme) +
   guides(
     fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
     alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
@@ -712,7 +713,7 @@ immunity_n <- compute_immunity_samples(
   birth_seasonality = birth_seasonality,
   neighbors = neighbors,
   sample_pair = sample_pair,
-  imputation_mode = "stochastic", # "stochastic", "deterministic" or "custom"
+  imputation_mode = "stochastic",
   sample_mode = "uniform",
   # bandwidth = 1.0, # Only used if sample_mode is "gaussian"
   zero.rm = TRUE,
@@ -726,7 +727,6 @@ immunity_n <- compute_immunity_samples(
   quiet = TRUE,
   seed = seed
 )
-
 head(immunity_n, 10)
 ```
 
@@ -754,21 +754,14 @@ immunity_dist %>%
     ymax = .ci95u,
     fill = factor(type, levels = c("mucosal", "humoral"))
   )) +
-  geom_col(position = "dodge2", width = 0.8) +
+  geom_col(position = position_dodge(width = 0.9)) +
   geom_errorbar(
-    position = "dodge2",
-    width = 0.8,
-    color = color_scheme['high']
+    position = position_dodge(width = 0.9),
+    width = 0.4,
   ) +
   facet_grid(~serotype) +
   scale_x_continuous(breaks = scales::breaks_width(2)) +
-  scale_fill_manual(
-    name = "Vaccine",
-    values = setNames(
-      color_scheme[c("birth", "shifted")],
-      c("mucosal", "humoral")
-    )
-  ) +
+  scale_fill_manual(name = "Vaccine", values = imm_color_scheme) +
   guides(
     fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
     alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
@@ -791,30 +784,19 @@ This plot shows the mean immunity estimates across multiple imputation samples f
 ```{r}
 #| label: immunity-estimates-with-ci-dist
 
-color_sch <- setNames(
-  color_scheme[c("known", "high")],
-  c("mucosal", "humoral")
-)
-
 immunity_dist[
   dist_code %in%
     c('A01', 'B01', 'C01', 'D01') &
     serotype == serotype_eg,
 ] |>
-  ggplot(aes(
-    x = year,
-    y = .mean,
-    ymin = .ci95l,
-    ymax = .ci95u,
-    color = type,
-    fill = type
-  )) +
+  ggplot(aes(x = year, y = .mean, ymin = .ci95l, ymax = .ci95u, color = type, fill = type)) +
   geom_line() +
-  geom_point() +
-  geom_ribbon(alpha = 0.5, color = NA) +
+  geom_point(size = .9) +
+  # geom_ribbon(alpha = alpha_, color = NA) +
+  geom_errorbar(width = 0.25) +
   facet_wrap(~dist_code, scales = "free_y") +
-  scale_color_manual(values = color_sch) +
-  scale_fill_manual(values = color_sch) +
+  scale_color_manual(values = imm_color_scheme) +
+  scale_fill_manual(values = imm_color_scheme) +
   theme_minimal() +
   labs(
     title = sprintf(
@@ -852,7 +834,7 @@ head(immunity_prov, 10)
 ```
 
 ```{r}
-#| label: n-samples-immunity-prov-bar-plot
+#| label: n-samples-immunity-bar-plot-prov
 
 immunity_prov %>%
   filter(prov_code == .pcode) %>%
@@ -863,14 +845,14 @@ immunity_prov %>%
     ymax = .ci95u,
     fill = factor(type, levels = c("mucosal", "humoral"))
   )) +
-  geom_col(position = "dodge2", width = 0.8) +
-  geom_errorbar(position = "dodge2", width = 0.8, color = color_scheme['high']) +
+  geom_col(position = position_dodge(width = 0.9)) +
+  geom_errorbar(
+    position = position_dodge(width = 0.9),
+    width = 0.4,
+  ) +
   facet_grid(~serotype) +
   scale_x_continuous(breaks = scales::breaks_width(2)) +
-  scale_fill_manual(
-    name = "Vaccine",
-    values = setNames(color_scheme[c("birth", "shifted")], c("mucosal", "humoral"))
-  ) +
+  scale_fill_manual(name = "Vaccine", values = imm_color_scheme) +
   guides(
     fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
     alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
@@ -897,11 +879,13 @@ immunity_prov[
 ] |>
   ggplot(aes(x = year, y = .mean, ymin = .ci95l, ymax = .ci95u, color = type, fill = type)) +
   geom_line() +
-  geom_point() +
-  geom_ribbon(alpha = 0.5, color = NA) +
+  geom_point(size = .9) +
+  # geom_ribbon(alpha = alpha_, color = NA) +
+  geom_errorbar(width = 0.25) +
   facet_wrap(~prov_code, scales = "free_y") +
-  scale_color_manual(values = color_sch) +
-  scale_fill_manual(values = color_sch) +
+  scale_x_continuous(breaks = scales::breaks_width(2)) +
+  scale_color_manual(values = imm_color_scheme) +
+  scale_fill_manual(values = imm_color_scheme) +
   theme_minimal() +
   labs(
     title = sprintf("%s immunity estimates in some provinces in Fakeland", serotype_eg),
@@ -935,9 +919,9 @@ The current version does not incorporate supplementary immunization activities (
 
 ## Overlapping vaccination schedules
 
-The current implementation assumes non-overlapping vaccination periods for different vaccine types within the same vaccine family. For instance, with OPV vaccines, the package assumes that trivalent OPV (tOPV) and bivalent OPV (bOPV) are used in distinct, non-overlapping time periods.
+The current implementation assumes non-overlapping vaccination periods for different vaccine types within the same vaccine family. For instance, with `OPV` vaccines, the package assumes that trivalent `OPV` (tOPV) and bivalent `OPV` (`bOPV`) are used in distinct, non-overlapping time periods.
 
-However, this assumption does not always hold in practice. Many countries experienced transition periods where multiple OPV formulations were used concurrently—particularly during the global switch from tOPV to bOPV. During these transitions, districts or vaccination sites may have administered both vaccine types simultaneously.
+However, this assumption does not always hold in practice. Many countries experienced transition periods where multiple `OPV` formulations were used concurrently—particularly during the global switch from `tOPV` to `bOPV`. During these transitions, districts or vaccination sites may have administered both vaccine types simultaneously.
 
 **Proposed enhancement**: Extend the package to handle overlapping vaccination schedules by:
 

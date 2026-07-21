@@ -1,15 +1,15 @@
 ---
-title: PVIEM setup and configuration
-date: April 08, 2026
+title: Setup and configuration
+date: June 21, 2026
 vignette: >
-  %\VignetteIndexEntry{PVIEM setup and configuration}
+  %\VignetteIndexEntry{Setup and configuration}
   %\VignetteEngine{quarto::html}
   %\VignetteEncoding{UTF-8}
 ---
 
 # Introduction {#sec:intro}
 
-This vignette describes how to set up and configure the **{{<meta params.pkg.name>}}** package. It explains how to initialize package settings, map required columns, and configure key parameters used by the immunity estimation workflow. Read this before following `vignette("get-started")` or `vignette("workflow")`. For detailed data expectations and validation rules, see `vignette("data-requirements")`.
+This vignette describes how to set up and configure the **{{<meta params.pkg.name>}}** package. It explains how to initialize package settings, map required columns, and configure key parameters used by the immunity estimation workflow. Read this before following `vignette("pviem")` or `vignette("workflow")`. For detailed data expectations and validation rules, see `vignette("data")`.
 
 # Installation and loading {#sec:installation}
 
@@ -33,6 +33,7 @@ After installation, load the package as usual. For faster sampling you can enabl
 
 ```{r}
 #| label: pviem-load
+#| message: false
 library(pviem)
 # library(furrr)
 # future::plan(multisession, workers = 4) # adjust workers to your environment
@@ -98,8 +99,8 @@ Note: `config_pviem()` updates the global configuration and resets any unspecifi
 with_config(
   list(year = "record_year"),
   {
-    get_pviem_config()
     # run analyses using the temporary configuration here
+    get_pviem_config()
   }
 )
 
@@ -112,8 +113,8 @@ get_pviem_config() # original configuration restored
 # Temporarily override settings within a local scope
 local({
   local_config(list(birth = "births"))
-  get_pviem_config()
   # run analyses using the temporary configuration here
+  get_pviem_config()
 })
 
 get_pviem_config() # original configuration restored
@@ -121,12 +122,12 @@ get_pviem_config() # original configuration restored
 # Example use inside a function
 my_analysis_function <- function() {
   local_config(list(year = "record_year", month = "record_month"))
-  get_pviem_config()
   # scoped analysis here
+  get_pviem_config()
 }
 my_analysis_function()
 
 get_pviem_config()
 ```
 
-Scoped configuration functions modify only the parameters you specify and leave the rest unchanged. If the active configuration is incomplete or invalid, downstream functions will fail, including data validation, which is essential for ensuring that inputs are correctly formatted (see `vignette("data-requirements")`).
+Scoped configuration functions modify only the parameters you specify and leave the rest unchanged. If the active configuration is incomplete or invalid, downstream functions will fail, including data validation, which is essential for ensuring that inputs are correctly formatted (see `vignette("data")`).

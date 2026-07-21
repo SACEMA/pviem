@@ -1,7 +1,11 @@
 # pviem (development version)
 
-- Updated DESCRIPTION with additional authors
-- Improved figures rendering in vignettes
+- Renamed vignettes for better website navigation:
+  - `get-started` → `pviem` (enables "Get started" navbar entry)
+  - `data-requirements` → `data` (simplified naming)
+- Added package documentation website built with `pkgdown`.
+- Updated DESCRIPTION with additional authors.
+- Minor improvements to vignette content and formatting.
 
 # pviem 0.2.2
 

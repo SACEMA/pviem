@@ -1,6 +1,6 @@
 ---
 title: Getting started with PVIEM
-date: April 08, 2026
+date: June 21, 2026
 vignette: >
   %\VignetteIndexEntry{Getting started with PVIEM}
   %\VignetteEngine{quarto::html}
@@ -9,7 +9,7 @@ vignette: >
 
 # Introduction {#sec:intro}
 
-This vignette provides a concise, runnable introduction to using **{{<meta params.pkg.name>}}** to estimate population immunity to poliovirus in **Fakeland**, a fictional demo country with synthetic example data included in the package. It walks through a minimal end-to-end workflow: configuration, data preparation, sampling-based immunity estimation, and summarization/visualization. If this is your first time using the package, read `vignette("setup")` to configure it and `vignette("data-requirements")` to learn about required inputs. For complete examples, see `vignette("workflow")`.
+This vignette provides a concise, runnable introduction to using **{{<meta params.pkg.name>}}** to estimate population immunity to poliovirus in **Fakeland**, a fictional demo country with synthetic example data included in the package. It walks through a minimal end-to-end workflow: configuration, data preparation, sampling-based immunity estimation, and summarization/visualization. If this is your first time using the package, read `vignette("setup")` to configure it and `vignette("data")` to learn about required inputs. For complete examples, see `vignette("workflow")`.
 
 # Quick workflow {#sec:workflow}
 
@@ -24,6 +24,7 @@ At a high level the workflow is:
 
 ```{r}
 #| label: pvien
+#| message: false
 library(pviem)
 library(ggplot2)
 library(furrr)
@@ -32,6 +33,18 @@ library(furrr)
 plan(multisession, workers = 4)
 seed <- 42
 set.seed(seed)
+```
+
+```{r}
+#| label: plot-setup
+
+alpha_ <- 0.5
+imm_color_scheme <- c(
+  mucosal = "#0072B2",
+  humoral = "#D55E00"
+  # mucosal = "#66a61e",
+  # humoral = "#7570b3"
+)
 ```
 
 ```{r}
@@ -49,7 +62,6 @@ config_pviem(
 
 ```{r}
 #| label: load-data
-#
 # Vaccination schedule and efficacy estimates
 vs_table <- preprocess_vs_info(dummy_vs_info)
 efficacy <- preprocess_efficacy(efficacy_default, vs_table)
@@ -98,7 +110,7 @@ immunity_samples <- compute_immunity_samples(
   birth_seasonality = birth_seasonality,
   neighbors = neighbors,
   sample_pair = sample_pair,
-  imputation_mode = "stochastic", # "stochastic", "deterministic", or "custom"
+  imputation_mode = "stochastic",
   sample_mode = "uniform",
   shift_mode = "full",
   hed_assumption = "redistribute",
@@ -129,9 +141,12 @@ district_immunity[
 ] |>
   ggplot(aes(x = year, y = .mean, ymin = .ci95l, ymax = .ci95u, color = type, fill = type)) +
   geom_line() +
-  geom_point() +
-  geom_ribbon(alpha = 0.5) +
+  geom_point(size = .9) +
+  geom_errorbar(width = 0.25) +
   facet_wrap(~dist_code, scales = "free_y") +
+  scale_x_continuous(breaks = scales::breaks_width(2)) +
+  scale_color_manual(values = imm_color_scheme) +
+  scale_fill_manual(values = imm_color_scheme) +
   theme_minimal() +
   labs(
     title = "PV1 immunity estimates (selected districts)",
@@ -158,9 +173,12 @@ province_immunity[
 ] |>
   ggplot(aes(x = year, y = .mean, ymin = .ci95l, ymax = .ci95u, color = type, fill = type)) +
   geom_line() +
-  geom_point() +
-  geom_ribbon(alpha = 0.5) +
+  geom_point(size = .9) +
+  geom_errorbar(width = 0.25) +
   facet_wrap(~prov_code, scales = "free_y") +
+  scale_x_continuous(breaks = scales::breaks_width(2)) +
+  scale_color_manual(values = imm_color_scheme) +
+  scale_fill_manual(values = imm_color_scheme) +
   theme_minimal() +
   labs(
     title = "PV1 immunity estimates (selected provinces)",
