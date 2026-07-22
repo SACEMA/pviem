@@ -43,3 +43,4 @@ availability.
 \details{
 See \code{\link[=handle_extra_doses]{handle_extra_doses()}} for full details about redistribution behaviour.
 }
+\keyword{internal}

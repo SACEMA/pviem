@@ -90,6 +90,7 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
 #' @return Numeric value of the joint probability of all events
 #'
 #' @keywords internal
+#'
 .joint_prob_multiple <- function(probs, rho_matrix) {
   # For a single event, just return its probability
   n <- length(probs)
@@ -170,6 +171,7 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
 #' @return A correlation matrix of dimension `n x n`.
 #'
 #' @keywords internal
+#'
 .create_corr_matrix_from_vector <- function(rho_vector, n) {
   if (length(rho_vector) != (n * (n - 1) / 2)) {
     abort_bad_arg(

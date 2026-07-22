@@ -279,6 +279,8 @@ get_pviem_config <- function() {
 #'
 #' @return `[list]` Same as `.setup` with the old setup values.
 #'
+#' @keywords internal
+#'
 setup_setter <- function(.setup) {
   args <- .formal_args(config_pviem)
   old_setup <- pviem_env$col_map[args]
