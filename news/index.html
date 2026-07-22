@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">pviem</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,24 +46,30 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="pviem-development-version">pviem (development version)<a class="anchor" aria-label="anchor" href="#pviem-development-version"></a></h2>
-<ul><li>Administrative identifiers created by joining multiple configured columns now use <code>:::</code> as the separator instead of <code>__</code>. Code or stored data that matches these generated identifiers should be updated to use the new separator.</li>
-<li>Clarified that immunity-estimation functions return <code>data.table</code> objects.</li>
-<li>Documented the output columns and statistical interpretation of <code><a href="../reference/compute_immunity_sample.html">summarize_immunity_samples()</a></code>, distinguishing empirical quantiles from confidence intervals for the mean.</li>
-<li>Clarified that deterministic imputation always produces the fixed minimum,mean, and maximum samples, regardless of <code>n_samples</code>.</li>
-<li>Expanded the birth-seasonality data requirements and clarified accepted input types and validation rules.</li>
-<li>Improved package metadata and documentation for accuracy and consistency.</li>
-<li>Added package documentation website built with <code>pkgdown</code>.</li>
-<li>Renamed vignettes for better website navigation:
-<ul><li>
-<code>get-started</code> to <code>pviem</code>, enabling the “Get started” navbar entry.</li>
-<li>
-<code>data-requirements</code> to <code>data</code> for simpler naming.</li>
-</ul></li>
-<li>Limited example parallel workers to the number of available CPU cores.</li>
-<li>Updated DESCRIPTION with additional authors.</li>
-<li>Improved vignette content and formatting.</li>
+<h2 class="pkg-version" data-toc-text="0.2.3" id="pviem-023">pviem 0.2.3<a class="anchor" aria-label="anchor" href="#pviem-023"></a></h2>
+<div class="section level3">
+<h3 id="breaking-changes-0-2-3">Breaking changes<a class="anchor" aria-label="anchor" href="#breaking-changes-0-2-3"></a></h3>
+<ul><li>Administrative identifiers created by joining multiple configured columns now use <code>:::</code> as the separator instead of <code>__</code>. This separator is used mainly for internal purposes, so most users do not need to take any action.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="new-features-0-2-3">New features<a class="anchor" aria-label="anchor" href="#new-features-0-2-3"></a></h3>
+<ul><li>Added a <code>pkgdown</code> documentation website with an automated deployment workflow.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-0-2-3">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-2-3"></a></h3>
+<ul><li>Clarified the output columns and statistical interpretation of <code><a href="../reference/compute_immunity_sample.html">summarize_immunity_samples()</a></code>. The <code>.lower</code> and <code>.upper</code> columns are empirical quantiles across imputation samples, whereas <code>.ci95l</code> and <code>.ci95u</code> are confidence limits for the sample mean. README and vignette plots now use the empirical intervals, and examples advise using enough samples to obtain stable uncertainty estimates.</li>
+<li>Clarified that <code>rho</code> represents assumptions about overlap in vaccine uptake when combining vaccine-specific immunity estimates by immunity type.</li>
+<li>Expanded the data-requirements guidance, including required and conditional inputs, missing-value handling, administrative boundary data, birth seasonality, and the current provenance limitations of bundled efficacy estimates.</li>
+<li>Clarified function arguments and return values, including that immunity estimation functions return <code>data.table</code> objects and that deterministic imputation always produces minimum, mean, and maximum samples regardless of <code>n_samples</code>.</li>
+<li>Reorganized and renamed the introductory vignettes for clearer website navigation, moved vignette illustrations into their source directory, and added responsive figure styling.</li>
+<li>Improved package metadata, including contributor and repository information, and removed internal functions from the public website reference index.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="internal-improvements-0-2-3">Internal improvements<a class="anchor" aria-label="anchor" href="#internal-improvements-0-2-3"></a></h3>
+<ul><li>Added a reusable GitHub release-notes template.</li>
+<li>Updated the package’s roxygen2 version and regenerated the reference documentation.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="pviem-022">pviem 0.2.2<a class="anchor" aria-label="anchor" href="#pviem-022"></a></h2>
 <div class="section level3">
