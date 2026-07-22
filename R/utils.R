@@ -2,7 +2,7 @@
 #'
 #' @param x `[numeric]` A numeric vector
 #'
-#' @return Logical; TRUE if the values are consecutives, FALSE otherwise.
+#' @return `[logical(1)]` `TRUE` if the values are consecutive; `FALSE` otherwise.
 #'
 #' @keywords internal
 #'

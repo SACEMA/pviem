@@ -178,8 +178,8 @@ lockEnvironment(pviem_env, bindings = FALSE)
 #' 4. **Defaults**: The default mappings are set to match the data structures used
 #'    in the package's version <= 0.1.2.
 #'
-#' @seealso [validate_all_data()], [compute_immunity_samples()], [dummy_yearly_ri_data()],
-#' [dummy_monthly_ri_data()], [dummy_birth_seasonality()]
+#' @seealso [validate_all_data()], [compute_immunity_samples()], [dummy_yearly_ri_data],
+#' [dummy_monthly_ri_data], [dummy_birth_seasonality]
 #'
 #' @examples
 #' \donttest{

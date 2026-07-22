@@ -39,7 +39,7 @@ library(ggplot2)
 library(furrr)
 
 # Configure parallel processing (adjust workers for your system)
-plan(multisession, workers = 4)
+plan(multisession, workers = min(4L, availableCores()))
 seed <- 42
 set.seed(seed)
 ```

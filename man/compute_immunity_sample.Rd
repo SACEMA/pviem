@@ -83,8 +83,9 @@ preprocessing.}
 \item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
 code. Must be empty.}
 
-\item{n_samples}{\verb{[numeric(1)]} The number of samples to compute. The default is 1. This argument is
-only used for \code{imputation_mode = "stochastic"} and \code{imputation_mode = "custom"}.}
+\item{n_samples}{\verb{[integer(1)]} The number of samples to compute. The default is 1. This argument is
+used only for \code{imputation_mode = "stochastic"} and \code{imputation_mode = "custom"}. Deterministic mode
+ignores it and always returns the package's fixed minimum, mean, and maximum samples.}
 
 \item{birth_seasonality}{As defined in \code{\link[=shift_doses]{shift_doses()}}.}
 
@@ -140,17 +141,20 @@ defined in \code{\link[=config_pviem]{config_pviem()}}.}
 }
 \value{
 \itemize{
-\item \code{compute_immunity_sample()}: \verb{[data.frame]} A single immunity estimates sample as the returned by
-\code{\link[=compute_immunity_by_type]{compute_immunity_by_type()}} or \code{\link[=compute_immunity]{compute_immunity()}} whether \code{per_imm_type} is \code{TRUE} or \code{FALSE}.
-\item \code{compute_immunity_samples()}: \verb{[data.frame]} Multiple samples of the previous function, each
+\item \code{compute_immunity_sample()}: \verb{[data.table]} A single immunity-estimate sample, as returned by
+\code{\link[=compute_immunity_by_type]{compute_immunity_by_type()}} when \code{per_imm_type = TRUE}, or \code{\link[=compute_immunity]{compute_immunity()}} otherwise.
+\item \code{compute_immunity_samples()}: \verb{[data.table]} Multiple samples of the previous function, each
 identified by the \code{sample} column.
-\item \code{summarize_immunity_samples()}: \verb{[data.frame]} Summary statistics of immunity estimates across
-samples by administrative unit, year (and month if applicable), serotype and immunity type.
+\item \code{summarize_immunity_samples()}: \verb{[data.table]} Summary statistics grouped by the requested
+administrative and time columns, \code{serotype}, and either \code{type} or \code{vaccine}. Statistic columns are
+\code{.mean}, \code{.sd}, \code{.median}, \code{.lower} and \code{.upper} (the empirical 2.5\% and 97.5\% quantiles), and
+\code{.ci95l} and \code{.ci95u} (t-based 95\% confidence limits for the mean). Quantiles describe the sample
+distribution; the confidence limits describe uncertainty in its mean.
 }
 }
 \description{
 \itemize{
-\item \code{compute_immunity_sample()}: Wrapper function that estimates immunity estimates for a single imputation
+\item \code{compute_immunity_sample()}: Wrapper that estimates immunity for a single imputation
 sample from imputation through immunity estimation.
 \item \code{compute_immunity_samples()}: Performs the complete process for multiple imputation samples. The
 number of samples depends on your chosen \code{imputation_mode}:
@@ -162,7 +166,7 @@ identical results.
 }
 \item \code{summarize_immunity_samples()}: Aggregates immunity estimates across multiple samples (output of
 \code{compute_immunity_samples()}) by computing summary statistics including mean, median, quantiles, standard
-deviation, and 95\% confidence intervals.
+deviation, empirical quantiles, and t-based 95\% confidence intervals for the mean.
 }
 }
 \note{

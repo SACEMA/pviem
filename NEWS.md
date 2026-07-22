@@ -1,11 +1,28 @@
 # pviem (development version)
 
-- Renamed vignettes for better website navigation:
-  - `get-started` → `pviem` (enables "Get started" navbar entry)
-  - `data-requirements` → `data` (simplified naming)
+## Documentation
+
+- Clarified that immunity-estimation functions return `data.table` objects.
+- Documented the output columns and statistical interpretation of
+  `summarize_immunity_samples()`, distinguishing empirical quantiles from
+  confidence intervals for the mean.
+- Clarified that deterministic imputation always produces the fixed minimum,
+  mean, and maximum samples, regardless of `n_samples`.
+- Corrected the description of `rho = 1` to represent the maximum feasible
+  overlap between vaccine responses.
+- Expanded the birth-seasonality data requirements and clarified accepted
+  input types and validation rules.
+- Improved package metadata and documentation for accuracy and consistency.
+
+## Website and vignettes
+
 - Added package documentation website built with `pkgdown`.
+- Renamed vignettes for better website navigation:
+  - `get-started` to `pviem`, enabling the "Get started" navbar entry.
+  - `data-requirements` to `data` for simpler naming.
+- Limited example parallel workers to the number of available CPU cores.
 - Updated DESCRIPTION with additional authors.
-- Minor improvements to vignette content and formatting.
+- Improved vignette content and formatting.
 
 # pviem 0.2.2
 

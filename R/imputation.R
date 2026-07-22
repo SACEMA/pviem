@@ -4,14 +4,14 @@
 #'
 #' @inheritParams commonParams
 #'
-#' @param ri_data `[data.frame]` Containes the Routine Immunization data as defined in [dummy_yearly_ri_data]
+#' @param ri_data `[data.frame]` Contains the routine immunization data as defined in [dummy_yearly_ri_data]
 #' or [dummy_monthly_ri_data] (see **RI data section in details**).
 #'
 #' @param doses_ratio `[data.frame]` `r lifecycle::badge("deprecated")` This argument is deprecated as of version
 #' 0.2.0 and will be removed in future versions. Ratios are now computed internally within this functions, so
 #' there is no need to compute them separately.
 #'
-#' @param sample_pair `[list<character(1) = character(1)>]` Named list where each name is a the dose (i.e. 'OPV1')
+#' @param sample_pair `[list<character(1) = character(1)>]` Named list where each name is a dose (e.g. 'OPV1')
 #' we would like to impute (we see as target) and the corresponding value is the reference (i.e. 'OPV0') we would
 #' like to use as denominator (we see as reference) to compute the ratios (target/reference) during the missing
 #' doses imputation. The reference may represent live births or any other dose. When `NULL`, the default value is
@@ -46,7 +46,7 @@
 #' arguments in [config_pviem()] respectively. For instance, if `admin = c("province", "district")`, then `ri_data`
 #' should contain two administrative unit columns named `province` and `district`. `year`, `month` and `birth` columns
 #' should also be named according to the corresponding arguments in [config_pviem()]. In addition to these columns,
-#' `ri_data` should contain columns for each vaccine dose followind the naming convention defined in `vs_info`
+#' `ri_data` should contain columns for each vaccine dose following the naming convention defined in `vs_info`
 #' (e.g., "OPV0", "IPV1", etc.). Each of these columns should contain the number of doses administered for that
 #' vaccine dose in each admin unit-year (or admin unit-year-month if `monthly = TRUE`  in [config_pviem()]).
 #'
@@ -61,7 +61,7 @@
 #'     from any observed value across the time period for a given administrative unit and vaccine dose.
 #'     - `'position'`: Assigns higher sampling probability to observed values that are temporally closer to the
 #'     missing value. This approach assumes that the vaccination patterns are more similar in closer years or months.
-#'     - `'gaussian'`: Similar to `'position'` but applies a Gaussian-shaped weightes with mean 0 and standard deviation
+#'     - `'gaussian'`: Similar to `'position'` but applies Gaussian-shaped weights with mean 0 and standard deviation
 #'     equal to `bandwidth`, providing a smooth decay in probability as temporal distance increases.
 #'
 #'   * `'deterministic'`: Impute missing values using the mean, the median, the minimum or the maximum of the

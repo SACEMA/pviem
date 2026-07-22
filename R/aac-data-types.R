@@ -3,7 +3,8 @@
 #' A synthetic administrative boundary dataset for a fictional country called "Fakeland",
 #' designed for package demonstration, testing, and example workflows.
 #'
-#' @format A GeoJSON file containing administrative boundaries with 3 levels:
+#' @format An [`sf`][sf::sf] data frame with 40 rows, containing administrative
+#' boundaries at three levels:
 #' \describe{
 #'   \item{country}{`[character]` Country name (constant: "Fakeland").}
 #'   \item{admin1_code}{`[character]` Province-level unique identifier (e.g., "PR_A", "PR_B").}
@@ -67,8 +68,8 @@
 #'   `monthly` argument is set to `TRUE`.}
 #'   \item{OPV0, OPV1, IPV1, IPV2}{`[numeric]` Number of doses administered per month.
 #'     Column format: `<vaccine><dose_num>` as per the preprocessed vaccine information table
-#'     [prep_dummy_vs_info] `dose` column values. All the dose names in the vaccination schedule table does
-#'     not need to be present in the data, but the ones that are present should follow the requirements defined
+#'     [prep_dummy_vs_info] `dose` column values. Not all dose names in the vaccination schedule table need
+#'     to be present in the data, but those that are present should follow the requirements defined
 #'     in [prep_dummy_vs_info] for `dose` column values.}
 #'   \item{live_births}{`[numeric]` Number of live births in the administrative unit per month. For the
 #'   user's data, this column name should be the same as that specified in `birth` argument of
@@ -172,9 +173,13 @@
 #' - Pattern repeats annually
 #'
 #' ## Important notes
-#' This dataset is not required, but if provided, it should contains 12 rows per administrative unit
+#' This dataset is not required, but if provided, it should contain 12 rows per administrative unit
 #' (one for each month). It is used to adjust the shifting in [shift_doses()] for better seasonality
 #' representation when monthly routine immunization data is not available.
+#' Values must be non-negative, each administrative unit must have all months 1 through 12,
+#' and the values for each administrative unit must have a positive total. Counts and
+#' proportions are treated equivalently because [compute_shift_prop()] normalizes them within
+#' each administrative unit.
 #'
 #' @seealso
 #' [dummy_monthly_ri_data], [dummy_yearly_ri_data], [shift_doses()], [compute_shift_prop()],
@@ -212,7 +217,7 @@
 #' @format A data frame with `r nrow(dummy_vs_info)` rows and `r ncol(dummy_vs_info)` columns:
 #' \describe{
 #'   \item{vaccine}{`[character]` Vaccine name (e.g., 'OPV', 'IPV').}
-#'   \item{dose_num}{`[integer]` Dose number (1, 2, 3, ...).}
+#'   \item{dose_num}{`[numeric]` Whole-number dose number (0, 1, 2, ...).}
 #'   \item{age}{`[numeric]` Age at which the dose is given.}
 #'   \item{age_unit}{`[character]` Unit of age: 'week', 'month', or 'year'.}
 #' }
@@ -337,7 +342,7 @@
 #' @description
 #' A data frame containing default vaccine efficacy estimates per serotype for Poliovirus from
 #' published literature. Used as default when user-provided efficacy data is unavailable and
-#' the study is about Poliovirus's `OPV` and `IPV` vaccines. This data also shows the vaccine
+#' the study concerns poliovirus `OPV` and `IPV` vaccines. This data also shows the vaccine
 #' efficacy estimates in its raw format.
 #'
 #' @format A data frame with `r nrow(efficacy_default)` rows and `r ncol(efficacy_default)` columns:
@@ -386,7 +391,9 @@
 #' [preprocess_efficacy()] for preprocessing function,
 #' [validate_efficacy()] for validation function
 #'
-#' @source Retrieved from peer-reviewed literature
+#' @source The repository currently does not record the publications from which these
+#' estimates were taken. Exact references and the mapping from publications to rows should
+#' be added before these defaults are used in a scientific analysis.
 #' @examples
 #' \donttest{
 #' # View efficacy
@@ -446,7 +453,7 @@
 #' # View efficacy
 #' head(prep_dummy_efficacy)
 #'
-#' #' Validate preprocessed efficacy estimates data
+#' # Validate preprocessed efficacy estimates data
 #' validate_efficacy(prep_dummy_efficacy, dummy_vs_info, preprocessed = TRUE)
 #'
 #' # Check efficacy ranges
@@ -468,11 +475,11 @@
 #' `r lifecycle::badge("deprecated")`
 #'
 #' This dataset is **deprecated** as of version 0.2.0 and will be removed in future versions.
-#' Please use [dummy_monthly_ri_data()] or [dummy_yearly_ri_data()] instead.
+#' Please use [dummy_monthly_ri_data] or [dummy_yearly_ri_data] instead.
 #'
 #' @format A data frame with `r nrow(dummy_ri_data)` rows and `r ncol(dummy_ri_data)` columns:
 #' \describe{
-#'   \item{dist_code}{`[character]` District unique identifier.}
+#'   \item{dist_code}{`[factor]` District unique identifier.}
 #'   \item{year}{`[integer]` Year doses were recorded.}
 #'   \item{OPV0, OPV1, IPV1, IPV2}{`[integer]` Number of doses distributed.}
 #' }
@@ -491,7 +498,7 @@
 #' 3. Integrated live births column
 #'
 #' @seealso
-#' [dummy_monthly_ri_data()], [dummy_yearly_ri_data()], [config_pviem()]
+#' [dummy_monthly_ri_data], [dummy_yearly_ri_data], [config_pviem()]
 #'
 #' @source Generated data (deprecated)
 "dummy_ri_data"
@@ -502,12 +509,12 @@
 #'
 #' This dataset is **deprecated** as of version 0.2.0 and will be removed in future versions.
 #' Live births data is now integrated directly in RI datasets:
-#' - [dummy_monthly_ri_data()] for monthly births
-#' - [dummy_yearly_ri_data()] for yearly births
+#' - [dummy_monthly_ri_data] for monthly births
+#' - [dummy_yearly_ri_data] for yearly births
 #'
 #' @format A data frame with `r nrow(dummy_live_births)` rows and 3 columns:
 #' \describe{
-#'   \item{dist_code}{`[character]` District unique identifier.}
+#'   \item{dist_code}{`[factor]` District unique identifier.}
 #'   \item{year}{`[integer]` Year live births were recorded.}
 #'   \item{live_births}{`[integer]` Number of live births.}
 #' }
@@ -527,7 +534,7 @@
 #' ```
 #'
 #' @seealso
-#' [dummy_monthly_ri_data()], [dummy_yearly_ri_data()]
+#' [dummy_monthly_ri_data], [dummy_yearly_ri_data]
 #'
 #' @source Generated data (deprecated)
 "dummy_live_births"

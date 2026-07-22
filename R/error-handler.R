@@ -134,7 +134,7 @@ abort_bad_col_set <- function(
   is <- match.arg(is)
   is <- if (is != 'both') is else c('missing', 'unknown')
   cols <- names(df)
-  bad_cols = is |>
+  bad_cols <- is |>
     sapply(\(is_) if (is_ == 'missing') req_cols %//% cols else cols %//% req_cols, simplify = F)
 
   msg <- is |>
@@ -233,7 +233,7 @@ abort_bad_col_type <- function(df, req_cols_type, df_name = NULL, ..., .call = r
 #' Abort with a bad set error
 #'
 #' @inherit handlerParams
-#' @param req_set `[any]` Containes the required set of values.
+#' @param req_set `[any]` Contains the required set of values.
 #'
 #' @keywords internal
 #'
@@ -466,19 +466,19 @@ abort_non_consecutive_time <- function(df, df_name, .call = rlang::caller_env())
     ]
   }
 
-  ny = length(check_year)
-  nm = length(check_month)
+  ny <- length(check_year)
+  nm <- length(check_month)
   if (ny > 0 || nm > 0) {
     msg_body <- c(
       if (ny > 0) {
-        "x" = sprintf(
+        "x" <- sprintf(
           "Non-consecutive year(s) for %d admin unit(s): %s.",
           ny,
           .truncate(check_year, n = 5)
         )
       },
       if (nm > 0) {
-        "x" = sprintf(
+        "x" <- sprintf(
           "Non-consecutive month(s) for %d admin unit-year pair(s): %s.",
           nm,
           .truncate(check_month, n = 5)
