@@ -33,8 +33,8 @@ NULL
 #' @name paramVSAny
 NULL
 
-#' @param ri_data `[data.frame]` Routine immunization data as required by [impute_missing_doses()]. This data
-#' must not contain missing values and must conform to the structure expected by [impute_missing_doses()].
+#' @param ri_data `[data.frame]` Routine immunization data in the format required by
+#' [impute_missing_doses()]. Missing values are permitted only in vaccine-dose columns.
 #' @param sample_pair As defined in [impute_missing_doses()].
 #' @param imputation_mode As defined in [impute_missing_doses()].
 #' @param sample_mode As defined in [impute_missing_doses()].

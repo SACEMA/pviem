@@ -148,6 +148,8 @@ handle_extra_doses <- function(
 #'
 #' @details See [handle_extra_doses()] for full details about redistribution behaviour.
 #'
+#' @keywords internal
+#'
 redistribute_extra_doses_per_time <- function(
   admin_units,
   focus_time,

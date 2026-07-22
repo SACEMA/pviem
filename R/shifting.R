@@ -7,21 +7,21 @@
 #' @inheritParams commonParamsImpute
 #' @inheritParams commonParams
 #'
-#' @param shift_prop `[data.frame]` Containes the shift proportions for each vaccine dose in each
-#' administrative unit computed using [compute_shift_prop()] .
+#' @param shift_prop `[data.frame]` Contains the shift proportions for each vaccine dose in each
+#' administrative unit, computed using [compute_shift_prop()].
 #'
-#' @param shift_mode `['full' | 'partial']` Indicates the dose shifting assumption(see Shifting
+#' @param shift_mode `['full' | 'partial']` Indicates the dose shifting assumption (see Shifting
 #' assumptions section in details).
 #'
-#' @param birth_seasonality `[data.frame]` Containes the birth distribution across the 12 months
+#' @param birth_seasonality `[data.frame]` Contains the birth distribution across the 12 months
 #' of a year for each administrative unit as defined in [dummy_birth_seasonality]. If `NULL`, a
 #' uniform distribution is assumed, meaning that the live births are evenly distributed across
 #' the 12 months.
 #'
 #'
 #' @return
-#' * `shift_doses()[data.frame]`: The shifted doses with the same structure as `ri_data`.
-#' * `compute_shift_prop()[data.frame]`: The shift proportions for each vaccine and dose in each
+#' * `shift_doses()` `[data.table]`: The shifted doses with the same structure as `ri_data`.
+#' * `compute_shift_prop()` `[data.table]`: The shift proportions for each vaccine and dose in each
 #' administrative unit (see Shift proportion calculation section in details).
 #'
 #' @details
@@ -36,7 +36,7 @@
 #'   be moved to the previous time point and the same rule from the previous example applies to the
 #'   remaining fraction (0.25) from the new time point.
 #'   * `'partial'`: Shift doses using the integer part of the proportion. This means that if the
-#'   proportion is 0.5, nothing happens. In the other hand, if the proportion is 1.25, the number of
+#'   proportion is 0.5, nothing happens. On the other hand, if the proportion is 1.25, the number of
 #'   doses at a given time point will be moved to the previous time point. So the difference with the
 #'   "full" mode is that nothing/everything is shifted.
 #'
@@ -54,7 +54,7 @@
 #' When `monthly = FALSE`, it calculates the shift proportions for each admin-dose-vaccine combination
 #' by converting the age at which the dose is given in year. So the size of the output will be number
 #' of admin units * number of doses * number of vaccines. if `birth_seasonality` is also provided, it
-#' is used to adjust the calculation, othewise, the birth is assumed to be uniformly distributed across
+#' is used to adjust the calculation; otherwise, births are assumed to be uniformly distributed across
 #' the 12 months of a year for all admin units. The output format is:
 #'   * admin columns: All administrative columns as defined in `admin` in [config_pviem()].
 #'   * `vaccine`, `dose`, `prop`: as in the previous output format.
@@ -125,8 +125,8 @@ shift_doses <- function(
 #' @rdname shift_doses
 #'
 #' @param dist_codes `[character]` `r lifecycle::badge("deprecated")` Optional character vector of administrative
-#' unit codes. This argument is deprecated. Please use the `admin_info` argument instead. This agument is deprecated
-#' as of version 0.2.0 and will be removed in future versions. Please use the `admin_info` argument instead.
+#' unit codes. This argument is deprecated as of version 0.2.0 and will be removed in a future version.
+#' Use the `admin_info` argument instead.
 #'
 #' @param admin_info `[data.frame]` Optional data frame containing the administrative unit column(s) defined by `admin`
 #' argument in [config_pviem()]. It can be any data containing those columns (e.g., `ri_data` or `birth_seasonality`).

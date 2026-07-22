@@ -10,7 +10,7 @@ is_consecutive(x)
 \item{x}{\verb{[numeric]} A numeric vector}
 }
 \value{
-Logical; TRUE if the values are consecutives, FALSE otherwise.
+\verb{[logical(1)]} \code{TRUE} if the values are consecutive; \code{FALSE} otherwise.
 }
 \description{
 Check if a vector (of integer) contains consecutive values

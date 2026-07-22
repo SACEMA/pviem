@@ -1,6 +1,6 @@
 #' @title Estimate vaccine-induced immunity levels from routine immunization data
 #' @description
-#' * `compute_immunity_sample()`: Wrapper function that estimates immunity estimates for a single imputation
+#' * `compute_immunity_sample()`: Wrapper that estimates immunity for a single imputation
 #' sample from imputation through immunity estimation.
 #' * `compute_immunity_samples()`: Performs the complete process for multiple imputation samples. The
 #' number of samples depends on your chosen `imputation_mode`:
@@ -10,7 +10,7 @@
 #'   identical results.
 #' * `summarize_immunity_samples()`: Aggregates immunity estimates across multiple samples (output of
 #' `compute_immunity_samples()`) by computing summary statistics including mean, median, quantiles, standard
-#' deviation, and 95% confidence intervals.
+#' deviation, empirical quantiles, and t-based 95% confidence intervals for the mean.
 #'
 #' @inheritParams commonParams
 #' @inheritParams commonParamsImpute
@@ -20,12 +20,15 @@
 #' @param ri_data As defined in [impute_missing_doses()].
 #'
 #' @return
-#' * `compute_immunity_sample()`: `[data.frame]` A single immunity estimates sample as the returned by
-#' [compute_immunity_by_type()] or [compute_immunity()] whether `per_imm_type` is `TRUE` or `FALSE`.
-#' * `compute_immunity_samples()`: `[data.frame]` Multiple samples of the previous function, each
+#' * `compute_immunity_sample()`: `[data.table]` A single immunity-estimate sample, as returned by
+#' [compute_immunity_by_type()] when `per_imm_type = TRUE`, or [compute_immunity()] otherwise.
+#' * `compute_immunity_samples()`: `[data.table]` Multiple samples of the previous function, each
 #' identified by the `sample` column.
-#' * `summarize_immunity_samples()`: `[data.frame]` Summary statistics of immunity estimates across
-#' samples by administrative unit, year (and month if applicable), serotype and immunity type.
+#' * `summarize_immunity_samples()`: `[data.table]` Summary statistics grouped by the requested
+#' administrative and time columns, `serotype`, and either `type` or `vaccine`. Statistic columns are
+#' `.mean`, `.sd`, `.median`, `.lower` and `.upper` (the empirical 2.5% and 97.5% quantiles), and
+#' `.ci95l` and `.ci95u` (t-based 95% confidence limits for the mean). Quantiles describe the sample
+#' distribution; the confidence limits describe uncertainty in its mean.
 #'
 #' @seealso [impute_missing_doses()], [shift_doses()], [handle_extra_doses()], [compute_immunity()],
 #' [compute_immunity_by_type()], [compute_shift_prop()], [get_neighbors()], [get_default_sample_pair()],
@@ -115,8 +118,9 @@ compute_immunity_sample <- function(
 #' @rdname compute_immunity_sample
 #' @order 2
 #'
-#' @param n_samples `[numeric(1)]` The number of samples to compute. The default is 1. This argument is
-#' only used for `imputation_mode = "stochastic"` and `imputation_mode = "custom"`.
+#' @param n_samples `[integer(1)]` The number of samples to compute. The default is 1. This argument is
+#' used only for `imputation_mode = "stochastic"` and `imputation_mode = "custom"`. Deterministic mode
+#' ignores it and always returns the package's fixed minimum, mean, and maximum samples.
 #' @param seed `[numeric(1)]` A seed for reproducibility as described in [furrr::furrr_options()].
 #'
 #' @note
@@ -152,7 +156,7 @@ compute_immunity_samples <- function(
 ) {
   abort_unused_args()
 
-  imputation_mode = match.arg(imputation_mode, choices = pviem_env$IMPUTATION_MODES)
+  imputation_mode <- match.arg(imputation_mode, choices = pviem_env$IMPUTATION_MODES)
 
   use_lb <- FALSE
   if (lifecycle::is_present(live_births)) {
@@ -315,9 +319,9 @@ summarize_immunity_samples <- function(
   )
   immun <- immunity_samples[,
     {
-      .mean = mean(immunity_level)
-      .sd = stats::sd(immunity_level)
-      .ci95 = stats::qt(0.975, df = .N - 1) * .sd / sqrt(.N)
+      .mean <- mean(immunity_level)
+      .sd <- stats::sd(immunity_level)
+      .ci95 <- stats::qt(0.975, df = .N - 1) * .sd / sqrt(.N)
       .(
         .mean = .mean,
         .sd = .sd,

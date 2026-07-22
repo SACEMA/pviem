@@ -1,5 +1,29 @@
 # pviem (development version)
 
+# pviem 0.2.3
+
+## Breaking changes
+
+- Administrative identifiers created by joining multiple configured columns now use `:::` as the separator instead of `__`. This separator is used mainly for internal purposes, so most users do not need to take any action.
+
+## New features
+
+- Added a `pkgdown` documentation website with an automated deployment workflow.
+
+## Documentation
+
+- Clarified the output columns and statistical interpretation of `summarize_immunity_samples()`. The `.lower` and `.upper` columns are empirical quantiles across imputation samples, whereas `.ci95l` and `.ci95u` are confidence limits for the sample mean. README and vignette plots now use the empirical intervals, and examples advise using enough samples to obtain stable uncertainty estimates.
+- Clarified that `rho` represents assumptions about overlap in vaccine uptake when combining vaccine-specific immunity estimates by immunity type.
+- Expanded the data-requirements guidance, including required and conditional inputs, missing-value handling, administrative boundary data, birth seasonality, and the current provenance limitations of bundled efficacy estimates.
+- Clarified function arguments and return values, including that immunity estimation functions return `data.table` objects and that deterministic imputation always produces minimum, mean, and maximum samples regardless of `n_samples`.
+- Reorganized and renamed the introductory vignettes for clearer website navigation, moved vignette illustrations into their source directory, and added responsive figure styling.
+- Improved package metadata, including contributor and repository information, and removed internal functions from the public website reference index.
+
+## Internal improvements
+
+- Added a reusable GitHub release-notes template.
+- Updated the package's roxygen2 version and regenerated the reference documentation.
+
 # pviem 0.2.2
 
 ## Bug fixes

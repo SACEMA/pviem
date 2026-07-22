@@ -90,6 +90,7 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
 #' @return Numeric value of the joint probability of all events
 #'
 #' @keywords internal
+#'
 .joint_prob_multiple <- function(probs, rho_matrix) {
   # For a single event, just return its probability
   n <- length(probs)
@@ -161,7 +162,7 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
 #' @title Create Correlation Matrix from Vector
 #' @description Create a correlation matrix from a vector of correlations.
 #'
-#' @param rho_vector `[numeric]` A numeric vector of correlation matrix upper triagular matrix columnwise.
+#' @param rho_vector `[numeric]` The upper triangle of a correlation matrix, supplied column-wise.
 #' Its length should be equal to the total number of unique pairs of `n` events which is `n(n-1)/2`.
 #' The values should be each event correlation with all events it's not correlated yet. For example,
 #' for `n = 4` we should have `rho_vector = [corr12, corr13, corr14, corr23, corr24, corr34]`.
@@ -170,6 +171,7 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
 #' @return A correlation matrix of dimension `n x n`.
 #'
 #' @keywords internal
+#'
 .create_corr_matrix_from_vector <- function(rho_vector, n) {
   if (length(rho_vector) != (n * (n - 1) / 2)) {
     abort_bad_arg(

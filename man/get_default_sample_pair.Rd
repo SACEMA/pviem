@@ -7,8 +7,8 @@
 get_default_sample_pair(ri_data, ..., dose_names = NULL)
 }
 \arguments{
-\item{ri_data}{\verb{[data.frame]} Routine immunization data as required by \code{\link[=impute_missing_doses]{impute_missing_doses()}}. This data
-must not contain missing values and must conform to the structure expected by \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
+\item{ri_data}{\verb{[data.frame]} Routine immunization data in the format required by
+\code{\link[=impute_missing_doses]{impute_missing_doses()}}. Missing values are permitted only in vaccine-dose columns.}
 
 \item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
 code. Must be empty.}

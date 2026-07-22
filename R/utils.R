@@ -2,7 +2,7 @@
 #'
 #' @param x `[numeric]` A numeric vector
 #'
-#' @return Logical; TRUE if the values are consecutives, FALSE otherwise.
+#' @return `[logical(1)]` `TRUE` if the values are consecutive; `FALSE` otherwise.
 #'
 #' @keywords internal
 #'
@@ -120,7 +120,7 @@ to_dt <- function(df, copy = FALSE, in_place = FALSE) {
 
 #' @title Join admin columns
 #' @description Join admin columns to create a unique identifier.
-#' @param dt `[data.table]` A data.table containing the administrative columns.
+#' @param dt `[data.frame]` A data.frame containing the administrative columns.
 #' @param admin_cols `[character]` A vector of column names to join (default to all admin columns set in
 #' [config_pviem()]).
 #' @param sep `[character(1)]` A separator to use when joining the columns (default is `r pviem_env$ADMIN_SEP`).

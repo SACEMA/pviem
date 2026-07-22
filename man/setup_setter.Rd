@@ -17,3 +17,4 @@ to the arguments of \code{config_pviem()}.}
 These functions are used internally by \code{\link[=with_config]{with_config()}} and \code{\link[=local_config]{local_config()}} to temporarily
 modify the package's setup state.
 }
+\keyword{internal}

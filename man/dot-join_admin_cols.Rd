@@ -12,12 +12,12 @@
 )
 }
 \arguments{
-\item{dt}{\verb{[data.table]} A data.table containing the administrative columns.}
+\item{dt}{\verb{[data.frame]} A data.frame containing the administrative columns.}
 
 \item{admin_cols}{\verb{[character]} A vector of column names to join (default to all admin columns set in
 \code{\link[=config_pviem]{config_pviem()}}).}
 
-\item{sep}{\verb{[character(1)]} A separator to use when joining the columns (default is __).}
+\item{sep}{\verb{[character(1)]} A separator to use when joining the columns (default is :::).}
 
 \item{.unique}{\verb{[logical(1)]} If TRUE, only unique combinations of the admin columns will be joined
 (default is FALSE).}

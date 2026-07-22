@@ -12,14 +12,14 @@
 #' when computing immunity (see **Dose receipt patterns assumptions** section in details).
 #'
 #' @return
-#' * `compute_immunity()`: `[data.frame]` Immunity estimates by administrative unit, year, month (if
+#' * `compute_immunity()`: `[data.table]` Immunity estimates by administrative unit, year, month (if
 #' applicable), serotype and vaccine. The columns are: administrative unit, year and month (if applicable)
 #' columns, defined in the `admin`, `year`, `month` (if `monthly = TRUE`) arguments of [config_pviem()]
 #' respectively, with `serotype`, `vaccine`, `immunity_level`, `zero_dose` and `live_births` columns.
-#' `immunity_level` is the the immunity estimates calculated as the proportion of individuals who get
+#' `immunity_level` is the immunity estimate calculated as the proportion of individuals who acquire
 #' immunity from a given vaccine while `zero_dose` is the proportion of individuals who did not receive
 #' any dose of a given  vaccine in a birth cohort.
-#' * `compute_immunity_by_type()`: `[data.frame]` Immunity estimates by administrative unit, year, month
+#' * `compute_immunity_by_type()`: `[data.table]` Immunity estimates by administrative unit, year, month
 #' (if applicable), serotype and immunity type. The columns are the same as for the previous function
 #' with `vaccine` column replaced by `type` column holding the immunity type. Here `immunity_level`
 #' is the proportion of individuals who get immunity of a given type.
@@ -41,7 +41,7 @@
 #'     1. For each administrative unit-time, identify the dose with the smallest count across the vaccine series
 #'     (doses 1 through *n*)
 #'     2. This minimum count represents the number of children who received **all** *n* doses
-#'     3. Remove this dose count from the list an substract *n*-doses count from each of the remaining count
+#'     3. Remove this dose count from the list and subtract the *n*-dose count from each remaining count
 #'     4. The minimum count from the new list represents the number of children who received *n-1* doses
 #'     5. Repeat this process iteratively for *n-2*, *n-3*, down to 0 dose.
 #'
@@ -95,8 +95,9 @@ compute_immunity <- function(ri_data, efficacy, ..., dd_assumption = "organised"
 #'
 #' @param immunity_estimates `[data.table]` The immunity estimates per vaccine.
 #'
-#' @param vax_imm_type `[character(1) = vector]` Specifies which immunity types each vaccine confers (see
-#' **Vaccine immunity type mapping** section in details).
+#' @param vax_imm_type `[list<character>]` Named list mapping each vaccine to one or more
+#' immunity types (see **Vaccine immunity type mapping** in Details). For example,
+#' `list(OPV = c("mucosal", "humoral"), IPV = "humoral")`.
 #'
 #' @param rho `[numeric(1) | matrix]` Controls the correlation between different vaccines when calculating
 #' immunity at the population level (see **Correlation between vaccines** section in details).
@@ -107,7 +108,7 @@ compute_immunity <- function(ri_data, efficacy, ..., dd_assumption = "organised"
 #'
 #' The `vax_imm_type` argument allows you to specify which immunity types each vaccine confers. This should
 #' be a named list where:
-#'  * **Keys**: Vaccine names (e.g., "OPV", "IPV"
+#'  * **Keys**: Vaccine names (e.g., "OPV", "IPV")
 #'  * **Values**: Character vectors of immunity types (e.g., `c("mucosal", "humoral")`)
 #'
 #' If you are working exclusively with Polio's OPV and/or IPV vaccines named exactly as such in the vaccination
@@ -122,10 +123,9 @@ compute_immunity <- function(ri_data, efficacy, ..., dd_assumption = "organised"
 #'
 #' The `rho` parameter controlling the correlation between different vaccines is crucial when multiple vaccines
 #' contribute to the same immunity type:
-#'   * `rho = 0`: Assumes independence between vaccines (no correlation), meaning that taking one vaccine does not
-#'   tell you anything about taking another.
-#'   * `rho = 1`: Assumes perfect correlation (dependence), meaning that if a child receives one vaccine, they are
-#'   guaranteed to receive the other.
+#'   * `rho = 0`: Assumes that receiving one vaccine is unrelated to receiving another vaccine.
+#'   * `rho = 1`: Assumes that children who receive one vaccine are as likely as possible
+#'   to also receive the other vaccine.
 #'   * `0 < rho < 1`: Assumes partial correlation, indicating some level of association between vaccine uptake.
 #'
 #' If more than two vaccines contribute to the same immunity type, `rho` can be:
@@ -133,8 +133,9 @@ compute_immunity <- function(ri_data, efficacy, ..., dd_assumption = "organised"
 #'   * a correlation matrix specifying pairwise correlations between each vaccine. The matrix rows and columns
 #'   should be named according to the vaccine names in `vax_imm_type`.
 #'
-#' This parameter reflects assumptions about whether individuals who receive and respond to one vaccine are
-#' more or less likely to receive and respond to another vaccine that confers the same immunity type.
+#' This parameter represents assumptions about the overlap in uptake of vaccines that confer
+#' the same immunity type. The calculation applies this assumption when combining vaccine-specific
+#' immunity estimates.
 #'
 #' @export
 #'
