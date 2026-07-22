@@ -391,9 +391,9 @@
 #' [preprocess_efficacy()] for preprocessing function,
 #' [validate_efficacy()] for validation function
 #'
-#' @source The repository currently does not record the publications from which these
-#' estimates were taken. Exact references and the mapping from publications to rows should
-#' be added before these defaults are used in a scientific analysis.
+#' @source Estimates retrieved from peer-reviewed literature. The exact references and
+#' their mapping to individual rows are not currently recorded in the repository and should
+#' be added to make the dataset fully traceable.
 #' @examples
 #' \donttest{
 #' # View efficacy

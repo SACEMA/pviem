@@ -9,7 +9,7 @@ vignette: >
 
 # Introduction {#sec:intro}
 
-This vignette describes how to set up and configure the **{{<meta params.pkg.name>}}** package. It explains how to initialize package settings, map required columns, and configure key parameters used by the immunity estimation workflow. Read this before following `vignette("pviem")` or `vignette("workflow")`. For detailed data expectations and validation rules, see `vignette("data")`.
+This vignette describes how to set up and configure the **{{<meta params.pkg.name>}}** package. Read the documentation in this order: `vignette("setup")`, `vignette("data")`, `vignette("pviem")`, and then `vignette("workflow")`.
 
 # Installation and loading {#sec:installation}
 
@@ -25,8 +25,8 @@ The package is currently distributed via GitHub. Example installation options ar
 # devtools::install_github("SACEMA/pviem", build_vignettes = TRUE, dependencies = TRUE)
 ## Development branch
 # devtools::install_github("SACEMA/pviem@dev", build_vignettes = TRUE, dependencies = TRUE)
-## Specific tag or release
-# devtools::install_github("SACEMA/pviem@v0.2.0", build_vignettes = TRUE, dependencies = TRUE)
+## Specific tag or release (replace <tag> with an available release tag)
+# devtools::install_github("SACEMA/pviem@<tag>", build_vignettes = TRUE, dependencies = TRUE)
 ```
 
 After installation, load the package as usual. For faster sampling you can enable parallel processing with the `furrr` package; set an appropriate plan (for example, `multisession`) before running estimation routines.
@@ -36,7 +36,7 @@ After installation, load the package as usual. For faster sampling you can enabl
 #| message: false
 library(pviem)
 # library(furrr)
-# future::plan(multisession, workers = 4) # adjust workers to your environment
+# plan(multisession, workers = min(4L, availableCores()))
 ```
 
 # Configuration

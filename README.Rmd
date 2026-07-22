@@ -22,7 +22,7 @@ knitr::opts_chunk$set(
 
 ## Overview
 
-The goal of pviem is to make it easy to estimate population immunity to poliovirus using diverse data sources such as routine immunization, live birth, vaccine effectiveness, etc. It is also intended to be flexible enough to be used for diverse vaccination schedules. Although the package is currently focused on poliovirus, its modular structure makes it possible to be used for other vaccine-preventable diseases.
+The goal of pviem is to estimate population-level immunity to poliovirus using routine immunization, live-birth, vaccine-efficacy, and vaccination-schedule data. Its modular workflow supports different administrative and temporal scales and can be adapted to other vaccine-preventable diseases.
 
 ## Installation
 
@@ -35,7 +35,9 @@ devtools::install_github("SACEMA/pviem", build_vignettes = TRUE, dependencies = 
 
 ## Example
 
-This is a basic example which shows you how to estimate population immunity based on simulated data provided in the package. For more details, please see the package vignettes.
+This basic example combines synthetic Fakeland boundaries and routine immunization data with literature-derived vaccine efficacy estimates included in the package. It illustrates the workflow; the synthetic country data should not be used to support scientific or public-health decisions.
+
+For a guided introduction, read the vignettes in this order: [setup](https://github.sacema.org/pviem/articles/setup.html), [data requirements](https://github.sacema.org/pviem/articles/data.html), [getting started](https://github.sacema.org/pviem/articles/pviem.html), and the [detailed workflow](https://github.sacema.org/pviem/articles/workflow.html).
 
 ```{r example, message=FALSE, warning=FALSE}
 library(pviem)
@@ -59,7 +61,7 @@ immunity_n <- compute_immunity_samples(
   mutate(type = factor(type, levels = c("mucosal", "humoral")))
 ```
 
-We can visualize the immunity estimates for selected districts.
+We can visualize the mean estimate and empirical interval across imputation samples for selected districts. Five samples keep this README example fast but are not sufficient for stable uncertainty estimates; use many more samples in a real analysis.
 
 ```{r plot, message=FALSE, warning=FALSE}
 library(ggplot2)
@@ -77,8 +79,7 @@ immunity_n[
   ggplot(aes(x = year, y = .mean, color = type, fill = type)) +
   geom_line() +
   geom_point(size = .75) +
-  # geom_ribbon(aes(ymin = .ci95l, ymax = .ci95u), alpha = 0.65, color = NA) +
-  geom_errorbar(aes(ymin = .ci95l, ymax = .ci95u), width = 0.25, linewidth = 0.5) +
+  geom_errorbar(aes(ymin = .lower, ymax = .upper), width = 0.25, linewidth = 0.5) +
   facet_wrap(~dist_code, scales = "free_y") +
   scale_x_continuous(breaks = scales::breaks_width(2)) +
   scale_color_manual(values = imm_color_scheme) +
@@ -86,7 +87,7 @@ immunity_n[
   theme_minimal() +
   labs(
     title = "PV1 immunity estimates in some districts of Fakeland",
-    subtitle = "Mean and 95% CI by birth cohort",
+    subtitle = "Mean and empirical 95% interval by birth cohort",
     x = "Birth year",
     y = "Immunity",
     color = "Immunity type",
@@ -96,5 +97,4 @@ immunity_n[
 
 ## Getting help
 
-If you encounter a clear bug, please file an issue with a minimal reproducible example on [GitHub](https://github.com/SACEMA/pviem/issues). We strongly recommend using it for another vaccine-preventable disease and report any issues you encounter.
-
+If you encounter a bug, please file an issue with a minimal reproducible example on [GitHub](https://github.com/SACEMA/pviem/issues). Feedback from applications to other vaccine-preventable diseases is also welcome.

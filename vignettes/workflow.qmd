@@ -542,7 +542,7 @@ efficacy
 
 While `compute_immunity()` estimates immunity levels by vaccine, the epidemiologically relevant metric is often the **type** of immunity conferred. Different vaccines provide distinct immune responses: for example, `OPV` confers both mucosal and humoral immunity, while `IPV` provides only humoral immunity.
 
-The `compute_immunity_by_type()` function disaggregates vaccine-level immunity estimates into immunity type-level estimates. This requires two key inputs:
+The `compute_immunity_by_type()` function combines vaccine-level estimates into immunity-type estimates. This requires two key inputs:
 
 ### Vaccine-immunity type mapping
 
@@ -562,8 +562,8 @@ list(OPV = c("mucosal", "humoral"), IPV = "humoral")
 
 The `rho` argument controls the correlation between different vaccines when calculating immunity at the population level. This parameter is crucial when multiple vaccines contribute to the same immunity type:
 
-- `rho = 0`: Assumes independence between vaccines (no correlation), meaning that taking one vaccine does not tell you anything about taking another.
-- `rho = 1`: Assumes perfect correlation (dependence), meaning that if a child receives one vaccine, they are guaranteed to receive the other.
+- `rho = 0`: Assumes that receiving one vaccine is unrelated to receiving another vaccine.
+- `rho = 1`: Assumes that children who receive one vaccine are as likely as possible to also receive the other vaccine.
 - `0 < rho < 1`: Assumes partial correlation, indicating some level of association between vaccine uptake.
 
 If more than two vaccines contribute to the same immunity type, `rho` might be:
@@ -571,7 +571,7 @@ If more than two vaccines contribute to the same immunity type, `rho` might be:
 - a single value applied uniformly across all vaccine pairs, or
 - a correlation matrix specifying pairwise correlations between each vaccine.
 
-This parameter reflects assumptions about whether individuals who receive and respond to one vaccine are more or less likely to receive and respond to another vaccine that confers the same immunity type.
+This parameter represents assumptions about the overlap in uptake of vaccines that confer the same immunity type. The calculation applies this assumption when combining vaccine-specific immunity estimates.
 
 The function `validate_vax_imm_type()` can be used to check that the `vax_imm_type` argument is correctly specified and consistent with the vaccines present in your data.
 
@@ -604,7 +604,7 @@ immunity_by_type %>%
   facet_grid(~serotype) +
   scale_x_continuous(breaks = scales::breaks_width(2)) +
   scale_fill_manual(
-    name = "Vaccine",
+    name = "Immunity type",
     values = imm_color_scheme
   ) +
   guides(
@@ -627,12 +627,12 @@ Here, humoral immunity levels are generally higher than mucosal immunity levels.
 
 The **pviem** package provides three convenience functions that execute the entire pipeline described above in a streamlined workflow:
 
-- **`compute_immunity_sample()`**: Executes all steps from imputation through immunity estimation for a single imputation sample. User can choose to estimate immunity at the vaccine level or disaggregate by immunity type within this function using the `per_imm_type` argument.
+- **`compute_immunity_sample()`**: Executes all steps from imputation through immunity estimation for a single imputation sample. Users can choose vaccine-level estimates or combine vaccines by immunity type using `per_imm_type`.
 - **`compute_immunity_samples()`**: Performs the complete process across multiple imputation samples. The number of samples depends on your chosen imputation mode:
   * **'deterministic'**: Fixed at 3 samples (minimum, mean, and maximum aggregations)
   * **'stochastic'**: User-specified via the `n_samples` argument
   * **'custom'**: Specify `n_samples` if your custom function is stochastic; otherwise, all samples will yield identical results
-- **`summarize_immunity_samples()`**: Aggregates immunity estimates across multiple samples by computing summary statistics including mean, median, quantiles, standard deviation, and confidence intervals.
+- **`summarize_immunity_samples()`**: Aggregates estimates across samples. `.lower` and `.upper` are empirical 2.5% and 97.5% quantiles and describe the distribution across imputation samples. `.ci95l` and `.ci95u` are t-based confidence limits for the sample mean and answer a different question.
 
 ### Performance optimization
 
@@ -683,7 +683,7 @@ immunity_1 %>%
   geom_col(position = position_dodge(width = 0.9), width = 0.8) +
   facet_grid(~serotype) +
   scale_x_continuous(breaks = scales::breaks_width(2)) +
-  scale_fill_manual(name = "Vaccine", values = imm_color_scheme) +
+  scale_fill_manual(name = "Immunity type", values = imm_color_scheme) +
   guides(
     fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
     alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
@@ -730,6 +730,8 @@ immunity_n <- compute_immunity_samples(
 head(immunity_n, 10)
 ```
 
+Five samples keep this example fast but are not enough for stable tail quantiles. In a real analysis, increase `n_samples` until the summary estimates and intervals are stable.
+
 ### District level
 
 ```{r}
@@ -750,8 +752,8 @@ immunity_dist %>%
   ggplot(aes(
     x = year,
     y = .mean,
-    ymin = .ci95l,
-    ymax = .ci95u,
+    ymin = .lower,
+    ymax = .upper,
     fill = factor(type, levels = c("mucosal", "humoral"))
   )) +
   geom_col(position = position_dodge(width = 0.9)) +
@@ -761,7 +763,7 @@ immunity_dist %>%
   ) +
   facet_grid(~serotype) +
   scale_x_continuous(breaks = scales::breaks_width(2)) +
-  scale_fill_manual(name = "Vaccine", values = imm_color_scheme) +
+  scale_fill_manual(name = "Immunity type", values = imm_color_scheme) +
   guides(
     fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
     alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
@@ -771,7 +773,7 @@ immunity_dist %>%
   labs(
     title = "Immunity estimates in Fakeland for multiple samples",
     subtitle = sprintf(
-      "For %s district per immunity type with 95%% CI",
+      "For %s district per immunity type with an empirical 95%% interval",
       .dcode
     ),
     x = "Birth cohort",
@@ -779,7 +781,7 @@ immunity_dist %>%
   )
 ```
 
-This plot shows the mean immunity estimates across multiple imputation samples for each birth cohort, along with 95% confidence intervals. The interpretation of the results is similar to @sec-immunity-by-type, but now we can also assess the uncertainty around the estimates. Wider confidence intervals indicate greater variability across samples, which may reflect uncertainty in the underlying data or model assumptions.
+This plot shows the mean estimate and the empirical interval from the 2.5% to 97.5% sample quantiles. A wider interval indicates greater variation across imputation samples, which may reflect uncertainty arising from missing data and the selected model assumptions.
 
 ```{r}
 #| label: immunity-estimates-with-ci-dist
@@ -789,7 +791,7 @@ immunity_dist[
     c('A01', 'B01', 'C01', 'D01') &
     serotype == serotype_eg,
 ] |>
-  ggplot(aes(x = year, y = .mean, ymin = .ci95l, ymax = .ci95u, color = type, fill = type)) +
+  ggplot(aes(x = year, y = .mean, ymin = .lower, ymax = .upper, color = type, fill = type)) +
   geom_line() +
   geom_point(size = .9) +
   # geom_ribbon(alpha = alpha_, color = NA) +
@@ -803,7 +805,7 @@ immunity_dist[
       "%s immunity estimates in some districts in Fakeland",
       serotype_eg
     ),
-    subtitle = "Mean and 95% CI per district and birth cohort",
+    subtitle = "Mean and empirical 95% interval per district and birth cohort",
     x = "Birth year",
     y = "Immunity",
     color = "Immunity type",
@@ -841,8 +843,8 @@ immunity_prov %>%
   ggplot(aes(
     x = year,
     y = .mean,
-    ymin = .ci95l,
-    ymax = .ci95u,
+    ymin = .lower,
+    ymax = .upper,
     fill = factor(type, levels = c("mucosal", "humoral"))
   )) +
   geom_col(position = position_dodge(width = 0.9)) +
@@ -852,7 +854,7 @@ immunity_prov %>%
   ) +
   facet_grid(~serotype) +
   scale_x_continuous(breaks = scales::breaks_width(2)) +
-  scale_fill_manual(name = "Vaccine", values = imm_color_scheme) +
+  scale_fill_manual(name = "Immunity type", values = imm_color_scheme) +
   guides(
     fill = guide_legend(nrow = 1, byrow = TRUE, title.position = "top"),
     alpha = guide_legend(nrow = 1, byrow = TRUE, title.position = "top")
@@ -861,7 +863,7 @@ immunity_prov %>%
   theme(legend.position = "bottom", legend.box = "horizontal") +
   labs(
     title = "Immunity estimates in Fakeland using multiple imputation samples",
-    subtitle = sprintf("For %s province per immunity type with 95%% CI", .pcode),
+    subtitle = sprintf("For %s province per immunity type with an empirical 95%% interval", .pcode),
     x = "Birth cohort",
     y = "Immunity level"
   )
@@ -877,7 +879,7 @@ immunity_prov[
     c('PR_A', 'PR_B', 'PR_C', 'PR_D') &
     serotype == serotype_eg,
 ] |>
-  ggplot(aes(x = year, y = .mean, ymin = .ci95l, ymax = .ci95u, color = type, fill = type)) +
+  ggplot(aes(x = year, y = .mean, ymin = .lower, ymax = .upper, color = type, fill = type)) +
   geom_line() +
   geom_point(size = .9) +
   # geom_ribbon(alpha = alpha_, color = NA) +
@@ -889,7 +891,7 @@ immunity_prov[
   theme_minimal() +
   labs(
     title = sprintf("%s immunity estimates in some provinces in Fakeland", serotype_eg),
-    subtitle = "Mean and 95% CI per province and birth cohort",
+    subtitle = "Mean and empirical 95% interval per province and birth cohort",
     x = "Birth year",
     y = "Immunity",
     color = "Immunity type",

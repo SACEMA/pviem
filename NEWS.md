@@ -8,8 +8,6 @@
   confidence intervals for the mean.
 - Clarified that deterministic imputation always produces the fixed minimum,
   mean, and maximum samples, regardless of `n_samples`.
-- Corrected the description of `rho = 1` to represent the maximum feasible
-  overlap between vaccine responses.
 - Expanded the birth-seasonality data requirements and clarified accepted
   input types and validation rules.
 - Improved package metadata and documentation for accuracy and consistency.

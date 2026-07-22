@@ -110,10 +110,9 @@ immunization and efficacy estimates data.
 The \code{rho} parameter controlling the correlation between different vaccines is crucial when multiple vaccines
 contribute to the same immunity type:
 \itemize{
-\item \code{rho = 0}: Assumes independence between vaccines (no correlation), meaning that taking one vaccine does not
-tell you anything about taking another.
-\item \code{rho = 1}: Uses the maximum overlap in vaccine responses permitted by the marginal
-immunity probabilities under this model.
+\item \code{rho = 0}: Assumes that receiving one vaccine is unrelated to receiving another vaccine.
+\item \code{rho = 1}: Assumes that children who receive one vaccine are as likely as possible
+to also receive the other vaccine.
 \item \verb{0 < rho < 1}: Assumes partial correlation, indicating some level of association between vaccine uptake.
 }
 
@@ -124,8 +123,9 @@ If more than two vaccines contribute to the same immunity type, \code{rho} can b
 should be named according to the vaccine names in \code{vax_imm_type}.
 }
 
-This parameter reflects assumptions about whether individuals who receive and respond to one vaccine are
-more or less likely to receive and respond to another vaccine that confers the same immunity type.
+This parameter represents assumptions about the overlap in uptake of vaccines that confer
+the same immunity type. The calculation applies this assumption when combining vaccine-specific
+immunity estimates.
 }
 }
 \note{
