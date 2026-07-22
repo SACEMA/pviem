@@ -48,5 +48,5 @@
     Code
       .join_admin_cols(admin_data, .unique = TRUE)
     Output
-      [1] "P1__D1" "P1__D2" "P1__D3" "P2__D1" "P2__D2" "P2__D3"
+      [1] "P1:::D1" "P1:::D2" "P1:::D3" "P2:::D1" "P2:::D2" "P2:::D3"
 

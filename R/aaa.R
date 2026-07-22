@@ -6,7 +6,7 @@ pviem_env <- new.env(parent = emptyenv())
 ## Column mappings (to be set by users through config_pviem() on package load)
 pviem_env$col_map <- list()
 
-pviem_env$ADMIN_SEP <- "__"
+pviem_env$ADMIN_SEP <- ":::"
 pviem_env$JOIN_SEP <- "->"
 
 ## Missing doses imputation

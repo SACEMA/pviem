@@ -156,7 +156,7 @@ compute_immunity_samples <- function(
 ) {
   abort_unused_args()
 
-  imputation_mode = match.arg(imputation_mode, choices = pviem_env$IMPUTATION_MODES)
+  imputation_mode <- match.arg(imputation_mode, choices = pviem_env$IMPUTATION_MODES)
 
   use_lb <- FALSE
   if (lifecycle::is_present(live_births)) {
@@ -319,9 +319,9 @@ summarize_immunity_samples <- function(
   )
   immun <- immunity_samples[,
     {
-      .mean = mean(immunity_level)
-      .sd = stats::sd(immunity_level)
-      .ci95 = stats::qt(0.975, df = .N - 1) * .sd / sqrt(.N)
+      .mean <- mean(immunity_level)
+      .sd <- stats::sd(immunity_level)
+      .ci95 <- stats::qt(0.975, df = .N - 1) * .sd / sqrt(.N)
       .(
         .mean = .mean,
         .sd = .sd,
