@@ -7,7 +7,7 @@
 .create_corr_matrix_from_vector(rho_vector, n)
 }
 \arguments{
-\item{rho_vector}{\verb{[numeric]} A numeric vector of correlation matrix upper triagular matrix columnwise.
+\item{rho_vector}{\verb{[numeric]} The upper triangle of a correlation matrix, supplied column-wise.
 Its length should be equal to the total number of unique pairs of \code{n} events which is \code{n(n-1)/2}.
 The values should be each event correlation with all events it's not correlated yet. For example,
 for \code{n = 4} we should have \verb{rho_vector = [corr12, corr13, corr14, corr23, corr24, corr34]}.}

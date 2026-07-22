@@ -113,6 +113,6 @@ with_config(list(admin = c("prov_code", "dist_code"), monthly = TRUE), {
 
 }
 \seealso{
-\code{\link[=validate_all_data]{validate_all_data()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \code{\link[=dummy_yearly_ri_data]{dummy_yearly_ri_data()}},
-\code{\link[=dummy_monthly_ri_data]{dummy_monthly_ri_data()}}, \code{\link[=dummy_birth_seasonality]{dummy_birth_seasonality()}}
+\code{\link[=validate_all_data]{validate_all_data()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \link{dummy_yearly_ri_data},
+\link{dummy_monthly_ri_data}, \link{dummy_birth_seasonality}
 }

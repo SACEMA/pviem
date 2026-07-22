@@ -7,8 +7,8 @@
 compute_ndoses_efficacy(efficacy, ..., n_doses = NULL)
 }
 \arguments{
-\item{efficacy}{\verb{[numeric]} A vector of per-dose efficacy values for a given vaccine. is
-expected to be either either a single value or a vector of length equal to \code{n_doses}. A
+\item{efficacy}{\verb{[numeric]} A vector of per-dose efficacy values for a given vaccine. It is
+expected to be either a single value or a vector of length equal to \code{n_doses}. A
 single value assumes that the same efficacy applies to all doses. In this case, \code{n_doses}
 should be specified.}
 

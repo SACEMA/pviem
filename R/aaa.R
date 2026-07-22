@@ -6,7 +6,7 @@ pviem_env <- new.env(parent = emptyenv())
 ## Column mappings (to be set by users through config_pviem() on package load)
 pviem_env$col_map <- list()
 
-pviem_env$ADMIN_SEP <- "__"
+pviem_env$ADMIN_SEP <- ":::"
 pviem_env$JOIN_SEP <- "->"
 
 ## Missing doses imputation
@@ -178,8 +178,8 @@ lockEnvironment(pviem_env, bindings = FALSE)
 #' 4. **Defaults**: The default mappings are set to match the data structures used
 #'    in the package's version <= 0.1.2.
 #'
-#' @seealso [validate_all_data()], [compute_immunity_samples()], [dummy_yearly_ri_data()],
-#' [dummy_monthly_ri_data()], [dummy_birth_seasonality()]
+#' @seealso [validate_all_data()], [compute_immunity_samples()], [dummy_yearly_ri_data],
+#' [dummy_monthly_ri_data], [dummy_birth_seasonality]
 #'
 #' @examples
 #' \donttest{
@@ -278,6 +278,8 @@ get_pviem_config <- function() {
 #' to the arguments of `config_pviem()`.
 #'
 #' @return `[list]` Same as `.setup` with the old setup values.
+#'
+#' @keywords internal
 #'
 setup_setter <- function(.setup) {
   args <- .formal_args(config_pviem)

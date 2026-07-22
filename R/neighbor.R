@@ -115,6 +115,8 @@ get_neighbors <- function(
 #' neighbor does not in more than one level. For each administrative unit, the neighbors retrieving stops
 #' when there are no more neighbors to retrieve or the maximum level is reached.
 #'
+#' @keywords internal
+#'
 get_neighbors_per_level <- function(admin_unit, l1_neighbors, max_level = Inf) {
   # Get neighbors for the given administrative unit
   neighbors <- l1_neighbors[[admin_unit]]

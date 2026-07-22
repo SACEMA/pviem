@@ -1,3 +1,19 @@
+# pviem (development version)
+
+- Administrative identifiers created by joining multiple configured columns now use `:::` as the separator instead of `__`. Code or stored data that matches these generated identifiers should be updated to use the new separator.
+- Clarified that immunity-estimation functions return `data.table` objects.
+- Documented the output columns and statistical interpretation of `summarize_immunity_samples()`, distinguishing empirical quantiles from confidence intervals for the mean.
+- Clarified that deterministic imputation always produces the fixed minimum,mean, and maximum samples, regardless of `n_samples`.
+- Expanded the birth-seasonality data requirements and clarified accepted input types and validation rules.
+- Improved package metadata and documentation for accuracy and consistency.
+- Added package documentation website built with `pkgdown`.
+- Renamed vignettes for better website navigation:
+  - `get-started` to `pviem`, enabling the "Get started" navbar entry.
+  - `data-requirements` to `data` for simpler naming.
+- Limited example parallel workers to the number of available CPU cores.
+- Updated DESCRIPTION with additional authors.
+- Improved vignette content and formatting.
+
 # pviem 0.2.2
 
 ## Bug fixes

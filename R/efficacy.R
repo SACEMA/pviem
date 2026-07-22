@@ -62,8 +62,8 @@ preprocess_efficacy <- function(efficacy, vs_info) {
 #' @title Convert per-dose efficacy to n-doses efficacy
 #' @description Calculates the n-doses efficacy from per-dose efficacy values
 #'
-#' @param efficacy `[numeric]` A vector of per-dose efficacy values for a given vaccine. is
-#' expected to be either either a single value or a vector of length equal to `n_doses`. A
+#' @param efficacy `[numeric]` A vector of per-dose efficacy values for a given vaccine. It is
+#' expected to be either a single value or a vector of length equal to `n_doses`. A
 #' single value assumes that the same efficacy applies to all doses. In this case, `n_doses`
 #' should be specified.
 #' @param n_doses `[numeric(1)]` The number of doses to consider. If NULL, it will be set

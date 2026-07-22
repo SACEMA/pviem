@@ -16,7 +16,7 @@ sampler(
 }
 \arguments{
 \item{target}{\verb{[numeric]} A vector with missing values to be filled (dose count).
-However, it should contains at least one non-null value.}
+It must contain at least one non-missing value (and non-zero if \code{zero.rm = TRUE}).}
 
 \item{reference}{\verb{[numeric]} A vector with the same length as \code{target} used as the denominator.}
 

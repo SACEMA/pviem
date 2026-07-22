@@ -1,16 +1,22 @@
 Package: pviem
-Title: pviem: An R package for population level vaccine preventable disease immunity estimation
-Version: 0.2.2
-Authors@R:
-    person("Olivier M.", "Adjagba",
-      email = "olivieradjagba@sun.ac.za",
-      role = c("aut", "cre"),
-      comment = c(ORCID = "0009-0004-0861-4637"))
-Description: pviem is an R package that enables researchers to estimate population-level immunity to vaccine-preventable diseases in any country, at any administrative level and time scale. It provides a straightforward and flexible pipeline which components (functions) the user can easily replace or remove (not use) based on the dataset he has. It is also based on realistic and easy to understand assumptions the user can choose depending the scenario which match the most his dataset. The output can be an input to another model like dynamical models, to study an infectious disease dynamics.
+Title: Population-Level Vaccine-Preventable Disease Immunity Estimation
+Version: 0.2.2.9000
+Authors@R: c(
+    person("Olivier M.", "Adjagba", , "olivieradjagba@sun.ac.za", role = c("aut", "cre"),
+           comment = c(ORCID = "0009-0004-0861-4637")),
+    person("Jeremy", "Bingham", , "jeremyb@sun.ac.za", role = "aut"),
+    person("Cari", "van Schalkwyk", , "carivs@sun.ac.za", role = "aut")
+  )
+Description: Estimates population-level immunity to vaccine-preventable diseases
+    across administrative and temporal scales. The package provides a modular
+    pipeline for validating and preprocessing vaccination data, imputing missing
+    doses, aligning doses with birth cohorts, handling reported doses that exceed
+    cohort sizes, and estimating vaccine-derived immunity. Users can select or
+    replace modelling assumptions to suit their data and use the resulting immunity
+    estimates as inputs to downstream analyses, including dynamic transmission models.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.3
 Imports:
     data.table,
     rlang,
@@ -30,7 +36,7 @@ Suggests:
     quarto,
     rmarkdown,
     checkmate
-URL: https://github.com/SACEMA/pviem
+URL: https://github.com/SACEMA/pviem, http://github.sacema.org/pviem/
 BugReports: https://github.com/SACEMA/pviem/issues
 Config/Needs/website: rmarkdown, quarto
 Config/testthat/edition: 3
@@ -38,3 +44,4 @@ Depends:
     R (>= 4.4.0)
 LazyData: true
 VignetteBuilder: knitr, quarto
+Config/roxygen2/version: 8.0.0

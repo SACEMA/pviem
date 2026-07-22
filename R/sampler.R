@@ -5,7 +5,7 @@
 #' @inheritParams commonParamsImpute
 #'
 #' @param target `[numeric]` A vector with missing values to be filled (dose count).
-#' However, it should contains at least one non-null value.
+#' It must contain at least one non-missing value (and non-zero if `zero.rm = TRUE`).
 #'
 #' @param reference `[numeric]` A vector with the same length as `target` used as the denominator.
 #'
@@ -104,7 +104,7 @@ sampler <- function(
 positional_sampler <- function(r, na_idx, notnull_idx, bandwidth = 1.0, method = c("position", "gaussian")) {
   # Precompute all Gaussian weights matrix
   distances <- outer(na_idx, notnull_idx, \(i, j) abs(i - j))
-  weights = switch(
+  weights <- switch(
     match.arg(method),
     position = 1 / distances,
     gaussian = stats::dnorm(distances, mean = 0, sd = bandwidth)

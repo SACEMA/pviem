@@ -37,3 +37,4 @@ This is done such that a given administrative unit is not included in its own li
 neighbor does not in more than one level. For each administrative unit, the neighbors retrieving stops
 when there are no more neighbors to retrieve or the maximum level is reached.
 }
+\keyword{internal}
