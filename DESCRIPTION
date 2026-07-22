@@ -1,6 +1,6 @@
 Package: pviem
 Title: Population-Level Vaccine-Preventable Disease Immunity Estimation
-Version: 0.2.3
+Version: 0.2.3.9000
 Authors@R: c(
     person("Olivier M.", "Adjagba", , "olivieradjagba@sun.ac.za", role = c("aut", "cre"),
            comment = c(ORCID = "0009-0004-0861-4637")),
