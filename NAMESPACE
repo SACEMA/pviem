@@ -37,12 +37,14 @@ export(validate_sample_pair)
 export(validate_vax_imm_type)
 export(validate_vs_info)
 export(with_config)
-importFrom(data.table,":=")
-importFrom(data.table,.BY)
-importFrom(data.table,.I)
-importFrom(data.table,.N)
-importFrom(data.table,.SD)
-importFrom(data.table,as.data.table)
-importFrom(data.table,dcast)
-importFrom(data.table,melt)
+importFrom(S7,":=")
+importFrom(data.table,
+  .BY,
+  .I,
+  .N,
+  .SD,
+  as.data.table,
+  dcast,
+  melt
+)
 importFrom(lifecycle,deprecated)

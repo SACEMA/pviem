@@ -1,7 +1,7 @@
 .datatable.aware <- TRUE
 
 .onLoad <- function(libname, pkgname) {
-  S7::methods_register()
+  S7::S7_on_load()
   utils::globalVariables(
     c(
       c(".", "year", "age", "dist_code", "dose", "dose_num", "doses", "n_doses", "live_births", "vaccine"),
@@ -15,6 +15,12 @@
 
   invisible()
 }
+.onUnload <- function(...) {
+  S7::S7_on_unload()
+}
+# This meant to be at the top level after the previous
+S7::S7_on_build()
+
 .onAttach <- function(libname, pkgname) {
   # Optional startup message
   packageStartupMessage("pviem loaded. Use config_pviem() to configure global settings.")

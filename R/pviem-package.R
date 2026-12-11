@@ -2,7 +2,7 @@
 "_PACKAGE"
 
 ## usethis namespace: start
-#' @importFrom data.table :=
+#' @importFrom S7 :=
 #' @importFrom data.table .BY
 #' @importFrom data.table .I
 #' @importFrom data.table .N
