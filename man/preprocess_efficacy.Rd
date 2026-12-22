@@ -22,6 +22,18 @@ as \link{prep_dummy_efficacy}.
 Transforms the vaccine efficacy data to ensure that all vaccine efficacy
 values are n-doses efficacy.
 }
+\examples{
+vs_info <- preprocess_vs_info(dummy_vs_info)
+
+# Raw estimates mix per-dose and n-doses efficacy, and combined serotypes
+# (e.g. 'PV12')
+head(efficacy_default)
+
+# Preprocessed: one row per serotype and dose, all expressed as n-doses efficacy
+efficacy <- preprocess_efficacy(efficacy_default, vs_info)
+head(efficacy)
+
+}
 \seealso{
 \code{\link[=preprocess_vs_info]{preprocess_vs_info()}}, \link{efficacy_default}, \link{prep_dummy_efficacy},
 \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}

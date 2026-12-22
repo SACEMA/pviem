@@ -30,6 +30,36 @@
 #' object and then retrieves the subsequent level neighbors recursively up to the
 #' specified/maximum level.
 #'
+#' @examples
+#' \dontshow{
+#' # Save the current configuration before this example changes it.
+#' # config_pviem() changes the configuration for the whole R session, so an
+#' # example must give the user back the configuration they had before it ran.
+#' .old_config <- get_pviem_config()
+#' }
+#' # Map the administrative columns of the bundled datasets
+#' config_pviem(admin = c("prov_code", "dist_code"))
+#'
+#' # Neighbours by adjacency level, named by joining the administrative columns
+#' admin_cols <- c("admin1_code", "admin2_code")
+#' neighbors <- get_neighbors(fakeland, admin_cols = admin_cols)
+#' neighbors[["PR_A:::A01"]]
+#'
+#' # Direct neighbours only
+#' neighbors <- get_neighbors(fakeland, admin_cols = admin_cols, max_level = 1)
+#' neighbors[["PR_A:::A01"]]
+#'
+#' # With a single administrative column
+#' config_pviem(admin = "dist_code")
+#' neighbors <- get_neighbors(fakeland, admin_cols = "admin2_code", max_level = 2)
+#' neighbors[["A01"]]
+#' \dontshow{
+#' # Restore the user's configuration saved at the start of the example.
+#' # Otherwise the configuration set above would stay active and may silently
+#' # change the results or behaviour of any analysis run after this example.
+#' do.call(config_pviem, .old_config)
+#' }
+#'
 #' @seealso [handle_extra_doses()], [compute_immunity_samples()], [config_pviem()]
 #'
 #' @export

@@ -203,8 +203,8 @@ try(get_neighbors(fakeland, admin_cols = "admin2_code"))
 with_config(list(admin = "dist_code"), {
   get_neighbors(fakeland, admin_cols = "admin2_code")[[1]]
 })
-# NOTE: with_config() is a helper function to temporarily change the setup for testing
-# purposes. It works as withr package's with_*() functions.
+# NOTE: with_config() changes the configuration only while its code runs and then
+# restores the previous one, like the withr package's with_*() functions.
 ```
 
 ## Routine immunization and birth data {#sec:data-ri-birth}

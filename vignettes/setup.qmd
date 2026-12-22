@@ -47,7 +47,7 @@ The package stores session-wide settings (column mappings, time settings, etc.) 
 - `with_config()`: Temporarily override configuration values for the duration of a code block; the original configuration is restored afterwards.
 - `local_config()`: Temporarily override configuration within a local scope (e.g., inside a function or a `local()` call); the original configuration is restored when the scope exits.
 
-Both `with_config()` and `local_config()` use scoped changes (see `?withr::withr` for details). The package also provides `get_pviem_config()` to inspect the active configuration.
+Both `with_config()` and `local_config()` use scoped changes (see `?withr::withr` for details): only the settings they are given change, the others keep their current values, and every setting goes back to its previous value at the end. The package also provides `get_pviem_config()` to inspect the active configuration.
 
 Below are examples that demonstrate common configuration tasks. Adjust column names and arguments to match your data.
 

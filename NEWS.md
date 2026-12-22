@@ -1,5 +1,8 @@
 # pviem (development version)
 
+- Added runnable examples to the help pages of the main pipeline, validation and helper functions, and rewrote the examples of the configuration functions and bundled datasets. Examples that change the configuration with `config_pviem()` now restore the configuration the user had before running them.
+- Clarified that `with_config()` and `local_config()` change only the settings they are given and restore them afterwards, whereas `config_pviem()` resets every setting not given to its default for the rest of the session.
+
 # pviem 0.2.3
 
 ## Breaking changes

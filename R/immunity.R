@@ -57,6 +57,50 @@
 #' Ideally, `ri_data` should be the output of [handle_extra_doses()] to make sure that no dose count exceed the
 #' birth cohort.
 #'
+#' @examples
+#' \dontshow{
+#' # Save the current configuration before this example changes it.
+#' # config_pviem() changes the configuration for the whole R session, so an
+#' # example must give the user back the configuration they had before it ran.
+#' .old_config <- get_pviem_config()
+#' }
+#' # Map the administrative columns of the bundled datasets
+#' config_pviem(admin = c("prov_code", "dist_code"))
+#' admin_cols <- c("admin1_code", "admin2_code")
+#' neighbors <- get_neighbors(fakeland, admin_cols = admin_cols)
+#' ri_data <- withr::with_seed(42, {
+#'   dummy_yearly_ri_data |>
+#'     impute_missing_doses() |>
+#'     shift_doses(
+#'       vs_info = prep_dummy_vs_info,
+#'       birth_seasonality = dummy_birth_seasonality
+#'     ) |>
+#'     handle_extra_doses(neighbors = neighbors)
+#' })
+#'
+#' # Immunity by vaccine and serotype
+#' immunity <- compute_immunity(ri_data, prep_dummy_efficacy)
+#' head(immunity)
+#'
+#' # Assume doses are received independently of earlier ones (doses are sampled)
+#' immunity_random <- withr::with_seed(42, {
+#'   compute_immunity(ri_data, prep_dummy_efficacy, dd_assumption = "random")
+#' })
+#' head(immunity_random)
+#'
+#' # Immunity by type: OPV confers mucosal and humoral immunity, IPV only humoral
+#' vax_imm_type <- list(OPV = c("mucosal", "humoral"), IPV = "humoral")
+#' head(compute_immunity_by_type(immunity, vax_imm_type))
+#'
+#' # Assume OPV and IPV uptake are perfectly correlated
+#' head(compute_immunity_by_type(immunity, vax_imm_type, rho = 1))
+#' \dontshow{
+#' # Restore the user's configuration saved at the start of the example.
+#' # Otherwise the configuration set above would stay active and may silently
+#' # change the results or behaviour of any analysis run after this example.
+#' do.call(config_pviem, .old_config)
+#' }
+#'
 #' @seealso [handle_extra_doses()], [compute_immunity_samples()], [preprocess_efficacy()], [validate_ri_data()],
 #' [validate_vax_imm_type()], [config_pviem()]
 #'

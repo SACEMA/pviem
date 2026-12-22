@@ -13,14 +13,26 @@ get_pviem_config()
 Retrieves the current column mapping configuration set by \code{\link[=config_pviem]{config_pviem()}}.
 }
 \examples{
-\donttest{
-# Get default column mappings before setup
+\dontshow{
+# Save the current configuration before this example changes it.
+# config_pviem() changes the configuration for the whole R session, so an
+# example must give the user back the configuration they had before it ran.
+.old_config <- get_pviem_config()
+}
+# The active configuration
 get_pviem_config()
-with_config(list(admin = c("province", "district"), birth = "monthly_births"), {
-  get_pviem_config()
-})
-# After with_config, mappings revert to default
+
+# After a change, it returns the new settings
+config_pviem(admin = c("prov_code", "dist_code"), birth = "births")
 get_pviem_config()
+
+# A single setting
+get_pviem_config()$admin
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
 }
 
 }

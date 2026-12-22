@@ -42,31 +42,17 @@ See \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} for more details abo
 }
 }
 \examples{
-\donttest{
-# View preprocessed schedule
-print(prep_dummy_vs_info)
+# View the preprocessed schedule as a tibble (first rows and column types only)
+if (requireNamespace("dplyr", quietly = TRUE)) {
+  dplyr::as_tibble(prep_dummy_vs_info)
+}
 
-# Validate the preprocessed schedule
+# Validate the preprocessed schedule (an error if it is invalid)
 validate_vs_info(prep_dummy_vs_info, preprocessed = TRUE)
 
-# Check age conversion
-prep_dummy_vs_info |>
-  dplyr::left_join(
-    dummy_vs_info |>
-      dplyr::group_by(vaccine) |>
-      dplyr::mutate(
-        age_years = dplyr::case_when(
-          age_unit == "week" ~ age / 52,
-          age_unit == "month" ~ age / 12,
-          age_unit == "year" ~ age
-        ),
-        dose = paste0(vaccine, dose_num)
-      ) |>
-      dplyr::ungroup() |>
-      dplyr::select(dose, age_years),
-    by = c("dose")
-  )
-}
+# It is the raw schedule after preprocessing
+prep <- preprocess_vs_info(dummy_vs_info)
+all.equal(as.data.frame(prep), prep_dummy_vs_info)
 }
 \seealso{
 \link{dummy_vs_info} for raw format,

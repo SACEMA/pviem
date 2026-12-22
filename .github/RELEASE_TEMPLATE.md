@@ -30,4 +30,4 @@
 - [Include performance improvements or refactoring where relevant.]
 - [Remove this section unless the internal changes materially affect the release or its maintenance.]
 
-**Full changelog:** https://github.com/SACEMA/pviem/compare/v[PREVIOUS_VERSION]...v[VERSION]
+**Full changelog:** <https://github.com/SACEMA/pviem/compare/v[PREVIOUS_VERSION]...v[VERSION]>

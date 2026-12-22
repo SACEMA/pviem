@@ -48,11 +48,15 @@ This shapefile is used by:
 }
 }
 \examples{
-\donttest{
-  # Plot the administrative boundaries
+# Number of districts in each province
+table(fakeland$admin1_code)
+
+# Plot the administrative boundaries
+if (requireNamespace("ggplot2", quietly = TRUE)) {
   ggplot2::ggplot(fakeland) +
     ggplot2::geom_sf(ggplot2::aes(fill = admin1_code)) +
-    ggplot2::theme_minimal()
+    ggplot2::theme_minimal() +
+    ggplot2::labs(title="Fakeland map", fill = "Admin1 code")
 }
 }
 \seealso{

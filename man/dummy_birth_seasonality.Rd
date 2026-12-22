@@ -52,25 +52,42 @@ each administrative unit.
 }
 }
 \examples{
-\donttest{
-  # View the data
-  head(dummy_birth_seasonality)
+\dontshow{
+# Save the user's configuration, then reset it to the default one. The
+# default does not match the columns of this dataset, which guarantees that
+# the first validation below fails as shown, whatever configuration the user
+# had set before running this example.
+.old_config <- get_pviem_config()
+config_pviem()
+}
+# View the data as a tibble (first rows and column types only)
+if (requireNamespace("dplyr", quietly = TRUE)) {
+  dplyr::as_tibble(dummy_birth_seasonality)
+}
 
-  # Validate the data
-  ## Set admin to tell the package to expect the corresponding admin unit columns in
-  ## the data for validation
-  with_config(list(admin = c('prov_code', 'dist_code')), {
-    validate_birth_seasonality(dummy_birth_seasonality)
-  })
+# Every district has one value per month
+table(table(dummy_birth_seasonality$dist_code))
 
-  # Plot seasonality pattern
-  dummy_birth_seasonality |>
-    ggplot2::ggplot(
-      ggplot2::aes(x = month, y = live_births, color = dist_code, group = dist_code)
-    ) +
-    ggplot2::geom_line() +
-    ggplot2::labs(title = "Birth Seasonality by District") +
-    ggplot2::theme_minimal()
+# Share of the country's births in each month
+births <- tapply(
+  dummy_birth_seasonality$live_births,
+  dummy_birth_seasonality$month,
+  sum
+)
+round(births / sum(births), 3)
+
+# Validation fails with the default configuration, which expects a single
+# administrative column, `dist_code`
+try(validate_birth_seasonality(dummy_birth_seasonality))
+
+# It passes once pviem knows which columns identify the administrative units
+config_pviem(admin = c("prov_code", "dist_code"))
+validate_birth_seasonality(dummy_birth_seasonality)
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
 }
 }
 \seealso{

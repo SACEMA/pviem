@@ -51,19 +51,40 @@ A data frame containing dummy data for Routine Immunization (RI) across
 }
 
 \examples{
-\donttest{
-  # View the data
-  head(dummy_monthly_ri_data)
+\dontshow{
+# Save the user's configuration, then reset it to the default one. The
+# default does not match the columns of this dataset, which guarantees that
+# the first validation below fails as shown, whatever configuration the user
+# had set before running this example.
+.old_config <- get_pviem_config()
+config_pviem()
+}
+# View the data as a tibble (first rows and column types only)
+if (requireNamespace("dplyr", quietly = TRUE)) {
+  dplyr::as_tibble(dummy_monthly_ri_data)
+}
 
-  # Validate the data
-  ## Set admin and monthly = TRUE to tell the package to expect monthly data and the
-  ## corresponding admin unit columns in the data for validation
-  with_config(list(admin = c('prov_code', 'dist_code'), monthly = TRUE), {
-    validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
-  })
+# Period covered and number of districts
+range(dummy_monthly_ri_data$year)
+length(unique(dummy_monthly_ri_data$dist_code))
 
-  # Check dose columns present
-  grep("^(OPV|IPV)", names(dummy_monthly_ri_data), value = TRUE)
+# Missing values are allowed in the dose columns only
+doses <- c("OPV0", "OPV1", "IPV1", "IPV2")
+colSums(is.na(dummy_monthly_ri_data[doses]))
+
+# Validation fails with the default configuration, which expects yearly
+# data and a single administrative column, `dist_code`
+try(validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info))
+
+# It passes once pviem knows which columns identify the administrative
+# units and that the data are monthly
+config_pviem(admin = c("prov_code", "dist_code"), monthly = TRUE)
+validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
 }
 }
 \seealso{

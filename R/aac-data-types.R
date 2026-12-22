@@ -37,11 +37,15 @@
 #'
 #' @source Generated data for illustrative purposes
 #' @examples
-#' \donttest{
-#'   # Plot the administrative boundaries
+#' # Number of districts in each province
+#' table(fakeland$admin1_code)
+#'
+#' # Plot the administrative boundaries
+#' if (requireNamespace("ggplot2", quietly = TRUE)) {
 #'   ggplot2::ggplot(fakeland) +
 #'     ggplot2::geom_sf(ggplot2::aes(fill = admin1_code)) +
-#'     ggplot2::theme_minimal()
+#'     ggplot2::theme_minimal() +
+#'     ggplot2::labs(title="Fakeland map", fill = "Admin1 code")
 #' }
 "fakeland"
 
@@ -87,19 +91,40 @@
 #'
 #' @source Generated data for package examples
 #' @examples
-#' \donttest{
-#'   # View the data
-#'   head(dummy_monthly_ri_data)
+#' \dontshow{
+#' # Save the user's configuration, then reset it to the default one. The
+#' # default does not match the columns of this dataset, which guarantees that
+#' # the first validation below fails as shown, whatever configuration the user
+#' # had set before running this example.
+#' .old_config <- get_pviem_config()
+#' config_pviem()
+#' }
+#' # View the data as a tibble (first rows and column types only)
+#' if (requireNamespace("dplyr", quietly = TRUE)) {
+#'   dplyr::as_tibble(dummy_monthly_ri_data)
+#' }
 #'
-#'   # Validate the data
-#'   ## Set admin and monthly = TRUE to tell the package to expect monthly data and the
-#'   ## corresponding admin unit columns in the data for validation
-#'   with_config(list(admin = c('prov_code', 'dist_code'), monthly = TRUE), {
-#'     validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
-#'   })
+#' # Period covered and number of districts
+#' range(dummy_monthly_ri_data$year)
+#' length(unique(dummy_monthly_ri_data$dist_code))
 #'
-#'   # Check dose columns present
-#'   grep("^(OPV|IPV)", names(dummy_monthly_ri_data), value = TRUE)
+#' # Missing values are allowed in the dose columns only
+#' doses <- c("OPV0", "OPV1", "IPV1", "IPV2")
+#' colSums(is.na(dummy_monthly_ri_data[doses]))
+#'
+#' # Validation fails with the default configuration, which expects yearly
+#' # data and a single administrative column, `dist_code`
+#' try(validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info))
+#'
+#' # It passes once pviem knows which columns identify the administrative
+#' # units and that the data are monthly
+#' config_pviem(admin = c("prov_code", "dist_code"), monthly = TRUE)
+#' validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
+#' \dontshow{
+#' # Restore the user's configuration saved at the start of the example.
+#' # Otherwise the configuration set above would stay active and may silently
+#' # change the results or behaviour of any analysis run after this example.
+#' do.call(config_pviem, .old_config)
 #' }
 "dummy_monthly_ri_data"
 
@@ -133,19 +158,38 @@
 #'
 #' @source Generated data for package examples
 #' @examples
-#' \donttest{
-#'   # View the data
-#'   head(dummy_yearly_ri_data)
+#' \dontshow{
+#' # Save the user's configuration, then reset it to the default one. The
+#' # default does not match the columns of this dataset, which guarantees that
+#' # the first validation below fails as shown, whatever configuration the user
+#' # had set before running this example.
+#' .old_config <- get_pviem_config()
+#' config_pviem()
+#' }
+#' # View the data as a tibble (first rows and column types only)
+#' if (requireNamespace("dplyr", quietly = TRUE)) {
+#'   dplyr::as_tibble(dummy_yearly_ri_data)
+#' }
 #'
-#'   # Validate the data
-#'   ## Set admin to tell the package to expect the corresponding admin unit columns in
-#'   ## the data for validation
-#'   with_config(list(admin = c('prov_code', 'dist_code')), {
-#'     validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
-#'   })
+#' # Missing values are allowed in the dose columns only
+#' doses <- c("OPV0", "OPV1", "IPV1", "IPV2")
+#' colSums(is.na(dummy_yearly_ri_data[doses]))
 #'
-#'   # Check dose columns present
-#'   grep("^(OPV|IPV)", names(dummy_yearly_ri_data), value = TRUE)
+#' # Rough coverage of the first OPV dose: doses given per live birth
+#' summary(dummy_yearly_ri_data$OPV1 / dummy_yearly_ri_data$live_births)
+#'
+#' # Validation fails with the default configuration, which expects a single
+#' # administrative column, `dist_code`
+#' try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
+#'
+#' # It passes once pviem knows which columns identify the administrative units
+#' config_pviem(admin = c("prov_code", "dist_code"))
+#' validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
+#' \dontshow{
+#' # Restore the user's configuration saved at the start of the example.
+#' # Otherwise the configuration set above would stay active and may silently
+#' # change the results or behaviour of any analysis run after this example.
+#' do.call(config_pviem, .old_config)
 #' }
 "dummy_yearly_ri_data"
 
@@ -187,25 +231,42 @@
 #'
 #' @source Generated data for package examples
 #' @examples
-#' \donttest{
-#'   # View the data
-#'   head(dummy_birth_seasonality)
+#' \dontshow{
+#' # Save the user's configuration, then reset it to the default one. The
+#' # default does not match the columns of this dataset, which guarantees that
+#' # the first validation below fails as shown, whatever configuration the user
+#' # had set before running this example.
+#' .old_config <- get_pviem_config()
+#' config_pviem()
+#' }
+#' # View the data as a tibble (first rows and column types only)
+#' if (requireNamespace("dplyr", quietly = TRUE)) {
+#'   dplyr::as_tibble(dummy_birth_seasonality)
+#' }
 #'
-#'   # Validate the data
-#'   ## Set admin to tell the package to expect the corresponding admin unit columns in
-#'   ## the data for validation
-#'   with_config(list(admin = c('prov_code', 'dist_code')), {
-#'     validate_birth_seasonality(dummy_birth_seasonality)
-#'   })
+#' # Every district has one value per month
+#' table(table(dummy_birth_seasonality$dist_code))
 #'
-#'   # Plot seasonality pattern
-#'   dummy_birth_seasonality |>
-#'     ggplot2::ggplot(
-#'       ggplot2::aes(x = month, y = live_births, color = dist_code, group = dist_code)
-#'     ) +
-#'     ggplot2::geom_line() +
-#'     ggplot2::labs(title = "Birth Seasonality by District") +
-#'     ggplot2::theme_minimal()
+#' # Share of the country's births in each month
+#' births <- tapply(
+#'   dummy_birth_seasonality$live_births,
+#'   dummy_birth_seasonality$month,
+#'   sum
+#' )
+#' round(births / sum(births), 3)
+#'
+#' # Validation fails with the default configuration, which expects a single
+#' # administrative column, `dist_code`
+#' try(validate_birth_seasonality(dummy_birth_seasonality))
+#'
+#' # It passes once pviem knows which columns identify the administrative units
+#' config_pviem(admin = c("prov_code", "dist_code"))
+#' validate_birth_seasonality(dummy_birth_seasonality)
+#' \dontshow{
+#' # Restore the user's configuration saved at the start of the example.
+#' # Otherwise the configuration set above would stay active and may silently
+#' # change the results or behaviour of any analysis run after this example.
+#' do.call(config_pviem, .old_config)
 #' }
 "dummy_birth_seasonality"
 
@@ -252,26 +313,16 @@
 #'
 #' @source Generated data for package examples
 #' @examples
-#' \donttest{
-#'   # View schedule
-#'   dummy_vs_info
-#'
-#'   # Validate the schedule
-#'   validate_vs_info(dummy_vs_info, preprocessed = FALSE)
-#'
-#'   # Check dose order
-#'   dummy_vs_info |>
-#'     dplyr::group_by(vaccine) |>
-#'     dplyr::arrange(dose_num) |>
-#'     dplyr::mutate(
-#'       age_days = dplyr::case_when(
-#'         age_unit == "week" ~ age * 7,
-#'         age_unit == "month" ~ age * 30.44,
-#'         age_unit == "year" ~ age * 365.25
-#'       ),
-#'       age_ok = (age_days - dplyr::lag(age_days)) >= 0
-#'     )
+#' # View the raw schedule as a tibble (first rows and column types only)
+#' if (requireNamespace("dplyr", quietly = TRUE)) {
+#'   dplyr::as_tibble(dummy_vs_info)
 #' }
+#'
+#' # Validate the raw schedule (an error if it is invalid)
+#' validate_vs_info(dummy_vs_info, preprocessed = FALSE)
+#'
+#' # Preprocess it: ages in years and one `dose` identifier per dose
+#' preprocess_vs_info(dummy_vs_info)
 "dummy_vs_info"
 
 #' @title Preprocessed vaccination schedule dummy table
@@ -311,31 +362,17 @@
 #'
 #' @source Reprocessed [dummy_vs_info] using [preprocess_vs_info()]
 #' @examples
-#' \donttest{
-#' # View preprocessed schedule
-#' print(prep_dummy_vs_info)
+#' # View the preprocessed schedule as a tibble (first rows and column types only)
+#' if (requireNamespace("dplyr", quietly = TRUE)) {
+#'   dplyr::as_tibble(prep_dummy_vs_info)
+#' }
 #'
-#' # Validate the preprocessed schedule
+#' # Validate the preprocessed schedule (an error if it is invalid)
 #' validate_vs_info(prep_dummy_vs_info, preprocessed = TRUE)
 #'
-#' # Check age conversion
-#' prep_dummy_vs_info |>
-#'   dplyr::left_join(
-#'     dummy_vs_info |>
-#'       dplyr::group_by(vaccine) |>
-#'       dplyr::mutate(
-#'         age_years = dplyr::case_when(
-#'           age_unit == "week" ~ age / 52,
-#'           age_unit == "month" ~ age / 12,
-#'           age_unit == "year" ~ age
-#'         ),
-#'         dose = paste0(vaccine, dose_num)
-#'       ) |>
-#'       dplyr::ungroup() |>
-#'       dplyr::select(dose, age_years),
-#'     by = c("dose")
-#'   )
-#' }
+#' # It is the raw schedule after preprocessing
+#' prep <- preprocess_vs_info(dummy_vs_info)
+#' all.equal(as.data.frame(prep), prep_dummy_vs_info)
 "prep_dummy_vs_info"
 
 #' @title Default vaccine efficacy estimates data
@@ -395,17 +432,19 @@
 #' their mapping to individual rows are not currently recorded in the repository and should
 #' be added to make the dataset fully traceable.
 #' @examples
-#' \donttest{
-#' # View efficacy
-#' head(efficacy_default)
+#' # View the raw efficacy estimates as a tibble (first rows and column types only)
+#' if (requireNamespace("dplyr", quietly = TRUE)) {
+#'   dplyr::as_tibble(efficacy_default)
+#' }
 #'
-#' # Validate efficacy estimates data
+#' # Validate the estimates against the raw schedule (an error if invalid)
 #' validate_efficacy(efficacy_default, dummy_vs_info, preprocessed = FALSE)
 #'
-#' # Filter for OPV efficacy
-#' efficacy_default |>
-#'   dplyr::filter(grepl("OPV", vaccine_type))
-#' }
+#' # Efficacy type of each vaccine variant
+#' table(efficacy_default$vaccine_type, efficacy_default$type)
+#'
+#' # Preprocess them for a given schedule: n-dose efficacy per serotype
+#' preprocess_efficacy(efficacy_default, dummy_vs_info)
 "efficacy_default"
 
 #' @title Preprocessed vaccine efficacy dummy data
@@ -449,16 +488,21 @@
 #'
 #' @source Preprocessed [efficacy_default] using [preprocess_efficacy()] and [dummy_vs_info]
 #' @examples
-#' \donttest{
-#' # View efficacy
-#' head(prep_dummy_efficacy)
+#' # View the preprocessed efficacy as a tibble (first rows and column types only)
+#' if (requireNamespace("dplyr", quietly = TRUE)) {
+#'   dplyr::as_tibble(prep_dummy_efficacy)
+#' }
 #'
-#' # Validate preprocessed efficacy estimates data
+#' # Validate the preprocessed estimates (an error if they are invalid)
 #' validate_efficacy(prep_dummy_efficacy, dummy_vs_info, preprocessed = TRUE)
 #'
-#' # Check efficacy ranges
-#' summary(prep_dummy_efficacy$efficacy)
-#' }
+#' # It is efficacy_default after preprocessing with the dummy schedule
+#' prep <- preprocess_efficacy(efficacy_default, dummy_vs_info)
+#' all.equal(as.data.frame(prep), prep_dummy_efficacy)
+#'
+#' # A per-dose efficacy e becomes 1 - (1 - e)^n after n doses: bOPV has a
+#' # per-dose efficacy of 0.63, so 2 doses (OPV0 and OPV1) give
+#' 1 - (1 - 0.63)^2
 "prep_dummy_efficacy"
 
 #' @title Preprocessed vaccine efficacy dummy data

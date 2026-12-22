@@ -40,19 +40,38 @@ A data frame containing dummy data for Routine Immunization (RI) across
 }
 }
 \examples{
-\donttest{
-  # View the data
-  head(dummy_yearly_ri_data)
+\dontshow{
+# Save the user's configuration, then reset it to the default one. The
+# default does not match the columns of this dataset, which guarantees that
+# the first validation below fails as shown, whatever configuration the user
+# had set before running this example.
+.old_config <- get_pviem_config()
+config_pviem()
+}
+# View the data as a tibble (first rows and column types only)
+if (requireNamespace("dplyr", quietly = TRUE)) {
+  dplyr::as_tibble(dummy_yearly_ri_data)
+}
 
-  # Validate the data
-  ## Set admin to tell the package to expect the corresponding admin unit columns in
-  ## the data for validation
-  with_config(list(admin = c('prov_code', 'dist_code')), {
-    validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
-  })
+# Missing values are allowed in the dose columns only
+doses <- c("OPV0", "OPV1", "IPV1", "IPV2")
+colSums(is.na(dummy_yearly_ri_data[doses]))
 
-  # Check dose columns present
-  grep("^(OPV|IPV)", names(dummy_yearly_ri_data), value = TRUE)
+# Rough coverage of the first OPV dose: doses given per live birth
+summary(dummy_yearly_ri_data$OPV1 / dummy_yearly_ri_data$live_births)
+
+# Validation fails with the default configuration, which expects a single
+# administrative column, `dist_code`
+try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
+
+# It passes once pviem knows which columns identify the administrative units
+config_pviem(admin = c("prov_code", "dist_code"))
+validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
 }
 }
 \seealso{

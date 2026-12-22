@@ -6,6 +6,12 @@
 #'
 #' @return `[data.frame]` The vaccination schedule table structured as [prep_dummy_vs_info].
 #'
+#' @examples
+#' dummy_vs_info
+#'
+#' # Doses are identified by vaccine and dose number; ages are converted to years
+#' preprocess_vs_info(dummy_vs_info)
+#'
 #' @seealso [preprocess_efficacy()], [dummy_vs_info], [prep_dummy_vs_info],
 #' [compute_immunity_samples()]
 #'

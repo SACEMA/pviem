@@ -163,3 +163,51 @@ by the \code{monthly} argument in \code{\link[=config_pviem]{config_pviem()}}.
 }
 }
 
+\examples{
+\dontshow{
+# Save the current configuration before this example changes it.
+# config_pviem() changes the configuration for the whole R session, so an
+# example must give the user back the configuration they had before it ran.
+.old_config <- get_pviem_config()
+}
+# Datasets without administrative columns do not depend on the configuration
+# (each validator returns `TRUE` invisibly or throws an error)
+validate_vs_info(dummy_vs_info)
+validate_vs_info(prep_dummy_vs_info, preprocessed = TRUE)
+validate_efficacy(efficacy_default, dummy_vs_info)
+vax_imm_type <- list(OPV = c("mucosal", "humoral"), IPV = "humoral")
+validate_vax_imm_type(vax_imm_type, prep_dummy_vs_info)
+
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
+validate_birth_seasonality(dummy_birth_seasonality)
+validate_sample_pair(list(IPV2 = "live_births"), dummy_yearly_ri_data)
+
+# Validate all the inputs at once
+validate_all_data(
+  vs_info = prep_dummy_vs_info,
+  efficacy = prep_dummy_efficacy,
+  ri_data = dummy_yearly_ri_data,
+  birth_seasonality = dummy_birth_seasonality,
+  sample_pair = get_default_sample_pair(dummy_yearly_ri_data),
+  vax_imm_type = vax_imm_type
+)
+
+# Invalid inputs raise informative errors
+ri_data <- dummy_yearly_ri_data
+ri_data$OPV3 <- ri_data$OPV1 # OPV3 is not in the vaccination schedule
+try(validate_ri_data(ri_data, prep_dummy_vs_info))
+try(validate_sample_pair(list(IPV2 = "BCG1"), dummy_yearly_ri_data))
+
+# With a single administrative column, 'prov_code' becomes an unknown column
+config_pviem(admin = "dist_code")
+try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
+}
+
+}

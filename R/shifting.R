@@ -59,6 +59,51 @@
 #'   * admin columns: All administrative columns as defined in `admin` in [config_pviem()].
 #'   * `vaccine`, `dose`, `prop`: as in the previous output format.
 #'
+#' @examples
+#' \dontshow{
+#' # Save the current configuration before this example changes it.
+#' # config_pviem() changes the configuration for the whole R session, so an
+#' # example must give the user back the configuration they had before it ran.
+#' .old_config <- get_pviem_config()
+#' }
+#' # Map the administrative columns of the bundled datasets
+#' config_pviem(admin = c("prov_code", "dist_code"))
+#' imputed <- withr::with_seed(42, impute_missing_doses(dummy_yearly_ri_data))
+#'
+#' # Proportion of each dose to shift to the previous year, by admin unit
+#' shift_prop <- compute_shift_prop(
+#'   prep_dummy_vs_info,
+#'   birth_seasonality = dummy_birth_seasonality
+#' )
+#' head(shift_prop)
+#'
+#' # Without birth seasonality, births are assumed to be uniform across the year
+#' head(compute_shift_prop(prep_dummy_vs_info, admin_info = imputed))
+#'
+#' # Shift doses with precomputed proportions ...
+#' shifted <- shift_doses(imputed, shift_prop = shift_prop)
+#' head(shifted)
+#'
+#' # ... or let shift_doses() compute them, shifting only the whole part of
+#' # each proportion (a proportion of 0.5 shifts nothing)
+#' shifted <- shift_doses(
+#'   imputed,
+#'   vs_info = prep_dummy_vs_info,
+#'   birth_seasonality = dummy_birth_seasonality,
+#'   shift_mode = "partial"
+#' )
+#' head(shifted)
+#'
+#' # For monthly data, proportions only depend on the month
+#' config_pviem(admin = c("prov_code", "dist_code"), monthly = TRUE)
+#' head(compute_shift_prop(prep_dummy_vs_info))
+#' \dontshow{
+#' # Restore the user's configuration saved at the start of the example.
+#' # Otherwise the configuration set above would stay active and may silently
+#' # change the results or behaviour of any analysis run after this example.
+#' do.call(config_pviem, .old_config)
+#' }
+#'
 #' @seealso [impute_missing_doses()], [handle_extra_doses()], [compute_immunity_samples()],
 #' [validate_ri_data()], [validate_vs_info()], [validate_birth_seasonality()], [config_pviem()]
 #'

@@ -41,6 +41,27 @@ in the \code{sample_pair} argument.
 By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and
 the dose number concatenated as described in the \code{ri_data} argument.
 }
+\examples{
+\dontshow{
+# Save the current configuration before this example changes it.
+# config_pviem() changes the configuration for the whole R session, so an
+# example must give the user back the configuration they had before it ran.
+.old_config <- get_pviem_config()
+}
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+
+# Deprecated: impute_missing_doses() now computes the ratios internally
+ratios <- compute_doses_ratio(dummy_yearly_ri_data)
+head(ratios)
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
+}
+
+}
 \seealso{
 \code{\link[=impute_missing_doses]{impute_missing_doses()}}
 }

@@ -112,6 +112,63 @@ in \code{r}.
 The imputation is not done directly on the dose counts but rather on the ratios between target-reference pairs
 defined in \code{sample_pair} and the result is multiplied by the reference value to obtain the imputed dose count.
 }
+\examples{
+\dontshow{
+# Save the current configuration before this example changes it.
+# config_pviem() changes the configuration for the whole R session, so an
+# example must give the user back the configuration they had before it ran.
+.old_config <- get_pviem_config()
+}
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+ri_data <- dummy_yearly_ri_data
+colSums(is.na(ri_data[c("OPV0", "OPV1", "IPV1", "IPV2")]))
+
+# Stochastic imputation (default): dose/live births ratios are resampled
+# within each admin unit
+imputed <- withr::with_seed(42, impute_missing_doses(ri_data))
+head(imputed)
+anyNA(imputed)
+
+# Give a higher sampling probability to ratios from nearby years
+imputed <- withr::with_seed(42, {
+  impute_missing_doses(ri_data, sample_mode = "gaussian", bandwidth = 2)
+})
+
+# Deterministic imputation with the mean ratio
+imputed <- impute_missing_doses(
+  ri_data,
+  imputation_mode = "deterministic",
+  sample_mode = "mean"
+)
+
+# Impute only the IPV doses
+ipv_pair <- list(IPV1 = "live_births", IPV2 = "live_births")
+imputed <- withr::with_seed(42, {
+  impute_missing_doses(ri_data, sample_pair = ipv_pair)
+})
+colSums(is.na(imputed[, c("OPV0", "OPV1", "IPV1", "IPV2")]))
+
+# Custom imputation with the median ratio
+# (the function is first checked on random inputs)
+median_ratio <- function(r, na_idx, notnull_idx, ...) {
+  stats::median(r[notnull_idx])
+}
+imputed <- withr::with_seed(42, {
+  impute_missing_doses(
+    ri_data,
+    imputation_mode = "custom",
+    sample_mode = median_ratio
+  )
+})
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
+}
+
+}
 \seealso{
 \code{\link[=validate_ri_data]{validate_ri_data()}}, \code{\link[=validate_sample_pair]{validate_sample_pair()}}, \code{\link[=get_default_sample_pair]{get_default_sample_pair()}}, \code{\link[=shift_doses]{shift_doses()}},
 \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \code{\link[=config_pviem]{config_pviem()}}

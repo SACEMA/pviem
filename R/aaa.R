@@ -182,24 +182,40 @@ lockEnvironment(pviem_env, bindings = FALSE)
 #' [dummy_monthly_ri_data], [dummy_birth_seasonality]
 #'
 #' @examples
-#' \donttest{
-#' # Validate the package internal yearly RI data fails without setup because the default
-#' # `admin` columns mapping do not match the internal data structure
+#' \dontshow{
+#' # Save the user's configuration, then reset it to the default one. The
+#' # default does not match the columns of the bundled datasets, which
+#' # guarantees that the first validation below fails as shown, whatever
+#' # configuration the user had set before running this example.
+#' .old_config <- get_pviem_config()
+#' config_pviem()
+#' }
+#' # The default configuration expects a single administrative column,
+#' # `dist_code`, so the bundled data, which also have `prov_code`, fail
 #' try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
 #'
-#' # Validate the package internal yearly RI data works with setup but monthly RI data
-#' # fails when `monthly` is not set to TRUE as the month column is missing
-#' with_config(list(admin = c("prov_code", "dist_code")), {
-#'   validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
-#'   try(validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info))
-#' }) # with_config automatically resets the setup after the block
+#' # Map the two administrative columns of the bundled data
+#' config_pviem(admin = c("prov_code", "dist_code"))
+#' validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
 #'
-#' # Validate the package internal monthly RI data works with setup when `monthly` is
-#' # set to TRUE, but yearly RI data fails as the month column is not expected
-#' with_config(list(admin = c("prov_code", "dist_code"), monthly = TRUE), {
-#'   validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
-#'   try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
-#' })
+#' # Monthly data also need `monthly = TRUE`. Settings not given go back to
+#' # their defaults, so `admin` must be given again.
+#' config_pviem(admin = c("prov_code", "dist_code"), monthly = TRUE)
+#' validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
+#'
+#' # Map your own column names, e.g. a birth column called `births`
+#' ri_data <- dummy_yearly_ri_data
+#' names(ri_data)[names(ri_data) == "live_births"] <- "births"
+#' config_pviem(admin = c("prov_code", "dist_code"), birth = "births")
+#' validate_ri_data(ri_data, prep_dummy_vs_info)
+#'
+#' # The active configuration
+#' get_pviem_config()
+#' \dontshow{
+#' # Restore the user's configuration saved at the start of the example.
+#' # Otherwise the configuration set above would stay active and may silently
+#' # change the results or behaviour of any analysis run after this example.
+#' do.call(config_pviem, .old_config)
 #' }
 #'
 #' @export
@@ -249,14 +265,26 @@ config_pviem <- function(
 #' @return `[list]` Current column mappings, or `NULL` if [config_pviem()] hasn't been called.
 #'
 #' @examples
-#' \donttest{
-#' # Get default column mappings before setup
+#' \dontshow{
+#' # Save the current configuration before this example changes it.
+#' # config_pviem() changes the configuration for the whole R session, so an
+#' # example must give the user back the configuration they had before it ran.
+#' .old_config <- get_pviem_config()
+#' }
+#' # The active configuration
 #' get_pviem_config()
-#' with_config(list(admin = c("province", "district"), birth = "monthly_births"), {
-#'   get_pviem_config()
-#' })
-#' # After with_config, mappings revert to default
+#'
+#' # After a change, it returns the new settings
+#' config_pviem(admin = c("prov_code", "dist_code"), birth = "births")
 #' get_pviem_config()
+#'
+#' # A single setting
+#' get_pviem_config()$admin
+#' \dontshow{
+#' # Restore the user's configuration saved at the start of the example.
+#' # Otherwise the configuration set above would stay active and may silently
+#' # change the results or behaviour of any analysis run after this example.
+#' do.call(config_pviem, .old_config)
 #' }
 #'
 #' @seealso [config_pviem()], [with_config()], [local_config()]
@@ -291,12 +319,15 @@ setup_setter <- function(.setup) {
 
 #' @title Temporarily modify package setup
 #' @description
-#' `with_config()` runs code with a temporary modification to the package's
-#' setup state. `local_config()` modifies the state for the duration of the
+#' `with_config()` runs code with a temporary change to the package
+#' configuration. `local_config()` changes it for the duration of the
 #' current scope (e.g., within a function).
 #'
-#' These functions are useful for testing or temporarily changing how your
-#' package's `config_pviem()` function configures the environment.
+#' Both make local changes only: once the code or the scope ends, every
+#' setting goes back to the value it had before the call. Only the settings
+#' given in `new` change; the others keep their current values. This differs
+#' from [config_pviem()], which resets every setting not given to its default
+#' and keeps the new configuration for the rest of the session.
 #'
 #' @param new `[list]` A named list of new setup values to apply temporarily. The names should correspond
 #' to the arguments of `config_pviem()`.
@@ -306,22 +337,20 @@ setup_setter <- function(.setup) {
 #' @return `[any]` The results of the evaluation of the code argument.
 #'
 #' @examples
-#' \donttest{
-#' # Temporarily change setup for a block of code
-#' get_pviem_config()$admin # Default mappings
+#' # Temporarily change the configuration for a block of code
+#' get_pviem_config()$admin # Current mapping
 #' with_config(list(admin = c("province", "state")), {
-#'   get_pviem_config()$admin # Temporary mappings within this block
+#'   get_pviem_config()$admin # Temporary mapping within this block
 #' })
-#' get_pviem_config()$admin # Back to default mappings
+#' get_pviem_config()$admin # Back to the mapping it had before
 #'
-#' # Change setup for the duration of a function
+#' # Change the configuration for the duration of a function
 #' my_function <- function() {
 #'   local_config(list(monthly = TRUE))
-#'   get_pviem_config()$monthly # Monthly mapping within this function
+#'   get_pviem_config()$monthly # Monthly data within this function
 #' }
 #' my_function()
-#' get_pviem_config()$monthly # Back to default mapping
-#' }
+#' get_pviem_config()$monthly # Back to the value it had before
 #'
 #' @seealso
 #' [config_pviem()] for the underlying setup function,

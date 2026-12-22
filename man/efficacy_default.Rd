@@ -67,17 +67,19 @@ If the disease has only one serotype or dealing with a single serotype, the sero
 }
 }
 \examples{
-\donttest{
-# View efficacy
-head(efficacy_default)
+# View the raw efficacy estimates as a tibble (first rows and column types only)
+if (requireNamespace("dplyr", quietly = TRUE)) {
+  dplyr::as_tibble(efficacy_default)
+}
 
-# Validate efficacy estimates data
+# Validate the estimates against the raw schedule (an error if invalid)
 validate_efficacy(efficacy_default, dummy_vs_info, preprocessed = FALSE)
 
-# Filter for OPV efficacy
-efficacy_default |>
-  dplyr::filter(grepl("OPV", vaccine_type))
-}
+# Efficacy type of each vaccine variant
+table(efficacy_default$vaccine_type, efficacy_default$type)
+
+# Preprocess them for a given schedule: n-dose efficacy per serotype
+preprocess_efficacy(efficacy_default, dummy_vs_info)
 }
 \seealso{
 \link{prep_dummy_efficacy} for the preprocessed,

@@ -21,30 +21,31 @@ to the arguments of \code{config_pviem()}.}
 \verb{[any]} The results of the evaluation of the code argument.
 }
 \description{
-\code{with_config()} runs code with a temporary modification to the package's
-setup state. \code{local_config()} modifies the state for the duration of the
+\code{with_config()} runs code with a temporary change to the package
+configuration. \code{local_config()} changes it for the duration of the
 current scope (e.g., within a function).
 
-These functions are useful for testing or temporarily changing how your
-package's \code{config_pviem()} function configures the environment.
+Both make local changes only: once the code or the scope ends, every
+setting goes back to the value it had before the call. Only the settings
+given in \code{new} change; the others keep their current values. This differs
+from \code{\link[=config_pviem]{config_pviem()}}, which resets every setting not given to its default
+and keeps the new configuration for the rest of the session.
 }
 \examples{
-\donttest{
-# Temporarily change setup for a block of code
-get_pviem_config()$admin # Default mappings
+# Temporarily change the configuration for a block of code
+get_pviem_config()$admin # Current mapping
 with_config(list(admin = c("province", "state")), {
-  get_pviem_config()$admin # Temporary mappings within this block
+  get_pviem_config()$admin # Temporary mapping within this block
 })
-get_pviem_config()$admin # Back to default mappings
+get_pviem_config()$admin # Back to the mapping it had before
 
-# Change setup for the duration of a function
+# Change the configuration for the duration of a function
 my_function <- function() {
   local_config(list(monthly = TRUE))
-  get_pviem_config()$monthly # Monthly mapping within this function
+  get_pviem_config()$monthly # Monthly data within this function
 }
 my_function()
-get_pviem_config()$monthly # Back to default mapping
-}
+get_pviem_config()$monthly # Back to the value it had before
 
 }
 \seealso{

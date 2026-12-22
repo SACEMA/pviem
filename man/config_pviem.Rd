@@ -91,24 +91,40 @@ in the package's version <= 0.1.2.
 }
 
 \examples{
-\donttest{
-# Validate the package internal yearly RI data fails without setup because the default
-# `admin` columns mapping do not match the internal data structure
+\dontshow{
+# Save the user's configuration, then reset it to the default one. The
+# default does not match the columns of the bundled datasets, which
+# guarantees that the first validation below fails as shown, whatever
+# configuration the user had set before running this example.
+.old_config <- get_pviem_config()
+config_pviem()
+}
+# The default configuration expects a single administrative column,
+# `dist_code`, so the bundled data, which also have `prov_code`, fail
 try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
 
-# Validate the package internal yearly RI data works with setup but monthly RI data
-# fails when `monthly` is not set to TRUE as the month column is missing
-with_config(list(admin = c("prov_code", "dist_code")), {
-  validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
-  try(validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info))
-}) # with_config automatically resets the setup after the block
+# Map the two administrative columns of the bundled data
+config_pviem(admin = c("prov_code", "dist_code"))
+validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
 
-# Validate the package internal monthly RI data works with setup when `monthly` is
-# set to TRUE, but yearly RI data fails as the month column is not expected
-with_config(list(admin = c("prov_code", "dist_code"), monthly = TRUE), {
-  validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
-  try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
-})
+# Monthly data also need `monthly = TRUE`. Settings not given go back to
+# their defaults, so `admin` must be given again.
+config_pviem(admin = c("prov_code", "dist_code"), monthly = TRUE)
+validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
+
+# Map your own column names, e.g. a birth column called `births`
+ri_data <- dummy_yearly_ri_data
+names(ri_data)[names(ri_data) == "live_births"] <- "births"
+config_pviem(admin = c("prov_code", "dist_code"), birth = "births")
+validate_ri_data(ri_data, prep_dummy_vs_info)
+
+# The active configuration
+get_pviem_config()
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
 }
 
 }

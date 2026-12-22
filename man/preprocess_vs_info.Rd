@@ -16,6 +16,13 @@ preprocess_vs_info(vs_info)
 Transform the vaccination schedule data frame to a format suitable for further
 processing and convert the age to years.
 }
+\examples{
+dummy_vs_info
+
+# Doses are identified by vaccine and dose number; ages are converted to years
+preprocess_vs_info(dummy_vs_info)
+
+}
 \seealso{
 \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}, \link{dummy_vs_info}, \link{prep_dummy_vs_info},
 \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}
