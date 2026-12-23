@@ -127,10 +127,18 @@ lockEnvironment(pviem_env, bindings = FALSE)
 #' @title Configure column mappings
 #' @description `r lifecycle::badge("experimental")`
 #'
-#' Sets up column name mappings between user data and package expectations.
-#' This function defines which columns in your datasets correspond to required
-#' roles (e.g., administrative units, year, month, live births) for all subsequent
-#' PVIEM operations.
+#' Tell pviem which columns of your datasets play the roles it needs
+#' (administrative units, year, month, live births) and whether the routine
+#' immunization data are monthly. All the package functions use this
+#' configuration.
+#'
+#' - `config_pviem()` sets the configuration for the rest of the session.
+#'   Settings not given are reset to their defaults.
+#' - `get_pviem_config()` returns the active configuration.
+#' - `with_config()` runs code with a temporary change, and `local_config()`
+#'   makes a change that lasts until the current function or scope ends. Both
+#'   change only the settings given in `new`, keep the others, and restore
+#'   every setting to its previous value afterwards.
 #'
 #' @inheritParams commonParams
 #' @param admin `[character]` Column(s) identifying administrative units. Default `"dist_code"`.
@@ -140,7 +148,19 @@ lockEnvironment(pviem_env, bindings = FALSE)
 #' @param birth `[character(1)]` Name of live births column (default `"live_births"`)
 #' @param monthly `[logical(1)]` Is RI data monthly? Default `FALSE` (yearly).
 #'
-#' @return `[list]` Invisibly returns the complete column mapping configuration.
+#' @param new `[list]` A named list of the settings to change temporarily. The
+#'   names must be arguments of `config_pviem()`.
+#' @param code `[any]` Code to run with the temporary configuration
+#'   (`with_config()`).
+#' @param .local_envir `[environment]` Environment whose end restores the
+#'   configuration (`local_config()`). Default: the calling environment.
+#'
+#' @return
+#' - `config_pviem()`: `[list]` The new configuration, invisibly.
+#' - `get_pviem_config()`: `[list]` The active configuration, or `NULL` with a
+#'   warning if no configuration has been set.
+#' - `with_config()`: The result of `code`.
+#' - `local_config()`: `[list]` The previous configuration, invisibly.
 #'
 #' @details
 #' ## Purpose
@@ -172,14 +192,18 @@ lockEnvironment(pviem_env, bindings = FALSE)
 #'   datasets (e.g., RI data, birth seasonality data)
 #'
 #' @section Important notes:
-#' 1. **Call this first**: Always run `config_pviem()` before any analysis functions
+#' 1. **Call this first**: Run `config_pviem()` before using any other function of
+#'    the package, so that your data are read with the right columns. Otherwise the
+#'    default configuration applies, which can cause validation errors or, worse,
+#'    silently wrong results.
 #' 2. **Match column names**: Ensure mapped column names exist in your data
 #' 3. **Consistency**: Same mappings apply to all datasets (RI, seasonality, etc.)
 #' 4. **Defaults**: The default mappings are set to match the data structures used
 #'    in the package's version <= 0.1.2.
 #'
 #' @seealso [validate_all_data()], [compute_immunity_samples()], [dummy_yearly_ri_data],
-#' [dummy_monthly_ri_data], [dummy_birth_seasonality]
+#' [dummy_monthly_ri_data], [dummy_birth_seasonality], [withr::with_()] for how
+#' `with_config()` and `local_config()` are built
 #'
 #' @examples
 #' \dontshow{
@@ -209,8 +233,24 @@ lockEnvironment(pviem_env, bindings = FALSE)
 #' config_pviem(admin = c("prov_code", "dist_code"), birth = "births")
 #' validate_ri_data(ri_data, prep_dummy_vs_info)
 #'
-#' # The active configuration
+#' # The active configuration, or a single setting
 #' get_pviem_config()
+#' get_pviem_config()$birth
+#'
+#' # Temporarily change some settings for a block of code. The others, such as
+#' # `admin` and `birth`, keep their current values.
+#' with_config(list(monthly = TRUE), {
+#'   get_pviem_config()$monthly
+#' })
+#' get_pviem_config()$monthly # Back to its previous value
+#'
+#' # Change some settings until the end of a function
+#' validate_monthly <- function(ri_data) {
+#'   local_config(list(birth = "live_births", monthly = TRUE))
+#'   validate_ri_data(ri_data, prep_dummy_vs_info)
+#' }
+#' validate_monthly(dummy_monthly_ri_data)
+#' get_pviem_config()$birth # Back to its previous value
 #' \dontshow{
 #' # Restore the user's configuration saved at the start of the example.
 #' # Otherwise the configuration set above would stay active and may silently
@@ -258,37 +298,9 @@ config_pviem <- function(
   invisible(col_map)
 }
 
-#' @title Get current column mappings
-#' @description
-#' Retrieves the current column mapping configuration set by [config_pviem()].
-#'
-#' @return `[list]` Current column mappings, or `NULL` if [config_pviem()] hasn't been called.
-#'
-#' @examples
-#' \dontshow{
-#' # Save the current configuration before this example changes it.
-#' # config_pviem() changes the configuration for the whole R session, so an
-#' # example must give the user back the configuration they had before it ran.
-#' .old_config <- get_pviem_config()
-#' }
-#' # The active configuration
-#' get_pviem_config()
-#'
-#' # After a change, it returns the new settings
-#' config_pviem(admin = c("prov_code", "dist_code"), birth = "births")
-#' get_pviem_config()
-#'
-#' # A single setting
-#' get_pviem_config()$admin
-#' \dontshow{
-#' # Restore the user's configuration saved at the start of the example.
-#' # Otherwise the configuration set above would stay active and may silently
-#' # change the results or behaviour of any analysis run after this example.
-#' do.call(config_pviem, .old_config)
-#' }
-#'
-#' @seealso [config_pviem()], [with_config()], [local_config()]
+#' @rdname config_pviem
 #' @export
+#'
 get_pviem_config <- function() {
   if (is.null(pviem_env$col_map)) {
     warning("config_pviem() hasn't been called yet. Using defaults.", call. = FALSE)
@@ -317,50 +329,12 @@ setup_setter <- function(.setup) {
   old_setup
 }
 
-#' @title Temporarily modify package setup
-#' @description
-#' `with_config()` runs code with a temporary change to the package
-#' configuration. `local_config()` changes it for the duration of the
-#' current scope (e.g., within a function).
-#'
-#' Both make local changes only: once the code or the scope ends, every
-#' setting goes back to the value it had before the call. Only the settings
-#' given in `new` change; the others keep their current values. This differs
-#' from [config_pviem()], which resets every setting not given to its default
-#' and keeps the new configuration for the rest of the session.
-#'
-#' @param new `[list]` A named list of new setup values to apply temporarily. The names should correspond
-#' to the arguments of `config_pviem()`.
-#' @param code `[any]` Code to execute in the temporary environment (for `with_config()`).
-#' @param .local_envir `[environment]⁠` Environment used for scoping the change in `local_config()`.
-#'
-#' @return `[any]` The results of the evaluation of the code argument.
-#'
-#' @examples
-#' # Temporarily change the configuration for a block of code
-#' get_pviem_config()$admin # Current mapping
-#' with_config(list(admin = c("province", "state")), {
-#'   get_pviem_config()$admin # Temporary mapping within this block
-#' })
-#' get_pviem_config()$admin # Back to the mapping it had before
-#'
-#' # Change the configuration for the duration of a function
-#' my_function <- function() {
-#'   local_config(list(monthly = TRUE))
-#'   get_pviem_config()$monthly # Monthly data within this function
-#' }
-#' my_function()
-#' get_pviem_config()$monthly # Back to the value it had before
-#'
-#' @seealso
-#' [config_pviem()] for the underlying setup function,
-#' [get_pviem_config()] to retrieve current mappings
-#'
+#' @rdname config_pviem
 #' @export
 #'
 with_config <- withr::with_(set = setup_setter)
 
-#' @rdname with_config
+#' @rdname config_pviem
 #' @export
 #'
 local_config <- withr::local_(set = setup_setter)

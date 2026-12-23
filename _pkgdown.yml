@@ -16,8 +16,6 @@ reference:
     `local_config()` change it only temporarily.
   contents:
   - config_pviem
-  - get_pviem_config
-  - with_config
 
 - title: Input preparation
   desc: >
