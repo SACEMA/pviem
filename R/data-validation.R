@@ -193,7 +193,7 @@ validate_vs_info <- function(vs_info, ..., preprocessed = FALSE) {
   df_name <- 'vs_info' #|> rlang::enexpr() |> rlang::as_label()
   req_cols_type <- pviem_env$DATA_SPECS$vs_info |>
     with(if (preprocessed) type[req_cols] else type[raw_cols])
-  id_cols = if (preprocessed) {
+  id_cols <- if (preprocessed) {
     pviem_env$DATA_SPECS$vs_info$id_cols
   } else {
     pviem_env$DATA_SPECS$vs_info$id_cols_raw
@@ -228,7 +228,7 @@ validate_vs_info <- function(vs_info, ..., preprocessed = FALSE) {
         )
       }
 
-      first_idx = dose_num[1]
+      first_idx <- dose_num[1]
       if (!(first_idx %in% 0:1)) {
         check_dose <- "IFD"
       } else if (!is_consecutive(dose_num)) {
@@ -318,7 +318,7 @@ validate_efficacy <- function(efficacy, vs_info, ..., preprocessed = FALSE) {
   df_name <- 'efficacy' #|> rlang::enexpr() |> rlang::as_label()
   req_cols_type <- pviem_env$DATA_SPECS$efficacy |>
     with(if (preprocessed) type[req_cols] else type[raw_cols])
-  id_cols = if (preprocessed) {
+  id_cols <- if (preprocessed) {
     pviem_env$DATA_SPECS$efficacy$id_cols
   } else {
     pviem_env$DATA_SPECS$efficacy$id_cols_raw
@@ -569,13 +569,41 @@ validate_ri_data <- function(ri_data, vs_info) {
   invisible(TRUE)
 }
 
-#' @rdname validate_all_data
-#'
+#' @title Validate live births data
 #' @description
-#' - `validate_live_births()`: `r lifecycle::badge("deprecated")` Validate live births data. This function is
-#' deprecated as of version 0.2.0 as live births data should now be included in the routine immunization data.
-#' This function will be removed in a future version.
+#' `r lifecycle::badge("deprecated")`
 #'
+#' This function is deprecated as of version 0.2.0. Live births are now a
+#' column of the routine immunization data, named by the `birth` argument of
+#' [config_pviem()], and are validated by [validate_ri_data()].
+#'
+#' @param live_births `[data.frame]` Number of live births per administrative
+#' unit and year, as in [dummy_live_births].
+#'
+#' @return `TRUE` invisibly if the data are valid; an error otherwise.
+#'
+#' @examples
+#' \dontshow{
+#' # Save the current configuration before this example changes it.
+#' # config_pviem() changes the configuration for the whole R session, so an
+#' # example must give the user back the configuration they had before it ran.
+#' .old_config <- get_pviem_config()
+#' }
+#' # Deprecated: include live births in the routine immunization data instead
+#' config_pviem(admin = "dist_code")
+#' validate_live_births(dummy_live_births)
+#'
+#' # The replacement: the birth column is validated with the other columns
+#' config_pviem(admin = c("prov_code", "dist_code"))
+#' validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
+#' \dontshow{
+#' # Restore the user's configuration saved at the start of the example.
+#' # Otherwise the configuration set above would stay active and may silently
+#' # change the results or behaviour of any analysis run after this example.
+#' do.call(config_pviem, .old_config)
+#' }
+#'
+#' @seealso [validate_ri_data()], [config_pviem()]
 #' @export
 #'
 validate_live_births <- function(live_births) {
@@ -656,7 +684,7 @@ validate_birth_seasonality <- function(birth_seasonality) {
     by = c(pviem_env$col_map$admin)
   ][ok == FALSE, .join_admin_cols(.SD, sep = pviem_env$JOIN_SEP, .unique = TRUE)]
 
-  n = length(admin_dup_month)
+  n <- length(admin_dup_month)
   if (n > 0) {
     sp <- if (n == 1) c('', 'has') else c('s', 'have')
     msg <- c(

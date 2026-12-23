@@ -34,6 +34,11 @@ argument or ensure that \code{ri_data} is validated to have the appropriate dose
 \code{ri_data} with the addition of the \code{birth} column defined in \code{\link[=config_pviem]{config_pviem()}}.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+This function is deprecated as of version 0.2.0: \code{\link[=impute_missing_doses]{impute_missing_doses()}}
+now computes the ratios internally.
+
 Calculate the ratios to be used for missing dose imputation using the target-reference pairs
 in the \code{sample_pair} argument.
 }

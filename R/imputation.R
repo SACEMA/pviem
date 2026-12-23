@@ -272,8 +272,14 @@ impute_missing_doses <- function(
 }
 
 #' @title Compute doses ratio for imputation
-#' @description Calculate the ratios to be used for missing dose imputation using the target-reference pairs
-#'  in the `sample_pair` argument.
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated as of version 0.2.0: [impute_missing_doses()]
+#' now computes the ratios internally.
+#'
+#' Calculate the ratios to be used for missing dose imputation using the target-reference pairs
+#' in the `sample_pair` argument.
 #'
 #' @inheritParams commonParams
 #' @inheritParams commonParamsImpute

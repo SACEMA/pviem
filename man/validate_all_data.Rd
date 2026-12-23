@@ -5,7 +5,6 @@
 \alias{validate_vs_info}
 \alias{validate_efficacy}
 \alias{validate_ri_data}
-\alias{validate_live_births}
 \alias{validate_birth_seasonality}
 \alias{validate_sample_pair}
 \alias{validate_vax_imm_type}
@@ -27,8 +26,6 @@ validate_vs_info(vs_info, ..., preprocessed = FALSE)
 validate_efficacy(efficacy, vs_info, ..., preprocessed = FALSE)
 
 validate_ri_data(ri_data, vs_info)
-
-validate_live_births(live_births)
 
 validate_birth_seasonality(birth_seasonality)
 
@@ -81,12 +78,6 @@ returns invisibly \code{TRUE}.
 
 \itemize{
 \item \code{validate_ri_data()}: Validate routine immunization data.
-}
-
-\itemize{
-\item \code{validate_live_births()}: \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Validate live births data. This function is
-deprecated as of version 0.2.0 as live births data should now be included in the routine immunization data.
-This function will be removed in a future version.
 }
 
 \itemize{

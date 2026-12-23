@@ -6,3 +6,79 @@ template:
   theme-dark: github-dark
   bslib:
     primary: "#4054A4"
+
+reference:
+- title: Configuration
+  desc: >
+    Tell pviem which columns of your data identify the administrative units,
+    the time and the live births, and whether the data are monthly. Set it
+    once per session with `config_pviem()`; `with_config()` and
+    `local_config()` change it only temporarily.
+  contents:
+  - config_pviem
+  - get_pviem_config
+  - with_config
+
+- title: Input preparation
+  desc: >
+    Convert the vaccination schedule and the efficacy estimates to the format
+    used by the estimation, and build the inputs derived from your data.
+  contents:
+  - preprocess_vs_info
+  - preprocess_efficacy
+  - get_neighbors
+  - get_default_sample_pair
+
+- title: Input validation
+  desc: >
+    Check every input before the estimation, one at a time or all at once.
+    Each validator returns `TRUE` invisibly or stops with an informative error.
+  contents:
+  - validate_all_data
+
+- title: Estimation steps
+  desc: >
+    The steps of the immunity estimation, in the order they are applied to
+    the routine immunization data. Use them to inspect or customise a step.
+  contents:
+  - impute_missing_doses
+  - shift_doses
+  - handle_extra_doses
+  - compute_immunity
+
+- title: Full estimation
+  desc: >
+    Run all the estimation steps in one call, for one or many stochastic
+    samples, and summarise the samples.
+  contents:
+  - compute_immunity_sample
+
+- title: Example data
+  desc: >
+    Synthetic datasets for the fictional country Fakeland, used in the
+    examples and vignettes. They show the expected format of each input.
+- subtitle: Routine immunization and births
+  contents:
+  - dummy_yearly_ri_data
+  - dummy_monthly_ri_data
+  - dummy_birth_seasonality
+- subtitle: Vaccination schedule and efficacy
+  contents:
+  - dummy_vs_info
+  - prep_dummy_vs_info
+  - efficacy_default
+  - prep_dummy_efficacy
+- subtitle: Administrative boundaries
+  contents:
+  - fakeland
+
+- title: Deprecated
+  desc: >
+    These functions and datasets are kept for backward compatibility and
+    will be removed in a future version.
+  contents:
+  - compute_doses_ratio
+  - validate_live_births
+  - dummy_ri_data
+  - dummy_live_births
+  - prep_efficacy_default
