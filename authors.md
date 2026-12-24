@@ -12,7 +12,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/SACEMA/pviem/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/SACEMA/pviem/blob/v0.2.4/DESCRIPTION)
 
 Adjagba O, Bingham J, van Schalkwyk C (2026). *pviem: Population-Level
 Vaccine-Preventable Disease Immunity Estimation*. R package version
