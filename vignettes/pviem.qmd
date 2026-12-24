@@ -1,6 +1,5 @@
 ---
 title: Getting started
-date: June 21, 2026
 vignette: >
   %\VignetteIndexEntry{Getting started}
   %\VignetteEngine{quarto::html}
@@ -9,14 +8,20 @@ vignette: >
 
 # Introduction {#sec:intro}
 
-This vignette provides a concise, runnable introduction to using **{{<meta params.pkg.name>}}** to estimate population immunity to poliovirus in **Fakeland**, a fictional demo country with synthetic example data included in the package. It walks through a minimal end-to-end workflow: configuration, data preparation, sampling-based immunity estimation, and summarization/visualization. If this is your first time using the package, read `vignette("setup")` to configure it and `vignette("data")` to learn about required inputs. For complete examples, see `vignette("workflow")`.
+**{{<meta params.pkg.name>}}** estimates vaccine-induced immunity from routine immunization data: for each administrative unit, birth cohort (year, or month) and serotype, the proportion of children immune by immunity type (e.g. mucosal or humoral for polio) or by vaccine. It imputes missing dose counts, aligns doses with the birth cohort of the children who received them, handles doses that exceed live births, and combines the result with vaccine efficacy estimates. Repeating this over several imputation samples gives an uncertainty interval around each estimate.
+
+This vignette is the place to start. It runs a minimal end-to-end workflow on **Fakeland**, a fictional country with synthetic example data included in the package: configuration, data preparation, immunity estimation, and summarization and visualization. Then read:
+
+- `vignette("setup")` for the configuration of the package;
+- `vignette("data")` for the required inputs and their formats;
+- `vignette("workflow")` for each step of the pipeline in detail.
 
 # Quick workflow {#sec:workflow}
 
 At a high level the workflow is:
 
 1. Configure the package with `config_pviem()`.
-2. Load and preprocess input datasets (vaccination schedules, efficacy, routine immunization, births, spatial neighbors).
+2. Load and preprocess input datasets (vaccination schedule, efficacy, routine immunization with live births, birth seasonality, spatial neighbors).
 3. Generate stochastic immunity samples with `compute_immunity_samples()`.
 4. Summarize samples (point estimates and uncertainty) with `summarize_immunity_samples()` and visualize results.
 
@@ -31,19 +36,14 @@ library(furrr)
 
 # Configure parallel processing (adjust workers for your system)
 plan(multisession, workers = min(4L, availableCores()))
-seed <- 42
-set.seed(seed)
 ```
 
 ```{r}
 #| label: plot-setup
 
-alpha_ <- 0.5
 imm_color_scheme <- c(
   mucosal = "#0072B2",
   humoral = "#D55E00"
-  # mucosal = "#66a61e",
-  # humoral = "#7570b3"
 )
 ```
 
@@ -134,6 +134,8 @@ district_immunity <- summarize_immunity_samples(immunity_samples)
 head(district_immunity, n = 10)
 ```
 
+Each row is one district, birth year, serotype and immunity `type`. `.mean` is the mean immunity level (the proportion of the birth cohort immune) across samples, and `.lower` and `.upper` are the 2.5% and 97.5% sample quantiles. See `?summarize_immunity_samples` for the other columns.
+
 ```{r}
 #| label: plot-immunity-dist
 district_immunity[
@@ -190,4 +192,9 @@ province_immunity[
   )
 ```
 
-For production runs, increase `n_samples` until the summaries are stable and adjust the parallel-processing plan to suit the available hardware.
+For production runs, increase `n_samples` until the summaries are stable and adjust the parallel-processing plan to suit the available hardware. When you are done, go back to sequential processing:
+
+```{r}
+#| label: plan-sequential
+plan(sequential)
+```

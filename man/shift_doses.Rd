@@ -71,16 +71,17 @@ birth distribution to accommodate the birth cohort.
 The \code{shift_doses()} function shifts doses to match the birth cohort based on the vaccination
 schedule. The shift is performed according to the specified \code{shift_mode} which can be either:
 \itemize{
-\item \code{'full'} (default): Shift doses using the full proportion. This means that if the proportion
-is 0.5, half of the doses at a given time point (year or month) will be shifted to the previous
-time point. However, if the proportion is 1.25, the number of doses at a given time point will
-be moved to the previous time point and the same rule from the previous example applies to the
-remaining fraction (0.25) from the new time point.
-\item \code{'partial'}: Shift doses using the integer part of the proportion. This means that if the
-proportion is 0.5, nothing happens. On the other hand, if the proportion is 1.25, the number of
-doses at a given time point will be moved to the previous time point. So the difference with the
-"full" mode is that nothing/everything is shifted.
+\item \code{'full'} (default): Shift doses using the whole proportion. With a proportion of 0.5, half of the
+doses recorded at a time point (year or month) are moved to the previous time point. With a
+proportion of 1.25, 75\% of the doses are moved back one time point and 25\% are moved back two.
+\item \code{'partial'}: Shift doses using only the whole part of the proportion, so doses move back by whole
+time points only. With a proportion of 0.5 nothing is shifted; with 1.25 all the doses are moved
+back one time point.
 }
+
+Doses are only moved backwards, so the most recent birth cohorts are underestimated: the doses they
+receive after the last time point of the data are not observed. Keep this in mind when interpreting
+them.
 }
 
 \subsection{Shift proportion calculation}{
@@ -106,6 +107,52 @@ the 12 months of a year for all admin units. The output format is:
 \item \code{vaccine}, \code{dose}, \code{prop}: as in the previous output format.
 }
 }
+}
+\examples{
+\dontshow{
+# Save the current configuration before this example changes it.
+# config_pviem() changes the configuration for the whole R session, so an
+# example must give the user back the configuration they had before it ran.
+.old_config <- get_pviem_config()
+}
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+imputed <- withr::with_seed(42, impute_missing_doses(dummy_yearly_ri_data))
+
+# Proportion of each dose to shift to the previous year, by admin unit
+shift_prop <- compute_shift_prop(
+  prep_dummy_vs_info,
+  birth_seasonality = dummy_birth_seasonality
+)
+head(shift_prop)
+
+# Without birth seasonality, births are assumed to be uniform across the year
+head(compute_shift_prop(prep_dummy_vs_info, admin_info = imputed))
+
+# Shift doses with precomputed proportions ...
+shifted <- shift_doses(imputed, shift_prop = shift_prop)
+head(shifted)
+
+# ... or let shift_doses() compute them, shifting only the whole part of
+# each proportion (a proportion of 0.5 shifts nothing)
+shifted <- shift_doses(
+  imputed,
+  vs_info = prep_dummy_vs_info,
+  birth_seasonality = dummy_birth_seasonality,
+  shift_mode = "partial"
+)
+head(shifted)
+
+# For monthly data, proportions only depend on the month
+config_pviem(admin = c("prov_code", "dist_code"), monthly = TRUE)
+head(compute_shift_prop(prep_dummy_vs_info))
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
+}
+
 }
 \seealso{
 \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}},

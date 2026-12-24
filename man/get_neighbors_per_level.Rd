@@ -15,8 +15,8 @@ for each administrative unit. The names of the list should be the administrative
 values should be vectors of neighboring administrative unit codes.}
 
 \item{max_level}{\verb{[integer(1)]} An integer specifying the maximum neighbor distance (in levels of
-adjacency) to retrieve. Default is \code{Inf} meaning to the maximum level possible. We have the same
-behavior as \code{Inf} when the specified level cannot be reached for the given administrative unit.}
+adjacency) to retrieve. Default \code{Inf}: all levels. If a unit has fewer levels of neighbors than
+\code{max_level}, all of its levels are returned.}
 }
 \value{
 \verb{[list<character>>]} A list where each element is a vector of administrative unit codes

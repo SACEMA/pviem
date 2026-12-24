@@ -8,14 +8,14 @@
 #' or [dummy_monthly_ri_data] (see **RI data section in details**).
 #'
 #' @param doses_ratio `[data.frame]` `r lifecycle::badge("deprecated")` This argument is deprecated as of version
-#' 0.2.0 and will be removed in future versions. Ratios are now computed internally within this functions, so
+#' 0.2.0 and will be removed in future versions. Ratios are now computed internally by this function, so
 #' there is no need to compute them separately.
 #'
-#' @param sample_pair `[list<character(1) = character(1)>]` Named list where each name is a dose (e.g. 'OPV1')
-#' we would like to impute (we see as target) and the corresponding value is the reference (i.e. 'OPV0') we would
-#' like to use as denominator (we see as reference) to compute the ratios (target/reference) during the missing
-#' doses imputation. The reference may represent live births or any other dose. When `NULL`, the default value is
-#' computed using the [get_default_sample_pair()].
+#' @param sample_pair `[list<character(1) = character(1)>]` Named list mapping each dose column to impute (the
+#' name, called the target) to the column used as its denominator (the value, called the reference), e.g.
+#' `list(OPV1 = "live_births", IPV2 = "OPV1")`. Missing values of a target are imputed from the target/reference
+#' ratios. The reference may be the birth column or any other dose column. When `NULL`, the default from
+#' [get_default_sample_pair()] is used: every dose column with missing values, divided by the birth column.
 #'
 #' @param imputation_mode `['stochastic' | 'deterministic' | 'custom']` Indicates the imputation assumption to use
 #' when imputing missing doses (see **Imputation assumptions section in details**).
@@ -23,11 +23,10 @@
 #' @param sample_mode `[character(1) | function(1)]` Indicates the sampling approach to use. The options
 #' to choose from, depend on the `imputation_mode` value (see **Imputation assumptions section in details**).
 #'
-#' @param bandwidth `[numeric(1)]` Indicates the standard deviation of the Gaussian kernel to use when
-#' `sample_mode = "gaussian"`. The value has to be chosen carefully. Too small values might lead to very localised
-#' sampling and thus less accurate imputation, while too large values might lead to almost uniform sampling and thus
-#' less accurate imputation as well. So chose a value that is large enough to allow sampling from a reasonable range
-#' of years or months but not too large to be close to uniform sampling. The default value is 1.
+#' @param bandwidth `[numeric(1)]` Standard deviation of the Gaussian weights used when
+#' `sample_mode = "gaussian"`, in time steps (years, or months if `monthly = TRUE` in [config_pviem()]).
+#' A small value samples almost only the observations next to the missing value; a large value makes the
+#' weights nearly equal, as with `sample_mode = "uniform"`. Default 1.
 #'
 #' @param zero.rm `[logical(1)]` If TRUE (default), zeros are removed during the imputation of missing doses.
 #'
@@ -64,8 +63,8 @@
 #'     - `'gaussian'`: Similar to `'position'` but applies Gaussian-shaped weights with mean 0 and standard deviation
 #'     equal to `bandwidth`, providing a smooth decay in probability as temporal distance increases.
 #'
-#'   * `'deterministic'`: Impute missing values using the mean, the median, the minimum or the maximum of the
-#'   observed values. The `sample_mode` argument options for this imputation assumption are:
+#'   * `'deterministic'`: Impute missing values using the mean, the minimum or the maximum of the
+#'   observed ratios. The `sample_mode` argument options for this imputation assumption are:
 #'     - `'mean'` (default for this imputation mode): Impute missing values using the mean of all non-null ratios
 #'     for each missing value.
 #'     - `'min'`: Impute missing values using the minimum of all non-null ratios for each missing value.
@@ -83,6 +82,62 @@
 #' @note
 #' The imputation is not done directly on the dose counts but rather on the ratios between target-reference pairs
 #' defined in `sample_pair` and the result is multiplied by the reference value to obtain the imputed dose count.
+#'
+#' @examples
+#' \dontshow{
+#' # Save the current configuration before this example changes it.
+#' # config_pviem() changes the configuration for the whole R session, so an
+#' # example must give the user back the configuration they had before it ran.
+#' .old_config <- get_pviem_config()
+#' }
+#' # Map the administrative columns of the bundled datasets
+#' config_pviem(admin = c("prov_code", "dist_code"))
+#' ri_data <- dummy_yearly_ri_data
+#' colSums(is.na(ri_data[c("OPV0", "OPV1", "IPV1", "IPV2")]))
+#'
+#' # Stochastic imputation (default): dose/live births ratios are resampled
+#' # within each admin unit
+#' imputed <- withr::with_seed(42, impute_missing_doses(ri_data))
+#' head(imputed)
+#' anyNA(imputed)
+#'
+#' # Give a higher sampling probability to ratios from nearby years
+#' imputed <- withr::with_seed(42, {
+#'   impute_missing_doses(ri_data, sample_mode = "gaussian", bandwidth = 2)
+#' })
+#'
+#' # Deterministic imputation with the mean ratio
+#' imputed <- impute_missing_doses(
+#'   ri_data,
+#'   imputation_mode = "deterministic",
+#'   sample_mode = "mean"
+#' )
+#'
+#' # Impute only the IPV doses
+#' ipv_pair <- list(IPV1 = "live_births", IPV2 = "live_births")
+#' imputed <- withr::with_seed(42, {
+#'   impute_missing_doses(ri_data, sample_pair = ipv_pair)
+#' })
+#' colSums(is.na(imputed[, c("OPV0", "OPV1", "IPV1", "IPV2")]))
+#'
+#' # Custom imputation with the median ratio
+#' # (the function is first checked on random inputs)
+#' median_ratio <- function(r, na_idx, notnull_idx, ...) {
+#'   stats::median(r[notnull_idx])
+#' }
+#' imputed <- withr::with_seed(42, {
+#'   impute_missing_doses(
+#'     ri_data,
+#'     imputation_mode = "custom",
+#'     sample_mode = median_ratio
+#'   )
+#' })
+#' \dontshow{
+#' # Restore the user's configuration saved at the start of the example.
+#' # Otherwise the configuration set above would stay active and may silently
+#' # change the results or behaviour of any analysis run after this example.
+#' do.call(config_pviem, .old_config)
+#' }
 #'
 #' @seealso [validate_ri_data()], [validate_sample_pair()], [get_default_sample_pair()], [shift_doses()],
 #' [compute_immunity_samples()], [config_pviem()]
@@ -216,8 +271,14 @@ impute_missing_doses <- function(
 }
 
 #' @title Compute doses ratio for imputation
-#' @description Calculate the ratios to be used for missing dose imputation using the target-reference pairs
-#'  in the `sample_pair` argument.
+#' @description
+#' `r lifecycle::badge("deprecated")`
+#'
+#' This function is deprecated as of version 0.2.0: [impute_missing_doses()]
+#' now computes the ratios internally.
+#'
+#' Calculate the ratios to be used for missing dose imputation using the target-reference pairs
+#' in the `sample_pair` argument.
 #'
 #' @inheritParams commonParams
 #' @inheritParams commonParamsImpute
@@ -232,6 +293,26 @@ impute_missing_doses <- function(
 #' @note
 #' By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and
 #' the dose number concatenated as described in the `ri_data` argument.
+#'
+#' @examples
+#' \dontshow{
+#' # Save the current configuration before this example changes it.
+#' # config_pviem() changes the configuration for the whole R session, so an
+#' # example must give the user back the configuration they had before it ran.
+#' .old_config <- get_pviem_config()
+#' }
+#' # Map the administrative columns of the bundled datasets
+#' config_pviem(admin = c("prov_code", "dist_code"))
+#'
+#' # Deprecated: impute_missing_doses() now computes the ratios internally
+#' ratios <- compute_doses_ratio(dummy_yearly_ri_data)
+#' head(ratios)
+#' \dontshow{
+#' # Restore the user's configuration saved at the start of the example.
+#' # Otherwise the configuration set above would stay active and may silently
+#' # change the results or behaviour of any analysis run after this example.
+#' do.call(config_pviem, .old_config)
+#' }
 #'
 #' @seealso [impute_missing_doses()]
 #'

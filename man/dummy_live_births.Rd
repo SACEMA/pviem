@@ -29,7 +29,7 @@ Live births data is now integrated directly in RI datasets:
 }
 }
 \details{
-\subsection{Migration Guide}{
+\subsection{Migration guide}{
 
 For backward compatibility, you can still use this dataset with \code{\link[=config_pviem]{config_pviem()}},
 but consider updating to the new format:

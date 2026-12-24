@@ -27,19 +27,23 @@ A synthetic administrative boundary dataset for a fictional country called "Fake
 designed for package demonstration, testing, and example workflows.
 }
 \details{
-\subsection{Administrative Hierarchy}{
+\subsection{Administrative hierarchy}{
+
+Fakeland has 6 provinces and 40 districts. An excerpt of the hierarchy:
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{Fakeland (country)
 ├── Province A (PR_A)
 │   ├── District A01
-│   └── District A02
-└── Province B (PR_B)
-    ├── District B01
-    └── District B02
+│   ├── District A02
+│   └── ...
+├── Province B (PR_B)
+│   ├── District B01
+│   └── ...
+└── ...
 }\if{html}{\out{</div>}}
 }
 
-\subsection{Usage in Package Functions}{
+\subsection{Usage in package functions}{
 
 This shapefile is used by:
 \itemize{
@@ -48,11 +52,15 @@ This shapefile is used by:
 }
 }
 \examples{
-\donttest{
-  # Plot the administrative boundaries
+# Number of districts in each province
+table(fakeland$admin1_code)
+
+# Plot the administrative boundaries
+if (requireNamespace("ggplot2", quietly = TRUE)) {
   ggplot2::ggplot(fakeland) +
     ggplot2::geom_sf(ggplot2::aes(fill = admin1_code)) +
-    ggplot2::theme_minimal()
+    ggplot2::theme_minimal() +
+    ggplot2::labs(title="Fakeland map", fill = "Admin1 code")
 }
 }
 \seealso{

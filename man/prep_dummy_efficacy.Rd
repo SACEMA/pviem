@@ -31,7 +31,7 @@ efficacy estimates) using \code{\link[=preprocess_efficacy]{preprocess_efficacy(
 \link{dummy_vs_info}.
 }
 \details{
-\subsection{Preprocessing Steps}{
+\subsection{Preprocessing steps}{
 
 The \code{\link[=preprocess_efficacy]{preprocess_efficacy()}} function:
 \enumerate{
@@ -42,7 +42,7 @@ The \code{\link[=preprocess_efficacy]{preprocess_efficacy()}} function:
 }
 }
 
-\subsection{Important Note}{
+\subsection{Important note}{
 
 This dataset uses the dummy vaccination schedule (\link{dummy_vs_info}) for preprocessing.
 For real analyses, users should preprocess \link{efficacy_default} with their own
@@ -50,16 +50,21 @@ vaccination schedule using \code{\link[=preprocess_efficacy]{preprocess_efficacy
 }
 }
 \examples{
-\donttest{
-# View efficacy
-head(prep_dummy_efficacy)
+# View the preprocessed efficacy as a tibble (first rows and column types only)
+if (requireNamespace("dplyr", quietly = TRUE)) {
+  dplyr::as_tibble(prep_dummy_efficacy)
+}
 
-# Validate preprocessed efficacy estimates data
+# Validate the preprocessed estimates (an error if they are invalid)
 validate_efficacy(prep_dummy_efficacy, dummy_vs_info, preprocessed = TRUE)
 
-# Check efficacy ranges
-summary(prep_dummy_efficacy$efficacy)
-}
+# It is efficacy_default after preprocessing with the dummy schedule
+prep <- preprocess_efficacy(efficacy_default, dummy_vs_info)
+all.equal(as.data.frame(prep), prep_dummy_efficacy)
+
+# A per-dose efficacy e becomes 1 - (1 - e)^n after n doses: bOPV has a
+# per-dose efficacy of 0.63, so 2 doses (OPV0 and OPV1) give
+1 - (1 - 0.63)^2
 }
 \seealso{
 \link{efficacy_default} for raw efficacy data,

@@ -34,12 +34,38 @@ argument or ensure that \code{ri_data} is validated to have the appropriate dose
 \code{ri_data} with the addition of the \code{birth} column defined in \code{\link[=config_pviem]{config_pviem()}}.
 }
 \description{
+\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
+
+This function is deprecated as of version 0.2.0: \code{\link[=impute_missing_doses]{impute_missing_doses()}}
+now computes the ratios internally.
+
 Calculate the ratios to be used for missing dose imputation using the target-reference pairs
 in the \code{sample_pair} argument.
 }
 \note{
 By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and
 the dose number concatenated as described in the \code{ri_data} argument.
+}
+\examples{
+\dontshow{
+# Save the current configuration before this example changes it.
+# config_pviem() changes the configuration for the whole R session, so an
+# example must give the user back the configuration they had before it ran.
+.old_config <- get_pviem_config()
+}
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+
+# Deprecated: impute_missing_doses() now computes the ratios internally
+ratios <- compute_doses_ratio(dummy_yearly_ri_data)
+head(ratios)
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
+}
+
 }
 \seealso{
 \code{\link[=impute_missing_doses]{impute_missing_doses()}}

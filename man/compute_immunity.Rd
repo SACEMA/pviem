@@ -65,26 +65,22 @@ significantly impact the resulting immunity estimates. Here are the details of t
 \item \code{'organised'} (default): Ideally, the number of children receiving the \emph{n}th dose of a vaccine in a given
 administrative unit-time should not exceed those who received the *(n-1)*th dose (or the birth cohort size for
 the first dose). However, real-world data often violates this logical constraint due to migration, mortality,
-or reporting discrepancies. The \code{'organised'} assumption enforces sequential consistency in dose receipt.
-The algorithm works as follows:
-\enumerate{
-\item For each administrative unit-time, identify the dose with the smallest count across the vaccine series
-(doses 1 through \emph{n})
-\item This minimum count represents the number of children who received \strong{all} \emph{n} doses
-\item Remove this dose count from the list and subtract the \emph{n}-dose count from each remaining count
-\item The minimum count from the new list represents the number of children who received \emph{n-1} doses
-\item Repeat this process iteratively for \emph{n-2}, \emph{n-3}, down to 0 dose.
-}
-}
-
-This process ensures no child is counted as receiving dose \emph{k} without having received all preceding doses.
-The dose-specific populations are then combined with dose-specific efficacy estimates to calculate immunity
-levels.
-\itemize{
+or reporting discrepancies. The \code{'organised'} assumption enforces sequential consistency in dose receipt: no
+child receives dose \emph{k} without all the preceding doses. For each administrative unit-time, the dose counts
+of a vaccine are sorted in decreasing order, and the number of children who received exactly \emph{k} doses is the
+\emph{k}th largest count minus the *(k+1)*th largest one (the smallest count is the number of children who
+received all the doses). For example, with counts of 100, 80 and 90 for three doses, 10 children received
+exactly one dose (100 - 90), 10 exactly two (90 - 80) and 80 all three. The rest of the birth cohort
+received no dose (\code{zero_dose}).
 \item \code{'random'}: Represents a bounding case with extreme assumptions: dose numbers are recorded based solely on
 the child's age, independent of vaccination history. Under this scenario, receiving doses at older ages is
-uncorrelated with receiving doses at younger ages.
+uncorrelated with receiving doses at younger ages. The number of children with each number of doses is then
+\strong{drawn at random} from a multinomial distribution, so results vary between runs: set a seed (e.g. with
+\code{\link[=set.seed]{set.seed()}} or \code{\link[withr:with_seed]{withr::with_seed()}}) for reproducible results.
 }
+
+In both cases, the numbers of children by number of doses are combined with the n-doses efficacy estimates
+to calculate immunity levels.
 }
 
 \subsection{Vaccine immunity type mapping}{
@@ -107,30 +103,75 @@ immunization and efficacy estimates data.
 
 \subsection{Correlation between vaccines}{
 
-The \code{rho} parameter controlling the correlation between different vaccines is crucial when multiple vaccines
-contribute to the same immunity type:
+The \code{rho} parameter, between 0 and 1, sets the correlation between vaccines that contribute to the same
+immunity type. For two vaccines A and B with immunity levels \eqn{p_A} and \eqn{p_B}, the proportion
+immune through both is
+\deqn{P(A \cap B) = p_A p_B + \rho \sqrt{p_A (1 - p_A) p_B (1 - p_B)},}{P(A and B) = pA pB + rho sqrt(pA (1 - pA) pB (1 - pB)),}
+bounded to its possible range, and the immunity level of the type is \eqn{p_A + p_B - P(A \cap B)}{pA + pB - P(A and B)}.
 \itemize{
-\item \code{rho = 0}: Assumes that receiving one vaccine is unrelated to receiving another vaccine.
-\item \code{rho = 1}: Assumes that children who receive one vaccine are as likely as possible
-to also receive the other vaccine.
-\item \verb{0 < rho < 1}: Assumes partial correlation, indicating some level of association between vaccine uptake.
+\item \code{rho = 0}: Receiving one vaccine is unrelated to receiving the other (largest combined immunity).
+\item \code{rho = 1}: Children who receive one vaccine are as likely as the data allow to also receive the
+other, so the two vaccines overlap most (smallest combined immunity).
+\item \verb{0 < rho < 1}: Partial overlap between the two.
 }
 
-If more than two vaccines contribute to the same immunity type, \code{rho} can be:
+If more than two vaccines contribute to the same immunity type, the same formula is applied to every
+subset of vaccines (inclusion-exclusion), and \code{rho} can be:
 \itemize{
 \item a single value applied uniformly across all vaccine pairs, or
 \item a correlation matrix specifying pairwise correlations between each vaccine. The matrix rows and columns
 should be named according to the vaccine names in \code{vax_imm_type}.
 }
-
-This parameter represents assumptions about the overlap in uptake of vaccines that confer
-the same immunity type. The calculation applies this assumption when combining vaccine-specific
-immunity estimates.
 }
 }
 \note{
 Ideally, \code{ri_data} should be the output of \code{\link[=handle_extra_doses]{handle_extra_doses()}} to make sure that no dose count exceed the
 birth cohort.
+}
+\examples{
+\dontshow{
+# Save the current configuration before this example changes it.
+# config_pviem() changes the configuration for the whole R session, so an
+# example must give the user back the configuration they had before it ran.
+.old_config <- get_pviem_config()
+}
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+admin_cols <- c("admin1_code", "admin2_code")
+neighbors <- get_neighbors(fakeland, admin_cols = admin_cols)
+ri_data <- withr::with_seed(42, {
+  dummy_yearly_ri_data |>
+    impute_missing_doses() |>
+    shift_doses(
+      vs_info = prep_dummy_vs_info,
+      birth_seasonality = dummy_birth_seasonality
+    ) |>
+    handle_extra_doses(neighbors = neighbors)
+})
+
+# Immunity by vaccine and serotype
+immunity <- compute_immunity(ri_data, prep_dummy_efficacy)
+head(immunity)
+
+# Assume doses are received independently of earlier ones (random draws)
+immunity_random <- withr::with_seed(42, {
+  compute_immunity(ri_data, prep_dummy_efficacy, dd_assumption = "random")
+})
+head(immunity_random)
+
+# Immunity by type: OPV confers mucosal and humoral immunity, IPV only humoral
+vax_imm_type <- list(OPV = c("mucosal", "humoral"), IPV = "humoral")
+head(compute_immunity_by_type(immunity, vax_imm_type))
+
+# Assume OPV and IPV uptake are perfectly correlated
+head(compute_immunity_by_type(immunity, vax_imm_type, rho = 1))
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
+}
+
 }
 \seealso{
 \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}, \code{\link[=validate_ri_data]{validate_ri_data()}},

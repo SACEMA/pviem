@@ -2,6 +2,9 @@
 % Please edit documentation in R/aaa.R
 \name{config_pviem}
 \alias{config_pviem}
+\alias{get_pviem_config}
+\alias{with_config}
+\alias{local_config}
 \title{Configure column mappings}
 \usage{
 config_pviem(
@@ -12,6 +15,12 @@ config_pviem(
   birth = "live_births",
   monthly = FALSE
 )
+
+get_pviem_config()
+
+with_config(new, code)
+
+local_config(new = list(), .local_envir = parent.frame())
 }
 \arguments{
 \item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
@@ -27,17 +36,40 @@ For multiple levels, provide from highest to lowest (i.e., \code{c("admin1", "ad
 \item{birth}{\verb{[character(1)]} Name of live births column (default \code{"live_births"})}
 
 \item{monthly}{\verb{[logical(1)]} Is RI data monthly? Default \code{FALSE} (yearly).}
+
+\item{new}{\verb{[list]} A named list of the settings to change temporarily. The
+names must be arguments of \code{config_pviem()}.}
+
+\item{code}{\verb{[any]} Code to run with the temporary configuration
+(\code{with_config()}).}
+
+\item{.local_envir}{\verb{[environment]} Environment whose end restores the
+configuration (\code{local_config()}). Default: the calling environment.}
 }
 \value{
-\verb{[list]} Invisibly returns the complete column mapping configuration.
+\itemize{
+\item \code{config_pviem()}: \verb{[list]} The new configuration, invisibly.
+\item \code{get_pviem_config()}: \verb{[list]} The active configuration.
+\item \code{with_config()}: The result of \code{code}.
+\item \code{local_config()}: \verb{[list]} The previous configuration, invisibly.
+}
 }
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#experimental}{\figure{lifecycle-experimental.svg}{options: alt='[Experimental]'}}}{\strong{[Experimental]}}
 
-Sets up column name mappings between user data and package expectations.
-This function defines which columns in your datasets correspond to required
-roles (e.g., administrative units, year, month, live births) for all subsequent
-PVIEM operations.
+Tell pviem which columns of your datasets play the roles it needs
+(administrative units, year, month, live births) and whether the routine
+immunization data are monthly. All the package functions use this
+configuration.
+\itemize{
+\item \code{config_pviem()} sets the configuration for the rest of the session.
+Settings not given are reset to their defaults.
+\item \code{get_pviem_config()} returns the active configuration.
+\item \code{with_config()} runs code with a temporary change, and \code{local_config()}
+makes a change that lasts until the current function or scope ends. Both
+change only the settings given in \code{new}, keep the others, and restore
+every setting to its previous value afterwards.
+}
 }
 \details{
 \subsection{Purpose}{
@@ -49,9 +81,10 @@ column names to the roles PVIEM expects.
 
 \subsection{How it works}{
 
-The configuration is stored in the package's internal environment (\code{pviem_env})
-and persists for the entire R session. All subsequent functions (e.g.,
-\code{\link[=validate_all_data]{validate_all_data()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}) will use these mappings.
+The default configuration is set when the package is loaded. A call to
+\code{config_pviem()} replaces it for the rest of the R session, and all the
+package functions (e.g., \code{\link[=validate_all_data]{validate_all_data()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}})
+then use these mappings.
 }
 
 \subsection{Data resolution modes}{
@@ -67,7 +100,7 @@ related datasets (e.g., RI data, birth seasonality data)
 
 \subsection{Yearly data (\code{monthly = FALSE})}{
 \itemize{
-\item \strong{Requires}: No \code{month} column in \code{ri_data}
+\item \strong{Requires}: \code{ri_data} must not contain a \code{month} column
 \item \strong{Birth seasonality} (optional): Used for monthly distribution of yearly births.
 Should contain \code{month} and \code{birth} columns with monthly birth distribution (see
 \link{dummy_birth_seasonality}).
@@ -82,7 +115,10 @@ datasets (e.g., RI data, birth seasonality data)
 \section{Important notes}{
 
 \enumerate{
-\item \strong{Call this first}: Always run \code{config_pviem()} before any analysis functions
+\item \strong{Call this first}: Run \code{config_pviem()} before using any other function of
+the package, so that your data are read with the right columns. Otherwise the
+default configuration applies, which can cause validation errors or, worse,
+silently wrong results.
 \item \strong{Match column names}: Ensure mapped column names exist in your data
 \item \strong{Consistency}: Same mappings apply to all datasets (RI, seasonality, etc.)
 \item \strong{Defaults}: The default mappings are set to match the data structures used
@@ -91,28 +127,61 @@ in the package's version <= 0.1.2.
 }
 
 \examples{
-\donttest{
-# Validate the package internal yearly RI data fails without setup because the default
-# `admin` columns mapping do not match the internal data structure
+\dontshow{
+# Save the user's configuration, then reset it to the default one. The
+# default does not match the columns of the bundled datasets, which
+# guarantees that the first validation below fails as shown, whatever
+# configuration the user had set before running this example.
+.old_config <- get_pviem_config()
+config_pviem()
+}
+# The default configuration expects a single administrative column,
+# `dist_code`, so the bundled data, which also have `prov_code`, fail
 try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
 
-# Validate the package internal yearly RI data works with setup but monthly RI data
-# fails when `monthly` is not set to TRUE as the month column is missing
-with_config(list(admin = c("prov_code", "dist_code")), {
-  validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
-  try(validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info))
-}) # with_config automatically resets the setup after the block
+# Map the two administrative columns of the bundled data
+config_pviem(admin = c("prov_code", "dist_code"))
+validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
 
-# Validate the package internal monthly RI data works with setup when `monthly` is
-# set to TRUE, but yearly RI data fails as the month column is not expected
-with_config(list(admin = c("prov_code", "dist_code"), monthly = TRUE), {
-  validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
-  try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
+# Monthly data also need `monthly = TRUE`. Settings not given go back to
+# their defaults, so `admin` must be given again.
+config_pviem(admin = c("prov_code", "dist_code"), monthly = TRUE)
+validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
+
+# Map your own column names, e.g. a birth column called `births`
+ri_data <- dummy_yearly_ri_data
+names(ri_data)[names(ri_data) == "live_births"] <- "births"
+config_pviem(admin = c("prov_code", "dist_code"), birth = "births")
+validate_ri_data(ri_data, prep_dummy_vs_info)
+
+# The active configuration, or a single setting
+get_pviem_config()
+get_pviem_config()$birth
+
+# Temporarily change some settings for a block of code. The others, such as
+# `admin` and `birth`, keep their current values.
+with_config(list(monthly = TRUE), {
+  get_pviem_config()$monthly
 })
+get_pviem_config()$monthly # Back to its previous value
+
+# Change some settings until the end of a function
+validate_monthly <- function(ri_data) {
+  local_config(list(birth = "live_births", monthly = TRUE))
+  validate_ri_data(ri_data, prep_dummy_vs_info)
+}
+validate_monthly(dummy_monthly_ri_data)
+get_pviem_config()$birth # Back to its previous value
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
 }
 
 }
 \seealso{
 \code{\link[=validate_all_data]{validate_all_data()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \link{dummy_yearly_ri_data},
-\link{dummy_monthly_ri_data}, \link{dummy_birth_seasonality}
+\link{dummy_monthly_ri_data}, \link{dummy_birth_seasonality}, \code{\link[withr:with_]{withr::with_()}} for how
+\code{with_config()} and \code{local_config()} are built
 }

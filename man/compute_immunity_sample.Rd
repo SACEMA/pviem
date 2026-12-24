@@ -165,8 +165,8 @@ number of samples depends on your chosen \code{imputation_mode}:
 identical results.
 }
 \item \code{summarize_immunity_samples()}: Aggregates immunity estimates across multiple samples (output of
-\code{compute_immunity_samples()}) by computing summary statistics including mean, median, quantiles, standard
-deviation, empirical quantiles, and t-based 95\% confidence intervals for the mean.
+\code{compute_immunity_samples()}) by computing the mean, standard deviation, median, empirical 2.5\% and 97.5\%
+quantiles, and t-based 95\% confidence limits for the mean.
 }
 }
 \note{
@@ -176,6 +176,55 @@ When \code{furrr} package is installed and \code{plan(multisession)} or friends 
 Both \code{by_admin} and \code{by_time} arguments can be used together to specify the grouping variables
 for summarizing immunity samples. If neither is provided, the function will summarize by all
 administrative and time columns defined in \code{\link[=config_pviem]{config_pviem()}}.
+}
+\examples{
+\dontshow{
+# Save the current configuration before this example changes it.
+# config_pviem() changes the configuration for the whole R session, so an
+# example must give the user back the configuration they had before it ran.
+.old_config <- get_pviem_config()
+}
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+admin_cols <- c("admin1_code", "admin2_code")
+neighbors <- get_neighbors(fakeland, admin_cols = admin_cols)
+
+# A single immunity sample, from imputation to immunity by type
+immunity <- withr::with_seed(42, {
+  compute_immunity_sample(
+    ri_data = dummy_yearly_ri_data,
+    efficacy = prep_dummy_efficacy,
+    neighbors = neighbors,
+    vs_info = prep_dummy_vs_info,
+    birth_seasonality = dummy_birth_seasonality
+  )
+})
+head(immunity)
+
+# Several samples, after validating all the inputs
+immunity_samples <- withr::with_seed(42, {
+  compute_immunity_samples(
+    ri_data = dummy_yearly_ri_data,
+    vs_info = prep_dummy_vs_info,
+    efficacy = prep_dummy_efficacy,
+    neighbors = neighbors,
+    n_samples = 3,
+    birth_seasonality = dummy_birth_seasonality
+  )
+})
+table(immunity_samples$sample)
+
+# Summary statistics across samples, by district and year ...
+head(summarize_immunity_samples(immunity_samples))
+# ... or by province and year
+head(summarize_immunity_samples(immunity_samples, by_admin = "prov_code"))
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
+}
+
 }
 \seealso{
 \code{\link[=impute_missing_doses]{impute_missing_doses()}}, \code{\link[=shift_doses]{shift_doses()}}, \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity]{compute_immunity()}},

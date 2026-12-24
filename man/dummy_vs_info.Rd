@@ -41,38 +41,28 @@ doses per vaccine.
 See \strong{Validation rules} section in \code{\link[=validate_vs_info]{validate_vs_info()}} for more details on validation rules.
 }
 
-\subsection{Example Schedule}{
+\subsection{This dataset}{
 
 \if{html}{\out{<div class="sourceCode md">}}\preformatted{vaccine | dose_num | age | age_unit
 --------|----------|-----|----------
 OPV     | 0        | 0   | week     (birth dose)
 OPV     | 1        | 6   | week     (6 weeks)
-OPV     | 2        | 10  | week     (10 weeks)
-IPV     | 1        | 6   | month    (6 months)
+IPV     | 1        | 6   | week     (6 weeks)
+IPV     | 2        | 6   | month    (6 months)
 }\if{html}{\out{</div>}}
 }
 }
 \examples{
-\donttest{
-  # View schedule
-  dummy_vs_info
-
-  # Validate the schedule
-  validate_vs_info(dummy_vs_info, preprocessed = FALSE)
-
-  # Check dose order
-  dummy_vs_info |>
-    dplyr::group_by(vaccine) |>
-    dplyr::arrange(dose_num) |>
-    dplyr::mutate(
-      age_days = dplyr::case_when(
-        age_unit == "week" ~ age * 7,
-        age_unit == "month" ~ age * 30.44,
-        age_unit == "year" ~ age * 365.25
-      ),
-      age_ok = (age_days - dplyr::lag(age_days)) >= 0
-    )
+# View the raw schedule as a tibble (first rows and column types only)
+if (requireNamespace("dplyr", quietly = TRUE)) {
+  dplyr::as_tibble(dummy_vs_info)
 }
+
+# Validate the raw schedule (an error if it is invalid)
+validate_vs_info(dummy_vs_info, preprocessed = FALSE)
+
+# Preprocess it: ages in years and one `dose` identifier per dose
+preprocess_vs_info(dummy_vs_info)
 }
 \seealso{
 \link{prep_dummy_vs_info} for preprocessed version,

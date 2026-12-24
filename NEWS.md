@@ -1,3 +1,13 @@
+# pviem (development version)
+
+## Documentation
+
+- Reorganized the website reference index by role, with deprecated topics such as `compute_doses_ratio()` and `validate_live_births()` in their own section.
+- `config_pviem()`, `get_pviem_config()`, `with_config()` and `local_config()` are now documented on one help page. It explains that `with_config()` and `local_config()` change only the settings given and then restore them, whereas `config_pviem()` resets every other setting to its default.
+- Corrected the documented options: deterministic imputation supports `"mean"`, `"min"` and `"max"` (not `"median"`), and `shift_doses()` supports `"full"` and `"partial"` (not `"random"`). The `"random"` assumption of `compute_immunity()` draws at random, so set a seed for reproducible results.
+- Added runnable examples to the help pages of the exported functions and datasets. Examples that change the configuration restore your previous configuration afterwards.
+- Moved the migration guide and the roadmap from the workflow vignette into two website-only articles, listed after the user guides in the articles menu.
+
 # pviem 0.2.3
 
 ## Breaking changes

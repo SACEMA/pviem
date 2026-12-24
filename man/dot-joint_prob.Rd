@@ -2,7 +2,7 @@
 % Please edit documentation in R/helpers.R
 \name{.joint_prob}
 \alias{.joint_prob}
-\title{Calculate Joint Probability of Two Correlated Events}
+\title{Calculate joint probability of two correlated events}
 \usage{
 .joint_prob(p_a, p_b, rho)
 }

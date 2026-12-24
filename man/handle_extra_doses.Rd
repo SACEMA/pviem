@@ -77,42 +77,55 @@ For each time point and vaccine dose, the redistribution process continues until
 
 This approach assumes the extra doses are due to migration of babies from neighboring administrative units.
 \item For \code{hed_assumption = "discard"}, this function discards extra doses for each administrative unit and time. This
-assumes that the reported doses are accurate and live birth data may be overestimated.
+assumes that the live births are accurate and the extra doses come from over-reporting.
 \item For \code{hed_assumption = "scale"}, this function scales the number of live births to match the maximum number of doses
 across all vaccine doses for each administrative unit and time. This assumes that the reported doses are accurate and
 live birth data may be underestimated.
 }
 }
 \examples{
-# Routine immunization data
-ri_data <- tidyr::expand_grid(dist_code = c("D0", "D1", "D2", "D3", "D4"), year = 2015:2016) |>
-  dplyr::mutate(
-    VaxA0 = c(200, 500, 100, 400, 100, 300, 300, 500, 500, 500),
-    VaxA1 = c(400, 400, 400, 400, 500, 500, 200, 100, 100, 100),
-    VaxB1 = c(100, 500, 500, 200, 500, 100, 200, 300, 100, 300),
-    VaxB2 = c(300, 100, 300, 500, 500, 200, 400, 400, 400, 100),
-    live_births = c(100, 300, 200, 200, 200, 400, 400, 200, 100, 300)
-  )
-# Neighbourhood named list
-neighbors <- list(
-  D0 = list(c('D1', 'D2', 'D3'), 'D4'),
-  D1 = list('D0', c('D2', 'D3'), 'D4'),
-  D2 = list(c('D0', 'D4'), c('D1', 'D3')),
-  D3 = list('D0', c('D1', 'D2'), 'D4'),
-  D1 = list('D2', 'D0', c('D1', 'D3'))
-)
-## Neighbourhood is constructed from the following configuration
-##    D1
-##    D0 D3
-## D4 D2
+\dontshow{
+# Save the current configuration before this example changes it.
+# config_pviem() changes the configuration for the whole R session, so an
+# example must give the user back the configuration they had before it ran.
+.old_config <- get_pviem_config()
+}
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+admin_cols <- c("admin1_code", "admin2_code")
+neighbors <- get_neighbors(fakeland, admin_cols = admin_cols)
+ri_data <- withr::with_seed(42, {
+  dummy_yearly_ri_data |>
+    impute_missing_doses() |>
+    shift_doses(
+      vs_info = prep_dummy_vs_info,
+      birth_seasonality = dummy_birth_seasonality
+    )
+})
 
-#' Deal with extra doses
-handle_extra_doses(
-  ri_data = ri_data,
-  neighbors = neighbors,
-  max_level = 3,
-  hed_assumption = 'redistribute'
-)
+# Admin unit-years with more OPV0 doses than live births
+sum(ri_data$OPV0 > ri_data$live_births)
+
+# Redistribute extra doses to neighbours up to two levels away
+# (admin units are processed in random order, hence the seed)
+redistributed <- withr::with_seed(42, {
+  handle_extra_doses(ri_data, neighbors = neighbors, max_level = 2)
+})
+sum(redistributed$OPV0 > redistributed$live_births)
+
+# Discard extra doses ...
+discarded <- handle_extra_doses(ri_data, hed_assumption = "discard")
+sum(discarded$OPV0 > discarded$live_births)
+# ... or scale live births up to the largest dose count
+scaled <- handle_extra_doses(ri_data, hed_assumption = "scale")
+sum(scaled$live_births) - sum(ri_data$live_births)
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
+}
+
 }
 \seealso{
 \code{\link[=shift_doses]{shift_doses()}}, \code{\link[=compute_immunity]{compute_immunity()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \code{\link[=get_neighbors]{get_neighbors()}}, \code{\link[=validate_ri_data]{validate_ri_data()}},

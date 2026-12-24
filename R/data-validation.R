@@ -1,7 +1,17 @@
 #' Validate data required by the package
 #'
 #' @description
-#' - `validate_all_data()`: Validate all data required by the package.
+#' - `validate_all_data()`: Validate all data required by the package at once, and check that they are
+#'   consistent with each other (e.g. the dose columns of `ri_data` must be doses of `vs_info`, and
+#'   `sample_pair` must use columns of `ri_data`). It expects the vaccination schedule and efficacy
+#'   tables preprocessed with [preprocess_vs_info()] and [preprocess_efficacy()].
+#'
+#' @param vs_info `[data.frame]` The vaccination schedule table. `validate_all_data()` and
+#'   `validate_ri_data()` expect it preprocessed with [preprocess_vs_info()] (as [prep_dummy_vs_info]).
+#'   `validate_vs_info()` expects the raw table (as [dummy_vs_info]) unless `preprocessed = TRUE`.
+#'   `validate_efficacy()` and `validate_vax_imm_type()` accept either.
+#' @param preprocessed `[logical(1)]` Whether the table being validated (`vs_info` for
+#'   `validate_vs_info()`, `efficacy` for `validate_efficacy()`) is preprocessed. Default `FALSE` (raw).
 #'
 #' @inheritParams commonParams
 #' @inheritParams commonParamsImpute
@@ -25,6 +35,53 @@
 #'
 #' Beyond these general rules, there are specific validation checks for each type of data frame.
 #' We break them down by data type in the sections below.
+#'
+#' @examples
+#' \dontshow{
+#' # Save the current configuration before this example changes it.
+#' # config_pviem() changes the configuration for the whole R session, so an
+#' # example must give the user back the configuration they had before it ran.
+#' .old_config <- get_pviem_config()
+#' }
+#' # Datasets without administrative columns do not depend on the configuration
+#' # (each validator returns `TRUE` invisibly or throws an error)
+#' validate_vs_info(dummy_vs_info)
+#' validate_vs_info(prep_dummy_vs_info, preprocessed = TRUE)
+#' validate_efficacy(efficacy_default, dummy_vs_info)
+#' vax_imm_type <- list(OPV = c("mucosal", "humoral"), IPV = "humoral")
+#' validate_vax_imm_type(vax_imm_type, prep_dummy_vs_info)
+#'
+#' # Map the administrative columns of the bundled datasets
+#' config_pviem(admin = c("prov_code", "dist_code"))
+#' validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
+#' validate_birth_seasonality(dummy_birth_seasonality)
+#' validate_sample_pair(list(IPV2 = "live_births"), dummy_yearly_ri_data)
+#'
+#' # Validate all the inputs at once
+#' validate_all_data(
+#'   vs_info = prep_dummy_vs_info,
+#'   efficacy = prep_dummy_efficacy,
+#'   ri_data = dummy_yearly_ri_data,
+#'   birth_seasonality = dummy_birth_seasonality,
+#'   sample_pair = get_default_sample_pair(dummy_yearly_ri_data),
+#'   vax_imm_type = vax_imm_type
+#' )
+#'
+#' # Invalid inputs raise informative errors
+#' ri_data <- dummy_yearly_ri_data
+#' ri_data$OPV3 <- ri_data$OPV1 # OPV3 is not in the vaccination schedule
+#' try(validate_ri_data(ri_data, prep_dummy_vs_info))
+#' try(validate_sample_pair(list(IPV2 = "BCG1"), dummy_yearly_ri_data))
+#'
+#' # With a single administrative column, 'prov_code' becomes an unknown column
+#' config_pviem(admin = "dist_code")
+#' try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
+#' \dontshow{
+#' # Restore the user's configuration saved at the start of the example.
+#' # Otherwise the configuration set above would stay active and may silently
+#' # change the results or behaviour of any analysis run after this example.
+#' do.call(config_pviem, .old_config)
+#' }
 #'
 #' @export
 #'
@@ -146,7 +203,7 @@ validate_vs_info <- function(vs_info, ..., preprocessed = FALSE) {
   df_name <- 'vs_info' #|> rlang::enexpr() |> rlang::as_label()
   req_cols_type <- pviem_env$DATA_SPECS$vs_info |>
     with(if (preprocessed) type[req_cols] else type[raw_cols])
-  id_cols = if (preprocessed) {
+  id_cols <- if (preprocessed) {
     pviem_env$DATA_SPECS$vs_info$id_cols
   } else {
     pviem_env$DATA_SPECS$vs_info$id_cols_raw
@@ -181,7 +238,7 @@ validate_vs_info <- function(vs_info, ..., preprocessed = FALSE) {
         )
       }
 
-      first_idx = dose_num[1]
+      first_idx <- dose_num[1]
       if (!(first_idx %in% 0:1)) {
         check_dose <- "IFD"
       } else if (!is_consecutive(dose_num)) {
@@ -271,7 +328,7 @@ validate_efficacy <- function(efficacy, vs_info, ..., preprocessed = FALSE) {
   df_name <- 'efficacy' #|> rlang::enexpr() |> rlang::as_label()
   req_cols_type <- pviem_env$DATA_SPECS$efficacy |>
     with(if (preprocessed) type[req_cols] else type[raw_cols])
-  id_cols = if (preprocessed) {
+  id_cols <- if (preprocessed) {
     pviem_env$DATA_SPECS$efficacy$id_cols
   } else {
     pviem_env$DATA_SPECS$efficacy$id_cols_raw
@@ -522,13 +579,41 @@ validate_ri_data <- function(ri_data, vs_info) {
   invisible(TRUE)
 }
 
-#' @rdname validate_all_data
-#'
+#' @title Validate live births data
 #' @description
-#' - `validate_live_births()`: `r lifecycle::badge("deprecated")` Validate live births data. This function is
-#' deprecated as of version 0.2.0 as live births data should now be included in the routine immunization data.
-#' This function will be removed in a future version.
+#' `r lifecycle::badge("deprecated")`
 #'
+#' This function is deprecated as of version 0.2.0. Live births are now a
+#' column of the routine immunization data, named by the `birth` argument of
+#' [config_pviem()], and are validated by [validate_ri_data()].
+#'
+#' @param live_births `[data.frame]` Number of live births per administrative
+#' unit and year, as in [dummy_live_births].
+#'
+#' @return `TRUE` invisibly if the data are valid; an error otherwise.
+#'
+#' @examples
+#' \dontshow{
+#' # Save the current configuration before this example changes it.
+#' # config_pviem() changes the configuration for the whole R session, so an
+#' # example must give the user back the configuration they had before it ran.
+#' .old_config <- get_pviem_config()
+#' }
+#' # Deprecated: include live births in the routine immunization data instead
+#' config_pviem(admin = "dist_code")
+#' validate_live_births(dummy_live_births)
+#'
+#' # The replacement: the birth column is validated with the other columns
+#' config_pviem(admin = c("prov_code", "dist_code"))
+#' validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
+#' \dontshow{
+#' # Restore the user's configuration saved at the start of the example.
+#' # Otherwise the configuration set above would stay active and may silently
+#' # change the results or behaviour of any analysis run after this example.
+#' do.call(config_pviem, .old_config)
+#' }
+#'
+#' @seealso [validate_ri_data()], [config_pviem()]
 #' @export
 #'
 validate_live_births <- function(live_births) {
@@ -609,7 +694,7 @@ validate_birth_seasonality <- function(birth_seasonality) {
     by = c(pviem_env$col_map$admin)
   ][ok == FALSE, .join_admin_cols(.SD, sep = pviem_env$JOIN_SEP, .unique = TRUE)]
 
-  n = length(admin_dup_month)
+  n <- length(admin_dup_month)
   if (n > 0) {
     sp <- if (n == 1) c('', 'has') else c('s', 'have')
     msg <- c(

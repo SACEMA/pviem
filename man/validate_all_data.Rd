@@ -5,7 +5,6 @@
 \alias{validate_vs_info}
 \alias{validate_efficacy}
 \alias{validate_ri_data}
-\alias{validate_live_births}
 \alias{validate_birth_seasonality}
 \alias{validate_sample_pair}
 \alias{validate_vax_imm_type}
@@ -28,8 +27,6 @@ validate_efficacy(efficacy, vs_info, ..., preprocessed = FALSE)
 
 validate_ri_data(ri_data, vs_info)
 
-validate_live_births(live_births)
-
 validate_birth_seasonality(birth_seasonality)
 
 validate_sample_pair(sample_pair, ri_data)
@@ -37,8 +34,10 @@ validate_sample_pair(sample_pair, ri_data)
 validate_vax_imm_type(vax_imm_type, vs_info)
 }
 \arguments{
-\item{vs_info}{\verb{[data.frame]} The vaccination schedule table preprocessed with \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} which is
-structured as \link{prep_dummy_vs_info}. \link{dummy_vs_info} defines the structure of the raw format before preprocessing.}
+\item{vs_info}{\verb{[data.frame]} The vaccination schedule table. \code{validate_all_data()} and
+\code{validate_ri_data()} expect it preprocessed with \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} (as \link{prep_dummy_vs_info}).
+\code{validate_vs_info()} expects the raw table (as \link{dummy_vs_info}) unless \code{preprocessed = TRUE}.
+\code{validate_efficacy()} and \code{validate_vax_imm_type()} accept either.}
 
 \item{efficacy}{\verb{[data.frame]} Vaccine doses efficacy estimates table preprocessed with \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}
 which is structured as \link{prep_dummy_efficacy}. \link{efficacy_default} defines the structure of the raw format before
@@ -60,7 +59,8 @@ code. Must be empty.}
 
 \item{vax_imm_type}{As defined in \code{\link[=compute_immunity_by_type]{compute_immunity_by_type()}}.}
 
-\item{preprocessed}{\verb{[logical(1)]} TRUE means the data is preprocessed while FALSE means it isn't.}
+\item{preprocessed}{\verb{[logical(1)]} Whether the table being validated (\code{vs_info} for
+\code{validate_vs_info()}, \code{efficacy} for \code{validate_efficacy()}) is preprocessed. Default \code{FALSE} (raw).}
 }
 \value{
 \verb{[logical(1)]} Throws an error if the validation fails, with descriptive messages or
@@ -68,7 +68,10 @@ returns invisibly \code{TRUE}.
 }
 \description{
 \itemize{
-\item \code{validate_all_data()}: Validate all data required by the package.
+\item \code{validate_all_data()}: Validate all data required by the package at once, and check that they are
+consistent with each other (e.g. the dose columns of \code{ri_data} must be doses of \code{vs_info}, and
+\code{sample_pair} must use columns of \code{ri_data}). It expects the vaccination schedule and efficacy
+tables preprocessed with \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} and \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.
 }
 
 \itemize{
@@ -81,12 +84,6 @@ returns invisibly \code{TRUE}.
 
 \itemize{
 \item \code{validate_ri_data()}: Validate routine immunization data.
-}
-
-\itemize{
-\item \code{validate_live_births()}: \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Validate live births data. This function is
-deprecated as of version 0.2.0 as live births data should now be included in the routine immunization data.
-This function will be removed in a future version.
 }
 
 \itemize{
@@ -163,3 +160,51 @@ by the \code{monthly} argument in \code{\link[=config_pviem]{config_pviem()}}.
 }
 }
 
+\examples{
+\dontshow{
+# Save the current configuration before this example changes it.
+# config_pviem() changes the configuration for the whole R session, so an
+# example must give the user back the configuration they had before it ran.
+.old_config <- get_pviem_config()
+}
+# Datasets without administrative columns do not depend on the configuration
+# (each validator returns `TRUE` invisibly or throws an error)
+validate_vs_info(dummy_vs_info)
+validate_vs_info(prep_dummy_vs_info, preprocessed = TRUE)
+validate_efficacy(efficacy_default, dummy_vs_info)
+vax_imm_type <- list(OPV = c("mucosal", "humoral"), IPV = "humoral")
+validate_vax_imm_type(vax_imm_type, prep_dummy_vs_info)
+
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
+validate_birth_seasonality(dummy_birth_seasonality)
+validate_sample_pair(list(IPV2 = "live_births"), dummy_yearly_ri_data)
+
+# Validate all the inputs at once
+validate_all_data(
+  vs_info = prep_dummy_vs_info,
+  efficacy = prep_dummy_efficacy,
+  ri_data = dummy_yearly_ri_data,
+  birth_seasonality = dummy_birth_seasonality,
+  sample_pair = get_default_sample_pair(dummy_yearly_ri_data),
+  vax_imm_type = vax_imm_type
+)
+
+# Invalid inputs raise informative errors
+ri_data <- dummy_yearly_ri_data
+ri_data$OPV3 <- ri_data$OPV1 # OPV3 is not in the vaccination schedule
+try(validate_ri_data(ri_data, prep_dummy_vs_info))
+try(validate_sample_pair(list(IPV2 = "BCG1"), dummy_yearly_ri_data))
+
+# With a single administrative column, 'prov_code' becomes an unknown column
+config_pviem(admin = "dist_code")
+try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
+}
+
+}

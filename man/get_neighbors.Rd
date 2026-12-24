@@ -14,7 +14,7 @@ get_neighbors(
 )
 }
 \arguments{
-\item{shapefile}{\verb{[st::sf(1)]} A shapefile object containing administrative unit geometries as a \code{sf} object.}
+\item{shapefile}{\verb{[sf::sf]} An \code{sf} object containing the administrative unit geometries (see \link{fakeland}).}
 
 \item{admin_cols}{\verb{[character]} A character vector of column names in the shapefile to be used for
 identifying the administrative units. The number of columns should be the same as the number of
@@ -33,8 +33,8 @@ code. Must be empty.}
 Please use the \code{max_level} argument instead.}
 
 \item{max_level}{\verb{[integer(1)]} An integer specifying the maximum neighbor distance (in levels of
-adjacency) to retrieve. Default is \code{Inf} meaning to the maximum level possible. We have the same
-behavior as \code{Inf} when the specified level cannot be reached for the given administrative unit.}
+adjacency) to retrieve. Default \code{Inf}: all levels. If a unit has fewer levels of neighbors than
+\code{max_level}, all of its levels are returned.}
 }
 \value{
 \verb{[list<character(1) = list<character>>]} Named list specifying the list of neighboring
@@ -52,6 +52,37 @@ Retrieve the neighbors for each administrative unit in a shapefile up to a speci
 The function retrieves the direct neighbors for each administrative unit in the \code{shapefile}
 object and then retrieves the subsequent level neighbors recursively up to the
 specified/maximum level.
+}
+\examples{
+\dontshow{
+# Save the current configuration before this example changes it.
+# config_pviem() changes the configuration for the whole R session, so an
+# example must give the user back the configuration they had before it ran.
+.old_config <- get_pviem_config()
+}
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+
+# Neighbours by adjacency level, named by joining the administrative columns
+admin_cols <- c("admin1_code", "admin2_code")
+neighbors <- get_neighbors(fakeland, admin_cols = admin_cols)
+neighbors[["PR_A:::A01"]]
+
+# Direct neighbours only
+neighbors <- get_neighbors(fakeland, admin_cols = admin_cols, max_level = 1)
+neighbors[["PR_A:::A01"]]
+
+# With a single administrative column
+config_pviem(admin = "dist_code")
+neighbors <- get_neighbors(fakeland, admin_cols = "admin2_code", max_level = 2)
+neighbors[["A01"]]
+\dontshow{
+# Restore the user's configuration saved at the start of the example.
+# Otherwise the configuration set above would stay active and may silently
+# change the results or behaviour of any analysis run after this example.
+do.call(config_pviem, .old_config)
+}
+
 }
 \seealso{
 \code{\link[=handle_extra_doses]{handle_extra_doses()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}, \code{\link[=config_pviem]{config_pviem()}}

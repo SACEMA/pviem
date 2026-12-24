@@ -3,7 +3,7 @@
 \docType{data}
 \name{dummy_ri_data}
 \alias{dummy_ri_data}
-\title{Dummy Routine Immunization (RI) data}
+\title{Dummy routine immunization (RI) data}
 \format{
 A data frame with 600 rows and 6 columns:
 \describe{
@@ -25,7 +25,7 @@ This dataset is \strong{deprecated} as of version 0.2.0 and will be removed in f
 Please use \link{dummy_monthly_ri_data} or \link{dummy_yearly_ri_data} instead.
 }
 \details{
-\subsection{Migration Guide}{
+\subsection{Migration guide}{
 \itemize{
 \item \strong{Setup}: Use \code{\link[=config_pviem]{config_pviem()}} to specify column mappings and data structure (monthly vs yearly).
 \item \strong{For monthly analysis}: Use \code{dummy_monthly_ri_data} (includes \code{month} column)
@@ -34,7 +34,7 @@ Please use \link{dummy_monthly_ri_data} or \link{dummy_yearly_ri_data} instead.
 }
 }
 
-\subsection{Why Deprecated?}{
+\subsection{Why deprecated?}{
 
 The new format provides:
 \enumerate{
