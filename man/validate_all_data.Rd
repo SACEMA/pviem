@@ -34,8 +34,10 @@ validate_sample_pair(sample_pair, ri_data)
 validate_vax_imm_type(vax_imm_type, vs_info)
 }
 \arguments{
-\item{vs_info}{\verb{[data.frame]} The vaccination schedule table preprocessed with \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} which is
-structured as \link{prep_dummy_vs_info}. \link{dummy_vs_info} defines the structure of the raw format before preprocessing.}
+\item{vs_info}{\verb{[data.frame]} The vaccination schedule table. \code{validate_all_data()} and
+\code{validate_ri_data()} expect it preprocessed with \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} (as \link{prep_dummy_vs_info}).
+\code{validate_vs_info()} expects the raw table (as \link{dummy_vs_info}) unless \code{preprocessed = TRUE}.
+\code{validate_efficacy()} and \code{validate_vax_imm_type()} accept either.}
 
 \item{efficacy}{\verb{[data.frame]} Vaccine doses efficacy estimates table preprocessed with \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}
 which is structured as \link{prep_dummy_efficacy}. \link{efficacy_default} defines the structure of the raw format before
@@ -57,7 +59,8 @@ code. Must be empty.}
 
 \item{vax_imm_type}{As defined in \code{\link[=compute_immunity_by_type]{compute_immunity_by_type()}}.}
 
-\item{preprocessed}{\verb{[logical(1)]} TRUE means the data is preprocessed while FALSE means it isn't.}
+\item{preprocessed}{\verb{[logical(1)]} Whether the table being validated (\code{vs_info} for
+\code{validate_vs_info()}, \code{efficacy} for \code{validate_efficacy()}) is preprocessed. Default \code{FALSE} (raw).}
 }
 \value{
 \verb{[logical(1)]} Throws an error if the validation fails, with descriptive messages or
@@ -65,7 +68,10 @@ returns invisibly \code{TRUE}.
 }
 \description{
 \itemize{
-\item \code{validate_all_data()}: Validate all data required by the package.
+\item \code{validate_all_data()}: Validate all data required by the package at once, and check that they are
+consistent with each other (e.g. the dose columns of \code{ri_data} must be doses of \code{vs_info}, and
+\code{sample_pair} must use columns of \code{ri_data}). It expects the vaccination schedule and efficacy
+tables preprocessed with \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} and \code{\link[=preprocess_efficacy]{preprocess_efficacy()}}.
 }
 
 \itemize{

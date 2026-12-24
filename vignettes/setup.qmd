@@ -1,6 +1,5 @@
 ---
 title: Setup and configuration
-date: June 21, 2026
 vignette: >
   %\VignetteIndexEntry{Setup and configuration}
   %\VignetteEngine{quarto::html}
@@ -9,7 +8,7 @@ vignette: >
 
 # Introduction {#sec:intro}
 
-This vignette describes how to set up and configure the **{{<meta params.pkg.name>}}** package. Read the documentation in this order: `vignette("setup")`, `vignette("data")`, `vignette("pviem")`, and then `vignette("workflow")`.
+This vignette describes how to set up and configure the **{{<meta params.pkg.name>}}** package. If you are new to the package, start with `vignette("pviem")`, then read this vignette, `vignette("data")` and `vignette("workflow")`.
 
 # Installation and loading {#sec:installation}
 
@@ -41,13 +40,15 @@ library(pviem)
 
 # Configuration
 
-The package stores session-wide settings (column mappings, time settings, etc.) in an internal configuration. You must initialize these settings before running analyses. Three helpers are provided:
+The package stores session-wide settings (column mappings, time settings, etc.) in an internal configuration. A default configuration is set when the package is loaded; call `config_pviem()` whenever your data use other column names or are monthly. Four functions are provided:
 
 - `config_pviem()`: Set or update the global configuration for the current R session. Use this for persistent settings.
 - `with_config()`: Temporarily override configuration values for the duration of a code block; the original configuration is restored afterwards.
 - `local_config()`: Temporarily override configuration within a local scope (e.g., inside a function or a `local()` call); the original configuration is restored when the scope exits.
 
-Both `with_config()` and `local_config()` use scoped changes (see `?withr::withr` for details): only the settings they are given change, the others keep their current values, and every setting goes back to its previous value at the end. The package also provides `get_pviem_config()` to inspect the active configuration.
+- `get_pviem_config()`: Return the active configuration.
+
+Both `with_config()` and `local_config()` use scoped changes (see `?withr::withr` for details): only the settings they are given change, the others keep their current values, and every setting goes back to its previous value at the end.
 
 Below are examples that demonstrate common configuration tasks. Adjust column names and arguments to match your data.
 

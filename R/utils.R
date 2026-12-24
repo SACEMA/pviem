@@ -358,7 +358,7 @@ check_pattern <- function(value, patt, allow.na = FALSE, ignore.case = FALSE) {
 }
 
 
-#' Create a self-contained test case object.
+#' Create a self-contained test case object
 #'
 #' @param input_data `[character(1) = any]` A named list of arguments for the function under test.
 #' @param checks `[expression]` A list of unevaluated expressions to validate the output.

@@ -3,7 +3,7 @@
 \docType{data}
 \name{dummy_birth_seasonality}
 \alias{dummy_birth_seasonality}
-\title{Births seasonality dummy data}
+\title{Birth seasonality dummy data}
 \format{
 A data frame with 480 rows and
 4 columns:
@@ -24,7 +24,7 @@ A data frame containing dummy data for live births distribution across the
 12 months of a single year for \link{fakeland} administrative units.
 }
 \details{
-\subsection{Seasonality Patterns}{
+\subsection{Seasonality patterns}{
 
 The \code{live_births} column can represent either:
 \itemize{

@@ -16,8 +16,9 @@ distinguishes variants (e.g., "tOPV", "bOPV", "mOPV1").}
 \item{dose_num}{\verb{[integer]} Dose number (1, 2, 3, ...). Must conform to the rules specified for the
 \code{dose_num} column of \link{dummy_vs_info}.}
 \item{efficacy}{\verb{[numeric]} Efficacy value between 0 and 1.}
-\item{type}{\verb{[character]} Either 'per-dose' (measured per individual dose) or 'n-dose'
-(measured per number of doses).}
+\item{type}{\verb{[character]} Either 'per-dose' (measured per individual dose) or 'n-doses'
+(measured per number of doses received). Case is ignored and the dash may be any separator,
+e.g. 'per dose' or 'n_doses' (this dataset uses 'per dose' and 'n-doses').}
 \item{from, to}{\verb{[integer]} First/last year this vaccine type was used. May be \code{NA} meaning
 'from/to anytime'. This is used to handle historical vaccine changes (e.g., Poliovirus tOPV vaccine
 withdrawal in 2016). Overlapping vaccine use (e.g., tOPV and bOPV used in the same year) is not
@@ -51,7 +52,7 @@ of doses. For example, if the efficacy for 1 dose is 0.5, the efficacy for 2 dos
 }
 }
 
-\subsection{Serotype notation \verb{<disease><number>}:}{
+\subsection{Serotype notation \verb{<disease><number>}}{
 
 \verb{<disease>} should be consistent for all serotypes.
 \itemize{

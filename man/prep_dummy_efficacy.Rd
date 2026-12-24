@@ -31,7 +31,7 @@ efficacy estimates) using \code{\link[=preprocess_efficacy]{preprocess_efficacy(
 \link{dummy_vs_info}.
 }
 \details{
-\subsection{Preprocessing Steps}{
+\subsection{Preprocessing steps}{
 
 The \code{\link[=preprocess_efficacy]{preprocess_efficacy()}} function:
 \enumerate{
@@ -42,7 +42,7 @@ The \code{\link[=preprocess_efficacy]{preprocess_efficacy()}} function:
 }
 }
 
-\subsection{Important Note}{
+\subsection{Important note}{
 
 This dataset uses the dummy vaccination schedule (\link{dummy_vs_info}) for preprocessing.
 For real analyses, users should preprocess \link{efficacy_default} with their own

@@ -41,14 +41,14 @@ doses per vaccine.
 See \strong{Validation rules} section in \code{\link[=validate_vs_info]{validate_vs_info()}} for more details on validation rules.
 }
 
-\subsection{Example Schedule}{
+\subsection{This dataset}{
 
 \if{html}{\out{<div class="sourceCode md">}}\preformatted{vaccine | dose_num | age | age_unit
 --------|----------|-----|----------
 OPV     | 0        | 0   | week     (birth dose)
 OPV     | 1        | 6   | week     (6 weeks)
-OPV     | 2        | 10  | week     (10 weeks)
-IPV     | 1        | 6   | month    (6 months)
+IPV     | 1        | 6   | week     (6 weeks)
+IPV     | 2        | 6   | month    (6 months)
 }\if{html}{\out{</div>}}
 }
 }

@@ -1,5 +1,5 @@
 author: SACEMA
-date: April 06, 2026
+date: last-modified
 format:
   html:
     theme: united # cerulean, united, litera, cosmo, spacelab, yeti, darkly, flatly
@@ -42,7 +42,6 @@ knitr:
 params:
   pkg:
     name: pviem
-    version: 0.2.2.9000
 
 execute:
   message: false

@@ -49,8 +49,7 @@ configuration (\code{local_config()}). Default: the calling environment.}
 \value{
 \itemize{
 \item \code{config_pviem()}: \verb{[list]} The new configuration, invisibly.
-\item \code{get_pviem_config()}: \verb{[list]} The active configuration, or \code{NULL} with a
-warning if no configuration has been set.
+\item \code{get_pviem_config()}: \verb{[list]} The active configuration.
 \item \code{with_config()}: The result of \code{code}.
 \item \code{local_config()}: \verb{[list]} The previous configuration, invisibly.
 }
@@ -82,9 +81,10 @@ column names to the roles PVIEM expects.
 
 \subsection{How it works}{
 
-The configuration is stored in the package's internal environment (\code{pviem_env})
-and persists for the entire R session. All subsequent functions (e.g.,
-\code{\link[=validate_all_data]{validate_all_data()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}}) will use these mappings.
+The default configuration is set when the package is loaded. A call to
+\code{config_pviem()} replaces it for the rest of the R session, and all the
+package functions (e.g., \code{\link[=validate_all_data]{validate_all_data()}}, \code{\link[=compute_immunity_samples]{compute_immunity_samples()}})
+then use these mappings.
 }
 
 \subsection{Data resolution modes}{
@@ -100,7 +100,7 @@ related datasets (e.g., RI data, birth seasonality data)
 
 \subsection{Yearly data (\code{monthly = FALSE})}{
 \itemize{
-\item \strong{Requires}: No \code{month} column in \code{ri_data}
+\item \strong{Requires}: \code{ri_data} must not contain a \code{month} column
 \item \strong{Birth seasonality} (optional): Used for monthly distribution of yearly births.
 Should contain \code{month} and \code{birth} columns with monthly birth distribution (see
 \link{dummy_birth_seasonality}).

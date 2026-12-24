@@ -2,7 +2,7 @@
 % Please edit documentation in R/utils.R
 \name{create_test_case}
 \alias{create_test_case}
-\title{Create a self-contained test case object.}
+\title{Create a self-contained test case object}
 \usage{
 create_test_case(input_data, checks, description = NULL, ...)
 }
@@ -19,6 +19,6 @@ create_test_case(input_data, checks, description = NULL, ...)
 A list object representing a test case.
 }
 \description{
-Create a self-contained test case object.
+Create a self-contained test case object
 }
 \keyword{internal}

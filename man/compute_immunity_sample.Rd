@@ -165,8 +165,8 @@ number of samples depends on your chosen \code{imputation_mode}:
 identical results.
 }
 \item \code{summarize_immunity_samples()}: Aggregates immunity estimates across multiple samples (output of
-\code{compute_immunity_samples()}) by computing summary statistics including mean, median, quantiles, standard
-deviation, empirical quantiles, and t-based 95\% confidence intervals for the mean.
+\code{compute_immunity_samples()}) by computing the mean, standard deviation, median, empirical 2.5\% and 97.5\%
+quantiles, and t-based 95\% confidence limits for the mean.
 }
 }
 \note{

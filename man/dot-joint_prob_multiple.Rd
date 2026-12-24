@@ -2,7 +2,7 @@
 % Please edit documentation in R/helpers.R
 \name{.joint_prob_multiple}
 \alias{.joint_prob_multiple}
-\title{Calculate Joint Probability for Multiple Events}
+\title{Calculate joint probability for multiple events}
 \usage{
 .joint_prob_multiple(probs, rho_matrix)
 }

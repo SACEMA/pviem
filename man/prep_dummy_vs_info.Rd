@@ -24,7 +24,7 @@ A data frame containing dummy data for vaccination schedule in \link{fakeland}
 country in its preprocessed format, ready for use in immunity estimation.
 }
 \details{
-\subsection{Preprocessing Steps}{
+\subsection{Preprocessing steps}{
 
 The \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} function performs:
 \enumerate{

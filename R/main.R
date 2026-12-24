@@ -9,8 +9,8 @@
 #'   - `'custom'`: Specify `n_samples` if your custom function is stochastic; otherwise, all samples will yield
 #'   identical results.
 #' * `summarize_immunity_samples()`: Aggregates immunity estimates across multiple samples (output of
-#' `compute_immunity_samples()`) by computing summary statistics including mean, median, quantiles, standard
-#' deviation, empirical quantiles, and t-based 95% confidence intervals for the mean.
+#' `compute_immunity_samples()`) by computing the mean, standard deviation, median, empirical 2.5% and 97.5%
+#' quantiles, and t-based 95% confidence limits for the mean.
 #'
 #' @inheritParams commonParams
 #' @inheritParams commonParamsImpute

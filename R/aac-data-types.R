@@ -15,18 +15,21 @@
 #' }
 #'
 #' @details
-#' ## Administrative Hierarchy
+#' ## Administrative hierarchy
+#' Fakeland has 6 provinces and 40 districts. An excerpt of the hierarchy:
 #' ```
 #' Fakeland (country)
 #' ├── Province A (PR_A)
 #' │   ├── District A01
-#' │   └── District A02
-#' └── Province B (PR_B)
-#'     ├── District B01
-#'     └── District B02
+#' │   ├── District A02
+#' │   └── ...
+#' ├── Province B (PR_B)
+#' │   ├── District B01
+#' │   └── ...
+#' └── ...
 #' ```
 #'
-#' ## Usage in Package Functions
+#' ## Usage in package functions
 #' This shapefile is used by:
 #' - [get_neighbors()]: For computing neighboring administrative units based on shared boundaries.
 #'
@@ -49,9 +52,9 @@
 #' }
 "fakeland"
 
-#' @title Monthly Routine Immunization (RI) dummy data
+#' @title Monthly routine immunization (RI) dummy data
 #' @description
-#' A data frame containing dummy data for Routine Immunization (RI) across
+#' A data frame containing dummy data for routine immunization (RI) across
 #' [fakeland] country's administrative units monthly for the period
 #' `r paste0(range(dummy_monthly_ri_data$year), collapse = " to ")`.
 #'
@@ -128,9 +131,9 @@
 #' }
 "dummy_monthly_ri_data"
 
-#' @title Yearly Routine Immunization (RI) dummy data
+#' @title Yearly routine immunization (RI) dummy data
 #' @description
-#' A data frame containing dummy data for Routine Immunization (RI) across
+#' A data frame containing dummy data for routine immunization (RI) across
 #' [fakeland] country's administrative units yearly for the period
 #' `r paste0(range(dummy_yearly_ri_data$year), collapse = " to ")`.
 #'
@@ -148,7 +151,7 @@
 #' - Zero doses should be explicitly recorded as `0` (not missing)
 #' - Missing values (`NA`) are allowed only for dose columns
 #'
-#' ## When to use Yearly vs Monthly data:
+#' ## When to use yearly or monthly data
 #' - **Yearly**: When monthly variation is not needed or data not available
 #' - **Monthly**: For seasonality analysis or when birth seasonality is important
 #'
@@ -193,7 +196,7 @@
 #' }
 "dummy_yearly_ri_data"
 
-#' @title Births seasonality dummy data
+#' @title Birth seasonality dummy data
 #' @description
 #' A data frame containing dummy data for live births distribution across the
 #' 12 months of a single year for [fakeland] administrative units.
@@ -207,7 +210,7 @@
 #' }
 #'
 #' @details
-#' ## Seasonality Patterns
+#' ## Seasonality patterns
 #' The `live_births` column can represent either:
 #' - **Counts**: Actual monthly birth numbers
 #' - **Proportions**: Relative birth distribution per administrative unit
@@ -296,14 +299,14 @@
 #'
 #' See **Validation rules** section in [validate_vs_info()] for more details on validation rules.
 #'
-#' ## Example Schedule
+#' ## This dataset
 #' ```md
 #' vaccine | dose_num | age | age_unit
 #' --------|----------|-----|----------
 #' OPV     | 0        | 0   | week     (birth dose)
 #' OPV     | 1        | 6   | week     (6 weeks)
-#' OPV     | 2        | 10  | week     (10 weeks)
-#' IPV     | 1        | 6   | month    (6 months)
+#' IPV     | 1        | 6   | week     (6 weeks)
+#' IPV     | 2        | 6   | month    (6 months)
 #' ```
 #'
 #' @seealso
@@ -340,7 +343,7 @@
 #'
 #' @details
 #'
-#' ## Preprocessing Steps
+#' ## Preprocessing steps
 #'
 #' The [preprocess_vs_info()] function performs:
 #' 1. Validates the input (the raw schedule table) against the rules specified for [dummy_vs_info].
@@ -393,8 +396,9 @@
 #'   \item{dose_num}{`[integer]` Dose number (1, 2, 3, ...). Must conform to the rules specified for the
 #'   `dose_num` column of [dummy_vs_info].}
 #'   \item{efficacy}{`[numeric]` Efficacy value between 0 and 1.}
-#'   \item{type}{`[character]` Either 'per-dose' (measured per individual dose) or 'n-dose'
-#'   (measured per number of doses).}
+#'   \item{type}{`[character]` Either 'per-dose' (measured per individual dose) or 'n-doses'
+#'   (measured per number of doses received). Case is ignored and the dash may be any separator,
+#'   e.g. 'per dose' or 'n_doses' (this dataset uses 'per dose' and 'n-doses').}
 #'   \item{from, to}{`[integer]` First/last year this vaccine type was used. May be `NA` meaning
 #'   'from/to anytime'. This is used to handle historical vaccine changes (e.g., Poliovirus tOPV vaccine
 #'   withdrawal in 2016). Overlapping vaccine use (e.g., tOPV and bOPV used in the same year) is not
@@ -412,7 +416,7 @@
 #'  of doses. For example, if the efficacy for 1 dose is 0.5, the efficacy for 2 doses should be at least
 #' 0.5 and so on.
 #'
-#' ## Serotype notation `<disease><number>`:
+#' ## Serotype notation `<disease><number>`
 #' `<disease>` should be consistent for all serotypes.
 #' - `PV1`: Serotype 1 specific
 #' - `PV3`: Serotype 3 specific
@@ -453,7 +457,7 @@
 #' efficacy estimates) using [preprocess_efficacy()] and the vaccination schedule
 #' [dummy_vs_info].
 #'
-#' @format A data frame with `r nrow(prep_dummy_efficacy)` rows and 7 columns:
+#' @format A data frame with `r nrow(prep_dummy_efficacy)` rows and `r ncol(prep_dummy_efficacy)` columns:
 #' \describe{
 #'   \item{serotype}{`[character]` As in [efficacy_default].}
 #'   \item{vaccine}{`[character]` Vaccine name (e.g., 'OPV') extracted from `vaccine_type`. Must
@@ -468,14 +472,14 @@
 #' }
 #'
 #' @details
-#' ## Preprocessing Steps
+#' ## Preprocessing steps
 #' The [preprocess_efficacy()] function:
 #' 1. Converts per-dose efficacy to n-doses format
 #' 2. Broadcasts efficacy values across serotypes when combined serotype notation (e.g., PV13) is used.
 #' 3. Validates dose consecutiveness
 #' 4. Ensures efficacy values are between 0 and 1
 #'
-#' ## Important Note
+#' ## Important note
 #' This dataset uses the dummy vaccination schedule ([dummy_vs_info]) for preprocessing.
 #' For real analyses, users should preprocess [efficacy_default] with their own
 #' vaccination schedule using [preprocess_efficacy()].
@@ -514,7 +518,7 @@
 #' [dummy_vs_info] data.
 'prep_efficacy_default'
 
-#' @title Dummy Routine Immunization (RI) data
+#' @title Dummy routine immunization (RI) data
 #' @description
 #' `r lifecycle::badge("deprecated")`
 #'
@@ -529,13 +533,13 @@
 #' }
 #'
 #' @details
-#' ## Migration Guide
+#' ## Migration guide
 #' - **Setup**: Use [config_pviem()] to specify column mappings and data structure (monthly vs yearly).
 #' - **For monthly analysis**: Use `dummy_monthly_ri_data` (includes `month` column)
 #' - **For yearly analysis**: Use `dummy_yearly_ri_data` (yearly aggregates)
 #' - **Live births**: Now included in RI data, not separate
 #'
-#' ## Why Deprecated?
+#' ## Why deprecated?
 #' The new format provides:
 #' 1. Clearer distinction between monthly and yearly data
 #' 2. Province-level codes for hierarchical analysis
@@ -556,7 +560,7 @@
 #' - [dummy_monthly_ri_data] for monthly births
 #' - [dummy_yearly_ri_data] for yearly births
 #'
-#' @format A data frame with `r nrow(dummy_live_births)` rows and 3 columns:
+#' @format A data frame with `r nrow(dummy_live_births)` rows and `r ncol(dummy_live_births)` columns:
 #' \describe{
 #'   \item{dist_code}{`[factor]` District unique identifier.}
 #'   \item{year}{`[integer]` Year live births were recorded.}
@@ -564,7 +568,7 @@
 #' }
 #'
 #' @details
-#' ## Migration Guide
+#' ## Migration guide
 #' For backward compatibility, you can still use this dataset with [config_pviem()],
 #' but consider updating to the new format:
 #'

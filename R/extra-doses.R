@@ -50,7 +50,7 @@
 #'   This approach assumes the extra doses are due to migration of babies from neighboring administrative units.
 #'
 #' * For `hed_assumption = "discard"`, this function discards extra doses for each administrative unit and time. This
-#' assumes that the reported doses are accurate and live birth data may be overestimated.
+#' assumes that the live births are accurate and the extra doses come from over-reporting.
 #'
 #' * For `hed_assumption = "scale"`, this function scales the number of live births to match the maximum number of doses
 #' across all vaccine doses for each administrative unit and time. This assumes that the reported doses are accurate and

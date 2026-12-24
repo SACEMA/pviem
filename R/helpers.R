@@ -1,4 +1,4 @@
-#' @title Calculate Population Immunity from Multiple Vaccines
+#' @title Calculate population immunity from multiple vaccines
 #' @description Calculate the overall probability of being immune from any of n vaccines,
 #' accounting for correlated immunity.
 #'
@@ -80,7 +80,7 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
   overall_immunity
 }
 
-#' @title Calculate Joint Probability for Multiple Events
+#' @title Calculate joint probability for multiple events
 #' @description Calculate the joint probability of multiple events given their individual
 #' probabilities and a correlation matrix.
 #'
@@ -119,7 +119,7 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
 }
 
 
-#' @title Calculate Joint Probability of Two Correlated Events
+#' @title Calculate joint probability of two correlated events
 #' @description Calculate P(A ∩ B) for two events with correlation as follows:
 #' P(A ∩ B) = P(A)P(B) + ρ sqrt(P(A)(1 - P(A))P(B)(1 - P(B)))
 #'
@@ -159,7 +159,7 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
   pmin(pmax(p_a_and_b, max(0, p_a + p_b - 1)), min(p_a, p_b))
 }
 
-#' @title Create Correlation Matrix from Vector
+#' @title Create correlation matrix from vector
 #' @description Create a correlation matrix from a vector of correlations.
 #'
 #' @param rho_vector `[numeric]` The upper triangle of a correlation matrix, supplied column-wise.

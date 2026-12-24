@@ -14,7 +14,7 @@ get_neighbors(
 )
 }
 \arguments{
-\item{shapefile}{\verb{[st::sf(1)]} A shapefile object containing administrative unit geometries as a \code{sf} object.}
+\item{shapefile}{\verb{[sf::sf]} An \code{sf} object containing the administrative unit geometries (see \link{fakeland}).}
 
 \item{admin_cols}{\verb{[character]} A character vector of column names in the shapefile to be used for
 identifying the administrative units. The number of columns should be the same as the number of
@@ -33,8 +33,8 @@ code. Must be empty.}
 Please use the \code{max_level} argument instead.}
 
 \item{max_level}{\verb{[integer(1)]} An integer specifying the maximum neighbor distance (in levels of
-adjacency) to retrieve. Default is \code{Inf} meaning to the maximum level possible. We have the same
-behavior as \code{Inf} when the specified level cannot be reached for the given administrative unit.}
+adjacency) to retrieve. Default \code{Inf}: all levels. If a unit has fewer levels of neighbors than
+\code{max_level}, all of its levels are returned.}
 }
 \value{
 \verb{[list<character(1) = list<character>>]} Named list specifying the list of neighboring

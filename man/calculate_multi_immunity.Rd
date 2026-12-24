@@ -2,7 +2,7 @@
 % Please edit documentation in R/helpers.R
 \name{calculate_multi_immunity}
 \alias{calculate_multi_immunity}
-\title{Calculate Population Immunity from Multiple Vaccines}
+\title{Calculate population immunity from multiple vaccines}
 \usage{
 calculate_multi_immunity(immunity_vector, rho_matrix = 0)
 }

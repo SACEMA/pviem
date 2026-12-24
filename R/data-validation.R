@@ -1,7 +1,17 @@
 #' Validate data required by the package
 #'
 #' @description
-#' - `validate_all_data()`: Validate all data required by the package.
+#' - `validate_all_data()`: Validate all data required by the package at once, and check that they are
+#'   consistent with each other (e.g. the dose columns of `ri_data` must be doses of `vs_info`, and
+#'   `sample_pair` must use columns of `ri_data`). It expects the vaccination schedule and efficacy
+#'   tables preprocessed with [preprocess_vs_info()] and [preprocess_efficacy()].
+#'
+#' @param vs_info `[data.frame]` The vaccination schedule table. `validate_all_data()` and
+#'   `validate_ri_data()` expect it preprocessed with [preprocess_vs_info()] (as [prep_dummy_vs_info]).
+#'   `validate_vs_info()` expects the raw table (as [dummy_vs_info]) unless `preprocessed = TRUE`.
+#'   `validate_efficacy()` and `validate_vax_imm_type()` accept either.
+#' @param preprocessed `[logical(1)]` Whether the table being validated (`vs_info` for
+#'   `validate_vs_info()`, `efficacy` for `validate_efficacy()`) is preprocessed. Default `FALSE` (raw).
 #'
 #' @inheritParams commonParams
 #' @inheritParams commonParamsImpute

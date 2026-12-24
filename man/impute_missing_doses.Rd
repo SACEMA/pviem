@@ -24,14 +24,14 @@ or \link{dummy_monthly_ri_data} (see \strong{RI data section in details}).}
 code. Must be empty.}
 
 \item{doses_ratio}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} This argument is deprecated as of version
-0.2.0 and will be removed in future versions. Ratios are now computed internally within this functions, so
+0.2.0 and will be removed in future versions. Ratios are now computed internally by this function, so
 there is no need to compute them separately.}
 
-\item{sample_pair}{\verb{[list<character(1) = character(1)>]} Named list where each name is a dose (e.g. 'OPV1')
-we would like to impute (we see as target) and the corresponding value is the reference (i.e. 'OPV0') we would
-like to use as denominator (we see as reference) to compute the ratios (target/reference) during the missing
-doses imputation. The reference may represent live births or any other dose. When \code{NULL}, the default value is
-computed using the \code{\link[=get_default_sample_pair]{get_default_sample_pair()}}.}
+\item{sample_pair}{\verb{[list<character(1) = character(1)>]} Named list mapping each dose column to impute (the
+name, called the target) to the column used as its denominator (the value, called the reference), e.g.
+\code{list(OPV1 = "live_births", IPV2 = "OPV1")}. Missing values of a target are imputed from the target/reference
+ratios. The reference may be the birth column or any other dose column. When \code{NULL}, the default from
+\code{\link[=get_default_sample_pair]{get_default_sample_pair()}} is used: every dose column with missing values, divided by the birth column.}
 
 \item{imputation_mode}{\verb{['stochastic' | 'deterministic' | 'custom']} Indicates the imputation assumption to use
 when imputing missing doses (see \strong{Imputation assumptions section in details}).}
@@ -39,11 +39,10 @@ when imputing missing doses (see \strong{Imputation assumptions section in detai
 \item{sample_mode}{\verb{[character(1) | function(1)]} Indicates the sampling approach to use. The options
 to choose from, depend on the \code{imputation_mode} value (see \strong{Imputation assumptions section in details}).}
 
-\item{bandwidth}{\verb{[numeric(1)]} Indicates the standard deviation of the Gaussian kernel to use when
-\code{sample_mode = "gaussian"}. The value has to be chosen carefully. Too small values might lead to very localised
-sampling and thus less accurate imputation, while too large values might lead to almost uniform sampling and thus
-less accurate imputation as well. So chose a value that is large enough to allow sampling from a reasonable range
-of years or months but not too large to be close to uniform sampling. The default value is 1.}
+\item{bandwidth}{\verb{[numeric(1)]} Standard deviation of the Gaussian weights used when
+\code{sample_mode = "gaussian"}, in time steps (years, or months if \code{monthly = TRUE} in \code{\link[=config_pviem]{config_pviem()}}).
+A small value samples almost only the observations next to the missing value; a large value makes the
+weights nearly equal, as with \code{sample_mode = "uniform"}. Default 1.}
 
 \item{zero.rm}{\verb{[logical(1)]} If TRUE (default), zeros are removed during the imputation of missing doses.}
 
@@ -87,8 +86,8 @@ missing value. This approach assumes that the vaccination patterns are more simi
 \item \code{'gaussian'}: Similar to \code{'position'} but applies Gaussian-shaped weights with mean 0 and standard deviation
 equal to \code{bandwidth}, providing a smooth decay in probability as temporal distance increases.
 }
-\item \code{'deterministic'}: Impute missing values using the mean, the median, the minimum or the maximum of the
-observed values. The \code{sample_mode} argument options for this imputation assumption are:
+\item \code{'deterministic'}: Impute missing values using the mean, the minimum or the maximum of the
+observed ratios. The \code{sample_mode} argument options for this imputation assumption are:
 \itemize{
 \item \code{'mean'} (default for this imputation mode): Impute missing values using the mean of all non-null ratios
 for each missing value.

@@ -30,15 +30,16 @@
 #'
 #' The `shift_doses()` function shifts doses to match the birth cohort based on the vaccination
 #' schedule. The shift is performed according to the specified `shift_mode` which can be either:
-#'   * `'full'` (default): Shift doses using the full proportion. This means that if the proportion
-#'   is 0.5, half of the doses at a given time point (year or month) will be shifted to the previous
-#'   time point. However, if the proportion is 1.25, the number of doses at a given time point will
-#'   be moved to the previous time point and the same rule from the previous example applies to the
-#'   remaining fraction (0.25) from the new time point.
-#'   * `'partial'`: Shift doses using the integer part of the proportion. This means that if the
-#'   proportion is 0.5, nothing happens. On the other hand, if the proportion is 1.25, the number of
-#'   doses at a given time point will be moved to the previous time point. So the difference with the
-#'   "full" mode is that nothing/everything is shifted.
+#'   * `'full'` (default): Shift doses using the whole proportion. With a proportion of 0.5, half of the
+#'   doses recorded at a time point (year or month) are moved to the previous time point. With a
+#'   proportion of 1.25, 75% of the doses are moved back one time point and 25% are moved back two.
+#'   * `'partial'`: Shift doses using only the whole part of the proportion, so doses move back by whole
+#'   time points only. With a proportion of 0.5 nothing is shifted; with 1.25 all the doses are moved
+#'   back one time point.
+#'
+#' Doses are only moved backwards, so the most recent birth cohorts are underestimated: the doses they
+#' receive after the last time point of the data are not observed. Keep this in mind when interpreting
+#' them.
 #'
 #' ## Shift proportion calculation
 #'

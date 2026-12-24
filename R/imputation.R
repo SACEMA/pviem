@@ -8,14 +8,14 @@
 #' or [dummy_monthly_ri_data] (see **RI data section in details**).
 #'
 #' @param doses_ratio `[data.frame]` `r lifecycle::badge("deprecated")` This argument is deprecated as of version
-#' 0.2.0 and will be removed in future versions. Ratios are now computed internally within this functions, so
+#' 0.2.0 and will be removed in future versions. Ratios are now computed internally by this function, so
 #' there is no need to compute them separately.
 #'
-#' @param sample_pair `[list<character(1) = character(1)>]` Named list where each name is a dose (e.g. 'OPV1')
-#' we would like to impute (we see as target) and the corresponding value is the reference (i.e. 'OPV0') we would
-#' like to use as denominator (we see as reference) to compute the ratios (target/reference) during the missing
-#' doses imputation. The reference may represent live births or any other dose. When `NULL`, the default value is
-#' computed using the [get_default_sample_pair()].
+#' @param sample_pair `[list<character(1) = character(1)>]` Named list mapping each dose column to impute (the
+#' name, called the target) to the column used as its denominator (the value, called the reference), e.g.
+#' `list(OPV1 = "live_births", IPV2 = "OPV1")`. Missing values of a target are imputed from the target/reference
+#' ratios. The reference may be the birth column or any other dose column. When `NULL`, the default from
+#' [get_default_sample_pair()] is used: every dose column with missing values, divided by the birth column.
 #'
 #' @param imputation_mode `['stochastic' | 'deterministic' | 'custom']` Indicates the imputation assumption to use
 #' when imputing missing doses (see **Imputation assumptions section in details**).
@@ -23,11 +23,10 @@
 #' @param sample_mode `[character(1) | function(1)]` Indicates the sampling approach to use. The options
 #' to choose from, depend on the `imputation_mode` value (see **Imputation assumptions section in details**).
 #'
-#' @param bandwidth `[numeric(1)]` Indicates the standard deviation of the Gaussian kernel to use when
-#' `sample_mode = "gaussian"`. The value has to be chosen carefully. Too small values might lead to very localised
-#' sampling and thus less accurate imputation, while too large values might lead to almost uniform sampling and thus
-#' less accurate imputation as well. So chose a value that is large enough to allow sampling from a reasonable range
-#' of years or months but not too large to be close to uniform sampling. The default value is 1.
+#' @param bandwidth `[numeric(1)]` Standard deviation of the Gaussian weights used when
+#' `sample_mode = "gaussian"`, in time steps (years, or months if `monthly = TRUE` in [config_pviem()]).
+#' A small value samples almost only the observations next to the missing value; a large value makes the
+#' weights nearly equal, as with `sample_mode = "uniform"`. Default 1.
 #'
 #' @param zero.rm `[logical(1)]` If TRUE (default), zeros are removed during the imputation of missing doses.
 #'
@@ -64,8 +63,8 @@
 #'     - `'gaussian'`: Similar to `'position'` but applies Gaussian-shaped weights with mean 0 and standard deviation
 #'     equal to `bandwidth`, providing a smooth decay in probability as temporal distance increases.
 #'
-#'   * `'deterministic'`: Impute missing values using the mean, the median, the minimum or the maximum of the
-#'   observed values. The `sample_mode` argument options for this imputation assumption are:
+#'   * `'deterministic'`: Impute missing values using the mean, the minimum or the maximum of the
+#'   observed ratios. The `sample_mode` argument options for this imputation assumption are:
 #'     - `'mean'` (default for this imputation mode): Impute missing values using the mean of all non-null ratios
 #'     for each missing value.
 #'     - `'min'`: Impute missing values using the minimum of all non-null ratios for each missing value.

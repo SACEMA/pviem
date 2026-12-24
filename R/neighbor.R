@@ -2,7 +2,7 @@
 #' @description Retrieve the neighbors for each administrative unit in a shapefile up to a specified level.
 #'
 #' @inheritParams commonParams
-#' @param shapefile `[st::sf(1)]` A shapefile object containing administrative unit geometries as a `sf` object.
+#' @param shapefile `[sf::sf]` An `sf` object containing the administrative unit geometries (see [fakeland]).
 #' @param dcolname `[character(1)]` `r lifecycle::badge("deprecated")`. This argument is deprecated.
 #' Please use the `admin_cols` argument instead.
 #' @param admin_cols `[character]` A character vector of column names in the shapefile to be used for
@@ -14,8 +14,8 @@
 #' @param level `[integer(1)]` `r lifecycle::badge("deprecated")`. This argument is deprecated.
 #' Please use the `max_level` argument instead.
 #' @param max_level `[integer(1)]` An integer specifying the maximum neighbor distance (in levels of
-#' adjacency) to retrieve. Default is `Inf` meaning to the maximum level possible. We have the same
-#' behavior as `Inf` when the specified level cannot be reached for the given administrative unit.
+#' adjacency) to retrieve. Default `Inf`: all levels. If a unit has fewer levels of neighbors than
+#' `max_level`, all of its levels are returned.
 #'
 #' @return `[list<character(1) = list<character>>]` Named list specifying the list of neighboring
 #' administrative units by level for each administrative unit in `shapefile` as a list of character

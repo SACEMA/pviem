@@ -2,7 +2,7 @@
 % Please edit documentation in R/helpers.R
 \name{.create_corr_matrix_from_vector}
 \alias{.create_corr_matrix_from_vector}
-\title{Create Correlation Matrix from Vector}
+\title{Create correlation matrix from vector}
 \usage{
 .create_corr_matrix_from_vector(rho_vector, n)
 }

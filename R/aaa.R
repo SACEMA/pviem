@@ -157,8 +157,7 @@ lockEnvironment(pviem_env, bindings = FALSE)
 #'
 #' @return
 #' - `config_pviem()`: `[list]` The new configuration, invisibly.
-#' - `get_pviem_config()`: `[list]` The active configuration, or `NULL` with a
-#'   warning if no configuration has been set.
+#' - `get_pviem_config()`: `[list]` The active configuration.
 #' - `with_config()`: The result of `code`.
 #' - `local_config()`: `[list]` The previous configuration, invisibly.
 #'
@@ -169,9 +168,10 @@ lockEnvironment(pviem_env, bindings = FALSE)
 #' column names to the roles PVIEM expects.
 #'
 #' ## How it works
-#' The configuration is stored in the package's internal environment (`pviem_env`)
-#' and persists for the entire R session. All subsequent functions (e.g.,
-#' [validate_all_data()], [compute_immunity_samples()]) will use these mappings.
+#' The default configuration is set when the package is loaded. A call to
+#' `config_pviem()` replaces it for the rest of the R session, and all the
+#' package functions (e.g., [validate_all_data()], [compute_immunity_samples()])
+#' then use these mappings.
 #'
 #' ## Data resolution modes
 #'
@@ -183,7 +183,7 @@ lockEnvironment(pviem_env, bindings = FALSE)
 #'   related datasets (e.g., RI data, birth seasonality data)
 #'
 #' ### Yearly data (`monthly = FALSE`)
-#' - **Requires**: No `month` column in `ri_data`
+#' - **Requires**: `ri_data` must not contain a `month` column
 #' - **Birth seasonality** (optional): Used for monthly distribution of yearly births.
 #'   Should contain `month` and `birth` columns with monthly birth distribution (see
 #'   [dummy_birth_seasonality]).

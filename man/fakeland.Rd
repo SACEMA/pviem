@@ -27,19 +27,23 @@ A synthetic administrative boundary dataset for a fictional country called "Fake
 designed for package demonstration, testing, and example workflows.
 }
 \details{
-\subsection{Administrative Hierarchy}{
+\subsection{Administrative hierarchy}{
+
+Fakeland has 6 provinces and 40 districts. An excerpt of the hierarchy:
 
 \if{html}{\out{<div class="sourceCode">}}\preformatted{Fakeland (country)
 ├── Province A (PR_A)
 │   ├── District A01
-│   └── District A02
-└── Province B (PR_B)
-    ├── District B01
-    └── District B02
+│   ├── District A02
+│   └── ...
+├── Province B (PR_B)
+│   ├── District B01
+│   └── ...
+└── ...
 }\if{html}{\out{</div>}}
 }
 
-\subsection{Usage in Package Functions}{
+\subsection{Usage in package functions}{
 
 This shapefile is used by:
 \itemize{

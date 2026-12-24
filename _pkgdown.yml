@@ -7,6 +7,22 @@ template:
   bslib:
     primary: "#4054A4"
 
+articles:
+- title: User guides
+  desc: Configure the package, prepare the inputs and run the full workflow.
+  navbar: ~
+  contents:
+  - setup
+  - data
+  - workflow
+
+- title: Project
+  desc: Upgrading from earlier versions and planned improvements.
+  navbar: Project
+  contents:
+  - articles/migration
+  - articles/roadmap
+
 reference:
 - title: Configuration
   desc: >

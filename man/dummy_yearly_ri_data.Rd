@@ -3,7 +3,7 @@
 \docType{data}
 \name{dummy_yearly_ri_data}
 \alias{dummy_yearly_ri_data}
-\title{Yearly Routine Immunization (RI) dummy data}
+\title{Yearly routine immunization (RI) dummy data}
 \format{
 A data frame with 440 rows and 8 columns:
 \describe{
@@ -20,7 +20,7 @@ Generated data for package examples
 dummy_yearly_ri_data
 }
 \description{
-A data frame containing dummy data for Routine Immunization (RI) across
+A data frame containing dummy data for routine immunization (RI) across
 \link{fakeland} country's administrative units yearly for the period
 2010 to 2020.
 }
@@ -32,7 +32,7 @@ A data frame containing dummy data for Routine Immunization (RI) across
 }
 }
 
-\subsection{When to use Yearly vs Monthly data:}{
+\subsection{When to use yearly or monthly data}{
 \itemize{
 \item \strong{Yearly}: When monthly variation is not needed or data not available
 \item \strong{Monthly}: For seasonality analysis or when birth seasonality is important
