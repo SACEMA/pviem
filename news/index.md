@@ -1,6 +1,6 @@
 # Changelog
 
-## pviem (development version)
+## pviem 0.2.4
 
 ### Documentation
 
