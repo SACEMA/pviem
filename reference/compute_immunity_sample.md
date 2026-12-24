@@ -17,9 +17,8 @@
 
 - `summarize_immunity_samples()`: Aggregates immunity estimates across
   multiple samples (output of `compute_immunity_samples()`) by computing
-  summary statistics including mean, median, quantiles, standard
-  deviation, empirical quantiles, and t-based 95% confidence intervals
-  for the mean.
+  the mean, standard deviation, median, empirical 2.5% and 97.5%
+  quantiles, and t-based 95% confidence limits for the mean.
 
 ## Usage
 
@@ -298,3 +297,85 @@ columns defined in
 [`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md),
 [`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md),
 [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+
+## Examples
+
+``` r
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+admin_cols <- c("admin1_code", "admin2_code")
+neighbors <- get_neighbors(fakeland, admin_cols = admin_cols)
+
+# A single immunity sample, from imputation to immunity by type
+immunity <- withr::with_seed(42, {
+  compute_immunity_sample(
+    ri_data = dummy_yearly_ri_data,
+    efficacy = prep_dummy_efficacy,
+    neighbors = neighbors,
+    vs_info = prep_dummy_vs_info,
+    birth_seasonality = dummy_birth_seasonality
+  )
+})
+head(immunity)
+#>    prov_code dist_code  year serotype    type immunity_level live_births
+#>       <char>    <char> <int>   <char>  <char>          <num>       <num>
+#> 1:      PR_E       E02  2019      PV1 humoral      0.8925799       39690
+#> 2:      PR_E       E04  2018      PV1 humoral      0.9385281       42541
+#> 3:      PR_F       F01  2020      PV1 humoral      0.8670189       36331
+#> 4:      PR_E       E01  2014      PV1 humoral      0.8043881       59522
+#> 5:      PR_B       B02  2014      PV1 humoral      0.8142688       36086
+#> 6:      PR_E       E02  2018      PV1 humoral      0.9422932       38768
+
+# Several samples, after validating all the inputs
+immunity_samples <- withr::with_seed(42, {
+  compute_immunity_samples(
+    ri_data = dummy_yearly_ri_data,
+    vs_info = prep_dummy_vs_info,
+    efficacy = prep_dummy_efficacy,
+    neighbors = neighbors,
+    n_samples = 3,
+    birth_seasonality = dummy_birth_seasonality
+  )
+})
+table(immunity_samples$sample)
+#> 
+#>    1    2    3 
+#> 1560 1560 1560 
+
+# Summary statistics across samples, by district and year ...
+head(summarize_immunity_samples(immunity_samples))
+#>    prov_code dist_code  year serotype    type     .mean          .sd   .median
+#>       <char>    <char> <int>   <char>  <char>     <num>        <num>     <num>
+#> 1:      PR_F       F04  2014      PV1 humoral 0.8133699 0.0082540266 0.8160245
+#> 2:      PR_B       B05  2020      PV1 humoral 0.9005363 0.0000000000 0.9005363
+#> 3:      PR_C       C04  2010      PV1 humoral 0.8289719 0.0002286451 0.8289778
+#> 4:      PR_C       C05  2020      PV1 humoral 0.8600957 0.0041424532 0.8579332
+#> 5:      PR_F       F02  2020      PV1 humoral 0.8784038 0.0034012123 0.8797217
+#> 6:      PR_D       D01  2012      PV1 humoral 0.8115906 0.0073553784 0.8145388
+#>       .lower    .upper    .ci95l    .ci95u
+#>        <num>     <num>     <num>     <num>
+#> 1: 0.8047107 0.8197728 0.7928658 0.8338741
+#> 2: 0.9005363 0.9005363 0.9005363 0.9005363
+#> 3: 0.8287522 0.8291865 0.8284039 0.8295399
+#> 4: 0.8575045 0.8645249 0.8498052 0.8703861
+#> 5: 0.8747999 0.8808875 0.8699547 0.8868529
+#> 6: 0.8037845 0.8168908 0.7933189 0.8298624
+# ... or by province and year
+head(summarize_immunity_samples(immunity_samples, by_admin = "prov_code"))
+#>    prov_code  year serotype    type     .mean         .sd   .median    .lower
+#>       <char> <int>   <char>  <char>     <num>       <num>     <num>     <num>
+#> 1:      PR_F  2014      PV1 humoral 0.8063121 0.034082637 0.8213293 0.7506117
+#> 2:      PR_B  2020      PV1 humoral 0.8680007 0.023512793 0.8621310 0.8410524
+#> 3:      PR_C  2010      PV1 humoral 0.8217331 0.012025834 0.8284231 0.8014496
+#> 4:      PR_C  2020      PV1 humoral 0.8682749 0.026799505 0.8723627 0.8140721
+#> 5:      PR_F  2020      PV1 humoral 0.8684334 0.008414901 0.8693607 0.8566085
+#> 6:      PR_D  2012      PV1 humoral 0.8223328 0.013428545 0.8213209 0.8031920
+#>       .upper    .ci95l    .ci95u
+#>        <num>     <num>     <num>
+#> 1: 0.8383699 0.7846571 0.8279672
+#> 2: 0.9005363 0.8563081 0.8796934
+#> 3: 0.8356958 0.8162590 0.8272072
+#> 4: 0.9036564 0.8560759 0.8804739
+#> 5: 0.8806114 0.8630869 0.8737800
+#> 6: 0.8454610 0.8170207 0.8276450
+```

@@ -1,6 +1,13 @@
 # Validate data required by the package
 
-- `validate_all_data()`: Validate all data required by the package.
+- `validate_all_data()`: Validate all data required by the package at
+  once, and check that they are consistent with each other (e.g. the
+  dose columns of `ri_data` must be doses of `vs_info`, and
+  `sample_pair` must use columns of `ri_data`). It expects the
+  vaccination schedule and efficacy tables preprocessed with
+  [`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
+  and
+  [`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md).
 
 &nbsp;
 
@@ -13,13 +20,6 @@
 &nbsp;
 
 - `validate_ri_data()`: Validate routine immunization data.
-
-&nbsp;
-
-- `validate_live_births()`: **\[deprecated\]** Validate live births
-  data. This function is deprecated as of version 0.2.0 as live births
-  data should now be included in the routine immunization data. This
-  function will be removed in a future version.
 
 &nbsp;
 
@@ -53,8 +53,6 @@ validate_efficacy(efficacy, vs_info, ..., preprocessed = FALSE)
 
 validate_ri_data(ri_data, vs_info)
 
-validate_live_births(live_births)
-
 validate_birth_seasonality(birth_seasonality)
 
 validate_sample_pair(sample_pair, ri_data)
@@ -66,12 +64,15 @@ validate_vax_imm_type(vax_imm_type, vs_info)
 
 - vs_info:
 
-  `[data.frame]` The vaccination schedule table preprocessed with
+  `[data.frame]` The vaccination schedule table. `validate_all_data()`
+  and `validate_ri_data()` expect it preprocessed with
   [`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
-  which is structured as
-  [prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md).
-  [dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md)
-  defines the structure of the raw format before preprocessing.
+  (as
+  [prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)).
+  `validate_vs_info()` expects the raw table (as
+  [dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md))
+  unless `preprocessed = TRUE`. `validate_efficacy()` and
+  `validate_vax_imm_type()` accept either.
 
 - efficacy:
 
@@ -120,8 +121,9 @@ validate_vax_imm_type(vax_imm_type, vs_info)
 
 - preprocessed:
 
-  `[logical(1)]` TRUE means the data is preprocessed while FALSE means
-  it isn't.
+  `[logical(1)]` Whether the table being validated (`vs_info` for
+  `validate_vs_info()`, `efficacy` for `validate_efficacy()`) is
+  preprocessed. Default `FALSE` (raw).
 
 ## Value
 
@@ -206,3 +208,51 @@ below.
 
 - All the names in the list must be part of the vaccine names in
   `vs_info$vaccine`.
+
+## Examples
+
+``` r
+# Datasets without administrative columns do not depend on the configuration
+# (each validator returns `TRUE` invisibly or throws an error)
+validate_vs_info(dummy_vs_info)
+validate_vs_info(prep_dummy_vs_info, preprocessed = TRUE)
+validate_efficacy(efficacy_default, dummy_vs_info)
+vax_imm_type <- list(OPV = c("mucosal", "humoral"), IPV = "humoral")
+validate_vax_imm_type(vax_imm_type, prep_dummy_vs_info)
+
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
+validate_birth_seasonality(dummy_birth_seasonality)
+validate_sample_pair(list(IPV2 = "live_births"), dummy_yearly_ri_data)
+
+# Validate all the inputs at once
+validate_all_data(
+  vs_info = prep_dummy_vs_info,
+  efficacy = prep_dummy_efficacy,
+  ri_data = dummy_yearly_ri_data,
+  birth_seasonality = dummy_birth_seasonality,
+  sample_pair = get_default_sample_pair(dummy_yearly_ri_data),
+  vax_imm_type = vax_imm_type
+)
+
+# Invalid inputs raise informative errors
+ri_data <- dummy_yearly_ri_data
+ri_data$OPV3 <- ri_data$OPV1 # OPV3 is not in the vaccination schedule
+try(validate_ri_data(ri_data, prep_dummy_vs_info))
+#> Error in validate_ri_data(ri_data, prep_dummy_vs_info) : 
+#>   Invalid dose columns in 'ri_data'
+#> • All dose columns must appear in the vaccination schedule ('vs_info') dose column. Dose columns in 'ri_data' not found in 'vs_info' are: 'OPV3'. Note that all column names ending with a digit are considered dose columns.
+try(validate_sample_pair(list(IPV2 = "BCG1"), dummy_yearly_ri_data))
+#> Error in validate_sample_pair(list(IPV2 = "BCG1"), dummy_yearly_ri_data) : 
+#>   Bad sample pair
+#> • sample_pair's name/value pairs should strictly be part of dose names in ri_data with the name 'live_births';
+#>       unknown: 'BCG1'
+
+# With a single administrative column, 'prov_code' becomes an unknown column
+config_pviem(admin = "dist_code")
+try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
+#> Error in validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info) : 
+#>   Missing and/or unknown column(s) in 'ri_data' data frame:
+#> • column 'prov_code' is unknown
+```

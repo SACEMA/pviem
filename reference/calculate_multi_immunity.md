@@ -1,4 +1,4 @@
-# Calculate Population Immunity from Multiple Vaccines
+# Calculate population immunity from multiple vaccines
 
 Calculate the overall probability of being immune from any of n
 vaccines, accounting for correlated immunity.

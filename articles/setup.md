@@ -3,11 +3,11 @@
 ## 1 Introduction
 
 This vignette describes how to set up and configure the **pviem**
-package. Read the documentation in this order:
-[`vignette("setup")`](http://github.sacema.org/pviem/articles/setup.md),
-[`vignette("data")`](http://github.sacema.org/pviem/articles/data.md),
+package. If you are new to the package, start with
 [`vignette("pviem")`](http://github.sacema.org/pviem/articles/pviem.md),
-and then
+then read this vignette,
+[`vignette("data")`](http://github.sacema.org/pviem/articles/data.md)
+and
 [`vignette("workflow")`](http://github.sacema.org/pviem/articles/workflow.md).
 
 ## 2 Installation and loading
@@ -45,29 +45,37 @@ library(pviem)
 ## 3 Configuration
 
 The package stores session-wide settings (column mappings, time
-settings, etc.) in an internal configuration. You must initialize these
-settings before running analyses. Three helpers are provided:
+settings, etc.) in an internal configuration. A default configuration is
+set when the package is loaded; call
+[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+whenever your data use other column names or are monthly. Four functions
+are provided:
 
 - [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md):
   Set or update the global configuration for the current R session. Use
   this for persistent settings.
-- [`with_config()`](http://github.sacema.org/pviem/reference/with_config.md):
+
+- [`with_config()`](http://github.sacema.org/pviem/reference/config_pviem.md):
   Temporarily override configuration values for the duration of a code
   block; the original configuration is restored afterwards.
-- [`local_config()`](http://github.sacema.org/pviem/reference/with_config.md):
+
+- [`local_config()`](http://github.sacema.org/pviem/reference/config_pviem.md):
   Temporarily override configuration within a local scope (e.g., inside
   a function or a [`local()`](https://rdrr.io/r/base/eval.html) call);
   the original configuration is restored when the scope exits.
 
+- [`get_pviem_config()`](http://github.sacema.org/pviem/reference/config_pviem.md):
+  Return the active configuration.
+
 Both
-[`with_config()`](http://github.sacema.org/pviem/reference/with_config.md)
+[`with_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
 and
-[`local_config()`](http://github.sacema.org/pviem/reference/with_config.md)
+[`local_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
 use scoped changes (see
 [`?withr::withr`](https://withr.r-lib.org/reference/withr.html) for
-details). The package also provides
-[`get_pviem_config()`](http://github.sacema.org/pviem/reference/get_pviem_config.md)
-to inspect the active configuration.
+details): only the settings they are given change, the others keep their
+current values, and every setting goes back to its previous value at the
+end.
 
 Below are examples that demonstrate common configuration tasks. Adjust
 column names and arguments to match your data.
@@ -175,9 +183,9 @@ Note:
 [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
 updates the global configuration and resets any unspecified parameters
 to their default values. Use
-[`with_config()`](http://github.sacema.org/pviem/reference/with_config.md)
+[`with_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
 or
-[`local_config()`](http://github.sacema.org/pviem/reference/with_config.md)
+[`local_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
 when you need temporary or scoped changes.
 
 ``` r

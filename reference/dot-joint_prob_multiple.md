@@ -1,4 +1,4 @@
-# Calculate Joint Probability for Multiple Events
+# Calculate joint probability for multiple events
 
 Calculate the joint probability of multiple events given their
 individual probabilities and a correlation matrix.

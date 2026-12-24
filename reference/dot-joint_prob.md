@@ -1,4 +1,4 @@
-# Calculate Joint Probability of Two Correlated Events
+# Calculate joint probability of two correlated events
 
 Calculate P(A ∩ B) for two events with correlation as follows: P(A ∩ B)
 = P(A)P(B) + ρ sqrt(P(A)(1 - P(A))P(B)(1 - P(B)))

@@ -36,7 +36,7 @@ using
 
 ## Details
 
-### Preprocessing Steps
+### Preprocessing steps
 
 The
 [`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
@@ -78,39 +78,23 @@ for validation function
 ## Examples
 
 ``` r
-# \donttest{
-# View preprocessed schedule
-print(prep_dummy_vs_info)
-#>   vaccine dose       age
-#> 1     OPV OPV0 0.0000000
-#> 2     OPV OPV1 0.1153846
-#> 3     IPV IPV1 0.1153846
-#> 4     IPV IPV2 0.5000000
+# View the preprocessed schedule as a tibble (first rows and column types only)
+if (requireNamespace("dplyr", quietly = TRUE)) {
+  dplyr::as_tibble(prep_dummy_vs_info)
+}
+#> # A tibble: 4 × 3
+#>   vaccine dose    age
+#>   <chr>   <chr> <dbl>
+#> 1 OPV     OPV0  0    
+#> 2 OPV     OPV1  0.115
+#> 3 IPV     IPV1  0.115
+#> 4 IPV     IPV2  0.5  
 
-# Validate the preprocessed schedule
+# Validate the preprocessed schedule (an error if it is invalid)
 validate_vs_info(prep_dummy_vs_info, preprocessed = TRUE)
 
-# Check age conversion
-prep_dummy_vs_info |>
-  dplyr::left_join(
-    dummy_vs_info |>
-      dplyr::group_by(vaccine) |>
-      dplyr::mutate(
-        age_years = dplyr::case_when(
-          age_unit == "week" ~ age / 52,
-          age_unit == "month" ~ age / 12,
-          age_unit == "year" ~ age
-        ),
-        dose = paste0(vaccine, dose_num)
-      ) |>
-      dplyr::ungroup() |>
-      dplyr::select(dose, age_years),
-    by = c("dose")
-  )
-#>   vaccine dose       age age_years
-#> 1     OPV OPV0 0.0000000 0.0000000
-#> 2     OPV OPV1 0.1153846 0.1153846
-#> 3     IPV IPV1 0.1153846 0.1153846
-#> 4     IPV IPV2 0.5000000 0.5000000
-# }
+# It is the raw schedule after preprocessing
+prep <- preprocess_vs_info(dummy_vs_info)
+all.equal(as.data.frame(prep), prep_dummy_vs_info)
+#> [1] TRUE
 ```

@@ -1,4 +1,4 @@
-# Dummy Routine Immunization (RI) data
+# Dummy routine immunization (RI) data
 
 **\[deprecated\]**
 
@@ -37,7 +37,7 @@ Generated data (deprecated)
 
 ## Details
 
-### Migration Guide
+### Migration guide
 
 - **Setup**: Use
   [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
@@ -51,7 +51,7 @@ Generated data (deprecated)
 
 - **Live births**: Now included in RI data, not separate
 
-### Why Deprecated?
+### Why deprecated?
 
 The new format provides:
 

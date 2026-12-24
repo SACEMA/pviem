@@ -1,5 +1,11 @@
 # Compute doses ratio for imputation
 
+**\[deprecated\]**
+
+This function is deprecated as of version 0.2.0:
+[`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md)
+now computes the ratios internally.
+
 Calculate the ratios to be used for missing dose imputation using the
 target-reference pairs in the `sample_pair` argument.
 
@@ -65,3 +71,25 @@ in the `ri_data` argument.
 ## See also
 
 [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md)
+
+## Examples
+
+``` r
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+
+# Deprecated: impute_missing_doses() now computes the ratios internally
+ratios <- compute_doses_ratio(dummy_yearly_ri_data)
+#> Warning: `compute_doses_ratio()` was deprecated in pviem 0.2.0.
+#> ℹ This function will be removed in the next major release. Please use directly
+#>   'impute_missing_doses()' instead as it now computes the ratios internally.
+head(ratios)
+#>    prov_code dist_code  year      OPV0      OPV1      IPV1      IPV2
+#>       <char>    <char> <int>     <num>     <num>     <num>     <num>
+#> 1:      PR_A       A01  2010 0.9993467 0.8673650 0.9562550        NA
+#> 2:      PR_A       A01  2011 1.0846267 0.9394144        NA 0.9882932
+#> 3:      PR_A       A01  2012 0.9950070 1.0250109 0.8809277        NA
+#> 4:      PR_A       A01  2013 0.8910597 0.8519851 1.0269160 1.1074785
+#> 5:      PR_A       A01  2014 0.9814468 0.8770062 1.0306256 1.1191334
+#> 6:      PR_A       A01  2015 1.0622135 1.0461681        NA 0.8163927
+```

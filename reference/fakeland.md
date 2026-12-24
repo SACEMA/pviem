@@ -45,17 +45,21 @@ Generated data for illustrative purposes
 
 ## Details
 
-### Administrative Hierarchy
+### Administrative hierarchy
+
+Fakeland has 6 provinces and 40 districts. An excerpt of the hierarchy:
 
     Fakeland (country)
     ├── Province A (PR_A)
     │   ├── District A01
-    │   └── District A02
-    └── Province B (PR_B)
-        ├── District B01
-        └── District B02
+    │   ├── District A02
+    │   └── ...
+    ├── Province B (PR_B)
+    │   ├── District B01
+    │   └── ...
+    └── ...
 
-### Usage in Package Functions
+### Usage in package functions
 
 This shapefile is used by:
 
@@ -78,11 +82,17 @@ This shapefile is used by:
 ## Examples
 
 ``` r
-# \donttest{
-  # Plot the administrative boundaries
+# Number of districts in each province
+table(fakeland$admin1_code)
+#> 
+#> PR_A PR_B PR_C PR_D PR_E PR_F 
+#>    9    6    7    9    5    4 
+
+# Plot the administrative boundaries
+if (requireNamespace("ggplot2", quietly = TRUE)) {
   ggplot2::ggplot(fakeland) +
     ggplot2::geom_sf(ggplot2::aes(fill = admin1_code)) +
-    ggplot2::theme_minimal()
-
-# }
+    ggplot2::theme_minimal() +
+    ggplot2::labs(title="Fakeland map", fill = "Admin1 code")
+}
 ```

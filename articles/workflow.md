@@ -64,7 +64,6 @@ Define visualization parameters for this workflow:
 
 ``` r
 
-alpha_ <- 0.5
 color_scheme <- c(
   birth = "#8B5CF6",
   known = "#155853",
@@ -77,8 +76,6 @@ color_scheme <- c(
 imm_color_scheme <- c(
   mucosal = "#0072B2",
   humoral = "#D55E00"
-  # mucosal = "#66a61e",
-  # humoral = "#7570b3"
 )
 
 legend_labels <- c(
@@ -169,19 +166,20 @@ summary(ri_data)
 ## Dose columns
 dose_cols <- intersect(names(ri_data), vs_table$dose)
 
-## Get a dist_code which contains NAs
+## Example district, used in the plots below. It is selected automatically
+## (no need to update it when the data change): the first district that has
+## missing doses and, in some years, more later doses than earlier ones
+## (OPV1 > OPV0 or IPV2 > IPV1), so imputation, shifting and redistribution
+## are all visible.
 .dcode <- ri_data %>%
-  filter(OPV0 < OPV1 | IPV1 < IPV2) %>%
-  pivot_longer(
-    cols = all_of(dose_cols),
-    names_to = "dose",
-    values_to = "doses"
+  summarise(
+    has_missing = anyNA(pick(all_of(dose_cols))),
+    has_excess = any(OPV1 > OPV0 | IPV2 > IPV1, na.rm = TRUE),
+    .by = dist_code
   ) %>%
-  summarise(num_na = sum(is.na(doses)), .by = dist_code) %>%
-  filter(num_na > 0) %>%
+  filter(has_missing, has_excess) %>%
   pull(dist_code) %>%
-  unique() %>%
-  sample(1)
+  first()
 
 ## Corresponding RI data for the selected district (used in later plots)
 ri_data_dcode <- ri_data %>%
@@ -206,9 +204,9 @@ steps for estimating population immunity levels. The pipeline comprises
 several interconnected components, each playing a crucial role in the
 overall estimation process.
 
-[![](illustrations/immunity-model.jpg)](http://github.sacema.org/pviem/articles/illustrations/immunity-model.jpg "Figure 1: Imputation process.")
+[![](illustrations/immunity-model.jpg)](http://github.sacema.org/pviem/articles/illustrations/immunity-model.jpg "Figure 1: Immunity estimation pipeline.")
 
-Figure 1: Imputation process.
+Figure 1: Immunity estimation pipeline.
 
 While **pviem** provides automated functions that handle these steps
 seamlessly (detailed in [Section 4.6](#sec-wrapper)), understanding the
@@ -227,10 +225,6 @@ with incomplete datasets. The
 function provides three imputation approaches via its `imputation_mode`
 argument: *stochastic*, *deterministic*, and *custom*. We will give more
 details about each later in this section.
-
-[![](illustrations/bootstrapping.png)](http://github.sacema.org/pviem/articles/illustrations/bootstrapping.png "Figure 2: Imputation process.")
-
-Figure 2: Imputation process.
 
 Missing doses are imputed through dose-to-dose ratios rather than
 directly on dose counts. The ratio is computed by dividing the number of
@@ -253,8 +247,8 @@ immunization data is defined by the `sample_pair` argument of
 function. Helper functions are available to streamline this process:
 
 - [`get_default_sample_pair()`](http://github.sacema.org/pviem/reference/get_default_sample_pair.md):
-  generates the default `sample_pair` which use live birth as denomintor
-  for doses columns containing missing values;
+  generates the default `sample_pair` which uses live births as the
+  denominator for the dose columns containing missing values;
 - [`validate_sample_pair()`](http://github.sacema.org/pviem/reference/validate_all_data.md):
   validates your custom sample pair format for safety.
 
@@ -265,13 +259,13 @@ dose values. Bootstrapping is a statistical resampling technique that
 estimates the distribution of a statistic by sampling with replacement
 from observed data.
 
-[![](illustrations/imp-stochastic.png)](http://github.sacema.org/pviem/articles/illustrations/imp-stochastic.png "Figure 3: Stchastic imputation (bootstrapping) sampling strategies.")
+[![](illustrations/imp-stochastic.png)](http://github.sacema.org/pviem/articles/illustrations/imp-stochastic.png "Figure 2: Stochastic imputation (bootstrapping) sampling strategies.")
 
-Figure 3: Stchastic imputation (bootstrapping) sampling strategies.
+Figure 2: Stochastic imputation (bootstrapping) sampling strategies.
 
 This method offers three sampling strategies via the `sample_mode`
 argument, each based on different assumptions as shown on
-[Figure 3](#fig-imp-stochastic):
+[Figure 2](#fig-imp-stochastic):
 
 - `'uniform'`: Assumes equal probability of sampling from any
   non-missing year within a district. All observed years are treated
@@ -295,11 +289,10 @@ The deterministic imputation method uses aggregation functions to
 estimate missing dose values. Unlike stochastic methods that introduce
 randomness, deterministic approaches yield consistent results by
 applying specific summary statistics to available data. Through the
-`sample_mode` argument, you can specify one of four aggregation methods
+`sample_mode` argument, you can specify one of three aggregation methods
 (provided as a character string, not a function):
 
 - `'mean'`: Uses the average of non-missing dose ratios
-- `'median'`: Uses the median of non-missing dose ratios
 - `'min'`: Uses the minimum of non-missing dose ratios
 - `'max'`: Uses the maximum of non-missing dose ratios
 
@@ -338,16 +331,16 @@ head(imputed_doses, 10)
 
 | prov_code | dist_code | year |  OPV0 |  OPV1 |  IPV1 |  IPV2 | live_births |
 |:----------|:----------|-----:|------:|------:|------:|------:|------------:|
-| PR_A      | A01       | 2010 | 42834 | 37177 | 40987 | 34992 |       42862 |
+| PR_A      | A01       | 2010 | 42834 | 37177 | 40987 | 47469 |       42862 |
 | PR_A      | A02       | 2010 | 34839 | 31967 | 42636 | 40567 |       39372 |
 | PR_A      | A03       | 2010 | 43223 | 42298 | 45736 | 42955 |       50237 |
 | PR_A      | A04       | 2010 | 45535 | 45180 | 49810 | 48807 |       49364 |
-| PR_A      | A05       | 2010 | 48711 | 45808 | 47470 | 46780 |       51406 |
+| PR_A      | A05       | 2010 | 48711 | 45808 | 47470 | 51370 |       51406 |
 | PR_A      | A06       | 2010 | 50235 | 55359 | 44519 | 49800 |       49454 |
-| PR_A      | A07       | 2010 | 38092 | 37012 | 42435 | 35654 |       42840 |
+| PR_A      | A07       | 2010 | 41272 | 37012 | 42435 | 42160 |       42840 |
 | PR_A      | A08       | 2010 | 40824 | 36255 | 33751 | 31597 |       36607 |
 | PR_A      | A09       | 2010 | 47222 | 46390 | 48236 | 46122 |       47975 |
-| PR_B      | B01       | 2010 | 54846 | 51919 | 52912 | 45281 |       52301 |
+| PR_B      | B01       | 2010 | 50767 | 51919 | 52912 | 45281 |       52301 |
 
 ``` r
 
@@ -412,9 +405,9 @@ To address this temporal misalignment, we shift doses backward
 proportionally based on the age at administration and the birth
 seasonality. This process can be visualized in the figure below.
 
-[![](illustrations/shifting.png)](http://github.sacema.org/pviem/articles/illustrations/shifting.png "Figure 4: Shifting process.")
+[![](illustrations/shifting.png)](http://github.sacema.org/pviem/articles/illustrations/shifting.png "Figure 3: Shifting process.")
 
-Figure 4: Shifting process.
+Figure 3: Shifting process.
 
 Shifting is based on the proportion of administered doses that should be
 reassigned for each administrative unit and vaccine dose. This is
@@ -427,11 +420,17 @@ birth distribution across all 12 months. For detailed documentation, run
 
 The
 [`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md)
-function performs the actual shifting process, offering three modes via
-the `shift_mode` argument: “full”, “partial”, and “random”. Each mode
-handles the shifting process differently to accommodate various
-analytical needs. For complete details about each mode, consult the
-function documentation by running
+function performs the actual shifting process, offering two modes via
+the `shift_mode` argument:
+
+- `"full"` (default): shifts the whole proportion. With a proportion of
+  0.5, half of the doses recorded in a year are moved to the previous
+  year.
+- `"partial"`: shifts only the whole part of the proportion, so doses
+  move back by whole years only. With a proportion of 0.5 nothing is
+  shifted; with 1.25 all the doses move back one year.
+
+For complete details, run
 [`?shift_doses`](http://github.sacema.org/pviem/reference/shift_doses.md).
 
 The shift proportion no longer needs to be computed separately and
@@ -453,16 +452,16 @@ head(shifted_doses, 10)
 
 | prov_code | dist_code | year |  IPV1 |  IPV2 |  OPV0 |  OPV1 | live_births |
 |:----------|:----------|-----:|------:|------:|------:|------:|------------:|
-| PR_A      | A01       | 2010 | 40926 | 37791 | 42834 | 37403 |       42862 |
-| PR_A      | A01       | 2011 | 40224 | 44324 | 44935 | 39649 |       41429 |
-| PR_A      | A01       | 2012 | 39060 | 47942 | 43244 | 43533 |       43461 |
+| PR_A      | A01       | 2010 | 40809 | 44401 | 42834 | 37403 |       42862 |
+| PR_A      | A01       | 2011 | 39444 | 38375 | 44935 | 39649 |       41429 |
+| PR_A      | A01       | 2012 | 39060 | 41241 | 43244 | 43533 |       43461 |
 | PR_A      | A01       | 2013 | 44230 | 47778 | 38402 | 36817 |       43097 |
-| PR_A      | A01       | 2014 | 43694 | 41921 | 41949 | 38483 |       42742 |
-| PR_A      | A01       | 2015 | 41244 | 40933 | 45877 | 44470 |       43190 |
+| PR_A      | A01       | 2014 | 43816 | 41921 | 41949 | 38483 |       42742 |
+| PR_A      | A01       | 2015 | 42057 | 40933 | 45877 | 44470 |       43190 |
 | PR_A      | A01       | 2016 | 40900 | 44378 | 36508 | 39623 |       42730 |
-| PR_A      | A01       | 2017 | 40570 | 41060 | 39809 | 38553 |       42093 |
-| PR_A      | A01       | 2018 | 37077 | 40576 | 39704 | 34549 |       41547 |
-| PR_A      | A01       | 2019 | 39411 | 37449 | 40268 | 39689 |       43123 |
+| PR_A      | A01       | 2017 | 40976 | 43389 | 39809 | 38553 |       42093 |
+| PR_A      | A01       | 2018 | 39801 | 43199 | 39704 | 34549 |       41547 |
+| PR_A      | A01       | 2019 | 39411 | 40870 | 40268 | 39689 |       43123 |
 
 ``` r
 
@@ -529,47 +528,48 @@ birth cohort. Shifting redistributes vaccinations given in later
 calendar years back into the child’s birth year according to the
 scheduled age at vaccination and the birth-seasonality profile.
 Therefore, doses given at older ages are most affected. The impact is
-strongest at the end of the time series: children born in the most
-recent years have had less time to receive older-age doses within the
-observation window, so a larger proportion of those doses is shifted
-from later years into earlier birth cohorts.
+strongest at the end of the time series: doses are only moved backwards,
+and the doses that the most recent birth cohorts receive after the last
+year of the data are not observed. These cohorts are therefore
+underestimated, so interpret them with care.
 
 ### 4.3 Handling extra-doses
 
 After shifting doses to align with birth cohorts, some districts may
-show more doses administered than either (i) the number of children who
-received the preceding dose in the sequence, or (ii) the number of live
-births in that cohort. Ideally, the number of children receiving the
-$`n^{th}`$ dose should not exceed those who received the $`(n-1)^{th}`$
-dose in the same birth cohort. However, discrepancies arise due to
-factors such as population migration, mortality, data misreporting, or
-administrative errors. The redistribution process addresses these extra
-doses under different epidemiological assumptions.
+show more doses of a vaccine dose than live births in that cohort. These
+extra doses arise from factors such as population migration, data
+misreporting, or underestimated live births.
+[`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md)
+addresses them under different epidemiological assumptions. (Doses that
+exceed the preceding dose in the sequence are a different problem,
+handled later by the `dd_assumption` argument of
+[`compute_immunity()`](http://github.sacema.org/pviem/reference/compute_immunity.md);
+see [Section 4.4](#sec-immunity-estimation).)
 
 The
 [`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md)
 function implements three scenarios via the `hed_assumption` argument:
 
 - **Scenario 1 (“redistribute”)**: Redistributes extra doses to
-  neighboring districts (see [Figure 5](#fig-redist-discard)). This
+  neighboring districts (see [Figure 4](#fig-redist-discard)). This
   assumes extra doses primarily result from inter-district migration of
   children. This is the default scenario.
 - **Scenario 2 (“discard”)**: Removes extra doses from the dataset (see
-  [Figure 5](#fig-redist-discard)). This assumes extra doses result from
+  [Figure 4](#fig-redist-discard)). This assumes extra doses result from
   overreporting or data quality issues.
 - **Scenario 3 (“scale”)**: Adjusts live birth counts upward to match
   the maximum dose count observed across all vaccine doses in each
-  district-year (see [Figure 6](#fig-birth-scaling)). This assumes extra
+  district-year (see [Figure 5](#fig-birth-scaling)). This assumes extra
   doses indicate underreporting of live births.
 
-[![](illustrations/redistribution_birth.png)](http://github.sacema.org/pviem/articles/illustrations/redistribution_birth.png "Figure 5: Handling extra doses process: ‘redistribute’/‘discard’ assumption.")
+[![](illustrations/redistribution_birth.png)](http://github.sacema.org/pviem/articles/illustrations/redistribution_birth.png "Figure 4: Handling extra doses process: ‘redistribute’/‘discard’ assumption.")
 
-Figure 5: Handling extra doses process: ‘redistribute’/‘discard’
+Figure 4: Handling extra doses process: ‘redistribute’/‘discard’
 assumption.
 
-[![](illustrations/birth_scaling.png)](http://github.sacema.org/pviem/articles/illustrations/birth_scaling.png "Figure 6: Handling extra doses process: live births scaling (‘scale’ assumption).")
+[![](illustrations/birth_scaling.png)](http://github.sacema.org/pviem/articles/illustrations/birth_scaling.png "Figure 5: Handling extra doses process: live births scaling (‘scale’ assumption).")
 
-Figure 6: Handling extra doses process: live births scaling (‘scale’
+Figure 5: Handling extra doses process: live births scaling (‘scale’
 assumption).
 
 When using the “redistribute” assumption, the `max_level` argument
@@ -592,16 +592,16 @@ head(hed_doses, 10)
 
 | prov_code | dist_code | year |  IPV1 |  IPV2 |  OPV0 |  OPV1 | live_births |
 |:----------|:----------|-----:|------:|------:|------:|------:|------------:|
-| PR_C      | C05       | 2013 | 58062 | 53199 | 58294 | 49819 |       58294 |
-| PR_D      | D05       | 2015 | 41542 | 38964 | 43460 | 42139 |       43460 |
-| PR_F      | F03       | 2017 | 37559 | 36549 | 38996 | 36357 |       39924 |
-| PR_C      | C05       | 2014 | 58173 | 48065 | 60062 | 53311 |       60063 |
-| PR_D      | D07       | 2016 | 49985 | 49574 | 50585 | 47402 |       50585 |
-| PR_B      | B02       | 2012 | 33450 | 31288 | 34088 | 33446 |       35587 |
-| PR_A      | A03       | 2017 | 50512 | 48363 | 51241 | 51088 |       51241 |
-| PR_C      | C02       | 2020 | 49138 | 26569 | 54671 | 42848 |       54672 |
-| PR_E      | E03       | 2010 | 49975 | 48685 | 50973 | 49467 |       51252 |
-| PR_F      | F01       | 2018 | 34097 | 35115 | 33565 | 32947 |       36763 |
+| PR_E      | E02       | 2019 | 37629 | 35139 | 35791 | 32605 |       39690 |
+| PR_E      | E04       | 2018 | 42483 | 42541 | 40125 | 42381 |       42541 |
+| PR_F      | F01       | 2020 | 31318 | 18379 | 34945 | 25168 |       36331 |
+| PR_E      | E01       | 2014 | 53595 | 55303 | 54724 | 51655 |       59522 |
+| PR_B      | B02       | 2014 | 36086 | 31089 | 32054 | 33434 |       36086 |
+| PR_E      | E02       | 2018 | 36711 | 37853 | 38768 | 38768 |       38768 |
+| PR_D      | D03       | 2012 | 44983 | 42756 | 45038 | 43341 |       47993 |
+| PR_F      | F01       | 2016 | 36174 | 35769 | 34859 | 29402 |       36174 |
+| PR_C      | C05       | 2020 | 49825 | 31989 | 55967 | 42638 |       59426 |
+| PR_C      | C05       | 2013 | 58038 | 53283 | 58294 | 49639 |       58294 |
 
 ``` r
 
@@ -696,9 +696,9 @@ populations are then combined with dose-specific efficacy estimates to
 calculate immunity levels by administrative unit, year, serotype, and
 vaccine.
 
-[![](illustrations/dose_distribution.png)](http://github.sacema.org/pviem/articles/illustrations/dose_distribution.png "Figure 7: The way the number of babies who received exactly n doses is computed.")
+[![](illustrations/dose_distribution.png)](http://github.sacema.org/pviem/articles/illustrations/dose_distribution.png "Figure 6: The way the number of babies who received exactly n doses is computed.")
 
-Figure 7: The way the number of babies who received exactly n doses is
+Figure 6: The way the number of babies who received exactly n doses is
 computed.
 
 #### 4.4.2 `random` assumption
@@ -706,7 +706,9 @@ computed.
 This assumption represents a bounding case with extreme assumptions:
 dose numbers are recorded based solely on the child’s age, independent
 of vaccination history. Under this scenario, receiving doses at older
-ages is uncorrelated with receiving doses at younger ages.
+ages is uncorrelated with receiving doses at younger ages. The number of
+children with each number of doses is then drawn at random, so results
+vary between runs unless a seed is set.
 
 > **Note**
 >
@@ -728,16 +730,16 @@ head(immunity, 10)
 
 | prov_code | dist_code | year | serotype | vaccine | immunity_level | zero_dose | live_births |
 |:----------|:----------|-----:|:---------|:--------|---------------:|----------:|------------:|
-| PR_C      | C05       | 2013 | PV1      | IPV     |      0.5767566 | 0.0039798 |       58294 |
-| PR_D      | D05       | 2015 | PV1      | IPV     |      0.5586908 | 0.0441325 |       43460 |
-| PR_F      | F03       | 2017 | PV1      | IPV     |      0.5581330 | 0.0592376 |       39924 |
-| PR_C      | C05       | 2014 | PV1      | IPV     |      0.5390473 | 0.0314670 |       60063 |
-| PR_D      | D07       | 2016 | PV1      | IPV     |      0.5908520 | 0.0118612 |       50585 |
-| PR_B      | B02       | 2012 | PV1      | IPV     |      0.5487819 | 0.0600500 |       35587 |
-| PR_A      | A03       | 2017 | PV1      | IPV     |      0.5809791 | 0.0142269 |       51241 |
-| PR_C      | C02       | 2020 | PV1      | IPV     |      0.4360651 | 0.1012218 |       54672 |
-| PR_E      | E03       | 2010 | PV1      | IPV     |      0.5787579 | 0.0249161 |       51252 |
-| PR_F      | F01       | 2018 | PV1      | IPV     |      0.5661807 | 0.0448277 |       36763 |
+| PR_E      | E02       | 2019 | PV1      | IPV     |      0.5531595 | 0.0519274 |       39690 |
+| PR_E      | E04       | 2018 | PV1      | IPV     |      0.5996592 | 0.0000000 |       42541 |
+| PR_F      | F01       | 2020 | PV1      | IPV     |      0.4281757 | 0.1379813 |       36331 |
+| PR_E      | E01       | 2014 | PV1      | IPV     |      0.5502974 | 0.0708814 |       59522 |
+| PR_B      | B02       | 2014 | PV1      | IPV     |      0.5653813 | 0.0000000 |       36086 |
+| PR_E      | E02       | 2018 | PV1      | IPV     |      0.5784745 | 0.0236019 |       38768 |
+| PR_D      | D03       | 2012 | PV1      | IPV     |      0.5507689 | 0.0627175 |       47993 |
+| PR_F      | F01       | 2016 | PV1      | IPV     |      0.5972010 | 0.0000000 |       36174 |
+| PR_C      | C05       | 2020 | PV1      | IPV     |      0.4280281 | 0.1615623 |       59426 |
+| PR_C      | C05       | 2013 | PV1      | IPV     |      0.5769728 | 0.0043915 |       58294 |
 
 ``` r
 
@@ -891,16 +893,16 @@ head(immunity_by_type, 10)
 
 | prov_code | dist_code | year | serotype | type    | immunity_level | live_births |
 |:----------|:----------|-----:|:---------|:--------|---------------:|------------:|
-| PR_C      | C05       | 2013 | PV1      | humoral |      0.8278725 |       58294 |
-| PR_D      | D05       | 2015 | PV1      | humoral |      0.8325977 |       43460 |
-| PR_F      | F03       | 2017 | PV1      | humoral |      0.9238353 |       39924 |
-| PR_C      | C05       | 2014 | PV1      | humoral |      0.8161490 |       60063 |
-| PR_D      | D07       | 2016 | PV1      | humoral |      0.9379865 |       50585 |
-| PR_B      | B02       | 2012 | PV1      | humoral |      0.8182312 |       35587 |
-| PR_A      | A03       | 2017 | PV1      | humoral |      0.9423444 |       51241 |
-| PR_C      | C02       | 2020 | PV1      | humoral |      0.8943612 |       54672 |
-| PR_E      | E03       | 2010 | PV1      | humoral |      0.8388713 |       51252 |
-| PR_F      | F01       | 2018 | PV1      | humoral |      0.9063387 |       36763 |
+| PR_E      | E02       | 2019 | PV1      | humoral |      0.8925799 |       39690 |
+| PR_E      | E04       | 2018 | PV1      | humoral |      0.9389449 |       42541 |
+| PR_F      | F01       | 2020 | PV1      | humoral |      0.8670189 |       36331 |
+| PR_E      | E01       | 2014 | PV1      | humoral |      0.8043881 |       59522 |
+| PR_B      | B02       | 2014 | PV1      | humoral |      0.8142688 |       36086 |
+| PR_E      | E02       | 2018 | PV1      | humoral |      0.9422932 |       38768 |
+| PR_D      | D03       | 2012 | PV1      | humoral |      0.8116946 |       47993 |
+| PR_F      | F01       | 2016 | PV1      | humoral |      0.9180547 |       36174 |
+| PR_C      | C05       | 2020 | PV1      | humoral |      0.8630575 |       59426 |
+| PR_C      | C05       | 2013 | PV1      | humoral |      0.8276497 |       58294 |
 
 ``` r
 
@@ -944,8 +946,8 @@ estimated after 2015.
 
 ### 4.6 Wrapper functions
 
-The **pviem** package provides three convenience functions that execute
-the entire pipeline described above in a streamlined workflow:
+The **pviem** package provides two functions that run the entire
+pipeline described above, and one that summarises their results:
 
 - **[`compute_immunity_sample()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md)**:
   Executes all steps from imputation through immunity estimation for a
@@ -967,10 +969,17 @@ the entire pipeline described above in a streamlined workflow:
 
 #### 4.6.1 Performance optimization
 
-To enable parallel processing of multiple samples, follow the
-installation instructions in
-[`vignette("setup")`](http://github.sacema.org/pviem/articles/setup.md)
-for configuring the necessary dependencies.
+[`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md)
+computes the samples in parallel when the **furrr** package is installed
+and a parallel plan is set, as done at the start of this vignette:
+
+``` r
+
+library(furrr)
+plan(multisession, workers = min(4L, availableCores()))
+# ... compute_immunity_samples(...) ...
+plan(sequential) # Back to sequential processing
+```
 
 For complete documentation on these functions, run
 [`?compute_immunity_samples`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md).
@@ -1006,16 +1015,16 @@ head(immunity_1, 10)
 
 | prov_code | dist_code | year | serotype | type    | immunity_level | live_births |
 |:----------|:----------|-----:|:---------|:--------|---------------:|------------:|
-| PR_C      | C03       | 2010 | PV1      | humoral |      0.8094682 |       41040 |
-| PR_C      | C01       | 2011 | PV1      | humoral |      0.8185671 |       44126 |
-| PR_B      | B06       | 2020 | PV1      | humoral |      0.8787726 |       38005 |
-| PR_C      | C03       | 2015 | PV1      | humoral |      0.8397119 |       42156 |
-| PR_C      | C02       | 2012 | PV1      | humoral |      0.8434337 |       55353 |
-| PR_C      | C02       | 2017 | PV1      | humoral |      0.9224829 |       55646 |
-| PR_B      | B01       | 2017 | PV1      | humoral |      0.9365669 |       52437 |
-| PR_F      | F01       | 2020 | PV1      | humoral |      0.8670189 |       36331 |
-| PR_B      | B01       | 2016 | PV1      | humoral |      0.9165385 |       52281 |
-| PR_C      | C01       | 2010 | PV1      | humoral |      0.8252044 |       42295 |
+| PR_F      | F01       | 2016 | PV1      | humoral |      0.9175707 |       36174 |
+| PR_A      | A07       | 2020 | PV1      | humoral |      0.9166857 |       42430 |
+| PR_E      | E01       | 2011 | PV1      | humoral |      0.8382024 |       58599 |
+| PR_B      | B01       | 2018 | PV1      | humoral |      0.9002877 |       51604 |
+| PR_F      | F03       | 2015 | PV1      | humoral |      0.8196365 |       39729 |
+| PR_D      | D07       | 2010 | PV1      | humoral |      0.8297652 |       50649 |
+| PR_B      | B01       | 2012 | PV1      | humoral |      0.8434176 |       52013 |
+| PR_B      | B02       | 2017 | PV1      | humoral |      0.9354682 |       36138 |
+| PR_D      | D05       | 2018 | PV1      | humoral |      0.9297791 |       42884 |
+| PR_C      | C03       | 2010 | PV1      | humoral |      0.8096482 |       41040 |
 
 ``` r
 
@@ -1169,10 +1178,16 @@ immunity_dist[
     c('A01', 'B01', 'C01', 'D01') &
     serotype == serotype_eg,
 ] |>
-  ggplot(aes(x = year, y = .mean, ymin = .lower, ymax = .upper, color = type, fill = type)) +
+  ggplot(aes(
+    x = year,
+    y = .mean,
+    ymin = .lower,
+    ymax = .upper,
+    color = type,
+    fill = type
+  )) +
   geom_line() +
   geom_point(size = .9) +
-  # geom_ribbon(alpha = alpha_, color = NA) +
   geom_errorbar(width = 0.25) +
   facet_wrap(~dist_code, scales = "free_y") +
   scale_color_manual(values = imm_color_scheme) +
@@ -1253,7 +1268,10 @@ immunity_prov %>%
   theme(legend.position = "bottom", legend.box = "horizontal") +
   labs(
     title = "Immunity estimates in Fakeland using multiple imputation samples",
-    subtitle = sprintf("For %s province per immunity type with an empirical 95%% interval", .pcode),
+    subtitle = sprintf(
+      "For %s province per immunity type with an empirical 95%% interval",
+      .pcode
+    ),
     x = "Birth cohort",
     y = "Immunity level"
   )
@@ -1271,10 +1289,16 @@ immunity_prov[
     c('PR_A', 'PR_B', 'PR_C', 'PR_D') &
     serotype == serotype_eg,
 ] |>
-  ggplot(aes(x = year, y = .mean, ymin = .lower, ymax = .upper, color = type, fill = type)) +
+  ggplot(aes(
+    x = year,
+    y = .mean,
+    ymin = .lower,
+    ymax = .upper,
+    color = type,
+    fill = type
+  )) +
   geom_line() +
   geom_point(size = .9) +
-  # geom_ribbon(alpha = alpha_, color = NA) +
   geom_errorbar(width = 0.25) +
   facet_wrap(~prov_code, scales = "free_y") +
   scale_x_continuous(breaks = scales::breaks_width(2)) +
@@ -1282,7 +1306,10 @@ immunity_prov[
   scale_fill_manual(values = imm_color_scheme) +
   theme_minimal() +
   labs(
-    title = sprintf("%s immunity estimates in some provinces in Fakeland", serotype_eg),
+    title = sprintf(
+      "%s immunity estimates in some provinces in Fakeland",
+      serotype_eg
+    ),
     subtitle = "Mean and empirical 95% interval per province and birth cohort",
     x = "Birth year",
     y = "Immunity",
@@ -1293,83 +1320,14 @@ immunity_prov[
 
 [![](workflow_files/figure-html/immunity-estimates-with-ci-prov-1.png)](http://github.sacema.org/pviem/articles/workflow_files/figure-html/immunity-estimates-with-ci-prov-1.png)
 
-## 5 Migration from version 0.1.x to 0.2.x
+Finally, go back to sequential processing:
 
-If you are migrating from version 0.1.x to 0.2.0, please note the
-following breaking changes:
+``` r
 
-- The package now requires `R >= 4.4.0`.
-- Use
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
-  to set global configuration options especially for column names in
-  your dataset. This function allows you to specify the column names for
-  live births, administrative levels, time, and other key variables,
-  ensuring that the package functions can correctly identify and process
-  your data.
-- Birth seasonality birth column name has changed from `births` to the
-  column name specified in the `birth` argument of
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md),
-  which defaults to `live_births` to have a consistent naming convention
-  across datasets.
-- [`get_default_sample_pair()`](http://github.sacema.org/pviem/reference/get_default_sample_pair.md)
-  function signature has changed.
-- Optional arguments (arguments with default values) in all functions
-  should now be named. For example, instead of
-  `compute_immunity(ri_data, efficacy, "organised")`, you should now use
-  `compute_immunity(ri_data, efficacy, dd_assumption = "organised")`.
-  This change was made to improve code readability and reduce the
-  likelihood of errors when using functions with many arguments. We
-  recommend using named arguments for all function calls to enhance
-  clarity, even for required arguments.
-- There are several deprecations the user will need to address when
-  migrating to version 0.2.0, which are detailed in the documentation of
-  the respective functions.
+plan(sequential)
+```
 
-## 6 Future potential improvements
-
-The current implementation of the **pviem** package provides a solid
-foundation for estimating polio immunity levels. However, several
-enhancements could further improve the package’s functionality and
-scope:
-
-### 6.1 Supplementary immunization activities (SIAs)
-
-The current version does not incorporate supplementary immunization
-activities (SIAs)—mass vaccination campaigns conducted outside routine
-immunization schedules. SIAs play a critical role in polio eradication
-efforts, particularly in outbreak response and campaign settings.
-Including SIA data would provide a more complete picture of population
-immunity.
-
-**Proposed enhancement**: Extend the package to accept SIA datasets as
-optional inputs, allowing the immunity estimation pipeline to account
-for both routine immunization and campaign-based coverage when
-calculating immunity levels.
-
-### 6.2 Overlapping vaccination schedules
-
-The current implementation assumes non-overlapping vaccination periods
-for different vaccine types within the same vaccine family. For
-instance, with `OPV` vaccines, the package assumes that trivalent `OPV`
-(tOPV) and bivalent `OPV` (`bOPV`) are used in distinct, non-overlapping
-time periods.
-
-However, this assumption does not always hold in practice. Many
-countries experienced transition periods where multiple `OPV`
-formulations were used concurrently—particularly during the global
-switch from `tOPV` to `bOPV`. During these transitions, districts or
-vaccination sites may have administered both vaccine types
-simultaneously.
-
-**Proposed enhancement**: Extend the package to handle overlapping
-vaccination schedules by:
-
-- Allowing users to specify time periods for each vaccine type with
-  potential overlaps
-- Implementing allocation rules when multiple vaccine types are
-  administered in the same year
-- Adjusting immunity calculations to account for children who may have
-  received mixed vaccine schedules
-
-This would better reflect real-world vaccination programs and improve
-accuracy during vaccine transition periods.
+If you are upgrading code written for version 0.1.x, see the [migration
+guide](http://github.sacema.org/pviem/articles/migration.md). Planned
+improvements are listed in the
+[roadmap](http://github.sacema.org/pviem/articles/roadmap.md).

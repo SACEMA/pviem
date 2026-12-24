@@ -2,18 +2,26 @@
 
 ## 1 Introduction
 
-This vignette provides a concise, runnable introduction to using
-**pviem** to estimate population immunity to poliovirus in **Fakeland**,
-a fictional demo country with synthetic example data included in the
-package. It walks through a minimal end-to-end workflow: configuration,
-data preparation, sampling-based immunity estimation, and
-summarization/visualization. If this is your first time using the
-package, read
-[`vignette("setup")`](http://github.sacema.org/pviem/articles/setup.md)
-to configure it and
-[`vignette("data")`](http://github.sacema.org/pviem/articles/data.md) to
-learn about required inputs. For complete examples, see
-[`vignette("workflow")`](http://github.sacema.org/pviem/articles/workflow.md).
+**pviem** estimates vaccine-induced immunity from routine immunization
+data: for each administrative unit, birth cohort (year, or month) and
+serotype, the proportion of children immune by immunity type
+(e.g. mucosal or humoral for polio) or by vaccine. It imputes missing
+dose counts, aligns doses with the birth cohort of the children who
+received them, handles doses that exceed live births, and combines the
+result with vaccine efficacy estimates. Repeating this over several
+imputation samples gives an uncertainty interval around each estimate.
+
+This vignette is the place to start. It runs a minimal end-to-end
+workflow on **Fakeland**, a fictional country with synthetic example
+data included in the package: configuration, data preparation, immunity
+estimation, and summarization and visualization. Then read:
+
+- [`vignette("setup")`](http://github.sacema.org/pviem/articles/setup.md)
+  for the configuration of the package;
+- [`vignette("data")`](http://github.sacema.org/pviem/articles/data.md)
+  for the required inputs and their formats;
+- [`vignette("workflow")`](http://github.sacema.org/pviem/articles/workflow.md)
+  for each step of the pipeline in detail.
 
 ## 2 Quick workflow
 
@@ -21,8 +29,9 @@ At a high level the workflow is:
 
 1.  Configure the package with
     [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
-2.  Load and preprocess input datasets (vaccination schedules, efficacy,
-    routine immunization, births, spatial neighbors).
+2.  Load and preprocess input datasets (vaccination schedule, efficacy,
+    routine immunization with live births, birth seasonality, spatial
+    neighbors).
 3.  Generate stochastic immunity samples with
     [`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md).
 4.  Summarize samples (point estimates and uncertainty) with
@@ -39,18 +48,13 @@ library(furrr)
 
 # Configure parallel processing (adjust workers for your system)
 plan(multisession, workers = min(4L, availableCores()))
-seed <- 42
-set.seed(seed)
 ```
 
 ``` r
 
-alpha_ <- 0.5
 imm_color_scheme <- c(
   mucosal = "#0072B2",
   humoral = "#D55E00"
-  # mucosal = "#66a61e",
-  # humoral = "#7570b3"
 )
 ```
 
@@ -159,6 +163,13 @@ head(district_immunity, n = 10)
 | PR_E | E04 | 2012 | PV1 | humoral | 0.8279406 | 0.0064814 | 0.8248625 | 0.8209580 | 0.8349543 | 0.8198929 | 0.8359883 |
 | PR_A | A01 | 2014 | PV1 | humoral | 0.8398836 | 0.0008902 | 0.8395847 | 0.8392622 | 0.8412718 | 0.8387782 | 0.8409890 |
 
+Each row is one district, birth year, serotype and immunity `type`.
+`.mean` is the mean immunity level (the proportion of the birth cohort
+immune) across samples, and `.lower` and `.upper` are the 2.5% and 97.5%
+sample quantiles. See
+[`?summarize_immunity_samples`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md)
+for the other columns.
+
 ``` r
 
 district_immunity[
@@ -234,3 +245,9 @@ province_immunity[
 
 For production runs, increase `n_samples` until the summaries are stable
 and adjust the parallel-processing plan to suit the available hardware.
+When you are done, go back to sequential processing:
+
+``` r
+
+plan(sequential)
+```

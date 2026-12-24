@@ -1,6 +1,6 @@
-# Yearly Routine Immunization (RI) dummy data
+# Yearly routine immunization (RI) dummy data
 
-A data frame containing dummy data for Routine Immunization (RI) across
+A data frame containing dummy data for routine immunization (RI) across
 [fakeland](http://github.sacema.org/pviem/reference/fakeland.md)
 country's administrative units yearly for the period 2010 to 2020.
 
@@ -48,7 +48,7 @@ Generated data for package examples
 
 - Missing values (`NA`) are allowed only for dose columns
 
-### When to use Yearly vs Monthly data:
+### When to use yearly or monthly data
 
 - **Yearly**: When monthly variation is not needed or data not available
 
@@ -67,26 +67,44 @@ Generated data for package examples
 ## Examples
 
 ``` r
-# \donttest{
-  # View the data
-  head(dummy_yearly_ri_data)
-#>   prov_code dist_code year  OPV0  OPV1  IPV1  IPV2 live_births
-#> 1      PR_A       A01 2010 42834 37177 40987    NA       42862
-#> 2      PR_A       A01 2011 44935 38919    NA 40944       41429
-#> 3      PR_A       A01 2012 43244 44548 38286    NA       43461
-#> 4      PR_A       A01 2013 38402 36718 44257 47729       43097
-#> 5      PR_A       A01 2014 41949 37485 44051 47834       42742
-#> 6      PR_A       A01 2015 45877 45184    NA 35260       43190
+# View the data as a tibble (first rows and column types only)
+if (requireNamespace("dplyr", quietly = TRUE)) {
+  dplyr::as_tibble(dummy_yearly_ri_data)
+}
+#> # A tibble: 440 × 8
+#>    prov_code dist_code  year  OPV0  OPV1  IPV1  IPV2 live_births
+#>    <chr>     <chr>     <int> <dbl> <dbl> <dbl> <dbl>       <dbl>
+#>  1 PR_A      A01        2010 42834 37177 40987    NA       42862
+#>  2 PR_A      A01        2011 44935 38919    NA 40944       41429
+#>  3 PR_A      A01        2012 43244 44548 38286    NA       43461
+#>  4 PR_A      A01        2013 38402 36718 44257 47729       43097
+#>  5 PR_A      A01        2014 41949 37485 44051 47834       42742
+#>  6 PR_A      A01        2015 45877 45184    NA 35260       43190
+#>  7 PR_A      A01        2016 36508 39677    NA    NA       42730
+#>  8 PR_A      A01        2017 39809 39263 41162 41060       42093
+#>  9 PR_A      A01        2018 39704 33789    NA    NA       41547
+#> 10 PR_A      A01        2019 40268 39653 40276 40029       43123
+#> # ℹ 430 more rows
 
-  # Validate the data
-  ## Set admin to tell the package to expect the corresponding admin unit columns in
-  ## the data for validation
-  with_config(list(admin = c('prov_code', 'dist_code')), {
-    validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
-  })
+# Missing values are allowed in the dose columns only
+doses <- c("OPV0", "OPV1", "IPV1", "IPV2")
+colSums(is.na(dummy_yearly_ri_data[doses]))
+#> OPV0 OPV1 IPV1 IPV2 
+#>   47   27   98   91 
 
-  # Check dose columns present
-  grep("^(OPV|IPV)", names(dummy_yearly_ri_data), value = TRUE)
-#> [1] "OPV0" "OPV1" "IPV1" "IPV2"
-# }
+# Rough coverage of the first OPV dose: doses given per live birth
+summary(dummy_yearly_ri_data$OPV1 / dummy_yearly_ri_data$live_births)
+#>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max.     NAs 
+#>  0.6562  0.8562  0.9160  0.9190  0.9772  1.1507      27 
+
+# Validation fails with the default configuration, which expects a single
+# administrative column, `dist_code`
+try(validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info))
+#> Error in validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info) : 
+#>   Missing and/or unknown column(s) in 'ri_data' data frame:
+#> • column 'prov_code' is unknown
+
+# It passes once pviem knows which columns identify the administrative units
+config_pviem(admin = c("prov_code", "dist_code"))
+validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
 ```

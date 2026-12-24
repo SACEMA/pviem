@@ -59,3 +59,34 @@ by `admin`, `year`, `month` if `monthly = TRUE` and `birth`).
 [`validate_ri_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
 [`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md),
 [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+
+## Examples
+
+``` r
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+
+# Each dose column with missing values is paired with the birth column
+get_default_sample_pair(dummy_yearly_ri_data)
+#> $OPV0
+#> [1] "live_births"
+#> 
+#> $OPV1
+#> [1] "live_births"
+#> 
+#> $IPV1
+#> [1] "live_births"
+#> 
+#> $IPV2
+#> [1] "live_births"
+#> 
+
+# Restrict the pairs to some doses
+get_default_sample_pair(dummy_yearly_ri_data, dose_names = c("IPV1", "IPV2"))
+#> $IPV1
+#> [1] "live_births"
+#> 
+#> $IPV2
+#> [1] "live_births"
+#> 
+```

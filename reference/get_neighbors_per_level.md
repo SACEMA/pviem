@@ -26,9 +26,9 @@ get_neighbors_per_level(admin_unit, l1_neighbors, max_level = Inf)
 - max_level:
 
   `[integer(1)]` An integer specifying the maximum neighbor distance (in
-  levels of adjacency) to retrieve. Default is `Inf` meaning to the
-  maximum level possible. We have the same behavior as `Inf` when the
-  specified level cannot be reached for the given administrative unit.
+  levels of adjacency) to retrieve. Default `Inf`: all levels. If a unit
+  has fewer levels of neighbors than `max_level`, all of its levels are
+  returned.
 
 ## Value
 

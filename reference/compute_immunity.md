@@ -98,31 +98,28 @@ details of the two assumptions:
   size for the first dose). However, real-world data often violates this
   logical constraint due to migration, mortality, or reporting
   discrepancies. The `'organised'` assumption enforces sequential
-  consistency in dose receipt. The algorithm works as follows:
-
-  1.  For each administrative unit-time, identify the dose with the
-      smallest count across the vaccine series (doses 1 through *n*)
-
-  2.  This minimum count represents the number of children who received
-      **all** *n* doses
-
-  3.  Remove this dose count from the list and subtract the *n*-dose
-      count from each remaining count
-
-  4.  The minimum count from the new list represents the number of
-      children who received *n-1* doses
-
-  5.  Repeat this process iteratively for *n-2*, *n-3*, down to 0 dose.
-
-This process ensures no child is counted as receiving dose *k* without
-having received all preceding doses. The dose-specific populations are
-then combined with dose-specific efficacy estimates to calculate
-immunity levels.
+  consistency in dose receipt: no child receives dose *k* without all
+  the preceding doses. For each administrative unit-time, the dose
+  counts of a vaccine are sorted in decreasing order, and the number of
+  children who received exactly *k* doses is the *k*th largest count
+  minus the \*(k+1)\*th largest one (the smallest count is the number of
+  children who received all the doses). For example, with counts of 100,
+  80 and 90 for three doses, 10 children received exactly one dose
+  (100 - 90), 10 exactly two (90 - 80) and 80 all three. The rest of the
+  birth cohort received no dose (`zero_dose`).
 
 - `'random'`: Represents a bounding case with extreme assumptions: dose
   numbers are recorded based solely on the child's age, independent of
   vaccination history. Under this scenario, receiving doses at older
-  ages is uncorrelated with receiving doses at younger ages.
+  ages is uncorrelated with receiving doses at younger ages. The number
+  of children with each number of doses is then **drawn at random** from
+  a multinomial distribution, so results vary between runs: set a seed
+  (e.g. with [`set.seed()`](https://rdrr.io/r/base/Random.html) or
+  [`withr::with_seed()`](https://withr.r-lib.org/reference/with_seed.html))
+  for reproducible results.
+
+In both cases, the numbers of children by number of doses are combined
+with the n-doses efficacy estimates to calculate immunity levels.
 
 ### Vaccine immunity type mapping
 
@@ -148,31 +145,31 @@ your routine immunization and efficacy estimates data.
 
 ### Correlation between vaccines
 
-The `rho` parameter controlling the correlation between different
-vaccines is crucial when multiple vaccines contribute to the same
-immunity type:
+The `rho` parameter, between 0 and 1, sets the correlation between
+vaccines that contribute to the same immunity type. For two vaccines A
+and B with immunity levels \\p_A\\ and \\p_B\\, the proportion immune
+through both is \$\$P(A \cap B) = p_A p_B + \rho \sqrt{p_A (1 - p_A) p_B
+(1 - p_B)},\$\$ bounded to its possible range, and the immunity level of
+the type is \\p_A + p_B - P(A \cap B)\\.
 
-- `rho = 0`: Assumes that receiving one vaccine is unrelated to
-  receiving another vaccine.
+- `rho = 0`: Receiving one vaccine is unrelated to receiving the other
+  (largest combined immunity).
 
-- `rho = 1`: Assumes that children who receive one vaccine are as likely
-  as possible to also receive the other vaccine.
+- `rho = 1`: Children who receive one vaccine are as likely as the data
+  allow to also receive the other, so the two vaccines overlap most
+  (smallest combined immunity).
 
-- `0 < rho < 1`: Assumes partial correlation, indicating some level of
-  association between vaccine uptake.
+- `0 < rho < 1`: Partial overlap between the two.
 
-If more than two vaccines contribute to the same immunity type, `rho`
-can be:
+If more than two vaccines contribute to the same immunity type, the same
+formula is applied to every subset of vaccines (inclusion-exclusion),
+and `rho` can be:
 
 - a single value applied uniformly across all vaccine pairs, or
 
 - a correlation matrix specifying pairwise correlations between each
   vaccine. The matrix rows and columns should be named according to the
   vaccine names in `vax_imm_type`.
-
-This parameter represents assumptions about the overlap in uptake of
-vaccines that confer the same immunity type. The calculation applies
-this assumption when combining vaccine-specific immunity estimates.
 
 ## Note
 
@@ -188,3 +185,86 @@ to make sure that no dose count exceed the birth cohort.
 [`validate_ri_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
 [`validate_vax_imm_type()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
 [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+
+## Examples
+
+``` r
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+admin_cols <- c("admin1_code", "admin2_code")
+neighbors <- get_neighbors(fakeland, admin_cols = admin_cols)
+ri_data <- withr::with_seed(42, {
+  dummy_yearly_ri_data |>
+    impute_missing_doses() |>
+    shift_doses(
+      vs_info = prep_dummy_vs_info,
+      birth_seasonality = dummy_birth_seasonality
+    ) |>
+    handle_extra_doses(neighbors = neighbors)
+})
+
+# Immunity by vaccine and serotype
+immunity <- compute_immunity(ri_data, prep_dummy_efficacy)
+head(immunity)
+#>    prov_code dist_code  year serotype vaccine immunity_level  zero_dose
+#>       <char>    <char> <int>   <char>  <char>          <num>      <num>
+#> 1:      PR_E       E02  2019      PV1     IPV      0.5531595 0.05192744
+#> 2:      PR_E       E04  2018      PV1     IPV      0.5996592 0.00000000
+#> 3:      PR_F       F01  2020      PV1     IPV      0.4281757 0.13798134
+#> 4:      PR_E       E01  2014      PV1     IPV      0.5502974 0.07088135
+#> 5:      PR_B       B02  2014      PV1     IPV      0.5653813 0.00000000
+#> 6:      PR_E       E02  2018      PV1     IPV      0.5784745 0.02360194
+#>    live_births
+#>          <num>
+#> 1:       39690
+#> 2:       42541
+#> 3:       36331
+#> 4:       59522
+#> 5:       36086
+#> 6:       38768
+
+# Assume doses are received independently of earlier ones (random draws)
+immunity_random <- withr::with_seed(42, {
+  compute_immunity(ri_data, prep_dummy_efficacy, dd_assumption = "random")
+})
+head(immunity_random)
+#>    prov_code dist_code  year serotype vaccine immunity_level   zero_dose
+#>       <char>    <char> <int>   <char>  <char>          <num>       <num>
+#> 1:      PR_E       E02  2019      PV1     IPV      0.5575901 0.005668934
+#> 2:      PR_E       E04  2018      PV1     IPV      0.5996298 0.000000000
+#> 3:      PR_F       F01  2020      PV1     IPV      0.4347761 0.068674135
+#> 4:      PR_E       E01  2014      PV1     IPV      0.5565665 0.007728235
+#> 5:      PR_B       B02  2014      PV1     IPV      0.5639472 0.000000000
+#> 6:      PR_E       E02  2018      PV1     IPV      0.5804671 0.001031779
+#>    live_births
+#>          <num>
+#> 1:       39690
+#> 2:       42541
+#> 3:       36331
+#> 4:       59522
+#> 5:       36086
+#> 6:       38768
+
+# Immunity by type: OPV confers mucosal and humoral immunity, IPV only humoral
+vax_imm_type <- list(OPV = c("mucosal", "humoral"), IPV = "humoral")
+head(compute_immunity_by_type(immunity, vax_imm_type))
+#>    prov_code dist_code  year serotype    type immunity_level live_births
+#>       <char>    <char> <int>   <char>  <char>          <num>       <num>
+#> 1:      PR_E       E02  2019      PV1 humoral      0.8925799       39690
+#> 2:      PR_E       E04  2018      PV1 humoral      0.9385281       42541
+#> 3:      PR_F       F01  2020      PV1 humoral      0.8670189       36331
+#> 4:      PR_E       E01  2014      PV1 humoral      0.8043881       59522
+#> 5:      PR_B       B02  2014      PV1 humoral      0.8142688       36086
+#> 6:      PR_E       E02  2018      PV1 humoral      0.9422932       38768
+
+# Assume OPV and IPV uptake are perfectly correlated
+head(compute_immunity_by_type(immunity, vax_imm_type, rho = 1))
+#>    prov_code dist_code  year serotype    type immunity_level live_births
+#>       <char>    <char> <int>   <char>  <char>          <num>       <num>
+#> 1:      PR_E       E02  2019      PV1 humoral      0.7596008       39690
+#> 2:      PR_E       E04  2018      PV1 humoral      0.8464512       42541
+#> 3:      PR_F       F01  2020      PV1 humoral      0.7674441       36331
+#> 4:      PR_E       E01  2014      PV1 humoral      0.5650194       59522
+#> 5:      PR_B       B02  2014      PV1 humoral      0.5726572       36086
+#> 6:      PR_E       E02  2018      PV1 humoral      0.8631000       38768
+```

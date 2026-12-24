@@ -56,14 +56,14 @@ See **Validation rules** section in
 [`validate_vs_info()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
 for more details on validation rules.
 
-### Example Schedule
+### This dataset
 
     vaccine | dose_num | age | age_unit
     --------|----------|-----|----------
     OPV     | 0        | 0   | week     (birth dose)
     OPV     | 1        | 6   | week     (6 weeks)
-    OPV     | 2        | 10  | week     (10 weeks)
-    IPV     | 1        | 6   | month    (6 months)
+    IPV     | 1        | 6   | week     (6 weeks)
+    IPV     | 2        | 6   | month    (6 months)
 
 ## See also
 
@@ -77,37 +77,27 @@ for validation function
 ## Examples
 
 ``` r
-# \donttest{
-  # View schedule
-  dummy_vs_info
-#>   vaccine dose_num age age_unit
-#> 1     OPV        0   0     week
-#> 2     OPV        1   6     week
-#> 3     IPV        1   6     week
-#> 4     IPV        2   6    month
+# View the raw schedule as a tibble (first rows and column types only)
+if (requireNamespace("dplyr", quietly = TRUE)) {
+  dplyr::as_tibble(dummy_vs_info)
+}
+#> # A tibble: 4 × 4
+#>   vaccine dose_num   age age_unit
+#>   <chr>      <dbl> <dbl> <chr>   
+#> 1 OPV            0     0 week    
+#> 2 OPV            1     6 week    
+#> 3 IPV            1     6 week    
+#> 4 IPV            2     6 month   
 
-  # Validate the schedule
-  validate_vs_info(dummy_vs_info, preprocessed = FALSE)
+# Validate the raw schedule (an error if it is invalid)
+validate_vs_info(dummy_vs_info, preprocessed = FALSE)
 
-  # Check dose order
-  dummy_vs_info |>
-    dplyr::group_by(vaccine) |>
-    dplyr::arrange(dose_num) |>
-    dplyr::mutate(
-      age_days = dplyr::case_when(
-        age_unit == "week" ~ age * 7,
-        age_unit == "month" ~ age * 30.44,
-        age_unit == "year" ~ age * 365.25
-      ),
-      age_ok = (age_days - dplyr::lag(age_days)) >= 0
-    )
-#> # A tibble: 4 × 6
-#> # Groups:   vaccine [2]
-#>   vaccine dose_num   age age_unit age_days age_ok
-#>   <chr>      <dbl> <dbl> <chr>       <dbl> <lgl> 
-#> 1 OPV            0     0 week           0  NA    
-#> 2 OPV            1     6 week          42  TRUE  
-#> 3 IPV            1     6 week          42  NA    
-#> 4 IPV            2     6 month        183. TRUE  
-# }
+# Preprocess it: ages in years and one `dose` identifier per dose
+preprocess_vs_info(dummy_vs_info)
+#>    vaccine   dose       age
+#>     <char> <char>     <num>
+#> 1:     OPV   OPV0 0.0000000
+#> 2:     OPV   OPV1 0.1153846
+#> 3:     IPV   IPV1 0.1153846
+#> 4:     IPV   IPV2 0.5000000
 ```

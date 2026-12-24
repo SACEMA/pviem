@@ -65,5 +65,5 @@ sampler(
 target <- c(10, 12, NA, 24, NA, 20)
 reference <- c(15, NA, 30, 16, 40, 25)
 pviem:::sampler(target, reference, "stochastic", "uniform")
-#> [1] 10 12 24 24 27 20
+#> [1] 10 12 20 24 32 20
 ```

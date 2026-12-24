@@ -1,4 +1,4 @@
-# Create Correlation Matrix from Vector
+# Create correlation matrix from vector
 
 Create a correlation matrix from a vector of correlations.
 

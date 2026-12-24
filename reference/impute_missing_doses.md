@@ -39,19 +39,21 @@ impute_missing_doses(
 
   `[data.frame]` **\[deprecated\]** This argument is deprecated as of
   version 0.2.0 and will be removed in future versions. Ratios are now
-  computed internally within this functions, so there is no need to
-  compute them separately.
+  computed internally by this function, so there is no need to compute
+  them separately.
 
 - sample_pair:
 
-  `[list<character(1) = character(1)>]` Named list where each name is a
-  dose (e.g. 'OPV1') we would like to impute (we see as target) and the
-  corresponding value is the reference (i.e. 'OPV0') we would like to
-  use as denominator (we see as reference) to compute the ratios
-  (target/reference) during the missing doses imputation. The reference
-  may represent live births or any other dose. When `NULL`, the default
-  value is computed using the
-  [`get_default_sample_pair()`](http://github.sacema.org/pviem/reference/get_default_sample_pair.md).
+  `[list<character(1) = character(1)>]` Named list mapping each dose
+  column to impute (the name, called the target) to the column used as
+  its denominator (the value, called the reference), e.g.
+  `list(OPV1 = "live_births", IPV2 = "OPV1")`. Missing values of a
+  target are imputed from the target/reference ratios. The reference may
+  be the birth column or any other dose column. When `NULL`, the default
+  from
+  [`get_default_sample_pair()`](http://github.sacema.org/pviem/reference/get_default_sample_pair.md)
+  is used: every dose column with missing values, divided by the birth
+  column.
 
 - imputation_mode:
 
@@ -67,14 +69,13 @@ impute_missing_doses(
 
 - bandwidth:
 
-  `[numeric(1)]` Indicates the standard deviation of the Gaussian kernel
-  to use when `sample_mode = "gaussian"`. The value has to be chosen
-  carefully. Too small values might lead to very localised sampling and
-  thus less accurate imputation, while too large values might lead to
-  almost uniform sampling and thus less accurate imputation as well. So
-  chose a value that is large enough to allow sampling from a reasonable
-  range of years or months but not too large to be close to uniform
-  sampling. The default value is 1.
+  `[numeric(1)]` Standard deviation of the Gaussian weights used when
+  `sample_mode = "gaussian"`, in time steps (years, or months if
+  `monthly = TRUE` in
+  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)).
+  A small value samples almost only the observations next to the missing
+  value; a large value makes the weights nearly equal, as with
+  `sample_mode = "uniform"`. Default 1.
 
 - zero.rm:
 
@@ -141,9 +142,9 @@ The imputation can be performed using different assumptions defined in
     providing a smooth decay in probability as temporal distance
     increases.
 
-- `'deterministic'`: Impute missing values using the mean, the median,
-  the minimum or the maximum of the observed values. The `sample_mode`
-  argument options for this imputation assumption are:
+- `'deterministic'`: Impute missing values using the mean, the minimum
+  or the maximum of the observed ratios. The `sample_mode` argument
+  options for this imputation assumption are:
 
   - `'mean'` (default for this imputation mode): Impute missing values
     using the mean of all non-null ratios for each missing value.
@@ -183,3 +184,63 @@ count.
 [`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md),
 [`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md),
 [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+
+## Examples
+
+``` r
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+ri_data <- dummy_yearly_ri_data
+colSums(is.na(ri_data[c("OPV0", "OPV1", "IPV1", "IPV2")]))
+#> OPV0 OPV1 IPV1 IPV2 
+#>   47   27   98   91 
+
+# Stochastic imputation (default): dose/live births ratios are resampled
+# within each admin unit
+imputed <- withr::with_seed(42, impute_missing_doses(ri_data))
+head(imputed)
+#>    prov_code dist_code  year  OPV0  OPV1  IPV1  IPV2 live_births
+#>       <char>    <char> <int> <num> <num> <num> <num>       <num>
+#> 1:      PR_A       A01  2010 42834 37177 40987 47469       42862
+#> 2:      PR_A       A02  2010 34839 31967 42636 40567       39372
+#> 3:      PR_A       A03  2010 43223 42298 45736 42955       50237
+#> 4:      PR_A       A04  2010 45535 45180 49810 48807       49364
+#> 5:      PR_A       A05  2010 48711 45808 47470 51370       51406
+#> 6:      PR_A       A06  2010 50235 55359 44519 49800       49454
+anyNA(imputed)
+#> [1] FALSE
+
+# Give a higher sampling probability to ratios from nearby years
+imputed <- withr::with_seed(42, {
+  impute_missing_doses(ri_data, sample_mode = "gaussian", bandwidth = 2)
+})
+
+# Deterministic imputation with the mean ratio
+imputed <- impute_missing_doses(
+  ri_data,
+  imputation_mode = "deterministic",
+  sample_mode = "mean"
+)
+
+# Impute only the IPV doses
+ipv_pair <- list(IPV1 = "live_births", IPV2 = "live_births")
+imputed <- withr::with_seed(42, {
+  impute_missing_doses(ri_data, sample_pair = ipv_pair)
+})
+colSums(is.na(imputed[, c("OPV0", "OPV1", "IPV1", "IPV2")]))
+#> OPV0 OPV1 IPV1 IPV2 
+#>   47   27    0    0 
+
+# Custom imputation with the median ratio
+# (the function is first checked on random inputs)
+median_ratio <- function(r, na_idx, notnull_idx, ...) {
+  stats::median(r[notnull_idx])
+}
+imputed <- withr::with_seed(42, {
+  impute_missing_doses(
+    ri_data,
+    imputation_mode = "custom",
+    sample_mode = median_ratio
+  )
+})
+```

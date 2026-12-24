@@ -1,6 +1,6 @@
-# Create a self-contained test case object.
+# Create a self-contained test case object
 
-Create a self-contained test case object.
+Create a self-contained test case object
 
 ## Usage
 

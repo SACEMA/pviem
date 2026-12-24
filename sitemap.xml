@@ -2,10 +2,12 @@
 <url><loc>http://github.sacema.org/pviem/404.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/LICENSE-text.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/LICENSE.html</loc></url>
-<url><loc>http://github.sacema.org/pviem/RELEASE_TEMPLATE.html</loc></url>
+<url><loc>http://github.sacema.org/pviem/NEWS_TEMPLATE.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/articles/data.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/articles/index.html</loc></url>
+<url><loc>http://github.sacema.org/pviem/articles/migration.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/articles/pviem.html</loc></url>
+<url><loc>http://github.sacema.org/pviem/articles/roadmap.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/articles/setup.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/articles/workflow.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/authors.html</loc></url>
@@ -56,7 +58,6 @@
 <url><loc>http://github.sacema.org/pviem/reference/get_neighbors.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/reference/get_neighbors_per_level.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/reference/get_pattern.html</loc></url>
-<url><loc>http://github.sacema.org/pviem/reference/get_pviem_config.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/reference/grapes-n-grapes.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/reference/grapes-slash-slash-grapes.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/reference/grapes-u-grapes.html</loc></url>
@@ -80,6 +81,6 @@
 <url><loc>http://github.sacema.org/pviem/reference/to_dt.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/reference/validate_all_data.html</loc></url>
 <url><loc>http://github.sacema.org/pviem/reference/validate_column_map.html</loc></url>
-<url><loc>http://github.sacema.org/pviem/reference/with_config.html</loc></url>
+<url><loc>http://github.sacema.org/pviem/reference/validate_live_births.html</loc></url>
 </urlset>
 

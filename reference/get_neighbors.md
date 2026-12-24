@@ -20,8 +20,9 @@ get_neighbors(
 
 - shapefile:
 
-  `[st::sf(1)]` A shapefile object containing administrative unit
-  geometries as a `sf` object.
+  `[sf::sf]` An `sf` object containing the administrative unit
+  geometries (see
+  [fakeland](http://github.sacema.org/pviem/reference/fakeland.md)).
 
 - admin_cols:
 
@@ -55,9 +56,9 @@ get_neighbors(
 - max_level:
 
   `[integer(1)]` An integer specifying the maximum neighbor distance (in
-  levels of adjacency) to retrieve. Default is `Inf` meaning to the
-  maximum level possible. We have the same behavior as `Inf` when the
-  specified level cannot be reached for the given administrative unit.
+  levels of adjacency) to retrieve. Default `Inf`: all levels. If a unit
+  has fewer levels of neighbors than `max_level`, all of its levels are
+  returned.
 
 ## Value
 
@@ -83,3 +84,55 @@ neighbors recursively up to the specified/maximum level.
 [`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md),
 [`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md),
 [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+
+## Examples
+
+``` r
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+
+# Neighbours by adjacency level, named by joining the administrative columns
+admin_cols <- c("admin1_code", "admin2_code")
+neighbors <- get_neighbors(fakeland, admin_cols = admin_cols)
+neighbors[["PR_A:::A01"]]
+#> [[1]]
+#> [1] "PR_A:::A03" "PR_A:::A06"
+#> 
+#> [[2]]
+#> [1] "PR_A:::A02" "PR_A:::A07" "PR_C:::C05" "PR_A:::A08" "PR_A:::A09"
+#> 
+#> [[3]]
+#> [1] "PR_A:::A05" "PR_C:::C07" "PR_D:::D01" "PR_D:::D09" "PR_A:::A04"
+#> [6] "PR_C:::C02" "PR_C:::C03"
+#> 
+#> [[4]]
+#> [1] "PR_C:::C06" "PR_C:::C04" "PR_D:::D04" "PR_D:::D05" "PR_D:::D08"
+#> [6] "PR_D:::D06" "PR_B:::B06" "PR_C:::C01" "PR_E:::E05"
+#> 
+#> [[5]]
+#>  [1] "PR_D:::D02" "PR_F:::F02" "PR_F:::F03" "PR_D:::D07" "PR_D:::D03"
+#>  [6] "PR_B:::B03" "PR_B:::B04" "PR_B:::B01" "PR_E:::E02" "PR_E:::E03"
+#> [11] "PR_E:::E04"
+#> 
+#> [[6]]
+#> [1] "PR_F:::F04" "PR_F:::F01" "PR_B:::B02" "PR_B:::B05" "PR_E:::E01"
+#> 
+
+# Direct neighbours only
+neighbors <- get_neighbors(fakeland, admin_cols = admin_cols, max_level = 1)
+neighbors[["PR_A:::A01"]]
+#> [[1]]
+#> [1] "PR_A:::A03" "PR_A:::A06"
+#> 
+
+# With a single administrative column
+config_pviem(admin = "dist_code")
+neighbors <- get_neighbors(fakeland, admin_cols = "admin2_code", max_level = 2)
+neighbors[["A01"]]
+#> [[1]]
+#> [1] "A03" "A06"
+#> 
+#> [[2]]
+#> [1] "A02" "A07" "C05" "A08" "A09"
+#> 
+```

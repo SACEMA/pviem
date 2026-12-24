@@ -1,9 +1,9 @@
 # Internal package setup setter and resetter functions for withr
 
 These functions are used internally by
-[`with_config()`](http://github.sacema.org/pviem/reference/with_config.md)
+[`with_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
 and
-[`local_config()`](http://github.sacema.org/pviem/reference/with_config.md)
+[`local_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
 to temporarily modify the package's setup state.
 
 ## Usage

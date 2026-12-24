@@ -117,8 +117,8 @@ The function handles extra doses based on the specified
   from neighboring administrative units.
 
 - For `hed_assumption = "discard"`, this function discards extra doses
-  for each administrative unit and time. This assumes that the reported
-  doses are accurate and live birth data may be overestimated.
+  for each administrative unit and time. This assumes that the live
+  births are accurate and the extra doses come from over-reporting.
 
 - For `hed_assumption = "scale"`, this function scales the number of
   live births to match the maximum number of doses across all vaccine
@@ -137,45 +137,37 @@ The function handles extra doses based on the specified
 ## Examples
 
 ``` r
-# Routine immunization data
-ri_data <- tidyr::expand_grid(dist_code = c("D0", "D1", "D2", "D3", "D4"), year = 2015:2016) |>
-  dplyr::mutate(
-    VaxA0 = c(200, 500, 100, 400, 100, 300, 300, 500, 500, 500),
-    VaxA1 = c(400, 400, 400, 400, 500, 500, 200, 100, 100, 100),
-    VaxB1 = c(100, 500, 500, 200, 500, 100, 200, 300, 100, 300),
-    VaxB2 = c(300, 100, 300, 500, 500, 200, 400, 400, 400, 100),
-    live_births = c(100, 300, 200, 200, 200, 400, 400, 200, 100, 300)
-  )
-# Neighbourhood named list
-neighbors <- list(
-  D0 = list(c('D1', 'D2', 'D3'), 'D4'),
-  D1 = list('D0', c('D2', 'D3'), 'D4'),
-  D2 = list(c('D0', 'D4'), c('D1', 'D3')),
-  D3 = list('D0', c('D1', 'D2'), 'D4'),
-  D1 = list('D2', 'D0', c('D1', 'D3'))
-)
-## Neighbourhood is constructed from the following configuration
-##    D1
-##    D0 D3
-## D4 D2
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+admin_cols <- c("admin1_code", "admin2_code")
+neighbors <- get_neighbors(fakeland, admin_cols = admin_cols)
+ri_data <- withr::with_seed(42, {
+  dummy_yearly_ri_data |>
+    impute_missing_doses() |>
+    shift_doses(
+      vs_info = prep_dummy_vs_info,
+      birth_seasonality = dummy_birth_seasonality
+    )
+})
 
-#' Deal with extra doses
-handle_extra_doses(
-  ri_data = ri_data,
-  neighbors = neighbors,
-  max_level = 3,
-  hed_assumption = 'redistribute'
-)
-#>     dist_code  year VaxA0 VaxA1 VaxB1 VaxB2 live_births
-#>        <char> <int> <num> <num> <num> <num>       <num>
-#>  1:        D3  2015   333   400   400   400         400
-#>  2:        D2  2015   133   200   200   200         200
-#>  3:        D2  2016   400   400   400   400         400
-#>  4:        D4  2016   300   300   300   200         300
-#>  5:        D1  2016   200   200   200   200         200
-#>  6:        D0  2015   100   100   100   100         100
-#>  7:        D4  2015   100   100   100   100         100
-#>  8:        D3  2016   200   200   200   200         200
-#>  9:        D1  2015   133   200   200   200         200
-#> 10:        D0  2016   300   300   300   300         300
+# Admin unit-years with more OPV0 doses than live births
+sum(ri_data$OPV0 > ri_data$live_births)
+#> [1] 125
+
+# Redistribute extra doses to neighbours up to two levels away
+# (admin units are processed in random order, hence the seed)
+redistributed <- withr::with_seed(42, {
+  handle_extra_doses(ri_data, neighbors = neighbors, max_level = 2)
+})
+sum(redistributed$OPV0 > redistributed$live_births)
+#> [1] 0
+
+# Discard extra doses ...
+discarded <- handle_extra_doses(ri_data, hed_assumption = "discard")
+sum(discarded$OPV0 > discarded$live_births)
+#> [1] 0
+# ... or scale live births up to the largest dose count
+scaled <- handle_extra_doses(ri_data, hed_assumption = "scale")
+sum(scaled$live_births) - sum(ri_data$live_births)
+#> [1] 454744
 ```

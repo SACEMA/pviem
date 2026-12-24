@@ -7,13 +7,11 @@ This vignette lists and explains the data inputs required to run the
 pitfalls, and the package helper functions for validating and
 preprocessing each input.
 
-Read the vignettes in this order:
-[`vignette("setup")`](http://github.sacema.org/pviem/articles/setup.md)
-for configuration,
-[`vignette("data")`](http://github.sacema.org/pviem/articles/data.md)
-for input requirements,
+If you are new to the package, start with
 [`vignette("pviem")`](http://github.sacema.org/pviem/articles/pviem.md)
-for a minimal example, and
+for a minimal example, then
+[`vignette("setup")`](http://github.sacema.org/pviem/articles/setup.md)
+for configuration, this vignette for input requirements, and
 [`vignette("workflow")`](http://github.sacema.org/pviem/articles/workflow.md)
 for the detailed end-to-end workflow.
 
@@ -62,12 +60,14 @@ for the vaccination schedule.
 
 To ensure consistency and compatibility with the **pviem** package,
 please ensure that your datasets meet the following general requirements
-where applicable: - **Setup**: Properly set up the package using
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
-before running any functions. This step is crucial for defining key
-parameters and ensuring consistent data handling throughout the
-workflow. Refer to the function documentation for detailed setup
-instructions.
+where applicable:
+
+- **Setup**: Properly set up the package using
+  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  before running any functions. This step is crucial for defining key
+  parameters and ensuring consistent data handling throughout the
+  workflow. Refer to the function documentation for detailed setup
+  instructions.
 
 - **Data format:** All datasets should be in a tidy format, where each
   row represents a single observation and each column represents a
@@ -106,18 +106,17 @@ instructions.
 - **Dose names:** Dose names must follow the pattern
   `<vaccine><dose_num>`, where `<vaccine>` is the vaccine name (e.g.,
   `OPV` or `IPV` for polio) and `<dose_num>` is a **one-digit integer**
-  indicating the ordinal number of the dose (e.g., 1, 2, 3).
+  (0 to 9) indicating the ordinal number of the dose. Dose numbers start
+  at 0 (a birth dose, e.g. `OPV0`) or 1, and are consecutive for each
+  vaccine.
 
-  - Valid examples: `OPV1`, `IPV3`
+  - Valid examples: `OPV0`, `OPV1`, `IPV3`
   - Invalid examples: `OPV01`, `OPV10`
 
   This rule assumes that the number of doses in the vaccination schedule
   for any vaccine is unlikely to exceed 9, and leading zeros are
   unnecessary. However if the vaccine name ends with a number (e.g.,
   `VAX1`), then `VAX11` is a valid dose name which dose number is 1.
-
-- **Dose numbering:** Dose numbers must always be **one-digit
-  integers**.
 
 - **Disease serotypes:** Disease serotypes naming must follow the
   pattern `<disease><serotype_id>`, where:
@@ -384,8 +383,8 @@ with_config(list(admin = "dist_code"), {
 #> 
 #> [[6]]
 #> [1] "F04" "F01" "B02" "B05" "E01"
-# NOTE: with_config() is a helper function to temporarily change the setup for testing
-# purposes. It works as withr package's with_*() functions.
+# NOTE: with_config() changes the configuration only while its code runs and then
+# restores the previous one, like the withr package's with_*() functions.
 ```
 
 ### 2.5 Routine immunization and birth data
@@ -476,13 +475,20 @@ their corresponding birth cohort. This is particularly useful with
 yearly routine immunization data because it reduces misalignment between
 vaccination timing and the population at risk. Required columns:
 
-- `admin month and birth columns`: As defined in @sec:data-ri-birth.
+- `admin columns`: As defined in @sec:data-ri-birth.
 
-- `birth column`: As named in @sec:data-ri-birth, representing the
-  number or proportion of births for each administrative unit and month.
+- `month column`: Month (1 to 12), named as in the `month` argument of
+  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  Each administrative unit must have all 12 months.
 
-  - If monthly live birth data are available, values may correspond to
-    average monthly births across years or a linear interpolation.
+- `birth column`: Named as in @sec:data-ri-birth, holding the number or
+  the proportion of births for each administrative unit and month.
+  Counts and proportions give the same result, because they are
+  normalised within each administrative unit.
+
+  - If monthly live birth counts are available for several years, you
+    can use, for example, the average births of each month across those
+    years.
 
 The package provides an example dataset, `dummy_birth_seasonality`,
 illustrating the expected structure.

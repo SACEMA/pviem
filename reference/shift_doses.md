@@ -102,19 +102,20 @@ The `shift_doses()` function shifts doses to match the birth cohort
 based on the vaccination schedule. The shift is performed according to
 the specified `shift_mode` which can be either:
 
-- `'full'` (default): Shift doses using the full proportion. This means
-  that if the proportion is 0.5, half of the doses at a given time point
-  (year or month) will be shifted to the previous time point. However,
-  if the proportion is 1.25, the number of doses at a given time point
-  will be moved to the previous time point and the same rule from the
-  previous example applies to the remaining fraction (0.25) from the new
-  time point.
+- `'full'` (default): Shift doses using the whole proportion. With a
+  proportion of 0.5, half of the doses recorded at a time point (year or
+  month) are moved to the previous time point. With a proportion of
+  1.25, 75% of the doses are moved back one time point and 25% are moved
+  back two.
 
-- `'partial'`: Shift doses using the integer part of the proportion.
-  This means that if the proportion is 0.5, nothing happens. On the
-  other hand, if the proportion is 1.25, the number of doses at a given
-  time point will be moved to the previous time point. So the difference
-  with the "full" mode is that nothing/everything is shifted.
+- `'partial'`: Shift doses using only the whole part of the proportion,
+  so doses move back by whole time points only. With a proportion of 0.5
+  nothing is shifted; with 1.25 all the doses are moved back one time
+  point.
+
+Doses are only moved backwards, so the most recent birth cohorts are
+underestimated: the doses they receive after the last time point of the
+data are not observed. Keep this in mind when interpreting them.
 
 ### Shift proportion calculation
 
@@ -155,3 +156,81 @@ year for all admin units. The output format is:
 [`validate_vs_info()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
 [`validate_birth_seasonality()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
 [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+
+## Examples
+
+``` r
+# Map the administrative columns of the bundled datasets
+config_pviem(admin = c("prov_code", "dist_code"))
+imputed <- withr::with_seed(42, impute_missing_doses(dummy_yearly_ri_data))
+
+# Proportion of each dose to shift to the previous year, by admin unit
+shift_prop <- compute_shift_prop(
+  prep_dummy_vs_info,
+  birth_seasonality = dummy_birth_seasonality
+)
+head(shift_prop)
+#>    prov_code dist_code vaccine   dose      prop
+#>       <char>    <char>  <char> <char>     <num>
+#> 1:      PR_A       A01     OPV   OPV0 0.0000000
+#> 2:      PR_A       A01     OPV   OPV1 0.1296698
+#> 3:      PR_A       A01     IPV   IPV1 0.1296698
+#> 4:      PR_A       A01     IPV   IPV2 0.4702403
+#> 5:      PR_A       A02     OPV   OPV0 0.0000000
+#> 6:      PR_A       A02     OPV   OPV1 0.1290395
+
+# Without birth seasonality, births are assumed to be uniform across the year
+head(compute_shift_prop(prep_dummy_vs_info, admin_info = imputed))
+#>    prov_code dist_code vaccine   dose      prop
+#>       <char>    <char>  <char> <char>     <num>
+#> 1:      PR_A       A01     OPV   OPV0 0.0000000
+#> 2:      PR_A       A01     OPV   OPV1 0.1153846
+#> 3:      PR_A       A01     IPV   IPV1 0.1153846
+#> 4:      PR_A       A01     IPV   IPV2 0.5000000
+#> 5:      PR_A       A02     OPV   OPV0 0.0000000
+#> 6:      PR_A       A02     OPV   OPV1 0.1153846
+
+# Shift doses with precomputed proportions ...
+shifted <- shift_doses(imputed, shift_prop = shift_prop)
+head(shifted)
+#> Key: <prov_code, dist_code, year, live_births>
+#>    prov_code dist_code  year  IPV1  IPV2  OPV0  OPV1 live_births
+#>       <char>    <char> <int> <num> <num> <num> <num>       <num>
+#> 1:      PR_A       A01  2010 40809 44401 42834 37403       42862
+#> 2:      PR_A       A01  2011 39444 38375 44935 39649       41429
+#> 3:      PR_A       A01  2012 39060 41241 43244 43533       43461
+#> 4:      PR_A       A01  2013 44230 47778 38402 36817       43097
+#> 5:      PR_A       A01  2014 43816 41921 41949 38483       42742
+#> 6:      PR_A       A01  2015 42057 40933 45877 44470       43190
+
+# ... or let shift_doses() compute them, shifting only the whole part of
+# each proportion (a proportion of 0.5 shifts nothing)
+shifted <- shift_doses(
+  imputed,
+  vs_info = prep_dummy_vs_info,
+  birth_seasonality = dummy_birth_seasonality,
+  shift_mode = "partial"
+)
+head(shifted)
+#> Key: <prov_code, dist_code, year, live_births>
+#>    prov_code dist_code  year  IPV1  IPV2  OPV0  OPV1 live_births
+#>       <char>    <char> <int> <num> <num> <num> <num>       <num>
+#> 1:      PR_A       A01  2010 40987 47469 42834 37177       42862
+#> 2:      PR_A       A01  2011 39617 40944 44935 38919       41429
+#> 3:      PR_A       A01  2012 38286 35481 43244 44548       43461
+#> 4:      PR_A       A01  2013 44257 47729 38402 36718       43097
+#> 5:      PR_A       A01  2014 44051 47834 41949 37485       42742
+#> 6:      PR_A       A01  2015 42235 35260 45877 45184       43190
+
+# For monthly data, proportions only depend on the month
+config_pviem(admin = c("prov_code", "dist_code"), monthly = TRUE)
+head(compute_shift_prop(prep_dummy_vs_info))
+#>    month vaccine   dose     prop
+#>    <int>  <char> <char>    <num>
+#> 1:     1     OPV   OPV0 0.000000
+#> 2:     1     OPV   OPV1 1.384615
+#> 3:     1     IPV   IPV1 1.384615
+#> 4:     1     IPV   IPV2 6.000000
+#> 5:     2     OPV   OPV0 0.000000
+#> 6:     2     OPV   OPV1 1.384615
+```

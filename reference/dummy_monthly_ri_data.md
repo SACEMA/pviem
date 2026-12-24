@@ -1,6 +1,6 @@
-# Monthly Routine Immunization (RI) dummy data
+# Monthly routine immunization (RI) dummy data
 
-A data frame containing dummy data for Routine Immunization (RI) across
+A data frame containing dummy data for routine immunization (RI) across
 [fakeland](http://github.sacema.org/pviem/reference/fakeland.md)
 country's administrative units monthly for the period 2010 to 2020.
 
@@ -87,26 +87,46 @@ Generated data for package examples
 ## Examples
 
 ``` r
-# \donttest{
-  # View the data
-  head(dummy_monthly_ri_data)
-#>   prov_code dist_code year month OPV0 OPV1 IPV1 IPV2 live_births
-#> 1      PR_A       A01 2010     1 3881   NA 3653 3416        3932
-#> 2      PR_A       A01 2010     2 2948 2532 4532   NA        4218
-#> 3      PR_A       A01 2010     3 4751 3358 3359   NA        4281
-#> 4      PR_A       A01 2010     4 4573 4052 3269   NA        4083
-#> 5      PR_A       A01 2010     5 2675 1713   NA 2939        3300
-#> 6      PR_A       A01 2010     6 3765 2894 2778   NA        3012
+# View the data as a tibble (first rows and column types only)
+if (requireNamespace("dplyr", quietly = TRUE)) {
+  dplyr::as_tibble(dummy_monthly_ri_data)
+}
+#> # A tibble: 5,280 × 9
+#>    prov_code dist_code  year month  OPV0  OPV1  IPV1  IPV2 live_births
+#>    <chr>     <chr>     <int> <int> <dbl> <dbl> <dbl> <dbl>       <dbl>
+#>  1 PR_A      A01        2010     1  3881    NA  3653  3416        3932
+#>  2 PR_A      A01        2010     2  2948  2532  4532    NA        4218
+#>  3 PR_A      A01        2010     3  4751  3358  3359    NA        4281
+#>  4 PR_A      A01        2010     4  4573  4052  3269    NA        4083
+#>  5 PR_A      A01        2010     5  2675  1713    NA  2939        3300
+#>  6 PR_A      A01        2010     6  3765  2894  2778    NA        3012
+#>  7 PR_A      A01        2010     7  1735  1695  3199  3650        2559
+#>  8 PR_A      A01        2010     8  2993  2729    NA    NA        2955
+#>  9 PR_A      A01        2010     9  2071  2405  2837    NA        2944
+#> 10 PR_A      A01        2010    10  4322  2161    NA  3776        3458
+#> # ℹ 5,270 more rows
 
-  # Validate the data
-  ## Set admin and monthly = TRUE to tell the package to expect monthly data and the
-  ## corresponding admin unit columns in the data for validation
-  with_config(list(admin = c('prov_code', 'dist_code'), monthly = TRUE), {
-    validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
-  })
+# Period covered and number of districts
+range(dummy_monthly_ri_data$year)
+#> [1] 2010 2020
+length(unique(dummy_monthly_ri_data$dist_code))
+#> [1] 40
 
-  # Check dose columns present
-  grep("^(OPV|IPV)", names(dummy_monthly_ri_data), value = TRUE)
-#> [1] "OPV0" "OPV1" "IPV1" "IPV2"
-# }
+# Missing values are allowed in the dose columns only
+doses <- c("OPV0", "OPV1", "IPV1", "IPV2")
+colSums(is.na(dummy_monthly_ri_data[doses]))
+#> OPV0 OPV1 IPV1 IPV2 
+#>  560  320 1176 1097 
+
+# Validation fails with the default configuration, which expects yearly
+# data and a single administrative column, `dist_code`
+try(validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info))
+#> Error in validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info) : 
+#>   Missing and/or unknown column(s) in 'ri_data' data frame:
+#> • columns 'prov_code' and 'month' are unknown
+
+# It passes once pviem knows which columns identify the administrative
+# units and that the data are monthly
+config_pviem(admin = c("prov_code", "dist_code"), monthly = TRUE)
+validate_ri_data(dummy_monthly_ri_data, prep_dummy_vs_info)
 ```

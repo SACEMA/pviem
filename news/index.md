@@ -1,5 +1,41 @@
 # Changelog
 
+## pviem (development version)
+
+### Documentation
+
+- Reorganized the website reference index by role, with deprecated
+  topics such as
+  [`compute_doses_ratio()`](http://github.sacema.org/pviem/reference/compute_doses_ratio.md)
+  and
+  [`validate_live_births()`](http://github.sacema.org/pviem/reference/validate_live_births.md)
+  in their own section.
+- [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md),
+  [`get_pviem_config()`](http://github.sacema.org/pviem/reference/config_pviem.md),
+  [`with_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  and
+  [`local_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  are now documented on one help page. It explains that
+  [`with_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  and
+  [`local_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  change only the settings given and then restore them, whereas
+  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  resets every other setting to its default.
+- Corrected the documented options: deterministic imputation supports
+  `"mean"`, `"min"` and `"max"` (not `"median"`), and
+  [`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md)
+  supports `"full"` and `"partial"` (not `"random"`). The `"random"`
+  assumption of
+  [`compute_immunity()`](http://github.sacema.org/pviem/reference/compute_immunity.md)
+  draws at random, so set a seed for reproducible results.
+- Added runnable examples to the help pages of the exported functions
+  and datasets. Examples that change the configuration restore your
+  previous configuration afterwards.
+- Moved the migration guide and the roadmap from the workflow vignette
+  into two website-only articles, listed after the user guides in the
+  articles menu.
+
 ## pviem 0.2.3
 
 ### Breaking changes
@@ -141,13 +177,13 @@
   allows toggling between monthly or yearly computations at various
   administrative levels.
 - **Scoped Configuration:** Added
-  [`with_config()`](http://github.sacema.org/pviem/reference/with_config.md)
+  [`with_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
   and
-  [`local_config()`](http://github.sacema.org/pviem/reference/with_config.md)
+  [`local_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
   (inspired by `withr`) to temporarily alter configuration settings for
   specific code blocks without affecting the global environment. Also
   added
-  [`get_pviem_config()`](http://github.sacema.org/pviem/reference/get_pviem_config.md)
+  [`get_pviem_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
   to easily retrieve the active configuration.
 - **Enhanced Aggregation:**
   [`summarize_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md)
@@ -170,7 +206,7 @@
   named according to
   [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
   Consequently,
-  [`validate_live_births()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+  [`validate_live_births()`](http://github.sacema.org/pviem/reference/validate_live_births.md)
   has been updated to reflect and enforce this new data structure
   requirement.
 - **Deprecated Functions & Arguments:**
@@ -304,7 +340,7 @@ Complete data validation system with `validate_*()` functions:
     Routine immunization data
   - [`validate_vs_info()`](http://github.sacema.org/pviem/reference/validate_all_data.md) -
     Vaccination schedule information
-  - [`validate_live_births()`](http://github.sacema.org/pviem/reference/validate_all_data.md) -
+  - [`validate_live_births()`](http://github.sacema.org/pviem/reference/validate_live_births.md) -
     Birth count data
   - [`validate_birth_seasonality()`](http://github.sacema.org/pviem/reference/validate_all_data.md) -
     Monthly birth distributions
@@ -375,7 +411,7 @@ assumptions:
 
 - [`validate_ri_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
   [`validate_vs_info()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-  [`validate_live_births()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
+  [`validate_live_births()`](http://github.sacema.org/pviem/reference/validate_live_births.md),
   [`validate_birth_seasonality()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
 - [`validate_sample_pair()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
   [`validate_vax_imm_type()`](http://github.sacema.org/pviem/reference/validate_all_data.md)

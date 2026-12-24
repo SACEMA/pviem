@@ -40,7 +40,7 @@ Generated data (deprecated)
 
 ## Details
 
-### Migration Guide
+### Migration guide
 
 For backward compatibility, you can still use this dataset with
 [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md),
