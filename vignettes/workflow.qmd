@@ -929,4 +929,4 @@ Finally, go back to sequential processing:
 plan(sequential)
 ```
 
-If you are upgrading code written for version 0.1.x, see the [migration guide](http://github.sacema.org/pviem/articles/migration.html). Planned improvements are listed in the [roadmap](http://github.sacema.org/pviem/articles/roadmap.html).
+If you are upgrading code written for version 0.1.x, see the [migration guide](https://github.sacema.org/pviem/articles/migration.html). Planned improvements are listed in the [roadmap](https://github.sacema.org/pviem/articles/roadmap.html).

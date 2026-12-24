@@ -1,5 +1,7 @@
 # pviem (development version)
 
+- The website now uses HTTPS links throughout, so its "page not found" page displays correctly.
+
 # pviem 0.2.4
 
 ## Documentation
