@@ -19,7 +19,7 @@ The package is currently distributed via GitHub. We recommend installing it with
 
 ## install.packages("pak")
 ## From CRAN (not yet available)
-# install.packages("pviem")
+# pak::pak("pviem")
 ## Latest stable release from GitHub
 # pak::pak("SACEMA/pviem")
 ## Development branch (may still have issues)
