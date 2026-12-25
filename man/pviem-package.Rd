@@ -12,7 +12,7 @@ Estimates population-level immunity to vaccine-preventable diseases across admin
 Useful links:
 \itemize{
   \item \url{https://github.com/SACEMA/pviem}
-  \item \url{http://github.sacema.org/pviem/}
+  \item \url{https://github.sacema.org/pviem/}
   \item Report bugs at \url{https://github.com/SACEMA/pviem/issues}
 }
 

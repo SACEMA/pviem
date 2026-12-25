@@ -12,21 +12,37 @@ This vignette describes how to set up and configure the **{{<meta params.pkg.nam
 
 # Installation and loading {#sec:installation}
 
-The package is currently distributed via GitHub. Example installation options are shown below. Use `build_vignettes = TRUE` to build vignettes during installation and `dependencies = TRUE` to install required packages.
+The package is currently distributed via GitHub. We recommend installing it with [pak](https://pak.r-lib.org/), which is fast and resolves all dependencies before installing anything; `devtools::install_github()` is deprecated since devtools 2.5.0, which also recommends pak. By default pak installs the required dependencies only; add `dependencies = TRUE` to also install the optional ones used in the vignettes and for parallel processing.
 
 ```{r}
 #| label: pviem-install
 
-## install.packages("devtools")
+## install.packages("pak")
 ## From CRAN (not yet available)
 # install.packages("pviem")
 ## Latest stable release from GitHub
-# devtools::install_github("SACEMA/pviem", build_vignettes = TRUE, dependencies = TRUE)
-## Development branch
-# devtools::install_github("SACEMA/pviem@dev", build_vignettes = TRUE, dependencies = TRUE)
-## Specific tag or release (replace <tag> with an available release tag)
-# devtools::install_github("SACEMA/pviem@<tag>", build_vignettes = TRUE, dependencies = TRUE)
+# pak::pak("SACEMA/pviem")
+## Development branch (may still have issues)
+# pak::pak("SACEMA/pviem@dev")
+## Specific release (replace <tag> with an available release tag, e.g. v0.2.4)
+# pak::pak("SACEMA/pviem@<tag>")
+## With the optional dependencies
+# pak::pak("SACEMA/pviem", dependencies = TRUE)
 ```
+
+All vignettes are available on the [package website](https://github.sacema.org/pviem/), so you do not need to build them when installing. To build them locally anyway, turn on pak's `pkg.build_vignettes` option for the installation and install the optional dependencies, which include the packages that build the vignettes. Some vignettes are written in Quarto, so this also needs the [Quarto CLI](https://quarto.org/docs/get-started/). If you have installed the same version with pak before, clear pak's cache first, as pak otherwise reuses the package it built without vignettes.
+
+```{r}
+#| label: pviem-install-vignettes
+
+# pak::cache_clean()  # only if this version was installed with pak before
+# withr::with_options(
+#   list(pkg.build_vignettes = TRUE),
+#   pak::pak("SACEMA/pviem", dependencies = TRUE)
+# )
+```
+
+If you cannot use pak, `remotes::install_github()` works with the same repository, branch and release names, for example `remotes::install_github("SACEMA/pviem", build_vignettes = TRUE, dependencies = TRUE)`.
 
 After installation, load the package as usual. For faster sampling you can enable parallel processing with the `furrr` package; set an appropriate plan (for example, `multisession`) before running estimation routines.
 
