@@ -18,11 +18,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Olivier M. Adjagba \email{olivieradjagba@sun.ac.za} (\href{https://orcid.org/0009-0004-0861-4637}{ORCID})
+\strong{Maintainer}: Olivier M. Adjagba \email{olivieradjagba@gmail.com} (\href{https://orcid.org/0009-0004-0861-4637}{ORCID})
 
 Authors:
 \itemize{
-  \item Olivier M. Adjagba \email{olivieradjagba@sun.ac.za} (\href{https://orcid.org/0009-0004-0861-4637}{ORCID})
+  \item Olivier M. Adjagba \email{olivieradjagba@gmail.com} (\href{https://orcid.org/0009-0004-0861-4637}{ORCID})
   \item Jeremy Bingham \email{jeremyb@sun.ac.za}
   \item Cari van Schalkwyk \email{carivs@sun.ac.za}
 }
