@@ -1,8 +1,8 @@
 # Vaccination schedule dummy table
 
 A data frame containing dummy data for the vaccination schedule in
-[fakeland](http://github.sacema.org/pviem/reference/fakeland.md) country
-in its raw format, specifying when each vaccine dose should be
+[fakeland](https://github.sacema.org/pviem/reference/fakeland.md)
+country in its raw format, specifying when each vaccine dose should be
 administered.
 
 ## Usage
@@ -53,7 +53,7 @@ Generated data for package examples
     case-insensitive.
 
 See **Validation rules** section in
-[`validate_vs_info()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`validate_vs_info()`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 for more details on validation rules.
 
 ### This dataset
@@ -67,11 +67,11 @@ for more details on validation rules.
 
 ## See also
 
-[prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
+[prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
 for preprocessed version,
-[`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
+[`preprocess_vs_info()`](https://github.sacema.org/pviem/reference/preprocess_vs_info.md)
 for preprocessing function,
-[`validate_vs_info()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`validate_vs_info()`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 for validation function
 
 ## Examples

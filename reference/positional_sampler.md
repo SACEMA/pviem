@@ -28,7 +28,7 @@ positional_sampler(
 - bandwidth:
 
   As defined in
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
 
 - method:
 

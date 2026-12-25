@@ -87,7 +87,7 @@ summarize_immunity_samples(
 - ri_data:
 
   As defined in
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
 
 - live_births:
 
@@ -96,31 +96,31 @@ summarize_immunity_samples(
   0.2.0. Please include the live births data in the routine immunization
   data (`ri_data`) instead with its column named according to `birth`
   argument in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 
 - vs_info:
 
   `[data.frame]` The vaccination schedule table preprocessed with
-  [`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
+  [`preprocess_vs_info()`](https://github.sacema.org/pviem/reference/preprocess_vs_info.md)
   which is structured as
-  [prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md).
-  [dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md)
+  [prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md).
+  [dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md)
   defines the structure of the raw format before preprocessing.
 
 - efficacy:
 
   `[data.frame]` Vaccine doses efficacy estimates table preprocessed
   with
-  [`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md)
+  [`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md)
   which is structured as
-  [prep_dummy_efficacy](http://github.sacema.org/pviem/reference/prep_dummy_efficacy.md).
-  [efficacy_default](http://github.sacema.org/pviem/reference/efficacy_default.md)
+  [prep_dummy_efficacy](https://github.sacema.org/pviem/reference/prep_dummy_efficacy.md).
+  [efficacy_default](https://github.sacema.org/pviem/reference/efficacy_default.md)
   defines the structure of the raw format before preprocessing.
 
 - neighbors:
 
   As defined in
-  [`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md).
+  [`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md).
 
 - ...:
 
@@ -137,67 +137,67 @@ summarize_immunity_samples(
 - birth_seasonality:
 
   As defined in
-  [`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md).
+  [`shift_doses()`](https://github.sacema.org/pviem/reference/shift_doses.md).
 
 - sample_pair:
 
   As defined in
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
 
 - imputation_mode:
 
   As defined in
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
 
 - sample_mode:
 
   As defined in
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
 
 - bandwidth:
 
   As defined in
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
 
 - zero.rm:
 
   As defined in
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
 
 - .sampler_args:
 
   As defined in
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
 
 - shift_mode:
 
   As defined in
-  [`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md).
+  [`shift_doses()`](https://github.sacema.org/pviem/reference/shift_doses.md).
 
 - hed_assumption:
 
   As defined in
-  [`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md).
+  [`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md).
 
 - max_level:
 
   As defined in
-  [`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md).
+  [`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md).
 
 - dd_assumption:
 
   As defined in
-  [`compute_immunity()`](http://github.sacema.org/pviem/reference/compute_immunity.md).
+  [`compute_immunity()`](https://github.sacema.org/pviem/reference/compute_immunity.md).
 
 - vax_imm_type:
 
   As defined in
-  [`compute_immunity_by_type()`](http://github.sacema.org/pviem/reference/compute_immunity.md).
+  [`compute_immunity_by_type()`](https://github.sacema.org/pviem/reference/compute_immunity.md).
 
 - rho:
 
   As defined in
-  [`compute_immunity_by_type()`](http://github.sacema.org/pviem/reference/compute_immunity.md).
+  [`compute_immunity_by_type()`](https://github.sacema.org/pviem/reference/compute_immunity.md).
 
 - per_imm_type:
 
@@ -207,7 +207,7 @@ summarize_immunity_samples(
 - quiet:
 
   As defined in
-  [`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md).
+  [`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md).
 
 - seed:
 
@@ -219,14 +219,14 @@ summarize_immunity_samples(
   `[data.frame]` **\[deprecated\]** This argument is deprecated as of
   version 0.2.0 and will be removed in future versions. Ratios are now
   computed internally within the imputation functions
-  ([`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md)),
+  ([`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md)),
   so there is no need to compute them separately and pass them as an
   argument.
 
 - shift_prop:
 
   As defined in
-  [`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md).
+  [`shift_doses()`](https://github.sacema.org/pviem/reference/shift_doses.md).
 
 - immunity_samples:
 
@@ -238,26 +238,26 @@ summarize_immunity_samples(
   `[character]` Optional character vector of administrative columns to
   group by when summarizing immunity samples. When provided, it must be
   a subset of the administrative columns defined in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
   By default, it groups by all administrative columns defined in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 
 - by_time:
 
   `[character]` Optional character vector of time columns to group by
   when summarizing immunity samples. When provided, it must be a subset
   of year and month (if applicable) columns defined in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
   By default, it groups by all time columns defined in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 
 ## Value
 
 - `compute_immunity_sample()`: `[data.table]` A single immunity-estimate
   sample, as returned by
-  [`compute_immunity_by_type()`](http://github.sacema.org/pviem/reference/compute_immunity.md)
+  [`compute_immunity_by_type()`](https://github.sacema.org/pviem/reference/compute_immunity.md)
   when `per_imm_type = TRUE`, or
-  [`compute_immunity()`](http://github.sacema.org/pviem/reference/compute_immunity.md)
+  [`compute_immunity()`](https://github.sacema.org/pviem/reference/compute_immunity.md)
   otherwise.
 
 - `compute_immunity_samples()`: `[data.table]` Multiple samples of the
@@ -281,22 +281,22 @@ Both `by_admin` and `by_time` arguments can be used together to specify
 the grouping variables for summarizing immunity samples. If neither is
 provided, the function will summarize by all administrative and time
 columns defined in
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 
 ## See also
 
-[`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md),
-[`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md),
-[`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md),
-[`compute_immunity()`](http://github.sacema.org/pviem/reference/compute_immunity.md),
-[`compute_immunity_by_type()`](http://github.sacema.org/pviem/reference/compute_immunity.md),
-[`compute_shift_prop()`](http://github.sacema.org/pviem/reference/shift_doses.md),
-[`get_neighbors()`](http://github.sacema.org/pviem/reference/get_neighbors.md),
-[`get_default_sample_pair()`](http://github.sacema.org/pviem/reference/get_default_sample_pair.md),
-[`validate_all_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md),
-[`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md),
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md),
+[`shift_doses()`](https://github.sacema.org/pviem/reference/shift_doses.md),
+[`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md),
+[`compute_immunity()`](https://github.sacema.org/pviem/reference/compute_immunity.md),
+[`compute_immunity_by_type()`](https://github.sacema.org/pviem/reference/compute_immunity.md),
+[`compute_shift_prop()`](https://github.sacema.org/pviem/reference/shift_doses.md),
+[`get_neighbors()`](https://github.sacema.org/pviem/reference/get_neighbors.md),
+[`get_default_sample_pair()`](https://github.sacema.org/pviem/reference/get_default_sample_pair.md),
+[`validate_all_data()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md),
+[`preprocess_vs_info()`](https://github.sacema.org/pviem/reference/preprocess_vs_info.md),
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 
 ## Examples
 

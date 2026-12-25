@@ -10,11 +10,11 @@ visualization and advanced customization.
 
 **Read these vignettes first** (in order):
 
-1.  [`vignette("setup")`](http://github.sacema.org/pviem/articles/setup.md)
+1.  [`vignette("setup")`](https://github.sacema.org/pviem/articles/setup.md)
     — Package configuration and column mapping,
-2.  [`vignette("data")`](http://github.sacema.org/pviem/articles/data.md)
+2.  [`vignette("data")`](https://github.sacema.org/pviem/articles/data.md)
     — Data formats, structures, and validation,
-3.  [`vignette("pviem")`](http://github.sacema.org/pviem/articles/pviem.md)
+3.  [`vignette("pviem")`](https://github.sacema.org/pviem/articles/pviem.md)
     — Minimal quick-start example.
 
 This vignette builds on those foundations with practical end-to-end
@@ -46,7 +46,7 @@ set.seed(seed)
 ```
 
 Configure the package (for detailed options, see
-[`vignette("setup")`](http://github.sacema.org/pviem/articles/setup.md)):
+[`vignette("setup")`](https://github.sacema.org/pviem/articles/setup.md)):
 
 ``` r
 
@@ -96,7 +96,7 @@ serotype_eg <- "PV1"
 The package includes synthetic datasets (prefixed with `dummy_*`) that
 demonstrate expected input structures. For comprehensive data format
 documentation, validation rules, and troubleshooting, see
-[`vignette("data")`](http://github.sacema.org/pviem/articles/data.md).
+[`vignette("data")`](https://github.sacema.org/pviem/articles/data.md).
 
 This section focuses on loading and preprocessing these data within an
 end-to-end workflow context.
@@ -204,7 +204,7 @@ steps for estimating population immunity levels. The pipeline comprises
 several interconnected components, each playing a crucial role in the
 overall estimation process.
 
-[![](illustrations/immunity-model.jpg)](http://github.sacema.org/pviem/articles/illustrations/immunity-model.jpg "Figure 1: Immunity estimation pipeline.")
+[![](illustrations/immunity-model.jpg)](https://github.sacema.org/pviem/articles/illustrations/immunity-model.jpg "Figure 1: Immunity estimation pipeline.")
 
 Figure 1: Immunity estimation pipeline.
 
@@ -221,7 +221,7 @@ explanations and illustrative examples.
 The imputation process estimates missing values in the routine
 immunization data, which is crucial for maintaining analytical integrity
 with incomplete datasets. The
-[`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md)
+[`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md)
 function provides three imputation approaches via its `imputation_mode`
 argument: *stochastic*, *deterministic*, and *custom*. We will give more
 details about each later in this section.
@@ -243,13 +243,13 @@ other in ratio calculations.
 
 The pair of columns related to the target and reference in the routine
 immunization data is defined by the `sample_pair` argument of
-[`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md)
+[`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md)
 function. Helper functions are available to streamline this process:
 
-- [`get_default_sample_pair()`](http://github.sacema.org/pviem/reference/get_default_sample_pair.md):
+- [`get_default_sample_pair()`](https://github.sacema.org/pviem/reference/get_default_sample_pair.md):
   generates the default `sample_pair` which uses live births as the
   denominator for the dose columns containing missing values;
-- [`validate_sample_pair()`](http://github.sacema.org/pviem/reference/validate_all_data.md):
+- [`validate_sample_pair()`](https://github.sacema.org/pviem/reference/validate_all_data.md):
   validates your custom sample pair format for safety.
 
 #### 4.1.1 Stochastic imputation (bootstrapping)
@@ -259,7 +259,7 @@ dose values. Bootstrapping is a statistical resampling technique that
 estimates the distribution of a statistic by sampling with replacement
 from observed data.
 
-[![](illustrations/imp-stochastic.png)](http://github.sacema.org/pviem/articles/illustrations/imp-stochastic.png "Figure 2: Stochastic imputation (bootstrapping) sampling strategies.")
+[![](illustrations/imp-stochastic.png)](https://github.sacema.org/pviem/articles/illustrations/imp-stochastic.png "Figure 2: Stochastic imputation (bootstrapping) sampling strategies.")
 
 Figure 2: Stochastic imputation (bootstrapping) sampling strategies.
 
@@ -304,14 +304,14 @@ across all available years.
 The custom approach provides flexibility when built-in methods don’t
 meet your analytical needs. When selecting this mode, `sample_mode` must
 be a function with a specific format which details can be found in
-[`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md)
+[`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md)
 documentation.
 
 The
-[`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md)
+[`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md)
 function generates a new dataset with imputed values. For complete
 documentation, run
-[`?impute_missing_doses`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+[`?impute_missing_doses`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
 The code snippet below demonstrates how to use this function.
 
 ``` r
@@ -384,7 +384,7 @@ imputed_doses %>%
   )
 ```
 
-[![](workflow_files/figure-html/imputed-doses-bar-plot-1.png)](http://github.sacema.org/pviem/articles/workflow_files/figure-html/imputed-doses-bar-plot-1.png)
+[![](workflow_files/figure-html/imputed-doses-bar-plot-1.png)](https://github.sacema.org/pviem/articles/workflow_files/figure-html/imputed-doses-bar-plot-1.png)
 
 ### 4.2 Dose shifting
 
@@ -405,21 +405,21 @@ To address this temporal misalignment, we shift doses backward
 proportionally based on the age at administration and the birth
 seasonality. This process can be visualized in the figure below.
 
-[![](illustrations/shifting.png)](http://github.sacema.org/pviem/articles/illustrations/shifting.png "Figure 3: Shifting process.")
+[![](illustrations/shifting.png)](https://github.sacema.org/pviem/articles/illustrations/shifting.png "Figure 3: Shifting process.")
 
 Figure 3: Shifting process.
 
 Shifting is based on the proportion of administered doses that should be
 reassigned for each administrative unit and vaccine dose. This is
 computed by
-[`compute_shift_prop()`](http://github.sacema.org/pviem/reference/shift_doses.md)
+[`compute_shift_prop()`](https://github.sacema.org/pviem/reference/shift_doses.md)
 using the vaccination schedule and, optionally, birth seasonality. When
 birth seasonality data is not provided, the function assumes a uniform
 birth distribution across all 12 months. For detailed documentation, run
-[`?compute_shift_prop`](http://github.sacema.org/pviem/reference/shift_doses.md).
+[`?compute_shift_prop`](https://github.sacema.org/pviem/reference/shift_doses.md).
 
 The
-[`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md)
+[`shift_doses()`](https://github.sacema.org/pviem/reference/shift_doses.md)
 function performs the actual shifting process, offering two modes via
 the `shift_mode` argument:
 
@@ -431,11 +431,11 @@ the `shift_mode` argument:
   shifted; with 1.25 all the doses move back one year.
 
 For complete details, run
-[`?shift_doses`](http://github.sacema.org/pviem/reference/shift_doses.md).
+[`?shift_doses`](https://github.sacema.org/pviem/reference/shift_doses.md).
 
 The shift proportion no longer needs to be computed separately and
 passed to
-[`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md);
+[`shift_doses()`](https://github.sacema.org/pviem/reference/shift_doses.md);
 as of version `0.2.0`, it can be calculated directly within the
 function. Supplying a precomputed shift proportion is still supported.
 
@@ -520,7 +520,7 @@ shifted_doses %>%
   )
 ```
 
-[![](workflow_files/figure-html/shifted-doses-bar-plot-1.png)](http://github.sacema.org/pviem/articles/workflow_files/figure-html/shifted-doses-bar-plot-1.png)
+[![](workflow_files/figure-html/shifted-doses-bar-plot-1.png)](https://github.sacema.org/pviem/articles/workflow_files/figure-html/shifted-doses-bar-plot-1.png)
 
 We observe that shifting does not affect birth doses (e.g., `OPV0`)
 because those are administered at birth and are already aligned with the
@@ -539,15 +539,15 @@ After shifting doses to align with birth cohorts, some districts may
 show more doses of a vaccine dose than live births in that cohort. These
 extra doses arise from factors such as population migration, data
 misreporting, or underestimated live births.
-[`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md)
+[`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md)
 addresses them under different epidemiological assumptions. (Doses that
 exceed the preceding dose in the sequence are a different problem,
 handled later by the `dd_assumption` argument of
-[`compute_immunity()`](http://github.sacema.org/pviem/reference/compute_immunity.md);
+[`compute_immunity()`](https://github.sacema.org/pviem/reference/compute_immunity.md);
 see [Section 4.4](#sec-immunity-estimation).)
 
 The
-[`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md)
+[`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md)
 function implements three scenarios via the `hed_assumption` argument:
 
 - **Scenario 1 (“redistribute”)**: Redistributes extra doses to
@@ -562,12 +562,12 @@ function implements three scenarios via the `hed_assumption` argument:
   district-year (see [Figure 5](#fig-birth-scaling)). This assumes extra
   doses indicate underreporting of live births.
 
-[![](illustrations/redistribution_birth.png)](http://github.sacema.org/pviem/articles/illustrations/redistribution_birth.png "Figure 4: Handling extra doses process: ‘redistribute’/‘discard’ assumption.")
+[![](illustrations/redistribution_birth.png)](https://github.sacema.org/pviem/articles/illustrations/redistribution_birth.png "Figure 4: Handling extra doses process: ‘redistribute’/‘discard’ assumption.")
 
 Figure 4: Handling extra doses process: ‘redistribute’/‘discard’
 assumption.
 
-[![](illustrations/birth_scaling.png)](http://github.sacema.org/pviem/articles/illustrations/birth_scaling.png "Figure 5: Handling extra doses process: live births scaling (‘scale’ assumption).")
+[![](illustrations/birth_scaling.png)](https://github.sacema.org/pviem/articles/illustrations/birth_scaling.png "Figure 5: Handling extra doses process: live births scaling (‘scale’ assumption).")
 
 Figure 5: Handling extra doses process: live births scaling (‘scale’
 assumption).
@@ -576,7 +576,7 @@ When using the “redistribute” assumption, the `max_level` argument
 controls how far extra doses can be redistributed, specifying the
 maximum neighbor distance (in levels of adjacency) to consider. For
 complete documentation, run
-[`?handle_extra_doses`](http://github.sacema.org/pviem/reference/handle_extra_doses.md).
+[`?handle_extra_doses`](https://github.sacema.org/pviem/reference/handle_extra_doses.md).
 The code snippet below shows how to use this function:
 
 ``` r
@@ -658,7 +658,7 @@ hed_doses %>%
   )
 ```
 
-[![](workflow_files/figure-html/hed-doses-bar-plot-1.png)](http://github.sacema.org/pviem/articles/workflow_files/figure-html/hed-doses-bar-plot-1.png)
+[![](workflow_files/figure-html/hed-doses-bar-plot-1.png)](https://github.sacema.org/pviem/articles/workflow_files/figure-html/hed-doses-bar-plot-1.png)
 
 We can see that after redistribution, the number of doses in some
 districts is reduced to match the number of live births, while in other
@@ -676,7 +676,7 @@ The immunity estimation process represents the final step in the
 analytical pipeline, where population immunity levels are calculated
 based on vaccination coverage data (after redistribution) and vaccine
 efficacy estimates. This process is performed using the
-[`compute_immunity()`](http://github.sacema.org/pviem/reference/compute_immunity.md)
+[`compute_immunity()`](https://github.sacema.org/pviem/reference/compute_immunity.md)
 function. This function implements two approaches via the
 `dd_assumption` argument to estimate immunity levels based on different
 assumptions about dose receipt patterns:
@@ -696,7 +696,7 @@ populations are then combined with dose-specific efficacy estimates to
 calculate immunity levels by administrative unit, year, serotype, and
 vaccine.
 
-[![](illustrations/dose_distribution.png)](http://github.sacema.org/pviem/articles/illustrations/dose_distribution.png "Figure 6: The way the number of babies who received exactly n doses is computed.")
+[![](illustrations/dose_distribution.png)](https://github.sacema.org/pviem/articles/illustrations/dose_distribution.png "Figure 6: The way the number of babies who received exactly n doses is computed.")
 
 Figure 6: The way the number of babies who received exactly n doses is
 computed.
@@ -774,7 +774,7 @@ immunity %>%
   )
 ```
 
-[![](workflow_files/figure-html/immunity-estimates-bar-plot-1.png)](http://github.sacema.org/pviem/articles/workflow_files/figure-html/immunity-estimates-bar-plot-1.png)
+[![](workflow_files/figure-html/immunity-estimates-bar-plot-1.png)](https://github.sacema.org/pviem/articles/workflow_files/figure-html/immunity-estimates-bar-plot-1.png)
 
 Immunity levels generally track with vaccine efficacy (see the efficacy
 table below) and coverage levels (see [Section 4.3](#sec-hed-doses)). In
@@ -812,7 +812,7 @@ efficacy
 ### 4.5 Immunity estimation by immunity type
 
 While
-[`compute_immunity()`](http://github.sacema.org/pviem/reference/compute_immunity.md)
+[`compute_immunity()`](https://github.sacema.org/pviem/reference/compute_immunity.md)
 estimates immunity levels by vaccine, the epidemiologically relevant
 metric is often the **type** of immunity conferred. Different vaccines
 provide distinct immune responses: for example, `OPV` confers both
@@ -820,7 +820,7 @@ mucosal and humoral immunity, while `IPV` provides only humoral
 immunity.
 
 The
-[`compute_immunity_by_type()`](http://github.sacema.org/pviem/reference/compute_immunity.md)
+[`compute_immunity_by_type()`](https://github.sacema.org/pviem/reference/compute_immunity.md)
 function combines vaccine-level estimates into immunity-type estimates.
 This requires two key inputs:
 
@@ -871,12 +871,12 @@ vaccines that confer the same immunity type. The calculation applies
 this assumption when combining vaccine-specific immunity estimates.
 
 The function
-[`validate_vax_imm_type()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`validate_vax_imm_type()`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 can be used to check that the `vax_imm_type` argument is correctly
 specified and consistent with the vaccines present in your data.
 
 For detailed documentation, run
-[`?compute_immunity_by_type`](http://github.sacema.org/pviem/reference/compute_immunity.md).
+[`?compute_immunity_by_type`](https://github.sacema.org/pviem/reference/compute_immunity.md).
 The code snippet below shows how to use this function:
 
 ``` r
@@ -934,7 +934,7 @@ immunity_by_type %>%
   )
 ```
 
-[![](workflow_files/figure-html/immunity-by-type-bar-plot-1.png)](http://github.sacema.org/pviem/articles/workflow_files/figure-html/immunity-by-type-bar-plot-1.png)
+[![](workflow_files/figure-html/immunity-by-type-bar-plot-1.png)](https://github.sacema.org/pviem/articles/workflow_files/figure-html/immunity-by-type-bar-plot-1.png)
 
 Here, humoral immunity levels are generally higher than mucosal immunity
 levels. This is expected because both `OPV` and `IPV` contribute to
@@ -949,11 +949,11 @@ estimated after 2015.
 The **pviem** package provides two functions that run the entire
 pipeline described above, and one that summarises their results:
 
-- **[`compute_immunity_sample()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md)**:
+- **[`compute_immunity_sample()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md)**:
   Executes all steps from imputation through immunity estimation for a
   single imputation sample. Users can choose vaccine-level estimates or
   combine vaccines by immunity type using `per_imm_type`.
-- **[`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md)**:
+- **[`compute_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md)**:
   Performs the complete process across multiple imputation samples. The
   number of samples depends on your chosen imputation mode:
   - **‘deterministic’**: Fixed at 3 samples (minimum, mean, and maximum
@@ -961,7 +961,7 @@ pipeline described above, and one that summarises their results:
   - **‘stochastic’**: User-specified via the `n_samples` argument
   - **‘custom’**: Specify `n_samples` if your custom function is
     stochastic; otherwise, all samples will yield identical results
-- **[`summarize_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md)**:
+- **[`summarize_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md)**:
   Aggregates estimates across samples. `.lower` and `.upper` are
   empirical 2.5% and 97.5% quantiles and describe the distribution
   across imputation samples. `.ci95l` and `.ci95u` are t-based
@@ -969,7 +969,7 @@ pipeline described above, and one that summarises their results:
 
 #### 4.6.1 Performance optimization
 
-[`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md)
+[`compute_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md)
 computes the samples in parallel when the **furrr** package is installed
 and a parallel plan is set, as done at the start of this vignette:
 
@@ -982,7 +982,7 @@ plan(sequential) # Back to sequential processing
 ```
 
 For complete documentation on these functions, run
-[`?compute_immunity_samples`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md).
+[`?compute_immunity_samples`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md).
 
 #### 4.6.2 One sample immunity estimation
 
@@ -1053,7 +1053,7 @@ immunity_1 %>%
   )
 ```
 
-[![](workflow_files/figure-html/one-sample-immunity-bar-plot-1.png)](http://github.sacema.org/pviem/articles/workflow_files/figure-html/one-sample-immunity-bar-plot-1.png)
+[![](workflow_files/figure-html/one-sample-immunity-bar-plot-1.png)](https://github.sacema.org/pviem/articles/workflow_files/figure-html/one-sample-immunity-bar-plot-1.png)
 
 This result can be interpreted as in
 [Section 4.5](#sec-immunity-by-type).
@@ -1164,7 +1164,7 @@ immunity_dist %>%
   )
 ```
 
-[![](workflow_files/figure-html/n-samples-immunity-bar-plot-1.png)](http://github.sacema.org/pviem/articles/workflow_files/figure-html/n-samples-immunity-bar-plot-1.png)
+[![](workflow_files/figure-html/n-samples-immunity-bar-plot-1.png)](https://github.sacema.org/pviem/articles/workflow_files/figure-html/n-samples-immunity-bar-plot-1.png)
 
 This plot shows the mean estimate and the empirical interval from the
 2.5% to 97.5% sample quantiles. A wider interval indicates greater
@@ -1206,7 +1206,7 @@ immunity_dist[
   )
 ```
 
-[![](workflow_files/figure-html/immunity-estimates-with-ci-dist-1.png)](http://github.sacema.org/pviem/articles/workflow_files/figure-html/immunity-estimates-with-ci-dist-1.png)
+[![](workflow_files/figure-html/immunity-estimates-with-ci-dist-1.png)](https://github.sacema.org/pviem/articles/workflow_files/figure-html/immunity-estimates-with-ci-dist-1.png)
 
 #### 4.6.5 Province level
 
@@ -1277,7 +1277,7 @@ immunity_prov %>%
   )
 ```
 
-[![](workflow_files/figure-html/n-samples-immunity-bar-plot-prov-1.png)](http://github.sacema.org/pviem/articles/workflow_files/figure-html/n-samples-immunity-bar-plot-prov-1.png)
+[![](workflow_files/figure-html/n-samples-immunity-bar-plot-prov-1.png)](https://github.sacema.org/pviem/articles/workflow_files/figure-html/n-samples-immunity-bar-plot-prov-1.png)
 
 This plot shows the same information as the previous plot, but at the
 province level.
@@ -1318,7 +1318,7 @@ immunity_prov[
   )
 ```
 
-[![](workflow_files/figure-html/immunity-estimates-with-ci-prov-1.png)](http://github.sacema.org/pviem/articles/workflow_files/figure-html/immunity-estimates-with-ci-prov-1.png)
+[![](workflow_files/figure-html/immunity-estimates-with-ci-prov-1.png)](https://github.sacema.org/pviem/articles/workflow_files/figure-html/immunity-estimates-with-ci-prov-1.png)
 
 Finally, go back to sequential processing:
 
@@ -1328,6 +1328,6 @@ plan(sequential)
 ```
 
 If you are upgrading code written for version 0.1.x, see the [migration
-guide](http://github.sacema.org/pviem/articles/migration.md). Planned
+guide](https://github.sacema.org/pviem/articles/migration.html). Planned
 improvements are listed in the
-[roadmap](http://github.sacema.org/pviem/articles/roadmap.md).
+[roadmap](https://github.sacema.org/pviem/articles/roadmap.html).

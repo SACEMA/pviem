@@ -3,7 +3,7 @@
 **\[deprecated\]**
 
 This function is deprecated as of version 0.2.0:
-[`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md)
+[`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md)
 now computes the ratios internally.
 
 Calculate the ratios to be used for missing dose imputation using the
@@ -26,7 +26,7 @@ compute_doses_ratio(
 - ri_data:
 
   `[data.frame]` Routine immunization data in the format required by
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
   Missing values are permitted only in vaccine-dose columns.
 
 - live_births:
@@ -36,7 +36,7 @@ compute_doses_ratio(
   0.2.0. Please include the live births data in the routine immunization
   data (`ri_data`) instead with its column named according to `birth`
   argument in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 
 - ...:
 
@@ -46,7 +46,7 @@ compute_doses_ratio(
 - sample_pair:
 
   As defined in
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
 
 - dose_names:
 
@@ -60,7 +60,7 @@ compute_doses_ratio(
 `[data.frame]` The ratios for each dose specified in `sample_pair`
 names. The columns are the same as in `ri_data` with the addition of the
 `birth` column defined in
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 
 ## Note
 
@@ -70,7 +70,7 @@ in the `ri_data` argument.
 
 ## See also
 
-[`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md)
+[`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md)
 
 ## Examples
 

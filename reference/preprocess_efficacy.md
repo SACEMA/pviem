@@ -15,30 +15,30 @@ preprocess_efficacy(efficacy, vs_info)
 
   `[data.frame]` Vaccine doses efficacy estimates table which is
   structured as
-  [efficacy_default](http://github.sacema.org/pviem/reference/efficacy_default.md).
+  [efficacy_default](https://github.sacema.org/pviem/reference/efficacy_default.md).
 
 - vs_info:
 
   `[data.frame]` The raw vaccination schedule table which is structured
   as
-  [dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md)
+  [dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md)
   or the preprocessed table when applying
-  [`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
+  [`preprocess_vs_info()`](https://github.sacema.org/pviem/reference/preprocess_vs_info.md)
   to the raw table, structured as
-  [prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md).
+  [prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md).
 
 ## Value
 
 `[data.frame]` Vaccine doses efficacy estimates table preprocessed which
 is structured as
-[prep_dummy_efficacy](http://github.sacema.org/pviem/reference/prep_dummy_efficacy.md).
+[prep_dummy_efficacy](https://github.sacema.org/pviem/reference/prep_dummy_efficacy.md).
 
 ## See also
 
-[`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md),
-[efficacy_default](http://github.sacema.org/pviem/reference/efficacy_default.md),
-[prep_dummy_efficacy](http://github.sacema.org/pviem/reference/prep_dummy_efficacy.md),
-[`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md)
+[`preprocess_vs_info()`](https://github.sacema.org/pviem/reference/preprocess_vs_info.md),
+[efficacy_default](https://github.sacema.org/pviem/reference/efficacy_default.md),
+[prep_dummy_efficacy](https://github.sacema.org/pviem/reference/prep_dummy_efficacy.md),
+[`compute_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md)
 
 ## Examples
 

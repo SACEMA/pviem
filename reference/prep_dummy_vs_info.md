@@ -1,8 +1,9 @@
 # Preprocessed vaccination schedule dummy table
 
 A data frame containing dummy data for vaccination schedule in
-[fakeland](http://github.sacema.org/pviem/reference/fakeland.md) country
-in its preprocessed format, ready for use in immunity estimation.
+[fakeland](https://github.sacema.org/pviem/reference/fakeland.md)
+country in its preprocessed format, ready for use in immunity
+estimation.
 
 ## Usage
 
@@ -30,30 +31,30 @@ A data frame with 4 rows and 3 columns:
 ## Source
 
 Reprocessed
-[dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md)
+[dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md)
 using
-[`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
+[`preprocess_vs_info()`](https://github.sacema.org/pviem/reference/preprocess_vs_info.md)
 
 ## Details
 
 ### Preprocessing steps
 
 The
-[`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
+[`preprocess_vs_info()`](https://github.sacema.org/pviem/reference/preprocess_vs_info.md)
 function performs:
 
 1.  Validates the input (the raw schedule table) against the rules
     specified for
-    [dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md).
+    [dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md).
     See **Validation rules** section in
-    [`validate_vs_info()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+    [`validate_vs_info()`](https://github.sacema.org/pviem/reference/validate_all_data.md)
     for details on validation rules.
 
 2.  Converts all ages to a consistent unit (years)
 
 3.  Creates the `dose` with the format `<vaccine><dose_num>` (e.g.,
     'OPV1') from the raw schedule table (see
-    [dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md)).
+    [dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md)).
     In case you are creating the preprocessed table manually, adding
     leading zeros to dose numbers is not allowed (i.e., 'VAX01' is not
     valid if `vaccine` is 'VAX' but it is if `vaccine` is 'VAX0').
@@ -61,18 +62,18 @@ function performs:
 4.  Removes the `dose_num` and `age_unit` columns.
 
 See
-[`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
+[`preprocess_vs_info()`](https://github.sacema.org/pviem/reference/preprocess_vs_info.md)
 for more details about the steps.
 
 ## See also
 
-[dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md)
+[dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md)
 for raw format,
-[`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
+[`preprocess_vs_info()`](https://github.sacema.org/pviem/reference/preprocess_vs_info.md)
 for preprocessing function,
-[prep_dummy_efficacy](http://github.sacema.org/pviem/reference/prep_dummy_efficacy.md)
+[prep_dummy_efficacy](https://github.sacema.org/pviem/reference/prep_dummy_efficacy.md)
 for related preprocessed efficacy data,
-[`validate_vs_info()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`validate_vs_info()`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 for validation function
 
 ## Examples

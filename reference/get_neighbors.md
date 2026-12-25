@@ -22,7 +22,7 @@ get_neighbors(
 
   `[sf::sf]` An `sf` object containing the administrative unit
   geometries (see
-  [fakeland](http://github.sacema.org/pviem/reference/fakeland.md)).
+  [fakeland](https://github.sacema.org/pviem/reference/fakeland.md)).
 
 - admin_cols:
 
@@ -30,10 +30,10 @@ get_neighbors(
   be used for identifying the administrative units. The number of
   columns should be the same as the number of administrative columns
   defined `admin` in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
   and in the same order. For example, if the administrative columns
   defined in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
   are `admin1` and `admin2`, then `admin_cols` should be a character
   vector of length 2 containing the column names in the shapefile that
   correspond to `admin1` and `admin2` respectively.
@@ -81,9 +81,9 @@ neighbors recursively up to the specified/maximum level.
 
 ## See also
 
-[`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md),
-[`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md),
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md),
+[`compute_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md),
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 
 ## Examples
 

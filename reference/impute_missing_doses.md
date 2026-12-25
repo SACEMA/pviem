@@ -25,9 +25,9 @@ impute_missing_doses(
 - ri_data:
 
   `[data.frame]` Contains the routine immunization data as defined in
-  [dummy_yearly_ri_data](http://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md)
+  [dummy_yearly_ri_data](https://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md)
   or
-  [dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md)
+  [dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md)
   (see **RI data section in details**).
 
 - ...:
@@ -51,7 +51,7 @@ impute_missing_doses(
   target are imputed from the target/reference ratios. The reference may
   be the birth column or any other dose column. When `NULL`, the default
   from
-  [`get_default_sample_pair()`](http://github.sacema.org/pviem/reference/get_default_sample_pair.md)
+  [`get_default_sample_pair()`](https://github.sacema.org/pviem/reference/get_default_sample_pair.md)
   is used: every dose column with missing values, divided by the birth
   column.
 
@@ -72,7 +72,7 @@ impute_missing_doses(
   `[numeric(1)]` Standard deviation of the Gaussian weights used when
   `sample_mode = "gaussian"`, in time steps (years, or months if
   `monthly = TRUE` in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)).
   A small value samples almost only the observations next to the missing
   value; a large value makes the weights nearly equal, as with
   `sample_mode = "uniform"`. Default 1.
@@ -100,20 +100,20 @@ impute_missing_doses(
 The column names for administrative units, year, month (if applicable)
 and birth cohort should match those defined in `admin`, `year`, `month`
 (if `monthly = TRUE` in
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md))
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md))
 and `birth` arguments in
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 respectively. For instance, if `admin = c("province", "district")`, then
 `ri_data` should contain two administrative unit columns named
 `province` and `district`. `year`, `month` and `birth` columns should
 also be named according to the corresponding arguments in
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 In addition to these columns, `ri_data` should contain columns for each
 vaccine dose following the naming convention defined in `vs_info` (e.g.,
 "OPV0", "IPV1", etc.). Each of these columns should contain the number
 of doses administered for that vaccine dose in each admin unit-year (or
 admin unit-year-month if `monthly = TRUE` in
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)).
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)).
 
 This data is allowed to have missing values (NA) only for vaccine dose
 columns.
@@ -178,12 +178,12 @@ count.
 
 ## See also
 
-[`validate_ri_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`validate_sample_pair()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`get_default_sample_pair()`](http://github.sacema.org/pviem/reference/get_default_sample_pair.md),
-[`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md),
-[`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md),
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`validate_ri_data()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`validate_sample_pair()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`get_default_sample_pair()`](https://github.sacema.org/pviem/reference/get_default_sample_pair.md),
+[`shift_doses()`](https://github.sacema.org/pviem/reference/shift_doses.md),
+[`compute_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md),
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 
 ## Examples
 

@@ -36,7 +36,7 @@ abort_bad_col_type(
 - ...:
 
   An optional vector of vaccine names to be passed to
-  [`get_pattern()`](http://github.sacema.org/pviem/reference/get_pattern.md).
+  [`get_pattern()`](https://github.sacema.org/pviem/reference/get_pattern.md).
 
 - .call:
 

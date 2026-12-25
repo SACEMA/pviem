@@ -15,7 +15,7 @@ Useful links:
 
 - <https://github.com/SACEMA/pviem>
 
-- <http://github.sacema.org/pviem/>
+- <https://github.sacema.org/pviem/>
 
 - Report bugs at <https://github.com/SACEMA/pviem/issues>
 

@@ -10,14 +10,22 @@ vaccine-preventable diseases.
 
 ## Installation
 
-You can install the development version of pviem from
-[GitHub](https://github.com/SACEMA/pviem) with:
+Install the latest release of pviem from
+[GitHub](https://github.com/SACEMA/pviem) with
+[pak](https://pak.r-lib.org/):
 
 ``` r
 
-# install.packages("devtools")
-devtools::install_github("SACEMA/pviem", build_vignettes = TRUE, dependencies = TRUE)
+# install.packages("pak")
+pak::pak("SACEMA/pviem")
 ```
+
+The vignettes are available on the [package
+website](https://github.sacema.org/pviem/), so you do not need to build
+them when installing. The [setup
+vignette](https://github.sacema.org/pviem/articles/setup.html#sec:installation)
+shows how to install the development branch or a specific release, the
+optional dependencies, and how to build the vignettes locally.
 
 ## Example
 

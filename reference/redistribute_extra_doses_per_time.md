@@ -45,17 +45,17 @@ redistribute_extra_doses_per_time(
 - neighbors:
 
   As defined in
-  [`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md).
+  [`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md).
 
 - max_level:
 
   As defined in
-  [`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md).
+  [`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md).
 
 - quiet:
 
   As defined in
-  [`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md).
+  [`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md).
 
 ## Value
 
@@ -65,5 +65,5 @@ across all administrative units.
 ## Details
 
 See
-[`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md)
+[`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md)
 for full details about redistribution behaviour.

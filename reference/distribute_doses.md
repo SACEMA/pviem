@@ -25,7 +25,7 @@ distribute_doses(doses, pop_size = NULL, dd_assumption = "organised")
 - dd_assumption:
 
   As defined in
-  [`compute_immunity()`](http://github.sacema.org/pviem/reference/compute_immunity.md).
+  [`compute_immunity()`](https://github.sacema.org/pviem/reference/compute_immunity.md).
 
 ## Value
 

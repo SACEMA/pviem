@@ -2,7 +2,7 @@
 
 A data frame containing dummy data for live births distribution across
 the 12 months of a single year for
-[fakeland](http://github.sacema.org/pviem/reference/fakeland.md)
+[fakeland](https://github.sacema.org/pviem/reference/fakeland.md)
 administrative units.
 
 ## Usage
@@ -18,17 +18,17 @@ A data frame with 480 rows and 4 columns:
 - prov_code, dist_code:
 
   `[character]` As defined in
-  [dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md).
+  [dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md).
 
 - month:
 
   `[integer]` As defined in
-  [dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md).
+  [dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md).
 
 - live_births:
 
   `[numeric]` As defined in
-  [dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md).
+  [dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md).
 
 ## Source
 
@@ -55,23 +55,23 @@ The `live_births` column can represent either:
 This dataset is not required, but if provided, it should contain 12 rows
 per administrative unit (one for each month). It is used to adjust the
 shifting in
-[`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md)
+[`shift_doses()`](https://github.sacema.org/pviem/reference/shift_doses.md)
 for better seasonality representation when monthly routine immunization
 data is not available. Values must be non-negative, each administrative
 unit must have all months 1 through 12, and the values for each
 administrative unit must have a positive total. Counts and proportions
 are treated equivalently because
-[`compute_shift_prop()`](http://github.sacema.org/pviem/reference/shift_doses.md)
+[`compute_shift_prop()`](https://github.sacema.org/pviem/reference/shift_doses.md)
 normalizes them within each administrative unit.
 
 ## See also
 
-[dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md),
-[dummy_yearly_ri_data](http://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md),
-[`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md),
-[`compute_shift_prop()`](http://github.sacema.org/pviem/reference/shift_doses.md),
-[`validate_birth_seasonality()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md),
+[dummy_yearly_ri_data](https://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md),
+[`shift_doses()`](https://github.sacema.org/pviem/reference/shift_doses.md),
+[`compute_shift_prop()`](https://github.sacema.org/pviem/reference/shift_doses.md),
+[`validate_birth_seasonality()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 
 ## Examples
 

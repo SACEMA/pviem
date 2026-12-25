@@ -5,7 +5,7 @@ following breaking changes:
 
 - The package now requires `R >= 4.4.0`.
 - Use
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
   to set global configuration options especially for column names in
   your dataset. This function allows you to specify the column names for
   live births, administrative levels, time, and other key variables,
@@ -13,10 +13,10 @@ following breaking changes:
   your data.
 - Birth seasonality birth column name has changed from `births` to the
   column name specified in the `birth` argument of
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md),
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md),
   which defaults to `live_births` to have a consistent naming convention
   across datasets.
-- [`get_default_sample_pair()`](http://github.sacema.org/pviem/reference/get_default_sample_pair.md)
+- [`get_default_sample_pair()`](https://github.sacema.org/pviem/reference/get_default_sample_pair.md)
   function signature has changed.
 - Optional arguments (arguments with default values) in all functions
   should now be named. For example, instead of

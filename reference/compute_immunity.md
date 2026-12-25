@@ -20,17 +20,17 @@ compute_immunity_by_type(immunity_estimates, vax_imm_type = NULL, rho = 0)
 - ri_data:
 
   `[data.frame]` Routine immunization data in the format required by
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
   Missing values are permitted only in vaccine-dose columns.
 
 - efficacy:
 
   `[data.frame]` Vaccine doses efficacy estimates table preprocessed
   with
-  [`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md)
+  [`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md)
   which is structured as
-  [prep_dummy_efficacy](http://github.sacema.org/pviem/reference/prep_dummy_efficacy.md).
-  [efficacy_default](http://github.sacema.org/pviem/reference/efficacy_default.md)
+  [prep_dummy_efficacy](https://github.sacema.org/pviem/reference/prep_dummy_efficacy.md).
+  [efficacy_default](https://github.sacema.org/pviem/reference/efficacy_default.md)
   defines the structure of the raw format before preprocessing.
 
 - ...:
@@ -67,7 +67,7 @@ compute_immunity_by_type(immunity_estimates, vax_imm_type = NULL, rho = 0)
   vaccine. The columns are: administrative unit, year and month (if
   applicable) columns, defined in the `admin`, `year`, `month` (if
   `monthly = TRUE`) arguments of
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
   respectively, with `serotype`, `vaccine`, `immunity_level`,
   `zero_dose` and `live_births` columns. `immunity_level` is the
   immunity estimate calculated as the proportion of individuals who
@@ -133,7 +133,7 @@ each vaccine confers. This should be a named list where:
 
 If you are working exclusively with Polio's OPV and/or IPV vaccines
 named exactly as such in the vaccination schedules table (see
-[dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md)),
+[dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md)),
 you can omit this argument. The function defaults to:
 `list(OPV = c("mucosal", "humoral"), IPV = "humoral")` which covers the
 standard Polio vaccination scenario.
@@ -174,17 +174,17 @@ and `rho` can be:
 ## Note
 
 Ideally, `ri_data` should be the output of
-[`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md)
+[`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md)
 to make sure that no dose count exceed the birth cohort.
 
 ## See also
 
-[`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md),
-[`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md),
-[`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md),
-[`validate_ri_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`validate_vax_imm_type()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md),
+[`compute_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md),
+[`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md),
+[`validate_ri_data()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`validate_vax_imm_type()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 
 ## Examples
 

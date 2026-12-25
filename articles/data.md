@@ -8,11 +8,11 @@ pitfalls, and the package helper functions for validating and
 preprocessing each input.
 
 If you are new to the package, start with
-[`vignette("pviem")`](http://github.sacema.org/pviem/articles/pviem.md)
+[`vignette("pviem")`](https://github.sacema.org/pviem/articles/pviem.md)
 for a minimal example, then
-[`vignette("setup")`](http://github.sacema.org/pviem/articles/setup.md)
+[`vignette("setup")`](https://github.sacema.org/pviem/articles/setup.md)
 for configuration, this vignette for input requirements, and
-[`vignette("workflow")`](http://github.sacema.org/pviem/articles/workflow.md)
+[`vignette("workflow")`](https://github.sacema.org/pviem/articles/workflow.md)
 for the detailed end-to-end workflow.
 
 Each dataset section describes the required columns, a packaged example,
@@ -51,9 +51,9 @@ Two additional inputs are conditional:
 
 The package provides synthetic examples and validation functions to help
 users prepare each input. For example, see
-[`?dummy_vs_info`](http://github.sacema.org/pviem/reference/dummy_vs_info.md)
+[`?dummy_vs_info`](https://github.sacema.org/pviem/reference/dummy_vs_info.md)
 and
-[`?validate_vs_info`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`?validate_vs_info`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 for the vaccination schedule.
 
 ### 2.1 General Data Requirements
@@ -63,7 +63,7 @@ please ensure that your datasets meet the following general requirements
 where applicable:
 
 - **Setup**: Properly set up the package using
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
   before running any functions. This step is crucial for defining key
   parameters and ensuring consistent data handling throughout the
   workflow. Refer to the function documentation for detailed setup
@@ -146,13 +146,13 @@ columns:
 - `age_unit`: Age unit. Must be one of “week”, “month”, or “year”.
 
 Use
-[`validate_vs_info()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`validate_vs_info()`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 to check formatting and
-[`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
+[`preprocess_vs_info()`](https://github.sacema.org/pviem/reference/preprocess_vs_info.md)
 to standardize the dataset for downstream use. See
-[`?dummy_vs_info`](http://github.sacema.org/pviem/reference/dummy_vs_info.md)
+[`?dummy_vs_info`](https://github.sacema.org/pviem/reference/dummy_vs_info.md)
 and
-[`?prep_dummy_vs_info`](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
+[`?prep_dummy_vs_info`](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
 for more details on the format.
 
 **Code example:**
@@ -206,13 +206,13 @@ would make the dataset fully traceable. Required columns:
   same year is not currently supported.
 
 Use
-[`validate_efficacy()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`validate_efficacy()`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 to validate the dataset and
-[`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md)
+[`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md)
 to standardize the dataset for downstream use. See
-[`?efficacy_default`](http://github.sacema.org/pviem/reference/efficacy_default.md)
+[`?efficacy_default`](https://github.sacema.org/pviem/reference/efficacy_default.md)
 and
-[`?prep_dummy_efficacy`](http://github.sacema.org/pviem/reference/prep_dummy_efficacy.md)
+[`?prep_dummy_efficacy`](https://github.sacema.org/pviem/reference/prep_dummy_efficacy.md)
 for more details on the format.
 
 **Code example:**
@@ -263,11 +263,11 @@ preprocess_efficacy(efficacy_default, dummy_vs_info)
 Provide the country’s administrative boundaries as an `sf` object. The
 boundary data must include columns corresponding to the administrative
 identifiers specified by the `admin` argument of
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 Column names do not need to match the RI data—for example, `admin2_code`
 in the boundary data can correspond to `dist_code` in the RI data
 through the `admin_cols` argument of
-[`get_neighbors()`](http://github.sacema.org/pviem/reference/get_neighbors.md).
+[`get_neighbors()`](https://github.sacema.org/pviem/reference/get_neighbors.md).
 
 The package includes an example dataset, `fakeland`, illustrating the
 expected structure.
@@ -275,7 +275,7 @@ expected structure.
 Although the boundary data are not directly used in the core
 computations, they are required to derive the neighbourhood structure
 used when redistributing extra doses (see
-[`vignette("workflow")`](http://github.sacema.org/pviem/articles/workflow.md)).
+[`vignette("workflow")`](https://github.sacema.org/pviem/articles/workflow.md)).
 
 The neighbourhood structure is defined as a named list:
 
@@ -303,10 +303,10 @@ Neighbourhood structure example:
 ```
 
 The package provides
-[`get_neighbors()`](http://github.sacema.org/pviem/reference/get_neighbors.md)
+[`get_neighbors()`](https://github.sacema.org/pviem/reference/get_neighbors.md)
 to compute this structure from the boundary data. For more details, see
-[`?fakeland`](http://github.sacema.org/pviem/reference/fakeland.md) and
-[`?get_neighbors`](http://github.sacema.org/pviem/reference/get_neighbors.md).
+[`?fakeland`](https://github.sacema.org/pviem/reference/fakeland.md) and
+[`?get_neighbors`](https://github.sacema.org/pviem/reference/get_neighbors.md).
 
 **Code example:**
 
@@ -318,7 +318,7 @@ fakeland |>
   theme_minimal()
 ```
 
-[![](data_files/figure-html/shapefile-1.png)](http://github.sacema.org/pviem/articles/data_files/figure-html/shapefile-1.png)
+[![](data_files/figure-html/shapefile-1.png)](https://github.sacema.org/pviem/articles/data_files/figure-html/shapefile-1.png)
 
 ``` r
 
@@ -351,7 +351,7 @@ district), the geometry must represent the lowest-level administrative
 unit. For example, if `admin = c("prov_code", "dist_code")`, the
 boundary data should contain district geometries and a province code for
 each district.
-[`get_neighbors()`](http://github.sacema.org/pviem/reference/get_neighbors.md)
+[`get_neighbors()`](https://github.sacema.org/pviem/reference/get_neighbors.md)
 combines the province and district codes using ::: (e.g., P1:::D1).
 
 ``` r
@@ -396,19 +396,19 @@ with the following required columns:
 - `admin columns`: One or more columns that together uniquely identify
   each administrative unit which names are defined in the `admin`
   argument of
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 - `year column`: Year of the record which name is defined in the `year`
   argument of
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 - `month column`: Month of the record which name is defined in the
   `month` argument of
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
   Required when using monthly data (`monthly = TRUE` in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)).
 - `birth column`: The counts of live births for the administrative unit
   and time (year and month if applicable). The name of this column is
   defined in the `birth` argument of
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 - `dose columns`: One or more columns representing the number of doses
   administered for each vaccine dose. The names of these columns must
   match the `dose` identifiers in the preprocessed vaccination schedule
@@ -419,12 +419,12 @@ The package provides two example datasets, `dummy_yearly_ri_data` and
 and monthly data, respectively.
 
 Use
-[`validate_ri_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`validate_ri_data()`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 to validate the dataset format. See
-[`?dummy_yearly_ri_data`](http://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md),
-[`?dummy_monthly_ri_data`](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md),
+[`?dummy_yearly_ri_data`](https://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md),
+[`?dummy_monthly_ri_data`](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md),
 and
-[`?validate_ri_data`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`?validate_ri_data`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 for more details.
 
 **Code example:**
@@ -478,7 +478,7 @@ vaccination timing and the population at risk. Required columns:
 - `admin columns`: As defined in @sec:data-ri-birth.
 
 - `month column`: Month (1 to 12), named as in the `month` argument of
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
   Each administrative unit must have all 12 months.
 
 - `birth column`: Named as in @sec:data-ri-birth, holding the number or
@@ -494,11 +494,11 @@ The package provides an example dataset, `dummy_birth_seasonality`,
 illustrating the expected structure.
 
 Use
-[`validate_birth_seasonality()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`validate_birth_seasonality()`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 to check that the data meets the required format. See
-[`?dummy_birth_seasonality`](http://github.sacema.org/pviem/reference/dummy_birth_seasonality.md)
+[`?dummy_birth_seasonality`](https://github.sacema.org/pviem/reference/dummy_birth_seasonality.md)
 and
-[`?validate_birth_seasonality`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`?validate_birth_seasonality`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 for more details on the format.
 
 **Code example:**
@@ -525,7 +525,7 @@ validate_birth_seasonality(dummy_birth_seasonality)
 ### 2.7 Quick validation
 
 All the data required by the package can be quickly validated using
-[`validate_all_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`validate_all_data()`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 which runs all the individual validation functions and cross-checks.
 This function expects preprocessed vaccination schedule and efficacy
 data, so make sure to preprocess them first if you want to use this
@@ -544,6 +544,6 @@ validate_all_data(
 ```
 
 For runnable examples and visual checks, see
-[`vignette("workflow")`](http://github.sacema.org/pviem/articles/workflow.md)
+[`vignette("workflow")`](https://github.sacema.org/pviem/articles/workflow.md)
 which demonstrates how to load, validate and visualise the example
 datasets.

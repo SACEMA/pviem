@@ -5,9 +5,9 @@
   dose columns of `ri_data` must be doses of `vs_info`, and
   `sample_pair` must use columns of `ri_data`). It expects the
   vaccination schedule and efficacy tables preprocessed with
-  [`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
+  [`preprocess_vs_info()`](https://github.sacema.org/pviem/reference/preprocess_vs_info.md)
   and
-  [`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md).
+  [`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md).
 
 &nbsp;
 
@@ -66,11 +66,11 @@ validate_vax_imm_type(vax_imm_type, vs_info)
 
   `[data.frame]` The vaccination schedule table. `validate_all_data()`
   and `validate_ri_data()` expect it preprocessed with
-  [`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
+  [`preprocess_vs_info()`](https://github.sacema.org/pviem/reference/preprocess_vs_info.md)
   (as
-  [prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)).
+  [prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)).
   `validate_vs_info()` expects the raw table (as
-  [dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md))
+  [dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md))
   unless `preprocessed = TRUE`. `validate_efficacy()` and
   `validate_vax_imm_type()` accept either.
 
@@ -78,16 +78,16 @@ validate_vax_imm_type(vax_imm_type, vs_info)
 
   `[data.frame]` Vaccine doses efficacy estimates table preprocessed
   with
-  [`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md)
+  [`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md)
   which is structured as
-  [prep_dummy_efficacy](http://github.sacema.org/pviem/reference/prep_dummy_efficacy.md).
-  [efficacy_default](http://github.sacema.org/pviem/reference/efficacy_default.md)
+  [prep_dummy_efficacy](https://github.sacema.org/pviem/reference/prep_dummy_efficacy.md).
+  [efficacy_default](https://github.sacema.org/pviem/reference/efficacy_default.md)
   defines the structure of the raw format before preprocessing.
 
 - ri_data:
 
   `[data.frame]` Routine immunization data in the format required by
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
   Missing values are permitted only in vaccine-dose columns.
 
 - live_births:
@@ -97,7 +97,7 @@ validate_vax_imm_type(vax_imm_type, vs_info)
   0.2.0. Please include the live births data in the routine immunization
   data (`ri_data`) instead with its column named according to `birth`
   argument in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 
 - ...:
 
@@ -107,17 +107,17 @@ validate_vax_imm_type(vax_imm_type, vs_info)
 - birth_seasonality:
 
   As defined in
-  [`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md).
+  [`shift_doses()`](https://github.sacema.org/pviem/reference/shift_doses.md).
 
 - sample_pair:
 
   As defined in
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
 
 - vax_imm_type:
 
   As defined in
-  [`compute_immunity_by_type()`](http://github.sacema.org/pviem/reference/compute_immunity.md).
+  [`compute_immunity_by_type()`](https://github.sacema.org/pviem/reference/compute_immunity.md).
 
 - preprocessed:
 
@@ -152,45 +152,45 @@ below.
 ### Vaccination schedule table
 
 - Must contain the columns specified in
-  [dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md)
+  [dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md)
   if `preprocessed = FALSE` or
-  [prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
+  [prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
   otherwise.
 
 - Columns must conform to the rules specified in
-  [dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md)
+  [dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md)
   or
-  [prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md),
+  [prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md),
   depending on the value of `preprocessed`.
 
 ### Efficacy estimates table
 
 - Must contain the columns specified in
-  [efficacy_default](http://github.sacema.org/pviem/reference/efficacy_default.md)
+  [efficacy_default](https://github.sacema.org/pviem/reference/efficacy_default.md)
   if `preprocessed = FALSE` or
-  [prep_dummy_efficacy](http://github.sacema.org/pviem/reference/prep_dummy_efficacy.md)
+  [prep_dummy_efficacy](https://github.sacema.org/pviem/reference/prep_dummy_efficacy.md)
   otherwise.
 
 - Columns must conform to the rules specified in
-  [efficacy_default](http://github.sacema.org/pviem/reference/efficacy_default.md)
+  [efficacy_default](https://github.sacema.org/pviem/reference/efficacy_default.md)
   or
-  [prep_dummy_efficacy](http://github.sacema.org/pviem/reference/prep_dummy_efficacy.md),
+  [prep_dummy_efficacy](https://github.sacema.org/pviem/reference/prep_dummy_efficacy.md),
   depending on the value of `preprocessed`.
 
 ### Routine immunization data
 
 - Columns name and specifications must conform to the rules specified in
-  [dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md)
+  [dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md)
   or
-  [dummy_yearly_ri_data](http://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md)
+  [dummy_yearly_ri_data](https://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md)
   depending on whether the data is monthly or yearly, which is
   determined by the `monthly` argument in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 
 ### Birth seasonality data
 
 - Columns name and specifications must conform to the rules specified in
-  [dummy_birth_seasonality](http://github.sacema.org/pviem/reference/dummy_birth_seasonality.md).
+  [dummy_birth_seasonality](https://github.sacema.org/pviem/reference/dummy_birth_seasonality.md).
 
 ### Sample pair
 

@@ -27,7 +27,7 @@ abort_bad_function_signature(
 - test_cases:
 
   `[test_case]` - A list of objects created with
-  [`create_test_case()`](http://github.sacema.org/pviem/reference/create_test_case.md).
+  [`create_test_case()`](https://github.sacema.org/pviem/reference/create_test_case.md).
 
 - .call:
 

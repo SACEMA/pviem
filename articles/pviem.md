@@ -16,11 +16,11 @@ workflow on **Fakeland**, a fictional country with synthetic example
 data included in the package: configuration, data preparation, immunity
 estimation, and summarization and visualization. Then read:
 
-- [`vignette("setup")`](http://github.sacema.org/pviem/articles/setup.md)
+- [`vignette("setup")`](https://github.sacema.org/pviem/articles/setup.md)
   for the configuration of the package;
-- [`vignette("data")`](http://github.sacema.org/pviem/articles/data.md)
+- [`vignette("data")`](https://github.sacema.org/pviem/articles/data.md)
   for the required inputs and their formats;
-- [`vignette("workflow")`](http://github.sacema.org/pviem/articles/workflow.md)
+- [`vignette("workflow")`](https://github.sacema.org/pviem/articles/workflow.md)
   for each step of the pipeline in detail.
 
 ## 2 Quick workflow
@@ -28,14 +28,14 @@ estimation, and summarization and visualization. Then read:
 At a high level the workflow is:
 
 1.  Configure the package with
-    [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+    [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 2.  Load and preprocess input datasets (vaccination schedule, efficacy,
     routine immunization with live births, birth seasonality, spatial
     neighbors).
 3.  Generate stochastic immunity samples with
-    [`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md).
+    [`compute_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md).
 4.  Summarize samples (point estimates and uncertainty) with
-    [`summarize_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md)
+    [`summarize_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md)
     and visualize results.
 
 ### 2.1 Setup
@@ -167,7 +167,7 @@ Each row is one district, birth year, serotype and immunity `type`.
 `.mean` is the mean immunity level (the proportion of the birth cohort
 immune) across samples, and `.lower` and `.upper` are the 2.5% and 97.5%
 sample quantiles. See
-[`?summarize_immunity_samples`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md)
+[`?summarize_immunity_samples`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md)
 for the other columns.
 
 ``` r
@@ -194,7 +194,7 @@ district_immunity[
   )
 ```
 
-[![](pviem_files/figure-html/plot-immunity-dist-1.png)](http://github.sacema.org/pviem/articles/pviem_files/figure-html/plot-immunity-dist-1.png)
+[![](pviem_files/figure-html/plot-immunity-dist-1.png)](https://github.sacema.org/pviem/articles/pviem_files/figure-html/plot-immunity-dist-1.png)
 
 Summarize at province level:
 
@@ -241,7 +241,7 @@ province_immunity[
   )
 ```
 
-[![](pviem_files/figure-html/plot-immunity-prov-1.png)](http://github.sacema.org/pviem/articles/pviem_files/figure-html/plot-immunity-prov-1.png)
+[![](pviem_files/figure-html/plot-immunity-prov-1.png)](https://github.sacema.org/pviem/articles/pviem_files/figure-html/plot-immunity-prov-1.png)
 
 For production runs, increase `n_samples` until the summaries are stable
 and adjust the parallel-processing plan to suit the available hardware.

@@ -1,7 +1,7 @@
 # Yearly routine immunization (RI) dummy data
 
 A data frame containing dummy data for routine immunization (RI) across
-[fakeland](http://github.sacema.org/pviem/reference/fakeland.md)
+[fakeland](https://github.sacema.org/pviem/reference/fakeland.md)
 country's administrative units yearly for the period 2010 to 2020.
 
 ## Usage
@@ -17,23 +17,23 @@ A data frame with 440 rows and 8 columns:
 - prov_code, dist_code:
 
   `[character]` As defined in
-  [dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md).
+  [dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md).
 
 - year:
 
   `[integer]` As defined in
-  [dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md).
+  [dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md).
 
 - OPV0, OPV1, IPV1, IPV2:
 
   `[numeric]` As defined in
-  [dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md)
+  [dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md)
   but per year.
 
 - live_births:
 
   `[numeric]` As defined in
-  [dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md)
+  [dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md)
   but per year.
 
 ## Source
@@ -57,12 +57,12 @@ Generated data for package examples
 
 ## See also
 
-[dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md),
-[dummy_birth_seasonality](http://github.sacema.org/pviem/reference/dummy_birth_seasonality.md),
-[prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md),
-[`compute_immunity_sample()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md),
-[`validate_ri_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md),
+[dummy_birth_seasonality](https://github.sacema.org/pviem/reference/dummy_birth_seasonality.md),
+[prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md),
+[`compute_immunity_sample()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md),
+[`validate_ri_data()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 
 ## Examples
 

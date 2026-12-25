@@ -23,7 +23,7 @@ Join admin columns to create a unique identifier.
 
   `[character]` A vector of column names to join (default to all admin
   columns set in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)).
 
 - sep:
 

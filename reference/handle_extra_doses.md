@@ -22,7 +22,7 @@ handle_extra_doses(
 - ri_data:
 
   `[data.frame]` Routine immunization data in the format required by
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
   Missing values are permitted only in vaccine-dose columns.
 
 - ...:
@@ -35,7 +35,7 @@ handle_extra_doses(
   `[list<character(1) = list<character>>]` Named list specifying the
   list of neighboring administrative units by level for each
   administrative unit in the country shapefile. It is computed using
-  [`get_neighbors()`](http://github.sacema.org/pviem/reference/get_neighbors.md).
+  [`get_neighbors()`](https://github.sacema.org/pviem/reference/get_neighbors.md).
 
 - max_level:
 
@@ -127,12 +127,12 @@ The function handles extra doses based on the specified
 
 ## See also
 
-[`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md),
-[`compute_immunity()`](http://github.sacema.org/pviem/reference/compute_immunity.md),
-[`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md),
-[`get_neighbors()`](http://github.sacema.org/pviem/reference/get_neighbors.md),
-[`validate_ri_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`shift_doses()`](https://github.sacema.org/pviem/reference/shift_doses.md),
+[`compute_immunity()`](https://github.sacema.org/pviem/reference/compute_immunity.md),
+[`compute_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md),
+[`get_neighbors()`](https://github.sacema.org/pviem/reference/get_neighbors.md),
+[`validate_ri_data()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 
 ## Examples
 

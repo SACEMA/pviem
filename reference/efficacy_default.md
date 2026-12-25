@@ -33,7 +33,7 @@ A data frame with 10 rows and 7 columns:
 
   `[integer]` Dose number (1, 2, 3, ...). Must conform to the rules
   specified for the `dose_num` column of
-  [dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md).
+  [dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md).
 
 - efficacy:
 
@@ -95,11 +95,11 @@ number.
 
 ## See also
 
-[prep_dummy_efficacy](http://github.sacema.org/pviem/reference/prep_dummy_efficacy.md)
+[prep_dummy_efficacy](https://github.sacema.org/pviem/reference/prep_dummy_efficacy.md)
 for the preprocessed,
-[`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md)
+[`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md)
 for preprocessing function,
-[`validate_efficacy()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`validate_efficacy()`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 for validation function
 
 ## Examples

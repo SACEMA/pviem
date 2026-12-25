@@ -2,9 +2,9 @@
 
 A data frame containing the preprocessed vaccine efficacy data
 (converted to n-doses efficacy estimates) using
-[`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md)
+[`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md)
 and the vaccination schedule
-[dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md).
+[dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md).
 
 ## Usage
 
@@ -19,25 +19,25 @@ A data frame with 14 rows and 7 columns:
 - serotype:
 
   `[character]` As in
-  [efficacy_default](http://github.sacema.org/pviem/reference/efficacy_default.md).
+  [efficacy_default](https://github.sacema.org/pviem/reference/efficacy_default.md).
 
 - vaccine:
 
   `[character]` Vaccine name (e.g., 'OPV') extracted from
   `vaccine_type`. Must match the same column in
-  [dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md)
+  [dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md)
   but can cover more vaccines than in the vaccination schedule.
 
 - vaccine_type:
 
   `[character]` As in
-  [efficacy_default](http://github.sacema.org/pviem/reference/efficacy_default.md).
+  [efficacy_default](https://github.sacema.org/pviem/reference/efficacy_default.md).
 
 - dose:
 
   `[character]` Dose identifier: `<vaccine><dose_num>` (e.g., 'OPV1').
   Must conform to the rules specified for the same column of
-  [prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
+  [prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
   but may cover more doses than those specified in the vaccination
   schedule.
 
@@ -53,18 +53,18 @@ A data frame with 14 rows and 7 columns:
 ## Source
 
 Preprocessed
-[efficacy_default](http://github.sacema.org/pviem/reference/efficacy_default.md)
+[efficacy_default](https://github.sacema.org/pviem/reference/efficacy_default.md)
 using
-[`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md)
+[`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md)
 and
-[dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md)
+[dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md)
 
 ## Details
 
 ### Preprocessing steps
 
 The
-[`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md)
+[`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md)
 function:
 
 1.  Converts per-dose efficacy to n-doses format
@@ -79,21 +79,21 @@ function:
 ### Important note
 
 This dataset uses the dummy vaccination schedule
-([dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md))
+([dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md))
 for preprocessing. For real analyses, users should preprocess
-[efficacy_default](http://github.sacema.org/pviem/reference/efficacy_default.md)
+[efficacy_default](https://github.sacema.org/pviem/reference/efficacy_default.md)
 with their own vaccination schedule using
-[`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md).
+[`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md).
 
 ## See also
 
-[efficacy_default](http://github.sacema.org/pviem/reference/efficacy_default.md)
+[efficacy_default](https://github.sacema.org/pviem/reference/efficacy_default.md)
 for raw efficacy data,
-[`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md)
+[`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md)
 for preprocessing function,
-[prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
+[prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
 for corresponding schedule,
-[`validate_efficacy()`](http://github.sacema.org/pviem/reference/validate_all_data.md)
+[`validate_efficacy()`](https://github.sacema.org/pviem/reference/validate_all_data.md)
 for validation function
 
 ## Examples

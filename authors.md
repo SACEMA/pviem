@@ -12,16 +12,16 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/SACEMA/pviem/blob/v0.2.4/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/SACEMA/pviem/blob/main/DESCRIPTION)
 
 Adjagba O, Bingham J, van Schalkwyk C (2026). *pviem: Population-Level
 Vaccine-Preventable Disease Immunity Estimation*. R package version
-0.2.4, <https://github.com/SACEMA/pviem>.
+0.2.4.9000, <https://github.com/SACEMA/pviem>.
 
     @Manual{,
       title = {pviem: Population-Level Vaccine-Preventable Disease Immunity Estimation},
       author = {Olivier M. Adjagba and Jeremy Bingham and Cari {van Schalkwyk}},
       year = {2026},
-      note = {R package version 0.2.4},
+      note = {R package version 0.2.4.9000},
       url = {https://github.com/SACEMA/pviem},
     }

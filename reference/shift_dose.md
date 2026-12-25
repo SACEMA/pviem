@@ -21,7 +21,7 @@ shift_dose(doses, prop, ..., shift_mode = "full", dose = NULL, admin = NULL)
 
   `[numeric]` A vector of dose proportions to shift. It corresponds to
   `prop` column of the output of
-  [`compute_shift_prop()`](http://github.sacema.org/pviem/reference/shift_doses.md).
+  [`compute_shift_prop()`](https://github.sacema.org/pviem/reference/shift_doses.md).
 
 - ...:
 
@@ -31,7 +31,7 @@ shift_dose(doses, prop, ..., shift_mode = "full", dose = NULL, admin = NULL)
 - shift_mode:
 
   As defined in
-  [`shift_doses()`](http://github.sacema.org/pviem/reference/shift_doses.md).
+  [`shift_doses()`](https://github.sacema.org/pviem/reference/shift_doses.md).
 
 - dose:
 

@@ -1,7 +1,7 @@
 # Validation column mapping
 
 Validate the column mapping provided to
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 
 ## Usage
 

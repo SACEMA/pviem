@@ -103,8 +103,8 @@ map your existing column names to the roles PVIEM expects.
 The default configuration is set when the package is loaded. A call to
 `config_pviem()` replaces it for the rest of the R session, and all the
 package functions (e.g.,
-[`validate_all_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md))
+[`validate_all_data()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`compute_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md))
 then use these mappings.
 
 ### Data resolution modes
@@ -129,7 +129,7 @@ then use these mappings.
 - **Birth seasonality** (optional): Used for monthly distribution of
   yearly births. Should contain `month` and `birth` columns with monthly
   birth distribution (see
-  [dummy_birth_seasonality](http://github.sacema.org/pviem/reference/dummy_birth_seasonality.md)).
+  [dummy_birth_seasonality](https://github.sacema.org/pviem/reference/dummy_birth_seasonality.md)).
 
 - **Time identifier**: `year` only
 
@@ -154,11 +154,11 @@ then use these mappings.
 
 ## See also
 
-[`validate_all_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md),
-[dummy_yearly_ri_data](http://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md),
-[dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md),
-[dummy_birth_seasonality](http://github.sacema.org/pviem/reference/dummy_birth_seasonality.md),
+[`validate_all_data()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`compute_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md),
+[dummy_yearly_ri_data](https://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md),
+[dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md),
+[dummy_birth_seasonality](https://github.sacema.org/pviem/reference/dummy_birth_seasonality.md),
 [`withr::with_()`](https://withr.r-lib.org/reference/with_.html) for how
 `with_config()` and `local_config()` are built
 

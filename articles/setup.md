@@ -4,31 +4,59 @@
 
 This vignette describes how to set up and configure the **pviem**
 package. If you are new to the package, start with
-[`vignette("pviem")`](http://github.sacema.org/pviem/articles/pviem.md),
+[`vignette("pviem")`](https://github.sacema.org/pviem/articles/pviem.md),
 then read this vignette,
-[`vignette("data")`](http://github.sacema.org/pviem/articles/data.md)
+[`vignette("data")`](https://github.sacema.org/pviem/articles/data.md)
 and
-[`vignette("workflow")`](http://github.sacema.org/pviem/articles/workflow.md).
+[`vignette("workflow")`](https://github.sacema.org/pviem/articles/workflow.md).
 
 ## 2 Installation and loading
 
-The package is currently distributed via GitHub. Example installation
-options are shown below. Use `build_vignettes = TRUE` to build vignettes
-during installation and `dependencies = TRUE` to install required
-packages.
+The package is currently distributed via GitHub. We recommend installing
+it with [pak](https://pak.r-lib.org/), which is fast and resolves all
+dependencies before installing anything; `devtools::install_github()` is
+deprecated since devtools 2.5.0, which also recommends pak. By default
+pak installs the required dependencies only; add `dependencies = TRUE`
+to also install the optional ones used in the vignettes and for parallel
+processing.
 
 ``` r
 
-## install.packages("devtools")
+## install.packages("pak")
 ## From CRAN (not yet available)
 # install.packages("pviem")
 ## Latest stable release from GitHub
-# devtools::install_github("SACEMA/pviem", build_vignettes = TRUE, dependencies = TRUE)
-## Development branch
-# devtools::install_github("SACEMA/pviem@dev", build_vignettes = TRUE, dependencies = TRUE)
-## Specific tag or release (replace <tag> with an available release tag)
-# devtools::install_github("SACEMA/pviem@<tag>", build_vignettes = TRUE, dependencies = TRUE)
+# pak::pak("SACEMA/pviem")
+## Development branch (may still have issues)
+# pak::pak("SACEMA/pviem@dev")
+## Specific release (replace <tag> with an available release tag, e.g. v0.2.4)
+# pak::pak("SACEMA/pviem@<tag>")
+## With the optional dependencies
+# pak::pak("SACEMA/pviem", dependencies = TRUE)
 ```
+
+All vignettes are available on the [package
+website](https://github.sacema.org/pviem/), so you do not need to build
+them when installing. To build them locally anyway, turn on pak’s
+`pkg.build_vignettes` option for the installation and install the
+optional dependencies, which include the packages that build the
+vignettes. Some vignettes are written in Quarto, so this also needs the
+[Quarto CLI](https://quarto.org/docs/get-started/). If you have
+installed the same version with pak before, clear pak’s cache first, as
+pak otherwise reuses the package it built without vignettes.
+
+``` r
+
+# pak::cache_clean()  # only if this version was installed with pak before
+# withr::with_options(
+#   list(pkg.build_vignettes = TRUE),
+#   pak::pak("SACEMA/pviem", dependencies = TRUE)
+# )
+```
+
+If you cannot use pak, `remotes::install_github()` works with the same
+repository, branch and release names, for example
+`remotes::install_github("SACEMA/pviem", build_vignettes = TRUE, dependencies = TRUE)`.
 
 After installation, load the package as usual. For faster sampling you
 can enable parallel processing with the `furrr` package; set an
@@ -47,30 +75,30 @@ library(pviem)
 The package stores session-wide settings (column mappings, time
 settings, etc.) in an internal configuration. A default configuration is
 set when the package is loaded; call
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 whenever your data use other column names or are monthly. Four functions
 are provided:
 
-- [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md):
+- [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md):
   Set or update the global configuration for the current R session. Use
   this for persistent settings.
 
-- [`with_config()`](http://github.sacema.org/pviem/reference/config_pviem.md):
+- [`with_config()`](https://github.sacema.org/pviem/reference/config_pviem.md):
   Temporarily override configuration values for the duration of a code
   block; the original configuration is restored afterwards.
 
-- [`local_config()`](http://github.sacema.org/pviem/reference/config_pviem.md):
+- [`local_config()`](https://github.sacema.org/pviem/reference/config_pviem.md):
   Temporarily override configuration within a local scope (e.g., inside
   a function or a [`local()`](https://rdrr.io/r/base/eval.html) call);
   the original configuration is restored when the scope exits.
 
-- [`get_pviem_config()`](http://github.sacema.org/pviem/reference/config_pviem.md):
+- [`get_pviem_config()`](https://github.sacema.org/pviem/reference/config_pviem.md):
   Return the active configuration.
 
 Both
-[`with_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`with_config()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 and
-[`local_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`local_config()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 use scoped changes (see
 [`?withr::withr`](https://withr.r-lib.org/reference/withr.html) for
 details): only the settings they are given change, the others keep their
@@ -128,11 +156,11 @@ get_pviem_config()
 
 The previous configuration is equivalent to the default settings, so you
 can omit the call to
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 if you are using the default column names and time settings. However, if
 your datasets use different column names or if you want to enable
 monthly data handling, you will need to call
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 with the appropriate arguments.
 
 ``` r
@@ -180,12 +208,12 @@ get_pviem_config()
 ```
 
 Note:
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 updates the global configuration and resets any unspecified parameters
 to their default values. Use
-[`with_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`with_config()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 or
-[`local_config()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`local_config()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 when you need temporary or scoped changes.
 
 ``` r
@@ -312,4 +340,4 @@ Scoped configuration functions modify only the parameters you specify
 and leave the rest unchanged. If the active configuration is incomplete
 or invalid, downstream functions will fail, including data validation,
 which is essential for ensuring that inputs are correctly formatted (see
-[`vignette("data")`](http://github.sacema.org/pviem/articles/data.md)).
+[`vignette("data")`](https://github.sacema.org/pviem/articles/data.md)).

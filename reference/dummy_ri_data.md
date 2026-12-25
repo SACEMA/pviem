@@ -4,9 +4,9 @@
 
 This dataset is **deprecated** as of version 0.2.0 and will be removed
 in future versions. Please use
-[dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md)
+[dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md)
 or
-[dummy_yearly_ri_data](http://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md)
+[dummy_yearly_ri_data](https://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md)
 instead.
 
 ## Usage
@@ -40,7 +40,7 @@ Generated data (deprecated)
 ### Migration guide
 
 - **Setup**: Use
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
   to specify column mappings and data structure (monthly vs yearly).
 
 - **For monthly analysis**: Use `dummy_monthly_ri_data` (includes
@@ -63,6 +63,6 @@ The new format provides:
 
 ## See also
 
-[dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md),
-[dummy_yearly_ri_data](http://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md),
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md),
+[dummy_yearly_ri_data](https://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md),
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)

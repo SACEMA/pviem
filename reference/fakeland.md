@@ -63,21 +63,21 @@ Fakeland has 6 provinces and 40 districts. An excerpt of the hierarchy:
 
 This shapefile is used by:
 
-- [`get_neighbors()`](http://github.sacema.org/pviem/reference/get_neighbors.md):
+- [`get_neighbors()`](https://github.sacema.org/pviem/reference/get_neighbors.md):
   For computing neighboring administrative units based on shared
   boundaries.
 
 ## See also
 
-[dummy_monthly_ri_data](http://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md),
-[dummy_yearly_ri_data](http://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md),
-[dummy_birth_seasonality](http://github.sacema.org/pviem/reference/dummy_birth_seasonality.md),
-[dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md),
-[prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md),
-[efficacy_default](http://github.sacema.org/pviem/reference/efficacy_default.md),
-[prep_dummy_efficacy](http://github.sacema.org/pviem/reference/prep_dummy_efficacy.md),
-[`get_neighbors()`](http://github.sacema.org/pviem/reference/get_neighbors.md),
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[dummy_monthly_ri_data](https://github.sacema.org/pviem/reference/dummy_monthly_ri_data.md),
+[dummy_yearly_ri_data](https://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md),
+[dummy_birth_seasonality](https://github.sacema.org/pviem/reference/dummy_birth_seasonality.md),
+[dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md),
+[prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md),
+[efficacy_default](https://github.sacema.org/pviem/reference/efficacy_default.md),
+[prep_dummy_efficacy](https://github.sacema.org/pviem/reference/prep_dummy_efficacy.md),
+[`get_neighbors()`](https://github.sacema.org/pviem/reference/get_neighbors.md),
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 
 ## Examples
 

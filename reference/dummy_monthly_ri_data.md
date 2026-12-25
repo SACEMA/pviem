@@ -1,7 +1,7 @@
 # Monthly routine immunization (RI) dummy data
 
 A data frame containing dummy data for routine immunization (RI) across
-[fakeland](http://github.sacema.org/pviem/reference/fakeland.md)
+[fakeland](https://github.sacema.org/pviem/reference/fakeland.md)
 country's administrative units monthly for the period 2010 to 2020.
 
 ## Usage
@@ -18,17 +18,17 @@ A data frame with 5280 rows and 9 columns:
 
   `[character]` Administrative units identifiers (Province and District
   unique identifiers here). Matches `admin1_code` and `admin2_code` in
-  [fakeland](http://github.sacema.org/pviem/reference/fakeland.md). For
+  [fakeland](https://github.sacema.org/pviem/reference/fakeland.md). For
   the user's data, these column names should be the same as those
   specified in `admin` argument of
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
   The user does not need to have two columns as here to identify the
   administrative units. This design is mainly for the possibility to
   estimate immunity at different administrative levels (e.g., national,
   provincial, etc.). See
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
   for more details about the column mappings and
-  [`summarize_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md)
+  [`summarize_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md)
   for how the administrative unit identifiers are used to compute
   immunity at different administrative levels.
 
@@ -40,7 +40,7 @@ A data frame with 5280 rows and 9 columns:
 
   `[integer]` Month index (1 to 12). For the user's data, this column
   name should be the same as that specified in `month` argument of
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
   if the `monthly` argument is set to `TRUE`.
 
 - OPV0, OPV1, IPV1, IPV2:
@@ -48,11 +48,11 @@ A data frame with 5280 rows and 9 columns:
   `[numeric]` Number of doses administered per month. Column format:
   `<vaccine><dose_num>` as per the preprocessed vaccine information
   table
-  [prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
+  [prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
   `dose` column values. Not all dose names in the vaccination schedule
   table need to be present in the data, but those that are present
   should follow the requirements defined in
-  [prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
+  [prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md)
   for `dose` column values.
 
 - live_births:
@@ -60,7 +60,7 @@ A data frame with 5280 rows and 9 columns:
   `[numeric]` Number of live births in the administrative unit per
   month. For the user's data, this column name should be the same as
   that specified in `birth` argument of
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 
 ## Source
 
@@ -77,12 +77,12 @@ Generated data for package examples
 
 ## See also
 
-[dummy_yearly_ri_data](http://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md),
-[dummy_birth_seasonality](http://github.sacema.org/pviem/reference/dummy_birth_seasonality.md),
-[prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md),
-[`compute_immunity_sample()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md),
-[`validate_ri_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[dummy_yearly_ri_data](https://github.sacema.org/pviem/reference/dummy_yearly_ri_data.md),
+[dummy_birth_seasonality](https://github.sacema.org/pviem/reference/dummy_birth_seasonality.md),
+[prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md),
+[`compute_immunity_sample()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md),
+[`validate_ri_data()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 
 ## Examples
 

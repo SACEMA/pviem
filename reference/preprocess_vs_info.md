@@ -14,19 +14,19 @@ preprocess_vs_info(vs_info)
 - vs_info:
 
   `[data.frame]` The vaccination schedule table structured as
-  [dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md).
+  [dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md).
 
 ## Value
 
 `[data.frame]` The vaccination schedule table structured as
-[prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md).
+[prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md).
 
 ## See also
 
-[`preprocess_efficacy()`](http://github.sacema.org/pviem/reference/preprocess_efficacy.md),
-[dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md),
-[prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md),
-[`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md)
+[`preprocess_efficacy()`](https://github.sacema.org/pviem/reference/preprocess_efficacy.md),
+[dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md),
+[prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md),
+[`compute_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md)
 
 ## Examples
 

@@ -33,7 +33,7 @@ compute_shift_prop(
 - ri_data:
 
   `[data.frame]` Routine immunization data in the format required by
-  [`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md).
+  [`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md).
   Missing values are permitted only in vaccine-dose columns.
 
 - ...:
@@ -54,17 +54,17 @@ compute_shift_prop(
 - vs_info:
 
   `[data.frame]` The vaccination schedule table preprocessed with
-  [`preprocess_vs_info()`](http://github.sacema.org/pviem/reference/preprocess_vs_info.md)
+  [`preprocess_vs_info()`](https://github.sacema.org/pviem/reference/preprocess_vs_info.md)
   which is structured as
-  [prep_dummy_vs_info](http://github.sacema.org/pviem/reference/prep_dummy_vs_info.md).
-  [dummy_vs_info](http://github.sacema.org/pviem/reference/dummy_vs_info.md)
+  [prep_dummy_vs_info](https://github.sacema.org/pviem/reference/prep_dummy_vs_info.md).
+  [dummy_vs_info](https://github.sacema.org/pviem/reference/dummy_vs_info.md)
   defines the structure of the raw format before preprocessing.
 
 - birth_seasonality:
 
   `[data.frame]` Contains the birth distribution across the 12 months of
   a year for each administrative unit as defined in
-  [dummy_birth_seasonality](http://github.sacema.org/pviem/reference/dummy_birth_seasonality.md).
+  [dummy_birth_seasonality](https://github.sacema.org/pviem/reference/dummy_birth_seasonality.md).
   If `NULL`, a uniform distribution is assumed, meaning that the live
   births are evenly distributed across the 12 months.
 
@@ -79,11 +79,11 @@ compute_shift_prop(
 
   `[data.frame]` Optional data frame containing the administrative unit
   column(s) defined by `admin` argument in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
   It can be any data containing those columns (e.g., `ri_data` or
   `birth_seasonality`). Required when `birth_seasonality` is not
   provided and `monthly = FALSE` (meaning yearly data) in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 
 ## Value
 
@@ -120,14 +120,14 @@ data are not observed. Keep this in mind when interpreting them.
 ### Shift proportion calculation
 
 When `monthly = TRUE` in
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md),
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md),
 `compute_shift_prop()` calculates the shift proportions for each
 month-dose-vaccine combination by converting the age at which the dose
 is given in month. So the size of the output will be 12 (months) \*
 number of doses \* number of vaccines. The output format is:
 
 - month column: As defined `month` argument in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 
 - `vaccine`, `dose`: as in `vs_info`.
 
@@ -143,19 +143,19 @@ births are assumed to be uniformly distributed across the 12 months of a
 year for all admin units. The output format is:
 
 - admin columns: All administrative columns as defined in `admin` in
-  [`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md).
+  [`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md).
 
 - `vaccine`, `dose`, `prop`: as in the previous output format.
 
 ## See also
 
-[`impute_missing_doses()`](http://github.sacema.org/pviem/reference/impute_missing_doses.md),
-[`handle_extra_doses()`](http://github.sacema.org/pviem/reference/handle_extra_doses.md),
-[`compute_immunity_samples()`](http://github.sacema.org/pviem/reference/compute_immunity_sample.md),
-[`validate_ri_data()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`validate_vs_info()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`validate_birth_seasonality()`](http://github.sacema.org/pviem/reference/validate_all_data.md),
-[`config_pviem()`](http://github.sacema.org/pviem/reference/config_pviem.md)
+[`impute_missing_doses()`](https://github.sacema.org/pviem/reference/impute_missing_doses.md),
+[`handle_extra_doses()`](https://github.sacema.org/pviem/reference/handle_extra_doses.md),
+[`compute_immunity_samples()`](https://github.sacema.org/pviem/reference/compute_immunity_sample.md),
+[`validate_ri_data()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`validate_vs_info()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`validate_birth_seasonality()`](https://github.sacema.org/pviem/reference/validate_all_data.md),
+[`config_pviem()`](https://github.sacema.org/pviem/reference/config_pviem.md)
 
 ## Examples
 
