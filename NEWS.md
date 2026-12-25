@@ -1,5 +1,6 @@
 # pviem (development version)
 
+- The test coverage badge in the README now shows the package's coverage, as coverage reports are uploaded to Codecov again (#7).
 - The README and `vignette("setup")` now install pviem with pak, as `devtools::install_github()` is deprecated, and explain that building the vignettes is optional since they are on the website (#24).
 - The website now uses HTTPS links throughout, so its "page not found" page displays correctly.
 
