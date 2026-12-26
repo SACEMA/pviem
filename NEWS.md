@@ -1,5 +1,7 @@
 # pviem (development version)
 
+- Deprecation warnings for `doses_ratio` in `compute_immunity_sample()` and `live_births` in `compute_immunity_samples()` now name the right function.
+
 # pviem 0.2.5
 
 ## Bug fixes and minor improvements

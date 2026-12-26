@@ -115,7 +115,7 @@ compute_immunity_sample <- function(
   if (lifecycle::is_present(doses_ratio)) {
     lifecycle::deprecate_warn(
       when = "0.2.0",
-      what = "impute_missing_doses(doses_ratio)",
+      what = "compute_immunity_sample(doses_ratio)",
       details = sprintf(
         "Please combine birth data with column name '%s' to 'ri_data'.",
         pviem_env$col_map$birth
@@ -210,7 +210,7 @@ compute_immunity_samples <- function(
   if (lifecycle::is_present(live_births)) {
     lifecycle::deprecate_warn(
       when = "0.2.0",
-      what = "compute_doses_ratio(live_births)",
+      what = "compute_immunity_samples(live_births)",
       details = "Please include live births data in 'ri_data' instead."
     )
     if (pviem_env$col_map$birth %in% names(ri_data)) {
