@@ -524,10 +524,8 @@ validate_ri_data <- function(ri_data, vs_info) {
     .call = rlang::current_call()
   )
 
-  birth_col_ <- pviem_env$col_map$birth %n% names(ri_data)
-  # dose_cols <- c(dose_cols, birth_col_)
   req_cols_type <- pviem_env$DATA_SPECS$ri_data |>
-    with(c(type[c(req_cols, birth_col_)], type_fn(dose_cols)))
+    with(c(type[req_cols], type_fn(dose_cols)))
   id_cols <- pviem_env$DATA_SPECS$ri_data$id_cols
 
   abort_bad_col_set(ri_data, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())

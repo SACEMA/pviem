@@ -3,6 +3,7 @@
 - **Breaking:** Removed `compute_doses_ratio()` and `validate_live_births()`, deprecated since 0.2.0. `impute_missing_doses()` computes the ratios itself, and `validate_ri_data()` checks live births as a column of `ri_data`.
 - **Breaking:** Removed the `dummy_ri_data`, `dummy_live_births` and `prep_efficacy_default` datasets, deprecated since 0.2.0. Use `dummy_yearly_ri_data` or `dummy_monthly_ri_data`, which include live births, and `prep_dummy_efficacy`.
 - **Breaking:** Removed the arguments deprecated since 0.2.0: `doses_ratio` in `impute_missing_doses()` and `compute_immunity_sample()`, `live_births` in `compute_immunity_samples()` and `validate_all_data()`, `dcolname` and `level` in `get_neighbors()` (use `admin_cols` and `max_level`), and `dist_codes` in `compute_shift_prop()` (use `admin_info`). Live births must now be a column of `ri_data`.
+- **Breaking:** `validate_ri_data()` and `validate_all_data()` now require the birth column named by `birth` in `config_pviem()` (`live_births` by default), and fail when `ri_data` lacks it.
 - **Breaking:** `vs_info` is now the second argument of `compute_immunity_samples()`, and `get_default_sample_pair()` no longer accepts dose names as its first argument; pass them as `dose_names`.
 - The migration guide now covers the move from 0.2.x to 0.3.0, with a replacement for each removed function, dataset and argument.
 

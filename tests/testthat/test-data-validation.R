@@ -345,10 +345,12 @@ test_that("routine immunization data validation works", {
     age = c(0, .5, .2, 1.5)
   )
   expect_true(validate_ri_data(ri_data, vs_info))
-  expect_true(validate_ri_data(
-    ri_data |> dplyr::select(-live_births),
-    vs_info
-  ))
+  #--- The birth column defined in config_pviem() is required
+  expect_error(
+    validate_ri_data(ri_data |> dplyr::select(-live_births), vs_info),
+    regexp = "\\blive_births\\b.*\\bmissing\\b",
+    class = 'pviem_bad_col_set_error'
+  )
 
   expect_error(
     validate_ri_data(names(ri_data), vs_info),
@@ -431,13 +433,10 @@ test_that("routine immunization data validation works", {
     regexp = "\\bInvalid dose columns\\b.*\\bconsecutive dose numbers starting from the first dose\\b",
     class = 'pviem_condition_fail_error'
   )
-  #--- NEW: Live births can be provided as a column in ri_data
-  # Everything above still holds when live_births is provided as a column in ri_data
-  ri_data_lb <- ri_data |> dplyr::mutate(live_births = c(400, 450, 350, 400, 300, 400))
-  expect_true(validate_ri_data(ri_data_lb, vs_info))
+  #--- The birth column must not contain NA
   expect_error(
     validate_ri_data(
-      ri_data_lb |> dplyr::mutate(live_births = c(400, 450, NA, 400, 300, 400)),
+      ri_data |> dplyr::mutate(live_births = c(400, 450, NA, 400, 300, 400)),
       vs_info
     ),
     regexp = "\\bBad column type\\b.*\\blive_births\\b.*\\bmust not contain NA\\b",
