@@ -31,13 +31,9 @@ test_that("get_default_sample_pair works", {
     get_default_sample_pair(ri_data = NULL),
     class = 'pviem_bad_arg_error'
   )
-  expect_warning(
-    expect_equal(
-      list(VaxA0 = pviem_env$col_map$birth, VaxB2 = pviem_env$col_map$birth),
-      get_default_sample_pair(c('VaxA0', 'VaxB2'))
-    ),
-    regexp = "\\bri_data\\b.*\\bpositional|positional\\b.*\\bri_data\\b",
-    class = 'lifecycle_warning_deprecated'
+  expect_equal(
+    list(VaxA0 = pviem_env$col_map$birth, VaxB2 = pviem_env$col_map$birth),
+    get_default_sample_pair(dose_names = c('VaxA0', 'VaxB2'))
   )
   expect_equal(
     list(VaxA1 = pviem_env$col_map$birth, VaxB2 = pviem_env$col_map$birth),

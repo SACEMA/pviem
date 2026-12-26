@@ -1,6 +1,54 @@
 ---
-title: "Migrating from pviem 0.1.x to 0.2.x"
+title: "Migration guide"
 ---
+
+## Migrating from pviem 0.2.x to 0.3.0
+
+Version 0.3.0 removes everything that was deprecated in 0.2.0. If your code ran without deprecation
+warnings on 0.2.x, it needs no change. Otherwise, replace the removed items as follows.
+
+### Functions
+
+| Removed | Use instead |
+|---|---|
+| `compute_doses_ratio()` | `impute_missing_doses()`, which computes the ratios itself |
+| `validate_live_births()` | `validate_ri_data()`, with live births as a column of `ri_data` |
+
+### Datasets
+
+| Removed | Use instead |
+|---|---|
+| `dummy_ri_data` | `dummy_yearly_ri_data` or `dummy_monthly_ri_data` |
+| `dummy_live_births` | the live births column of `dummy_yearly_ri_data` or `dummy_monthly_ri_data` |
+| `prep_efficacy_default` | `prep_dummy_efficacy` |
+
+### Arguments
+
+| Function | Removed argument | Use instead |
+|---|---|---|
+| `impute_missing_doses()` | `doses_ratio` | live births as a column of `ri_data` |
+| `compute_immunity_sample()` | `doses_ratio` | live births as a column of `ri_data` |
+| `compute_immunity_samples()` | `live_births` | live births as a column of `ri_data` |
+| `validate_all_data()` | `live_births` | live births as a column of `ri_data` |
+| `get_neighbors()` | `dcolname` | `admin_cols` |
+| `get_neighbors()` | `level` | `max_level` |
+| `compute_shift_prop()` | `dist_codes` | `admin_info` |
+
+The live births column is named by the `birth` argument of `config_pviem()` (`"live_births"` by
+default). For example, to add live births stored in a separate table:
+
+```r
+ri_data <- merge(ri_data, live_births, by = c("dist_code", "year"))
+```
+
+Two calls also need updating:
+
+- `compute_immunity_samples()`: `vs_info` is now the second argument, where `live_births` used to be.
+  Calls that pass the arguments by name are not affected.
+- `get_default_sample_pair()`: the dose names must be passed by name, as in
+  `get_default_sample_pair(dose_names = c("OPV1", "IPV1"))`; the first argument is `ri_data`.
+
+## Migrating from pviem 0.1.x to 0.2.x
 
 If you are migrating from version 0.1.x to 0.2.x, please note the following breaking changes:
 
@@ -9,4 +57,4 @@ If you are migrating from version 0.1.x to 0.2.x, please note the following brea
 - Birth seasonality birth column name has changed from `births` to the column name specified in the `birth` argument of `config_pviem()`, which defaults to `live_births` to have a  consistent naming convention across datasets.
 - `get_default_sample_pair()` function signature has changed.
 - Optional arguments (arguments with default values) in all functions should now be named. For example, instead of `compute_immunity(ri_data, efficacy, "organised")`, you should now use `compute_immunity(ri_data, efficacy, dd_assumption = "organised")`. This change was made to improve code readability and reduce the likelihood of errors when using functions with many arguments. We recommend using named arguments for all function calls to enhance clarity, even for required arguments.
-- There are several deprecations the user will need to address when migrating to version 0.2.x, which are detailed in the documentation of the respective functions.
+- Several functions, datasets and arguments were deprecated in 0.2.0 and removed in 0.3.0; see the section above for their replacements.

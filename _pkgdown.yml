@@ -85,14 +85,3 @@ reference:
 - subtitle: Administrative boundaries
   contents:
   - fakeland
-
-- title: Deprecated
-  desc: >
-    These functions and datasets are kept for backward compatibility and
-    will be removed in a future version.
-  contents:
-  - compute_doses_ratio
-  - validate_live_births
-  - dummy_ri_data
-  - dummy_live_births
-  - prep_efficacy_default

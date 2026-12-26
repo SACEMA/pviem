@@ -11,14 +11,6 @@
 #' @param per_imm_type `[logical(1)]` If TRUE (default), computes immunity per immunity type. If FALSE,
 #' computes immunity per vaccine.
 #'
-#' @param doses_ratio `[data.frame]` `r lifecycle::badge("deprecated")` This argument is deprecated as of version
-#' 0.2.0 and will be removed in future versions. Ratios are now computed internally within the imputation functions
-#' ([impute_missing_doses()]), so there is no need to compute them separately and pass them as an argument.
-#'
-#' @param live_births `[data.frame]` `r lifecycle::badge("deprecated")` Number of babies born in a given admin unit
-#' in a given year. This argument is deprecated as of version 0.2.0. Please include the live births data in the
-#' routine immunization data (`ri_data`) instead with its column named according to `birth` argument in [config_pviem()].
-#'
 #' @name commonParams
 NULL
 

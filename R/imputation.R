@@ -7,10 +7,6 @@
 #' @param ri_data `[data.frame]` Contains the routine immunization data as defined in [dummy_yearly_ri_data]
 #' or [dummy_monthly_ri_data] (see **RI data section in details**).
 #'
-#' @param doses_ratio `[data.frame]` `r lifecycle::badge("deprecated")` This argument is deprecated as of version
-#' 0.2.0 and will be removed in future versions. Ratios are now computed internally by this function, so
-#' there is no need to compute them separately.
-#'
 #' @param sample_pair `[list<character(1) = character(1)>]` Named list mapping each dose column to impute (the
 #' name, called the target) to the column used as its denominator (the value, called the reference), e.g.
 #' `list(OPV1 = "live_births", IPV2 = "OPV1")`. Missing values of a target are imputed from the target/reference
@@ -146,8 +142,7 @@
 #'
 impute_missing_doses <- function(
   ri_data,
-  ..., # FIXME Not backward compatible (Was at the end of the arguments list)
-  doses_ratio = deprecated(),
+  ...,
   sample_pair = NULL,
   imputation_mode = NULL,
   sample_mode = NULL,
@@ -157,31 +152,10 @@ impute_missing_doses <- function(
 ) {
   # Make sure that no unused arguments are passed in ...
   abort_unused_args()
-  .copy <- TRUE
-  if (lifecycle::is_present(doses_ratio)) {
-    lifecycle::deprecate_warn(
-      when = "0.2.0",
-      what = "impute_missing_doses(doses_ratio)", # What is deprecated
-      details = sprintf(
-        "Please combine birth data with column name '%s' to 'ri_data'.",
-        pviem_env$col_map$birth
-      ) # Guidance
-    )
-    if (!pviem_env$col_map$birth %in% names(ri_data)) {
-      if (pviem_env$col_map$birth %in% names(doses_ratio)) {
-        ri_data <- to_dt(ri_data)[
-          to_dt(doses_ratio)[, pviem_env$col_map$non_dose_cols, with = FALSE],
-          on = pviem_env$col_map$id_cols,
-          nomatch = 0L
-        ]
-        copy <- FALSE
-      }
-    }
-  }
   if (!pviem_env$col_map$birth %in% names(ri_data)) {
     abort_bad_arg(
       arg = "birth column defined in config_pviem()",
-      must = "be present in 'ri_data' as 'doses_ratio' is deprecated",
+      must = "be present in 'ri_data'"
     )
   }
 
@@ -246,12 +220,7 @@ impute_missing_doses <- function(
 
   dose_cols <- names(sample_pair)
 
-  # out <- to_dt(ri_data)[to_dt(doses_ratio), on = pviem_env$col_map$id_cols]
-  # # if (pviem_env$col_map$birth %in% names(ri_data) && pviem_env$col_map$birth %in% names(doses_ratio)) {
-  # #   # TODO Need to be removed after the birth column is only included in ri_data
-  # #   data.table::set(out, j = paste0("i.", pviem_env$col_map$birth), value = NULL)
-  # # }
-  out <- to_dt(ri_data, copy = .copy)
+  out <- to_dt(ri_data, copy = TRUE)
   data.table::setorderv(out, pviem_env$col_map$time)
   out[,
     (dose_cols) := lapply(dose_cols, \(targ) {
@@ -268,128 +237,4 @@ impute_missing_doses <- function(
     by = c(pviem_env$col_map$admin)
   ] #[, (sapply(col_refs, \(ref) ref$ratio, USE.NAMES = F)) := NULL][]
   out
-}
-
-#' @title Compute doses ratio for imputation
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' This function is deprecated as of version 0.2.0: [impute_missing_doses()]
-#' now computes the ratios internally.
-#'
-#' Calculate the ratios to be used for missing dose imputation using the target-reference pairs
-#' in the `sample_pair` argument.
-#'
-#' @inheritParams commonParams
-#' @inheritParams commonParamsImpute
-#'
-#' @param dose_names `[character]` `r lifecycle::badge("deprecated")`. A character vector of dose column
-#' names to compute the ratios for. This argument is deprecated as of version 0.2.0. Please provide the `sample_pair`
-#' argument or ensure that `ri_data` is validated to have the appropriate dose columns.
-#'
-#' @return `[data.frame]` The ratios for each dose specified in `sample_pair` names. The columns are the same as in
-#' `ri_data` with the addition of the `birth` column defined in [config_pviem()].
-#'
-#' @note
-#' By dose, we mean the identifier of each given dose for each vaccine which is the vaccine name and
-#' the dose number concatenated as described in the `ri_data` argument.
-#'
-#' @examples
-#' \dontshow{
-#' # Save the current configuration before this example changes it.
-#' # config_pviem() changes the configuration for the whole R session, so an
-#' # example must give the user back the configuration they had before it ran.
-#' .old_config <- get_pviem_config()
-#' }
-#' # Map the administrative columns of the bundled datasets
-#' config_pviem(admin = c("prov_code", "dist_code"))
-#'
-#' # Deprecated: impute_missing_doses() now computes the ratios internally
-#' ratios <- compute_doses_ratio(dummy_yearly_ri_data)
-#' head(ratios)
-#' \dontshow{
-#' # Restore the user's configuration saved at the start of the example.
-#' # Otherwise the configuration set above would stay active and may silently
-#' # change the results or behaviour of any analysis run after this example.
-#' do.call(config_pviem, .old_config)
-#' }
-#'
-#' @seealso [impute_missing_doses()]
-#'
-#' @export
-#'
-compute_doses_ratio <- function(
-  ri_data,
-  live_births = deprecated(),
-  ...,
-  sample_pair = NULL,
-  dose_names = deprecated()
-) {
-  lifecycle::deprecate_warn(
-    when = "0.2.0",
-    what = "compute_doses_ratio()",
-    details = paste(
-      "This function will be removed in the next major release. Please use directly",
-      "'impute_missing_doses()' instead as it now computes the ratios internally."
-    )
-  )
-  if (...length() > 0) {
-    lifecycle::deprecate_warn(
-      when = "0.2.0",
-      what = "compute_doses_ratio(sample_pair = 'is not a positional argument anymore')",
-      details = "Please provide it as a named argument."
-    )
-    sample_pair <- ..1
-    dose_names <- if (...length() > 1) ..2 else deprecated()
-  }
-  if (lifecycle::is_present(dose_names)) {
-    lifecycle::deprecate_warn(
-      when = "0.2.0",
-      what = "compute_doses_ratio(dose_names)", # What is deprecated
-      details = "Please provide 'sample_pair' argument or ensure that 'ri_data' is validated." # Guidance
-    )
-    sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data, dose_names = dose_names)
-  } else {
-    sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data)
-  }
-
-  # dose_cols <- names(sample_pair)
-  id_cols <- pviem_env$col_map$id_cols
-  birth_col <- pviem_env$col_map$birth
-  out <- to_dt(ri_data)
-  if (lifecycle::is_present(live_births)) {
-    lifecycle::deprecate_warn(
-      when = "0.2.0",
-      what = "compute_doses_ratio(live_births)",
-      details = "Please include live births data in 'ri_data' instead."
-    )
-    if (birth_col %in% names(ri_data)) {
-      rlang::inform(sprintf(
-        "birth column ('%s') already exists in 'ri_data'. The 'live_births' argument will be ignored.",
-        birth_col
-      ))
-    } else {
-      out <- out[to_dt(live_births), on = pviem_env$col_map$id_cols, nomatch = 0L]
-      id_cols <- pviem_env$col_map$non_dose_cols
-    }
-  } else if (!birth_col %in% names(ri_data)) {
-    abort_bad_arg(
-      arg = "birth column defined in config_pviem()",
-      must = "be present in 'ri_data' when 'live_births' argument is not provided"
-    )
-  }
-
-  out[,
-    c(
-      .SD,
-      Map(
-        \(targ, ref) out[[targ]] / out[[ref]],
-        names(sample_pair),
-        sample_pair
-      )
-    ),
-    # TODO To be replaced by idcols when birth column completely after it is only included in ri_data
-    # .SDcols = pviem_env$col_map$id_cols
-    .SDcols = id_cols
-  ]
 }

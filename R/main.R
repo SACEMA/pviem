@@ -89,7 +89,6 @@ compute_immunity_sample <- function(
   efficacy,
   neighbors,
   ...,
-  doses_ratio = deprecated(),
   vs_info = NULL,
   birth_seasonality = NULL,
   shift_prop = NULL,
@@ -111,26 +110,6 @@ compute_immunity_sample <- function(
   abort_unused_args()
 
   sample_pair <- sample_pair %||% get_default_sample_pair(ri_data = ri_data)
-
-  if (lifecycle::is_present(doses_ratio)) {
-    lifecycle::deprecate_warn(
-      when = "0.2.0",
-      what = "compute_immunity_sample(doses_ratio)",
-      details = sprintf(
-        "Please combine birth data with column name '%s' to 'ri_data'.",
-        pviem_env$col_map$birth
-      )
-    )
-    if (!pviem_env$col_map$birth %in% names(ri_data)) {
-      if (pviem_env$col_map$birth %in% names(doses_ratio)) {
-        ri_data <- to_dt(ri_data)[
-          to_dt(doses_ratio)[, pviem_env$col_map$non_dose_cols, with = FALSE],
-          on = pviem_env$col_map$id_cols,
-          nomatch = 0L
-        ]
-      }
-    }
-  }
 
   immunity_sample <- ri_data |>
     impute_missing_doses(
@@ -179,7 +158,6 @@ compute_immunity_sample <- function(
 #'
 compute_immunity_samples <- function(
   ri_data,
-  live_births = deprecated(),
   vs_info,
   efficacy,
   neighbors,
@@ -206,53 +184,21 @@ compute_immunity_samples <- function(
 
   imputation_mode <- match.arg(imputation_mode, choices = pviem_env$IMPUTATION_MODES)
 
-  use_lb <- FALSE
-  if (lifecycle::is_present(live_births)) {
-    lifecycle::deprecate_warn(
-      when = "0.2.0",
-      what = "compute_immunity_samples(live_births)",
-      details = "Please include live births data in 'ri_data' instead."
-    )
-    if (pviem_env$col_map$birth %in% names(ri_data)) {
-      rlang::inform(sprintf(
-        "birth column ('%s') already exists in 'ri_data'. The live_births argument will be ignored.",
-        pviem_env$col_map$birth
-      ))
-    } else {
-      use_lb <- TRUE
-    }
-  } else if (!pviem_env$col_map$birth %in% names(ri_data)) {
+  if (!pviem_env$col_map$birth %in% names(ri_data)) {
     abort_bad_arg(
       arg = "birth column defined in config_pviem()",
-      must = "be present in 'ri_data' when 'live_births' argument is not provided"
+      must = "be present in 'ri_data'"
     )
   }
 
-  # Data validation
-  # TODO: Need to be removed after the birth column is only included in ri_data
-  if (use_lb) {
-    withr::with_options(list(lifecycle_verbosity = "quiet"), {
-      validate_all_data(
-        vs_info = vs_info,
-        efficacy = efficacy,
-        ri_data = ri_data,
-        live_births = live_births,
-        birth_seasonality = birth_seasonality,
-        sample_pair = sample_pair,
-        vax_imm_type = vax_imm_type
-      )
-    })
-    ri_data <- to_dt(ri_data)[to_dt(live_births), on = pviem_env$col_map$id_cols, nomatch = 0L]
-  } else {
-    validate_all_data(
-      vs_info = vs_info,
-      efficacy = efficacy,
-      ri_data = ri_data,
-      birth_seasonality = birth_seasonality,
-      sample_pair = sample_pair,
-      vax_imm_type = vax_imm_type
-    )
-  }
+  validate_all_data(
+    vs_info = vs_info,
+    efficacy = efficacy,
+    ri_data = ri_data,
+    birth_seasonality = birth_seasonality,
+    sample_pair = sample_pair,
+    vax_imm_type = vax_imm_type
+  )
 
   # Pre-computations to avoid redundant computations across samples
   sample_pair <- sample_pair %||%

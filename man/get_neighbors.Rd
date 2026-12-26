@@ -4,14 +4,7 @@
 \alias{get_neighbors}
 \title{Get all administrative units neighbors}
 \usage{
-get_neighbors(
-  shapefile,
-  admin_cols = dcolname,
-  dcolname = deprecated(),
-  ...,
-  level = deprecated(),
-  max_level = if (lifecycle::is_present(level)) level else Inf
-)
+get_neighbors(shapefile, admin_cols, ..., max_level = Inf)
 }
 \arguments{
 \item{shapefile}{\verb{[sf::sf]} An \code{sf} object containing the administrative unit geometries (see \link{fakeland}).}
@@ -23,14 +16,8 @@ if the administrative columns defined in \code{\link[=config_pviem]{config_pviem
 should be a character vector of length 2 containing the column names in the shapefile that correspond
 to \code{admin1} and \code{admin2} respectively.}
 
-\item{dcolname}{\verb{[character(1)]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}. This argument is deprecated.
-Please use the \code{admin_cols} argument instead.}
-
 \item{...}{Forces optional arguments to be passed by name and allows for future extensions without breaking existing
 code. Must be empty.}
-
-\item{level}{\verb{[integer(1)]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}. This argument is deprecated.
-Please use the \code{max_level} argument instead.}
 
 \item{max_level}{\verb{[integer(1)]} An integer specifying the maximum neighbor distance (in levels of
 adjacency) to retrieve. Default \code{Inf}: all levels. If a unit has fewer levels of neighbors than

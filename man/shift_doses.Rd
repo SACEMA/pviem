@@ -14,13 +14,7 @@ shift_doses(
   birth_seasonality = NULL
 )
 
-compute_shift_prop(
-  vs_info,
-  dist_codes = deprecated(),
-  ...,
-  admin_info = NULL,
-  birth_seasonality = NULL
-)
+compute_shift_prop(vs_info, ..., admin_info = NULL, birth_seasonality = NULL)
 }
 \arguments{
 \item{ri_data}{\verb{[data.frame]} Routine immunization data in the format required by
@@ -42,10 +36,6 @@ structured as \link{prep_dummy_vs_info}. \link{dummy_vs_info} defines the struct
 of a year for each administrative unit as defined in \link{dummy_birth_seasonality}. If \code{NULL}, a
 uniform distribution is assumed, meaning that the live births are evenly distributed across
 the 12 months.}
-
-\item{dist_codes}{\verb{[character]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Optional character vector of administrative
-unit codes. This argument is deprecated as of version 0.2.0 and will be removed in a future version.
-Use the \code{admin_info} argument instead.}
 
 \item{admin_info}{\verb{[data.frame]} Optional data frame containing the administrative unit column(s) defined by \code{admin}
 argument in \code{\link[=config_pviem]{config_pviem()}}. It can be any data containing those columns (e.g., \code{ri_data} or \code{birth_seasonality}).

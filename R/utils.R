@@ -184,18 +184,6 @@ to_dt <- function(df, copy = FALSE, in_place = FALSE) {
 get_default_sample_pair <- function(ri_data, ..., dose_names = NULL) {
   abort_unused_args()
 
-  # FIXME: ri_data is now required and comes to the front of the arg list (Not backward compatible)
-  if (!missing(ri_data) && is.character(ri_data)) {
-    lifecycle::deprecate_warn(
-      when = "0.2.0",
-      what = "get_default_sample_pair(dose_names = 'is now a named argument')", # What is deprecated
-      details = "The first positional argument is now reserved for 'ri_data'." # What to use instead
-      # details = "Please pass 'ri_data' as the first positional or named argument as it is now required." # What to use instead
-    )
-    # Swap them back internally to handle the legacy call (For backward compatibility)
-    dose_names <- ri_data
-    ri_data <- if (...length() > 0) ..1 else NULL
-  }
   if (is.null(dose_names) && (missing(ri_data) || is.null(ri_data))) {
     abort_bad_arg(arg = "At least 'ri_data'", must = 'be provided')
   } else if (is.null(dose_names)) {

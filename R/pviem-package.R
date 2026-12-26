@@ -10,6 +10,5 @@
 #' @importFrom data.table as.data.table
 #' @importFrom data.table dcast
 #' @importFrom data.table melt
-#' @importFrom lifecycle deprecated
 ## usethis namespace: end
 NULL

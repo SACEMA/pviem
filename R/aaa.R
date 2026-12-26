@@ -428,11 +428,6 @@ get_data_specs <- function(col_map = pviem_env$col_map) {
           req_cols = id_cols #, # TODO: Should be non_dose_cols when birth column is required in ri_data.
           # opt_cols = birth
         ),
-        live_births = list(
-          type = cm_types[non_dose_cols],
-          id_cols = id_cols,
-          req_cols = non_dose_cols
-        ),
         birth_seasonality = list(
           type = cm_types[c(admin, month, birth)],
           id_cols = c(admin, month),

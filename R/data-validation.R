@@ -89,7 +89,6 @@ validate_all_data <- function(
   vs_info,
   efficacy,
   ri_data,
-  live_births = deprecated(),
   ...,
   birth_seasonality = NULL,
   sample_pair = NULL,
@@ -100,10 +99,6 @@ validate_all_data <- function(
   validate_vs_info(vs_info, preprocessed = TRUE)
   validate_efficacy(efficacy, vs_info, preprocessed = TRUE)
   validate_ri_data(ri_data, vs_info)
-  # TODO: Remove everything related to live_births after it is removed and birth column is only included in ri_data
-  if (lifecycle::is_present(live_births)) {
-    validate_live_births(live_births)
-  }
   if (!is.null(birth_seasonality)) {
     validate_birth_seasonality(birth_seasonality)
   }
@@ -114,69 +109,34 @@ validate_all_data <- function(
     validate_vax_imm_type(vax_imm_type, vs_info)
   }
 
-  #! Convert ri_data and live_births to data.table if not already
-  ri_data <- to_dt(ri_data)
-  # Admin units consistency checks
-  n_ri_lb <- if (lifecycle::is_present(live_births) && !pviem_env$col_map$birth %in% names(ri_data)) {
-    nrow(to_dt(live_births)[
-      ri_data,
-      on = pviem_env$col_map$id_cols,
-      nomatch = 0L
-    ])
-  } else {
-    Inf
-  }
-  # Get admin id for ri_data
-  ri_admin_id <- .join_admin_cols(ri_data, .unique = TRUE)
-  l_ri_bs <- if (!is.null(birth_seasonality)) {
-    length(ri_admin_id %n% .join_admin_cols(birth_seasonality))
-  } else {
-    Inf
-  }
-  n_ri <- nrow(ri_data)
-  l_ri <- length(ri_admin_id)
-  msg <- character()
-  if (n_ri_lb == 0L || l_ri_bs == 0L) {
-    if (n_ri_lb == 0L) {
-      msg <- "'ri_data' must have at least some matching admin units and
-      time points with 'live_births'"
-    }
+  # Admin units consistency checks between ri_data and birth_seasonality
+  if (!is.null(birth_seasonality)) {
+    ri_admin_id <- .join_admin_cols(to_dt(ri_data), .unique = TRUE)
+    l_ri <- length(ri_admin_id)
+    l_ri_bs <- length(ri_admin_id %n% .join_admin_cols(birth_seasonality))
     if (l_ri_bs == 0L) {
-      msg <- c(
-        msg,
-        "'ri_data' must have at least some matching admin units with 'birth_seasonality'"
+      abort_on_condition_fail(
+        condition = FALSE,
+        msg = c(
+          "Complete data mismatch:",
+          "*" = "'ri_data' must have at least some matching admin units with 'birth_seasonality'"
+        ),
+        .call = rlang::current_call()
+      )
+    } else if (l_ri_bs < l_ri) {
+      rlang::warn(
+        "pviem_data_partial_match_warn",
+        message = c(
+          "Data partial match warning:",
+          "*" = sprintf(
+            "%d admin units are not present both in 'ri_data' and 'birth_seasonality', '%s'",
+            l_ri - l_ri_bs,
+            paste(ri_admin_id, collapse = "', '", sep = "' and '")
+          )
+        ),
+        call = rlang::current_call()
       )
     }
-
-    abort_on_condition_fail(
-      condition = FALSE,
-      msg = c("Complete data mismatch:", rlang::set_names(msg, '*')),
-      .call = rlang::current_call()
-    )
-  } else if (n_ri_lb < n_ri || l_ri_bs < l_ri) {
-    if (n_ri_lb < n_ri) {
-      msg <- sprintf(
-        "%d rows will be lost due to mismatches of some admin units and time points in
-        'ri_data' with 'live_births'",
-        n_ri - n_ri_lb
-      )
-    }
-    if (l_ri_bs < l_ri) {
-      msg <- c(
-        msg,
-        sprintf(
-          "%d admin units are not present both in 'ri_data' and 'birth_seasonality', '%s'",
-          l_ri - l_ri_bs,
-          paste(ri_admin_id, collapse = "', '", sep = "' and '")
-        )
-      )
-    }
-
-    rlang::warn(
-      "pviem_data_partial_match_warn",
-      message = c("Data partial match warning:", rlang::set_names(msg, '*')),
-      call = rlang::current_call()
-    )
   }
 
   invisible(TRUE)
@@ -575,67 +535,6 @@ validate_ri_data <- function(ri_data, vs_info) {
   ri_data <- to_dt(ri_data)
   abort_duplicated_rows(ri_data, id_cols = id_cols, df_name = df_name, .call = rlang::current_call())
   abort_non_consecutive_time(ri_data, df_name = df_name, .call = rlang::current_call())
-
-  invisible(TRUE)
-}
-
-#' @title Validate live births data
-#' @description
-#' `r lifecycle::badge("deprecated")`
-#'
-#' This function is deprecated as of version 0.2.0. Live births are now a
-#' column of the routine immunization data, named by the `birth` argument of
-#' [config_pviem()], and are validated by [validate_ri_data()].
-#'
-#' @param live_births `[data.frame]` Number of live births per administrative
-#' unit and year, as in [dummy_live_births].
-#'
-#' @return `TRUE` invisibly if the data are valid; an error otherwise.
-#'
-#' @examples
-#' \dontshow{
-#' # Save the current configuration before this example changes it.
-#' # config_pviem() changes the configuration for the whole R session, so an
-#' # example must give the user back the configuration they had before it ran.
-#' .old_config <- get_pviem_config()
-#' }
-#' # Deprecated: include live births in the routine immunization data instead
-#' config_pviem(admin = "dist_code")
-#' validate_live_births(dummy_live_births)
-#'
-#' # The replacement: the birth column is validated with the other columns
-#' config_pviem(admin = c("prov_code", "dist_code"))
-#' validate_ri_data(dummy_yearly_ri_data, prep_dummy_vs_info)
-#' \dontshow{
-#' # Restore the user's configuration saved at the start of the example.
-#' # Otherwise the configuration set above would stay active and may silently
-#' # change the results or behaviour of any analysis run after this example.
-#' do.call(config_pviem, .old_config)
-#' }
-#'
-#' @seealso [validate_ri_data()], [config_pviem()]
-#' @export
-#'
-validate_live_births <- function(live_births) {
-  lifecycle::deprecate_warn(
-    when = "0.2.0",
-    what = "validate_live_births()",
-    details = paste(
-      "Please include live births data in the routine immunization data ('ri_data') with the column",
-      "name specified in the 'birth' argument of config_pviem() and validate using validate_ri_data() instead."
-    )
-  )
-  df_name <- 'live_births' #|> rlang::enexpr() |> rlang::as_label()
-  req_cols_type <- pviem_env$DATA_SPECS$live_births |> with(type[req_cols])
-  id_cols <- pviem_env$DATA_SPECS$live_births$id_cols
-
-  abort_bad_arg_type(live_births, 'data.frame', null.ok = FALSE, .call = rlang::current_call())
-  abort_empty_data(live_births, df_name = df_name, .call = rlang::current_call())
-  abort_bad_col_set(live_births, names(req_cols_type), df_name = df_name, is = 'both', .call = rlang::current_call())
-  abort_bad_col_type(live_births, req_cols_type, df_name = df_name, .call = rlang::current_call())
-  live_births <- to_dt(live_births)
-  abort_duplicated_rows(live_births, id_cols = id_cols, df_name = df_name, .call = rlang::current_call())
-  abort_non_consecutive_time(live_births, df_name = df_name, .call = rlang::current_call())
 
   invisible(TRUE)
 }

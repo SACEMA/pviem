@@ -445,54 +445,6 @@ test_that("routine immunization data validation works", {
   )
 })
 
-test_that("live births data validation works", {
-  withr::local_options(list(lifecycle_verbosity = "quiet"))
-
-  live_births <- tidyr::expand_grid(dist_code = c('D0', 'D1', 'D2'), year = 2015:2016) |>
-    dplyr::mutate(live_births = c(400, 450, 350, 400, 300, 400))
-
-  expect_true(validate_live_births(live_births))
-
-  expect_error(
-    validate_live_births(names(live_births)),
-    regexp = "\\bclass|type\\b.*\\bdata.frame\\b",
-    class = 'pviem_bad_arg_type_error'
-  )
-  expect_error(
-    validate_live_births(data.frame()),
-    regexp = "\\bEmpty data\\b.*\\blive_births\\b.*\\bmust not be empty\\b",
-    class = 'pviem_empty_data_error'
-  )
-  expect_error(
-    validate_live_births(live_births |> dplyr::rename(distcode = dist_code)),
-    regexp = "\\bdist_code\\b.*\\bmissing\\b",
-    class = 'pviem_bad_col_set_error'
-  )
-  expect_error(
-    validate_live_births(live_births |> dplyr::mutate(year = as.character(year))),
-    regexp = "\\byear\\b.*\\bnumeric\\b",
-    class = 'pviem_bad_col_type_error'
-  )
-  expect_error(
-    validate_live_births(live_births |> dplyr::add_row(live_births[1, ])),
-    regexp = "\\blive_births\\b.*\\bduplicated|duplicated\\b.*\\blive_births\\b",
-    class = 'pviem_duplicated_rows_error'
-  )
-  #-- Should be unique by dist_code and year
-  expect_error(
-    validate_live_births(live_births |> dplyr::mutate(year = dplyr::if_else(dist_code == 'D1', 2015, year))),
-    regexp = "\\blive_births\\b.*\\bduplicated|duplicated\\b.*\\blive_births\\b",
-    class = 'pviem_duplicated_rows_error'
-  )
-  expect_error(
-    validate_live_births(
-      live_births |> dplyr::mutate(year = dplyr::if_else(dist_code == 'D1' & year == 2015, 2014, year))
-    ),
-    regexp = "[nN]on-consecutive\\b.*\\byear",
-    class = 'pviem_non_consecutive_time_error'
-  )
-})
-
 test_that("birth seasonality data validation works", {
   birth_seasonality <- tidyr::expand_grid(
     dist_code = c('D0', 'D1', 'D2'),
@@ -621,8 +573,6 @@ test_that("vaccine immunity type validation works", {
 })
 
 test_that("vaccine all data works", {
-  withr::local_options(list(lifecycle_verbosity = "quiet"))
-
   sample_pair <- get_default_sample_pair(dose_names = c("VaxA0", "VaxA1", "VaxB1", "VaxB2"))
   vax_imm_type <- list('VaxA' = c("mucosal", "humoral"), 'VaxB' = "humoral")
   vs_info <- dplyr::tibble(
@@ -647,8 +597,6 @@ test_that("vaccine all data works", {
       VaxB2 = c(250, 350, 200, 250, 250, 350),
       live_births = c(400, 450, 350, 400, 300, 400)
     )
-  live_births <- tidyr::expand_grid(dist_code = c('D0', 'D1', 'D2'), year = 2015:2016) |>
-    dplyr::mutate(live_births = c(400, 450, 350, 400, 300, 400))
   birth_seasonality <- tidyr::expand_grid(
     dist_code = c('D0', 'D1', 'D2'),
     month = seq_len(12)
@@ -663,26 +611,7 @@ test_that("vaccine all data works", {
   expect_true(validate_all_data(
     vs_info = vs_info,
     efficacy = efficacy,
-    ri_data = ri_data |> dplyr::select(-live_births),
-    live_births = live_births
-  ))
-  expect_true(validate_all_data(
-    vs_info = vs_info,
-    efficacy = efficacy,
     ri_data = ri_data,
-    live_births = live_births
-  ))
-  expect_true(validate_all_data(
-    vs_info = vs_info,
-    efficacy = efficacy,
-    ri_data = ri_data,
-    birth_seasonality = birth_seasonality
-  ))
-  expect_true(validate_all_data(
-    vs_info = vs_info,
-    efficacy = efficacy,
-    ri_data = ri_data,
-    live_births = live_births,
     birth_seasonality = birth_seasonality
   ))
   expect_true(validate_all_data(
@@ -716,34 +645,6 @@ test_that("vaccine all data works", {
     validate_all_data(
       vs_info = vs_info,
       efficacy = efficacy,
-      ri_data = ri_data |> dplyr::select(-live_births),
-      live_births = live_births |> dplyr::mutate(dist_code = rep(c('D0', 'D3', 'D2'), each = 2)),
-      birth_seasonality = birth_seasonality |>
-        dplyr::mutate(dist_code = dplyr::if_else(dist_code == "D1", "D3", dist_code)),
-      sample_pair = sample_pair,
-      vax_imm_type = vax_imm_type
-    ),
-    regexp = "\\bpartial match\\b.*\\blive_births\\b.*\\bbirth_seasonality\\b",
-    class = 'pviem_data_partial_match_warn'
-  )
-  expect_warning(
-    validate_all_data(
-      vs_info = vs_info,
-      efficacy = efficacy,
-      ri_data = ri_data,
-      live_births = live_births |> dplyr::mutate(dist_code = rep(c('D0', 'D3', 'D2'), each = 2)),
-      birth_seasonality = birth_seasonality |>
-        dplyr::mutate(dist_code = dplyr::if_else(dist_code == "D1", "D3", dist_code)),
-      sample_pair = sample_pair,
-      vax_imm_type = vax_imm_type
-    ),
-    regexp = "\\bpartial match\\b.*\\bbirth_seasonality\\b",
-    class = 'pviem_data_partial_match_warn'
-  )
-  expect_warning(
-    validate_all_data(
-      vs_info = vs_info,
-      efficacy = efficacy,
       ri_data = ri_data,
       birth_seasonality = birth_seasonality |>
         dplyr::mutate(dist_code = dplyr::if_else(dist_code == "D1", "D3", dist_code)),
@@ -754,19 +655,6 @@ test_that("vaccine all data works", {
     class = 'pviem_data_partial_match_warn'
   )
 
-  expect_error(
-    validate_all_data(
-      vs_info = vs_info,
-      efficacy = efficacy,
-      ri_data = ri_data |> dplyr::select(-live_births),
-      live_births = live_births |> dplyr::mutate(dist_code = stringi::stri_replace_first_regex(dist_code, "D", "")),
-      birth_seasonality = birth_seasonality |> dplyr::mutate(dist_code = stringi::stri_c(dist_code, "1")),
-      sample_pair = sample_pair,
-      vax_imm_type = vax_imm_type
-    ),
-    regexp = "\\bComplete data mismatch\\b.*\\blive_births\\b.*\\bbirth_seasonality\\b",
-    class = 'pviem_condition_fail_error'
-  )
   expect_error(
     validate_all_data(
       vs_info = vs_info,

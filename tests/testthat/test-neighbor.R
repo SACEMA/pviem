@@ -16,14 +16,6 @@ test_that("get_neighbors works", {
     regexp = "same length as",
     class = "pviem_bad_arg_error"
   )
-  lifecycle::expect_deprecated(
-    get_neighbors(shapefile, dcolname = c('admin1')),
-    regexp = "dcolname"
-  )
-  lifecycle::expect_deprecated(
-    get_neighbors(shapefile, admin_cols = c('admin1'), level = 2),
-    regexp = "level"
-  )
 
   expect_no_error(get_neighbors(shapefile, 'admin1'))
   expect_snapshot(with_config(

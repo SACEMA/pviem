@@ -18,15 +18,6 @@
 ---
 
     Code
-      waldo::compare(compute_shift_prop(vs_info, dist_codes = dcodes,
-        birth_seasonality = birth_seasonality), compute_shift_prop(vs_info,
-        birth_seasonality = birth_seasonality))
-    Output
-      v No differences
-
----
-
-    Code
       waldo::compare(colnames(compute_shift_prop(vs_info, admin_info = doses)),
       with_config(list(monthly = TRUE), colnames(compute_shift_prop(vs_info,
         admin_info = doses))))

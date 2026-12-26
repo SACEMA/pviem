@@ -8,7 +8,6 @@
 \usage{
 compute_immunity_samples(
   ri_data,
-  live_births = deprecated(),
   vs_info,
   efficacy,
   neighbors,
@@ -37,7 +36,6 @@ compute_immunity_sample(
   efficacy,
   neighbors,
   ...,
-  doses_ratio = deprecated(),
   vs_info = NULL,
   birth_seasonality = NULL,
   shift_prop = NULL,
@@ -66,10 +64,6 @@ summarize_immunity_samples(
 }
 \arguments{
 \item{ri_data}{As defined in \code{\link[=impute_missing_doses]{impute_missing_doses()}}.}
-
-\item{live_births}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Number of babies born in a given admin unit
-in a given year. This argument is deprecated as of version 0.2.0. Please include the live births data in the
-routine immunization data (\code{ri_data}) instead with its column named according to \code{birth} argument in \code{\link[=config_pviem]{config_pviem()}}.}
 
 \item{vs_info}{\verb{[data.frame]} The vaccination schedule table preprocessed with \code{\link[=preprocess_vs_info]{preprocess_vs_info()}} which is
 structured as \link{prep_dummy_vs_info}. \link{dummy_vs_info} defines the structure of the raw format before preprocessing.}
@@ -119,10 +113,6 @@ computes immunity per vaccine.}
 \item{quiet}{As defined in \code{\link[=handle_extra_doses]{handle_extra_doses()}}.}
 
 \item{seed}{\verb{[numeric(1)]} A seed for reproducibility as described in \code{\link[furrr:furrr_options]{furrr::furrr_options()}}.}
-
-\item{doses_ratio}{\verb{[data.frame]} \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} This argument is deprecated as of version
-0.2.0 and will be removed in future versions. Ratios are now computed internally within the imputation functions
-(\code{\link[=impute_missing_doses]{impute_missing_doses()}}), so there is no need to compute them separately and pass them as an argument.}
 
 \item{shift_prop}{As defined in \code{\link[=shift_doses]{shift_doses()}}.}
 

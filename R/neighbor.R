@@ -3,16 +3,12 @@
 #'
 #' @inheritParams commonParams
 #' @param shapefile `[sf::sf]` An `sf` object containing the administrative unit geometries (see [fakeland]).
-#' @param dcolname `[character(1)]` `r lifecycle::badge("deprecated")`. This argument is deprecated.
-#' Please use the `admin_cols` argument instead.
 #' @param admin_cols `[character]` A character vector of column names in the shapefile to be used for
 #' identifying the administrative units. The number of columns should be the same as the number of
 #' administrative columns defined `admin` in [config_pviem()] and in the same order. For example,
 #' if the administrative columns defined in [config_pviem()] are `admin1` and `admin2`, then `admin_cols`
 #' should be a character vector of length 2 containing the column names in the shapefile that correspond
 #' to `admin1` and `admin2` respectively.
-#' @param level `[integer(1)]` `r lifecycle::badge("deprecated")`. This argument is deprecated.
-#' Please use the `max_level` argument instead.
 #' @param max_level `[integer(1)]` An integer specifying the maximum neighbor distance (in levels of
 #' adjacency) to retrieve. Default `Inf`: all levels. If a unit has fewer levels of neighbors than
 #' `max_level`, all of its levels are returned.
@@ -66,28 +62,12 @@
 #'
 get_neighbors <- function(
   shapefile,
-  admin_cols = dcolname,
-  dcolname = deprecated(),
+  admin_cols,
   ...,
-  level = deprecated(),
-  max_level = if (lifecycle::is_present(level)) level else Inf
+  max_level = Inf
 ) {
   abort_unused_args()
 
-  if (lifecycle::is_present(dcolname)) {
-    lifecycle::deprecate_warn(
-      when = "0.2.0", # The version the argument was deprecated
-      what = "get_neighbors(dcolname)", # What is deprecated
-      with = "get_neighbors(admin_cols)" # Guidance
-    )
-  }
-  if (lifecycle::is_present(level)) {
-    lifecycle::deprecate_warn(
-      when = "0.2.0",
-      what = "get_neighbors(level)",
-      with = "get_neighbors(max_level)"
-    )
-  }
   if (length(admin_cols) != length(pviem_env$col_map$admin)) {
     abort_bad_arg(
       arg = "'admin_cols'",

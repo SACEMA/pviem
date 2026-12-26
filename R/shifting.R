@@ -170,10 +170,6 @@ shift_doses <- function(
 
 #' @rdname shift_doses
 #'
-#' @param dist_codes `[character]` `r lifecycle::badge("deprecated")` Optional character vector of administrative
-#' unit codes. This argument is deprecated as of version 0.2.0 and will be removed in a future version.
-#' Use the `admin_info` argument instead.
-#'
 #' @param admin_info `[data.frame]` Optional data frame containing the administrative unit column(s) defined by `admin`
 #' argument in [config_pviem()]. It can be any data containing those columns (e.g., `ri_data` or `birth_seasonality`).
 #' Required when `birth_seasonality` is not provided and `monthly = FALSE` (meaning yearly data) in [config_pviem()].
@@ -182,36 +178,12 @@ shift_doses <- function(
 #'
 compute_shift_prop <- function(
   vs_info,
-  dist_codes = deprecated(),
   ...,
   admin_info = NULL,
   birth_seasonality = NULL
 ) {
   abort_unused_args()
 
-  if (
-    lifecycle::is_present(dist_codes) &&
-      !pviem_env$col_map$monthly &&
-      rlang::is_empty(admin_info) &&
-      rlang::is_empty(birth_seasonality)
-  ) {
-    lifecycle::deprecate_warn(
-      when = "0.2.0", # The version the argument was deprecated
-      what = "compute_shift_prop(dist_codes)", # What is deprecated
-      details = "Please use the `admin_info` argument instead." # Guidance
-    )
-    if (length(pviem_env$col_map$admin) > 1) {
-      abort_bad_arg(
-        arg = "'admin' defined in config_pviem()",
-        must = sprintf(
-          "have only one column name when using 'dist_codes' argument to match the previous behavior; not %d.",
-          length(pviem_env$col_map$admin)
-        )
-      )
-    }
-    admin_info <- data.table::data.table(dist_codes)
-    names(admin_info) <- pviem_env$col_map$admin
-  }
   if (!pviem_env$col_map$monthly && rlang::is_empty(admin_info) && rlang::is_empty(birth_seasonality)) {
     abort_bad_arg(
       arg = "either 'admin_info' or 'birth_seasonality'",
