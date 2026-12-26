@@ -19,14 +19,14 @@
 #' Fakeland has 6 provinces and 40 districts. An excerpt of the hierarchy:
 #' ```
 #' Fakeland (country)
-#' ├── Province A (PR_A)
-#' │   ├── District A01
-#' │   ├── District A02
-#' │   └── ...
-#' ├── Province B (PR_B)
-#' │   ├── District B01
-#' │   └── ...
-#' └── ...
+#' |-- Province A (PR_A)
+#' |   |-- District A01
+#' |   |-- District A02
+#' |   `-- ...
+#' |-- Province B (PR_B)
+#' |   |-- District B01
+#' |   `-- ...
+#' `-- ...
 #' ```
 #'
 #' ## Usage in package functions

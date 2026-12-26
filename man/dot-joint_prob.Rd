@@ -14,10 +14,10 @@
 \item{rho}{\verb{[numeric]} Correlation coefficient between A and B (-1 <= rho <= 1).}
 }
 \value{
-Numeric. The joint probability P(A ∩ B).
+Numeric. The joint probability P(A and B).
 }
 \description{
-Calculate P(A ∩ B) for two events with correlation as follows:
-P(A ∩ B) = P(A)P(B) + ρ sqrt(P(A)(1 - P(A))P(B)(1 - P(B)))
+Calculate P(A and B) for two events with correlation \code{rho} as follows:
+P(A and B) = P(A)P(B) + rho sqrt(P(A)(1 - P(A))P(B)(1 - P(B)))
 }
 \keyword{internal}

@@ -110,7 +110,7 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
 
   for (i in 3:n) {
     # Correlate the existing joint probability with the next vaccine
-    # Estimate correlation between (I1∩I2) and I3
+    # Estimate correlation between (I1 and I2) and I3
     rho_estimate <- mean(c(rho_matrix[1:(i - 1), i])) # Average correlation
     current_joint <- .joint_prob(current_joint, probs[i], rho_estimate)
   }
@@ -120,14 +120,14 @@ calculate_multi_immunity <- function(immunity_vector, rho_matrix = 0.) {
 
 
 #' @title Calculate joint probability of two correlated events
-#' @description Calculate P(A ∩ B) for two events with correlation as follows:
-#' P(A ∩ B) = P(A)P(B) + ρ sqrt(P(A)(1 - P(A))P(B)(1 - P(B)))
+#' @description Calculate P(A and B) for two events with correlation `rho` as follows:
+#' P(A and B) = P(A)P(B) + rho sqrt(P(A)(1 - P(A))P(B)(1 - P(B)))
 #'
 #' @param p_a `[numeric]` Probability of event A.
 #' @param p_b `[numeric]` Probability of event B.
 #' @param rho `[numeric]` Correlation coefficient between A and B (-1 <= rho <= 1).
 #'
-#' @return Numeric. The joint probability P(A ∩ B).
+#' @return Numeric. The joint probability P(A and B).
 #'
 #' @keywords internal
 #'

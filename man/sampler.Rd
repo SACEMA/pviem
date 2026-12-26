@@ -37,10 +37,4 @@ It must contain at least one non-missing value (and non-zero if \code{zero.rm = 
 Fill missing values in a vector \code{target} by sampling from the ratio of \code{target}
 to the denominator \code{reference}.
 }
-\examples{
-target <- c(10, 12, NA, 24, NA, 20)
-reference <- c(15, NA, 30, 16, 40, 25)
-pviem:::sampler(target, reference, "stochastic", "uniform")
-
-}
 \keyword{internal}

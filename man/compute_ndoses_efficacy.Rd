@@ -21,9 +21,4 @@ A vector of n-doses efficacy values.
 \description{
 Calculates the n-doses efficacy from per-dose efficacy values
 }
-\examples{
- pviem:::compute_ndoses_efficacy(c(0.4, 0.5)) #> [1] 0.4 0.7
- pviem:::compute_ndoses_efficacy(0.5, n_doses = 3) #> [1] 0.5 0.75 0.875
-
-}
 \keyword{internal}

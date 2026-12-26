@@ -173,9 +173,9 @@ impute_missing_doses <- function(
       fun = sample_mode,
       required_args = c('r', 'na_idx', 'notnull_idx'),
       test_cases = list(
-        list(r = sample(3, 5, T) / 2, description = "NA handling test 1"),
-        list(r = c(1, sample(c(seq_len(3) - 1, NA, NA) / 1.5, 8, T)), description = "NA handling test 2"),
-        list(r = c(1, sample(c(seq_len(3) - 1, NA, NA) / 1.5, 12, T)), description = "NA handling test 3")
+        list(r = sample(3, 5, TRUE) / 2, description = "NA handling test 1"),
+        list(r = c(1, sample(c(seq_len(3) - 1, NA, NA) / 1.5, 8, TRUE)), description = "NA handling test 2"),
+        list(r = c(1, sample(c(seq_len(3) - 1, NA, NA) / 1.5, 12, TRUE)), description = "NA handling test 3")
       ) |>
         lapply(\(tc) {
           create_test_case(
@@ -235,6 +235,6 @@ impute_missing_doses <- function(
       )
     }),
     by = c(pviem_env$col_map$admin)
-  ] #[, (sapply(col_refs, \(ref) ref$ratio, USE.NAMES = F)) := NULL][]
+  ] #[, (sapply(col_refs, \(ref) ref$ratio, USE.NAMES = FALSE)) := NULL][]
   out
 }

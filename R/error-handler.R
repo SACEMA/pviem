@@ -135,7 +135,7 @@ abort_bad_col_set <- function(
   is <- if (is != 'both') is else c('missing', 'unknown')
   cols <- names(df)
   bad_cols <- is |>
-    sapply(\(is_) if (is_ == 'missing') req_cols %//% cols else cols %//% req_cols, simplify = F)
+    sapply(\(is_) if (is_ == 'missing') req_cols %//% cols else cols %//% req_cols, simplify = FALSE)
 
   msg <- is |>
     sapply(
@@ -271,7 +271,7 @@ abort_bad_set <- function(arg, req_set, arg_name = NULL, df_name = NULL, .call =
 #' @keywords internal
 #'
 abort_empty_set <- function(set, arg_name, must = NULL, na.rm = TRUE, .call = rlang::caller_env()) {
-  if (length(set) == 0 || all(sapply(set, is.null, USE.NAMES = F) | na.rm & is.na(set))) {
+  if (length(set) == 0 || all(sapply(set, is.null, USE.NAMES = FALSE) | na.rm & is.na(set))) {
     must <- must %||% sprintf("not be empty nor all NULL%s", if (na.rm) ' and/or NA' else '')
     msg <- c("Empty set", sprintf("%s must %s.", arg_name, must))
     rlang::abort("pviem_empty_set_error", message = msg, call = .call, set = set)

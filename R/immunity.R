@@ -252,7 +252,7 @@ distribute_doses <- function(doses, pop_size = NULL, dd_assumption = "organised"
     return(doses)
   }
   if (dd_assumption == "organised") {
-    doses <- doses[order(doses, decreasing = T)]
+    doses <- doses[order(doses, decreasing = TRUE)]
     doses[1:(n_doses - 1)] <- doses[1:(n_doses - 1)] - doses[2:n_doses]
     doses
   } else {

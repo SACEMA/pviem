@@ -4,9 +4,9 @@
 ^vignettes/articles$
 ^data-raw$
 ^vignettes/\.quarto$
-^vignettes/*_files$
+^vignettes/.*_files$
 ^vignettes/articles/\.quarto$
-^vignettes/articles/*_files$
+^vignettes/articles/.*_files$
 ^\.quarto$
 ^\.qodo$
 ^doc$
@@ -17,3 +17,4 @@
 ^_pkgdown\.yml$
 ^docs$
 ^pkgdown$
+^cran-comments\.md$

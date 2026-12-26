@@ -11,11 +11,6 @@
 #'
 #' @return `[numeric]` `target` with missing values filled.
 #'
-#' @examples
-#' target <- c(10, 12, NA, 24, NA, 20)
-#' reference <- c(15, NA, 30, 16, 40, 25)
-#' pviem:::sampler(target, reference, "stochastic", "uniform")
-#'
 #' @keywords internal
 #'
 sampler <- function(
